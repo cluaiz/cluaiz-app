@@ -12,7 +12,16 @@ Object.assign(globalThis, { window: globalThis, localStorage: store(), sessionSt
     addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page) });
 /** The microphone and the speaker: `mic.say(samples)` is heard by the App; sound "plays" on a clock of its own. */
 export const mic = { open: 0, track: null as any, port: null as any, say(samples: number) { for (let left = samples; left > 0; left -= 128) mic.port?.onmessage?.({ data: new Float32Array(Math.min(128, left)).fill(0.2) }); } };
+export const speaker = { played: 0, stopped: 0, speed: 20 };
 class FakeAudioContext {
+    get currentTime() { return performance.now() / 1000 * speaker.speed; }
+    createBuffer(_: number, length: number, rate: number) { return { duration: length / rate, length, getChannelData: () => new Float32Array(length) }; }
+    createBufferSource() {
+        const source = { buffer: null as any, onended: null as any, timer: undefined as any, connect() {},
+            start: (at: number) => { source.timer = setTimeout(() => { speaker.played += source.buffer.length; source.onended?.(); }, Math.max(0, (at + source.buffer.duration - this.currentTime) * 1000 / speaker.speed)); },
+            stop: () => { clearTimeout(source.timer); speaker.stopped++; source.onended?.(); } };
+        return source;
+    }
     sampleRate: number; state = 'running'; destination = {}; audioWorklet = { addModule: async () => {} };
     constructor(options?: { sampleRate?: number }) { this.sampleRate = options?.sampleRate ?? 48_000; }
     createMediaStreamSource() { return { connect() {} }; }

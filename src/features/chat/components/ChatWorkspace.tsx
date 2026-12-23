@@ -420,7 +420,7 @@ main().catch(console.error);`);
         const last = i === messages.length - 1;
         const loadModel = msg.modelLoad?.plan?.model_id ?? msg.modelLoad?.model ?? msg.modelLoad?.steps.find(step => step.model)?.model;
         return toWindowMessage(msg, i, {
-            streaming: streamingHere && msg.id === messages[messages.length - 1]?.id,
+            streaming: (streamingHere || Boolean(msg.live)) && msg.id === messages[messages.length - 1]?.id,
             waitingLabel: last ? activeProcessingLabel : undefined,
             onRetry: readOnly || isBoundChat || !last || msg.sender === 'user' ? undefined : () => retryRef.current(i),
             installed: loadModel ? installedModels[loadModel] : undefined,

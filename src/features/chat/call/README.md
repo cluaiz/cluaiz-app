@@ -6,9 +6,12 @@ talk button are `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them with the f
 | File | Owns |
 |---|---|
 | `openCall.ts` | The settings of a call, `voice.start` with its repeat and take-over, and the Engine's refusals in the user's words |
-| `callClient.ts` | One open call without React: the open `voice.events` request, microphone packets, numbered commands, lost connections, the end |
+| `callClient.ts` | One open call without React: the open `voice.events` request, microphone packets, numbered commands, the turn and its sound, lost connections, the end |
 | `callMicrophone.ts` | The microphone as PCM16 at 16 kHz, and its loudness |
 | `recording.ts` | One press of the talk button, cut into packets |
+| `callPlayer.ts` | Plays the parts of an answer back to back, and its loudness |
+| `callNotes.ts` | What the strip says after a turn that did not go to its end |
+| `spokenTurns.ts` | The spoken texts in the chat: read from the Engine's log, shown and saved once |
 | `../hooks/useCallKeys.ts` | The dictation shortcut as a talk button, Escape |
 
 The states of the strip are in `utils/callState.ts`; what is checked before `voice.start` is in `utils/callRefusal.ts`.
@@ -27,10 +30,17 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | The microphone stays open during the call, its samples are dropped unless the user talks | Opening it takes a moment, in which the first word is lost | Open it at each press |
 | Cancel sends `voice.pause` and `voice.resume` when packets were sent | The contract has no "forget this recording"; a new epoch drops it | Send it and stop the answer |
 | `packet_gap` goes back to the packet the Engine names; `stale_epoch` and `not_listening` lose the recording and say so | The Engine keeps the rest of the recording in the first case only | Repeat the whole recording |
+| Playing starts with the first part; the turn is over at `voice.listen`, not at a silence or at `last` | Parts arrive while the speech is still being made, so a pause between them is normal. They may come before `answer.final` | Wait for the whole answer |
+| `voice.played` is sent when a part was heard to its end, never for a stopped one | The Engine counts what the user heard | Report it on arrival |
+| Talking over the answer stops the sound at once and starts recording at once; the packets wait for `voice.interrupt` | No word is lost and no old sound is heard. Sound and events of the old turn are dropped by its generation | Record after the Engine has answered |
+| `answer.delta` grows a row in the chat that is never saved; the logged answer takes its place | The user reads along. An Engine without these events shows the answer when it is complete | Save the growing text |
+| The Engine writes the spoken turn. In a chat where only the Engine wrote, its messages are read; in a chat with messages of the App, the logged message is saved as an App message with the ID `voice-<event ID>` | `sessions.messages` shows the App's messages only, once there is one. The ID from the log keeps a message from being there twice | Write the texts from the events: two writers of the same message |
+| A message can be typed once the answer is written, not while it is | It takes its place behind the spoken turn, in the chat and in the log | Queue it |
+| An event the App does not know changes nothing | A newer Engine keeps working | Fail the call |
 | Another chat, a private switch, leaving the screen and closing the page end the call | A call that nobody sees holds the microphone and the models | Keep it running in the background |
 
 ## Tests
 
-`test/call_open.test.ts` (start, lease, take-over, end) and `test/call_talk.test.ts` (packets, refusals, cancel) run the
-real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
+`test/call_open.test.ts` (start, lease, take-over, end), `test/call_talk.test.ts` (packets, refusals, cancel) and
+`test/call_turn.test.ts` (events, sound, interrupt, the texts in the chat) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
 contract without models. How to run: `test/README.md`.

@@ -8,6 +8,8 @@ export interface FakeTurn {
     /** What was recognised; empty: the speech was not clear. */
     said?: string;
     answer?: string;
+    /** Sentences sent as answer.delta, each spoken by one part, before the whole answer (an Engine from before them sends none). */
+    deltas?: string[];
     /** Lengths of the spoken parts in samples at 16 kHz. The last one is marked `last`. */
     parts?: number[];
     /** Wait before each part (ms). */
@@ -45,8 +47,9 @@ export class FakeVoiceEngine {
     received: number[] = [];
     private ids = 0;
 
-    fetch = async (_url: unknown, options?: { body?: unknown; signal?: AbortSignal | null }): Promise<Response> => {
+    fetch = async (url: unknown, options?: { body?: unknown; signal?: AbortSignal | null }): Promise<Response> => {
         if (this.down) throw new TypeError('Failed to fetch');
+        if (!String(url).endsWith('/v1/cep')) return new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } });
         const body = JSON.parse(String(options?.body ?? '{}'));
         const answer = this.reply(body);
         const aborted = new Promise<never>((_, reject) => options?.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
@@ -152,14 +155,14 @@ export class FakeVoiceEngine {
         Object.assign(call, { seq: p.seq, previous: p.pcm_b64, finalized: p.final, samples: call.samples + samples });
         if (p.final) {
             this.received.push(call.samples);
-            call.samples = 0; call.state = 'processing'; call.generation++;
+            call.samples = 0; call.heard = 0; call.state = 'processing'; call.generation++;
             call.turn = { number: ++call.turns, generation: call.generation, stopped: false };
             void this.work(call, call.turn, this.turns.shift() ?? { said: 'Hello', answer: 'Hi.', parts: [160] });
         }
         return { accepted_seq: p.seq, credit_frames: 8 };
     }
     private async work(call: Call, turn: Turn, plan: FakeTurn) {
-        const takes = plan.takes ?? 0;
+        const takes = plan.takes ?? 40;
         await pause(takes); if (turn.stopped) return;
         if (!plan.said) { this.push(call, 'voice.repeat'); return this.listen(call); }
         this.push(call, 'transcript.final', { text: plan.said });
@@ -167,17 +170,20 @@ export class FakeVoiceEngine {
         await pause(takes);
         if (turn.stopped) return this.spokenRow(call.chat, 'assistant', '');
         if (plan.error) { this.push(call, 'voice.error', plan.error); return this.listen(call); }
-        this.spokenRow(call.chat, 'assistant', plan.answer ?? '');
-        this.push(call, 'answer.final', { text: plan.answer });
+        const whole = () => { this.spokenRow(call.chat, 'assistant', plan.answer ?? ''); this.push(call, 'answer.final', { text: plan.answer }); };
+        if (!plan.deltas) whole();
         if (plan.textOnly) { this.push(call, 'voice.text_only', plan.textOnly); return this.listen(call); }
         const parts = plan.parts ?? [160];
         for (const [at, samples] of parts.entries()) {
-            await pause(plan.gaps?.[at] ?? takes); if (turn.stopped) return;
+            await pause(plan.gaps?.[at] ?? takes);
+            if (turn.stopped) { if (plan.deltas) this.spokenRow(call.chat, 'assistant', plan.deltas.slice(0, at).join('')); return; }
+            if (plan.deltas?.[at]) this.push(call, 'answer.delta', { sentence: at + 1, text: plan.deltas[at] });
+            if (plan.deltas && at === parts.length - 1) whole();
             if (at === parts.length - 1) for (const note of plan.notes ?? []) this.push(call, note.type, note.data);
             // Two seconds ahead at most
             while (!turn.stopped && call.audio.reduce((sum, part) => sum + part.samples, 0) + samples > 32_000) await pause(5);
             if (turn.stopped) return;
-            call.audio.push({ chunk: at + 1, rate: 16000, samples, pcm_b64: Buffer.alloc(samples * 2, 9).toString('base64'), last: at === parts.length - 1 });
+            call.audio.push({ chunk: at + 1, rate: 16000, samples, pcm_b64: Buffer.alloc(samples * 2, 9).toString('base64'), last: at === parts.length - 1, ...(plan.deltas ? { sentence: at + 1 } : {}) });
             this.wake(call);
         }
     }

@@ -29,6 +29,8 @@ export interface ChatMessage {
     sender: 'user' | 'assistant' | 'system';
     text: string;
     model?: string;
+    /** A spoken answer that is still being written. Its row is never saved: the logged answer takes its place. */
+    live?: boolean;
     thinking?: string;
     thinkingDuration?: number | string;
     postToolThinking?: string;

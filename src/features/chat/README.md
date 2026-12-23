@@ -201,7 +201,7 @@ saved chat cannot be read, the card is taken away again, nothing is sent and the
 after the card and its answer streams into the newest message; before, the card landed last and the streamed answer
 was cut to its first token. The card is found by its id each time it changes, never by a position: older pages read
 or messages deleted while the summary is written once made the summary overwrite a saved user message. A deleted card
-is not written again. The summary covers the messages above the card at the moment the chat was read. A compaction asked for while the chat streams an answer does nothing; the check reads `streamingSessionId` from the store, and so does the chat view's `streamingHere`, because the view's own stream flag is lost when another view is opened during the answer (before, auto compaction could start on return and cut the answer). A compaction already running when an answer starts is safe: its card sits above that answer.
+is not written again. The summary covers the messages above the card at the moment the chat was read; the cut is the card's place in the open chat, because a read of the whole saved chat (a chat whose page never loaded) lists a prompt or a half-written answer saved during the read before the unsaved card (before, that half answer was covered and its full text never sent). A compaction asked for while the chat streams an answer does nothing; the check reads `streamingSessionId` from the store, and so does the chat view's `streamingHere`, because the view's own stream flag is lost when another view is opened during the answer (before, auto compaction could start on return and cut the answer). A compaction already running when an answer starts is safe: its card sits above that answer.
 The summary request may take up to 5 minutes (`COMPACT_TIMEOUT_MS`): the HTTP client's 10-second default
 cut every longer summary ("Request timed out after 10000ms", owner report 2026-11-29).
 
@@ -248,12 +248,12 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   (`api/engine/voice`), an installed chat model, installed speech-to-text and text-to-speech models, the microphone.
   What no setting can change comes first, and the microphone opens last, so nobody is asked for it in vain. A running
   call is shown only on the Engine's answer; the states are in `utils/callState.ts`, where an event that comes too late changes nothing.
+  The open call, its recording, sound and texts are in `call/` ([README](call/README.md)).
   Another chat or a private switch closes the strip. Offline, Call is off and the field shows the offline line. An
   extension chat has no Call. Dictation (the plain microphone) is unchanged and separate.
   Tests: `composer_slot.test.tsx`, `call_state.test.ts`, `call_refusal.test.ts` (17 cases; bundle as `chat_send.test.ts`, with
   `--jsx=automatic`). Browser, isolated Engine on port 8011 without `voice.*`: the strip says "Calls need a newer
-  Engine", the box does not move, in Black and White. Pending: opening a call on an Engine that has `voice.*`; the
-  strip says "This App cannot open calls yet" there.
+  Engine", the box does not move, in Black and White.
 - `hooks/useChatHeaderProps.tsx`: local and cloud models with their logos, picking one, the loaded model and
   Unload (`system.ps` every 4 s). The SDK header draws the picker, Unload, search, the "..." rows and the
   private toggle.

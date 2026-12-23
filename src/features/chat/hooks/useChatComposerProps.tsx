@@ -139,6 +139,9 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
             return false;
         }
         if (!isEngineOnline) { toast.error('Cluaiz Engine is offline. Start engine to chat.'); return false; }
+        // A typed message goes behind the spoken turn, in the chat and in the Engine's log
+        if (call.phase === 'transcribing' || call.writing()) { toast.info('The answer to your words is being written. Wait for it, or stop it, then send.'); return false; }
+        await call.settled();
         let parts: ChatMessagePart[] | undefined;
         let attachments: SendChatOptions['attachments'];
         if (extra.attachments.length) {
@@ -254,7 +257,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         onEffortChange: chooseEffort,
         showVoice: !textOnly,
         ...voice,
-        call: textOnly ? undefined : { ...call, onStart: startCall },
+        call: textOnly ? undefined : { ...call, onStart: startCall, onTalk: streaming ? undefined : call.onTalk },
         pendingApprovals: pendingApprovals.map(a => ({ id: a.requestId, toolName: a.toolName, parameters: a.parameters })),
         onDecideApproval: async (card, approved, reason, remember) => {
             const approval = pendingApprovals.find(a => a.requestId === card.id);
