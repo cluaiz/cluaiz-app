@@ -297,7 +297,8 @@ export function ChatWindow(props: ChatWindowProps) {
             showClose={chatPart(showClose, onClose) && messages.length > 0} onClose={onClose} />)}
 
         {empty ? <div className="flex-1 flex flex-col items-center justify-center p-sm @lg/chat:p-lg @2xl/chat:p-2xl z-20 relative">
-            {emptyState ?? (rest.isPrivate ? <PrivateGreeting mode={privateMode} /> : <DynamicGreeting />)}
+            {/* The call strip opens over the gap under the greeting: the greeting makes room, the box stays */}
+            {emptyState ?? <div className={`transition-transform duration-normal ${rest.call?.phase ? '-translate-y-4' : ''}`}>{rest.isPrivate ? <PrivateGreeting mode={privateMode} /> : <DynamicGreeting />}</div>}
             {/* Engine offline: a faint WifiOff mark behind the greeting */}
             {rest.offline && <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-base">
                 <WifiOff className="w-56 h-56 @lg/chat:w-64 @lg/chat:h-64 text-[var(--text-secondary)] opacity-[0.08] stroke-[1]" />

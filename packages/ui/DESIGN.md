@@ -261,6 +261,15 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
 - `ComposerFrame`: one row (no left toolbar parts: [+] [field] [voice] [Send]) is a pill (--composer-r = 0.75 x --control-h); split eases back to
   --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
   private chat). Used by `ChatWindowComposer`.
+- `ComposerSendButton`: the round button at the right end. `composerSlot` is its one rule: Stop while an answer
+  streams, Send with text or an attachment, Call when there is nothing to send and the host passes `call`. Size and
+  place never change, only the icon. A click within 400 ms after it became Call is dropped, so a double click on Stop
+  or Send starts no call.
+- `ChatCallStrip`: a voice call on top of the box, on the `ComposerAttachment` card: state, time, Pause, End, or why a
+  call cannot start. In an empty chat it lies over the gap above the box (the greeting moves up), so the centred box
+  stays in place. The state is always in words, as a polite status region.
+- `ChatCallTalkButton`: takes the round button's place in a running call, with the same right edge and height. Hold it, or press once
+  to start and once to send (Enter and Space too). With text in the field it is a round, quiet microphone beside Send.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
 - `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
 - `WaitingIndicator`: the dots `Spinner` and a status label until the first token. The last three are used by

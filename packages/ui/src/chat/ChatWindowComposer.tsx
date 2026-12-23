@@ -12,6 +12,8 @@ import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDia
 import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
+import { ChatCallStrip, isCallRunning, type ChatCall } from './ChatCallStrip';
+import { ChatCallTalkButton } from './ChatCallTalkButton';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
@@ -158,6 +160,8 @@ export interface ChatWindowComposerProps {
     /** The user typed or pasted while recording: stop and drop what is not typed yet. */
     onVoiceCancel?(): void;
     showSend?: boolean;
+    /** Voice calls: the round button is Call while there is nothing to send, and a running call has its strip and talk button. */
+    call?: ChatCall;
 
     /** Cards on top of the box: your own node for calls waiting for approval. */
     approvals?: React.ReactNode;
@@ -204,7 +208,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
     attachments, onRemoveAttachment, onExpandPastedText, onUpdateAttachmentContent, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
-    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend,
+    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call,
     approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
     queueWhileStreaming = true, queue, onEnqueue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
@@ -392,13 +396,16 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
         else files.updateText(id, next);
     };
     const queueShown = queue ?? ownQueue;
+    const canSend = Boolean(text.trim()) || files.staged.length > 0;
+    const calling = isCallRunning(call?.phase);
     const approvalCards = approvals ?? (pendingApprovals?.length && onDecideApproval
         ? <ChatApprovalCards approvals={pendingApprovals} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} /> : null);
 
     return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...(drop || {})}
-        tabs={<ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
+        tabs={<><ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
             onCancelEdit={() => { onCancelEdit?.(); setText(''); }} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => (onJumpToReplyTarget ?? jumpToChatMessage)(i, t)}
-            onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} />}>
+            onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} />
+            {call && <ChatCallStrip call={call} floating={floating} joined={Boolean(approvalCards || editing || replyingTo || queueShown.length)} />}</>}>
         <ChatComposerContent
             sparkCanvasRef={sparkCanvas}
             notice={offline && <ChatOfflineNotice {...offline} />}
@@ -439,14 +446,16 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
             effort={chatPart(showEffort, onEffortChange) && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
-            voice={chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
+            voice={calling ? <ChatCallTalkButton call={call!} compact={canSend || streaming} /> : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
-            showSend={showSend !== false}
+            showSend={showSend !== false && (!calling || canSend || streaming)}
             streaming={streaming}
-            canSend={Boolean(text.trim()) || files.staged.length > 0}
+            canSend={canSend}
             sendDisabled={disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)))}
             onSend={() => send()}
             onStop={onStop}
+            onCall={calling ? undefined : call?.onStart}
+            callDisabled={disabled || isOffline || call?.phase === 'starting'}
         />
         {upload && !onUpload && <input ref={fileInput} type="file" hidden accept={pickAccept} multiple={multiple}
             onChange={e => { const picked = Array.from(e.target.files ?? []); e.target.value = ''; setAttachOpen(false); files.stageFiles(picked); }} />}

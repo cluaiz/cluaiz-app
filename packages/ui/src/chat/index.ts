@@ -30,6 +30,7 @@ export * from './ChatWindow';
 export * from './VoicePill';
 export * from './ChatVoiceButton';
 export * from './ChatCallStrip';
+export * from './ChatCallTalkButton';
 export * from './AttachmentStagingDeck';
 export * from './ComposerAttachment';
 export * from './ChatComposerTabs';

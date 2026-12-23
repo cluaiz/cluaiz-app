@@ -118,6 +118,11 @@ component.
   Read aloud and Retry. Only the composer box has a border in the chat; every other chat part
   is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
   (customMenus and the with* switches).
+- **A voice call lives in the composer.** `ChatWindow` takes `call` (`ChatCall`: phase, note, times, callbacks) and draws
+  the Call button, the strip and the talk button; it opens no microphone and calls no Engine. A full-screen call view
+  was not taken: it hides the chat, and tables, code and links are not read aloud. The strip shows no waveform,
+  because it is given no voice level. Without `call` the composer is unchanged. Checked in the showcase Chat window page (`callPhase`):
+  the box and the button kept their exact position through a call and while typing in it.
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
   come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff
