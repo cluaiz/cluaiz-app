@@ -1,12 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { MainViewId } from '../../core/router';
-import { navigateTo } from '../../core/router';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Package } from '@cluaiz/ui/icon';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
-import { APP_DESTINATIONS } from './appsIcons';
 import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
 
 const SdkShowcaseNav = lazy(() => import('../../features/extensions/SdkShowcaseNav').then(m => ({ default: m.SdkShowcaseNav })));
@@ -28,7 +26,7 @@ export function AppsSidebarBody(props: { activeView: MainViewId; activeExtension
     return <AppsDirectory {...props} />;
 }
 
-export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
+export function AppsDirectory({ activeExtensionId, onNavigate }: {
     activeView: MainViewId;
     activeExtensionId?: string;
     onNavigate: () => void;
@@ -59,13 +57,7 @@ export function AppsDirectory({ activeView, activeExtensionId, onNavigate }: {
         } catch { setError('Could not open installed app.'); }
     };
     return <nav aria-label="Apps destinations" className="space-y-xs px-sm">
-        {APP_DESTINATIONS.map(({ view, label, icon: Icon }) => <button key={view} type="button"
-            aria-current={activeView === view ? 'page' : undefined}
-            className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)]"
-            onClick={() => { navigateTo({ view }); finish(); }}>
-            <Icon size={14} aria-hidden="true" />{label}
-        </button>)}
-        {installed.length > 0 && <p className="px-md pt-lg pb-xs text-sm text-[var(--text-muted)]">Installed apps</p>}
+        {installed.length > 0 && <p className="px-md pb-xs text-sm text-[var(--text-muted)]">Installed apps</p>}
         {installed.map(record => <button key={record.id} type="button" disabled={!record.enabled}
             aria-current={activeExtensionId === record.id ? 'page' : undefined}
             className="flex w-full items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-base transition-colors hover:bg-[var(--state-hover)] aria-[current=page]:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-disabled enabled:cursor-pointer"

@@ -7,8 +7,8 @@ Open Apps → App Store → Website Chat Widget. The workspace was redesigned
 from scratch on `@cluaiz/ui` (`FOUNDATION.md` tokens and `usePanelStyle()`
 rounded card frame). There is **no second sidebar**: `WidgetSidebarNav.tsx`
 plugs directly into the App's own `AppsSidebarBody`
-(`src/components/layout/AppsDirectory.tsx`) with `Back to Apps` and flat
-destinations synced via `widgetNavStore.ts`:
+(`src/components/layout/AppsDirectory.tsx`) with flat destinations synced
+via `widgetNavStore.ts`:
 
 - `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
   starting with **`Installation`**, followed by `Content`, `Launcher`,

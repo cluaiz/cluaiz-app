@@ -1,6 +1,5 @@
-import { navigateTo } from '../../core/router';
 import { showPage } from '../../store/ui/useLayoutStore';
-import { ChevronLeft, Inbox, LayoutDashboard, Palette, Users } from '@cluaiz/ui/icon';
+import { Inbox, LayoutDashboard, Palette, Users } from '@cluaiz/ui/icon';
 import { useWidgetNavStore, type WidgetPageId } from './widgetNavStore';
 
 const ITEMS: Array<{ id: WidgetPageId; label: string; Icon: typeof Palette }> = [
@@ -22,18 +21,6 @@ export function WidgetSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
     return (
         <nav aria-label="Website Widget" className="space-y-xs px-sm">
-            <button
-                type="button"
-                className="mb-sm flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-md py-sm text-left text-sm text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]"
-                onClick={() => {
-                    navigateTo({ view: 'app-store' });
-                    onNavigate?.();
-                    showPage();
-                }}
-            >
-                <ChevronLeft size={14} aria-hidden="true" />
-                Back to Apps
-            </button>
             {ITEMS.map(({ id, label, Icon }) => (
                 <button
                     key={id}
