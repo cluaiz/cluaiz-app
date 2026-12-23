@@ -40,6 +40,7 @@ const fields: ControlField[] = [
     { name: 'isPrivate', kind: 'boolean', default: false },
     { name: 'stagedFile', kind: 'boolean', default: false },
     { name: 'recording', kind: 'boolean', default: false },
+    { name: 'callPhase', kind: 'select', options: ['none', 'starting', 'ready', 'listening', 'transcribing', 'thinking', 'voicing', 'speaking', 'paused', 'lost', 'blocked', 'ended'], default: 'none' },
     { name: 'editCard', kind: 'boolean', default: false },
     { name: 'replyCard', kind: 'boolean', default: false },
     { name: 'queueCard', kind: 'boolean', default: false },
@@ -89,7 +90,7 @@ const MENUS = new Set(['menuItems', 'messageMenuItems', 'userMessageMenuItems', 
 const LITERAL = ['modelPlacement', 'background', 'placeholder', 'readOnly', 'isPrivate', 'searchShortcut', 'attachMode', 'accept', 'privateToggleWhen', 'showPaneToggle'];
 const SAMPLE: Record<string, string> = {
     messages: 'messages', streaming: 'streaming', models: '{ currentModel, local, cloud, onPick }', tools: '{ skills, plugins, mcp }',
-    context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level',
+    context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level', call: 'call',
     editing: 'editing', replyingTo: 'replyingTo', offline: 'offline', paneOpen: 'paneOpen',
 };
 

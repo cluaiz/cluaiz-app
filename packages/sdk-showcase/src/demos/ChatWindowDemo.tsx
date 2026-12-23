@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, useChatSession, type ChatResponder, type ChatWindowComposerHandle, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type ToolSource } from '@cluaiz/ui/chat';
+import { ChatWindow, useChatSession, type ChatResponder, type ChatWindowComposerHandle, type ChatCall, type ChatCallPhase, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type ToolSource } from '@cluaiz/ui/chat';
 
 import { Sparkles } from '@cluaiz/ui/icon/lucide';
 
@@ -39,6 +39,8 @@ export interface ChatWindowDemoProps {
     engineOffline: boolean;
     /** Start the fake voice recording (no microphone). */
     recording: boolean;
+    /** A sample call state: no microphone, no Engine, nothing is said or heard. */
+    callPhase: 'none' | ChatCallPhase;
     searchShortcut: boolean;
     /** Every menu hides one built-in row and gets a custom "Summarize" row. */
     customMenus: boolean;
@@ -62,7 +64,7 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, callPhase, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
     const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
@@ -117,6 +119,16 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const customize = (hide: string, label: string) => (defaults: ChatMenuItem[]) => [
         ...defaults.filter(d => d.id !== hide), { id: 'custom', label, icon: Sparkles, onSelect: summarize }];
     const clear = () => { reset(); composer.current?.clear(); setQueue([]); setNotice(''); };
+    const [phase, setPhase] = useState<ChatCallPhase | null>(null);
+    const [turnAt, setTurnAt] = useState(0);
+    const callStart = useRef(0);
+    const showPhase = (next: ChatCallPhase | null) => { if (next === 'starting' || !callStart.current) callStart.current = Date.now(); setTurnAt(Date.now()); setPhase(next); };
+    useEffect(() => { showPhase(callPhase === 'none' ? null : callPhase); }, [callPhase]);
+    const call: ChatCall = { phase, connectedAt: callStart.current, turnAt,
+        note: phase === 'blocked' ? { title: 'Calls need a newer Engine', hint: 'The connected Engine offers no voice calls.' } : null,
+        onStart: () => { callStart.current = 0; showPhase('ready'); }, onEnd: () => showPhase('ended'), onClose: () => showPhase(null),
+        onPause: () => showPhase('paused'), onResume: () => showPhase('ready'), onStopTurn: () => showPhase('ready'),
+        onTalk: action => showPhase(action === 'start' ? 'listening' : action === 'send' ? 'transcribing' : 'ready') };
     const local = LOCAL.find(m => m.id === model), cloud = CLOUD.find(m => m.model === model);
     const name = local?.label ?? cloud?.id ?? model;
     const used = messages.reduce((n, m) => n + Math.round(m.text.length / 4), 0);
@@ -141,7 +153,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             chatMenuItems={customMenus ? customize('close', 'Summarize chat') : session.props.chatMenuItems}
             selectionMenuItems={customMenus ? customize('reply', 'Summarize') : undefined}
             attachMenuItems={customMenus ? customize('upload', 'Summarize chat') : undefined}
-            voiceActive={recording}
+            voiceActive={recording} call={on(call)}
             menuItems={customMenus ? rows => [...rows.filter(i => i.id !== 'search'), { id: 'custom', label: 'Summarize chat', icon: Sparkles, onSelect: summarize }] : undefined}
             onClose={on(clear)}
             offline={offline ? { onRetry: () => setOffline(false) } : null}
