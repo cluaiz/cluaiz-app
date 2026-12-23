@@ -444,7 +444,8 @@ main().catch(console.error);`);
     const autoSpoken = useRef<string | null>(null);
     useEffect(() => {
         const last = windowMessages[windowMessages.length - 1];
-        if (isBoundChat || !voiceMode || !last?.streaming || last.role !== 'assistant' || autoSpoken.current === last.id) return;
+        // (the call speaks its own answers)
+        if (isBoundChat || !voiceMode || !last?.streaming || messages[messages.length - 1]?.live || last.role !== 'assistant' || autoSpoken.current === last.id) return;
         autoSpoken.current = last.id;
         openAudioDeck({ messageId: last.id, text: last.text, isStreaming: true });
     }, [windowMessages, voiceMode, isBoundChat, openAudioDeck]);
