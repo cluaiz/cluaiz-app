@@ -12,13 +12,19 @@ via `widgetNavStore.ts`:
 
 - `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
   starting with **`Installation`** (flat SDK-showcase rhythm matching
-  `packages/sdk-showcase/src/Showcase.tsx`: rounded `Tabs variant="track"`
-  switching `Script` / `React` / `Next.js` import snippets in `@cluaiz/ui/markdown`
-  `CodeBlock`, inline Organization ID copy, optional custom script URL toggle,
-  divider-separated trusted domains and non-blocking verification — zero nested
-  cards or JSON dump), followed by `Content`, `Launcher`, `Chat window`, and
-  `Behavior` (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
-  `pages/InstallPage.tsx`).
+  `packages/sdk-showcase/src/Showcase.tsx`: rounded `Tabs variant="track"` with
+  colorful `MaterialIcon` brand icons switching `HTML` / `React` / `Next.js` /
+  `Vue` / `Angular` / `WordPress` snippets including a StrictMode-safe typed
+  `CluaizWidget` React loader in `@cluaiz/ui/markdown` `CodeBlock`; below the
+  code block sit interactive 2-column tiles for one-click `Organization ID` copy
+  and expandable `Script endpoint` override drawer, a `Trusted domains` card
+  with dev quick-add chips and HTTPS/Local origin rows, and an interactive
+  3-step `Setup checklist` with progress bar and copyable DevTools console
+  probe — zero nested borders or JSON dump), followed by `Content`, `Launcher`,
+  `Chat window`, and `Behavior` (`studio/StudioEditor.tsx` +
+  `studio/LiveWidgetPreview.tsx` + `pages/InstallPage.tsx`). Header `Discard` /
+  `Save changes` buttons were removed from `PageBar` while their placement is
+  decided; `Trusted domains` and custom script URL save immediately.
 - `Overview` (`pages/OverviewPage.tsx`)
 - `Inbox` (`pages/InboxPage.tsx`)
 - `Leads & replies` (`pages/LeadsRepliesPage.tsx`, tabs inside `PageBar`)

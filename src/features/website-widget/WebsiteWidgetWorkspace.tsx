@@ -5,7 +5,6 @@ import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { PageBar } from '@cluaiz/ui/layout';
-import { Button } from '@cluaiz/ui/button';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { ExtensionViewProps } from '../../extensions/registry';
 import type { JsonValue } from '../../extensions/storage';
@@ -105,7 +104,7 @@ function WidgetWorkspace({
 }) {
     const { page, studioTab, crmTab, setStudioTab, setCrmTab, openStudioTab, openCrmTab, setPage } = useWidgetNavStore();
     const [studioDraft, setStudioDraft] = useState<WidgetStudioConfig | null>(null);
-    const [studioSaving, setStudioSaving] = useState(false);
+    const [studioSaving] = useState(false);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
     const { floating, panelClass, panelStyle } = usePanelStyle();
@@ -157,16 +156,19 @@ function WidgetWorkspace({
         setStudioDraft(curr => updater(structuredClone(curr ?? settings.studioConfig)));
     };
 
-    const saveStudioDraft = async () => {
-        if (!studioDraft || readOnly) return;
-        setStudioSaving(true);
+    const saveOrigins = (nextOrigins: string[]) => {
+        const nextConfig = structuredClone(activeStudioConfig);
+        nextConfig.behavior.allowedOrigins = nextOrigins;
         try {
-            persist({ studioConfig: studioDraft });
-            setStudioDraft(null);
+            persist({ studioConfig: nextConfig });
+            setStudioDraft(curr => {
+                if (!curr) return null;
+                const copy = structuredClone(curr);
+                copy.behavior.allowedOrigins = nextOrigins;
+                return copy;
+            });
         } catch {
             /* error shown above */
-        } finally {
-            setStudioSaving(false);
         }
     };
 
@@ -177,17 +179,6 @@ function WidgetWorkspace({
         showPage();
     };
 
-    const saveActions = page === 'studio' && studioDraft ? (
-        <div className="flex items-center gap-sm">
-            <Button variant="ghost" size="sm" disabled={studioSaving} onClick={() => setStudioDraft(null)}>
-                Discard
-            </Button>
-            <Button size="sm" disabled={studioSaving} onClick={() => void saveStudioDraft()}>
-                Save changes
-            </Button>
-        </div>
-    ) : undefined;
-
     return (
         <div
             className={`relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
@@ -197,7 +188,6 @@ function WidgetWorkspace({
         >
             <PageBar
                 title={page === 'overview' ? 'Overview' : page === 'inbox' ? 'Inbox' : undefined}
-                actions={saveActions}
             >
                 {page === 'studio' && (
                     <Tabs
@@ -277,7 +267,7 @@ function WidgetWorkspace({
                                     studioConfig={activeStudioConfig}
                                     readOnly={readOnly}
                                     onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
-                                    onPatchConfig={patchStudio}
+                                    onSaveOrigins={saveOrigins}
                                 />
                             ) : (
                                 <StudioEditor
