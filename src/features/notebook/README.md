@@ -133,6 +133,10 @@ in the browser. The View button uses the icon for the selected layout.
   `disk/DiskFileView`) are 40px high with 12px padding: the arrow has 12px on every side, to the file's icon too
   (8px gap + `mr-1`). The file header shows the file's own type icon.
 - Tiles sit in fixed-width cells (10rem large, 7.5rem medium), so a hover is only as wide as the tile.
+- `disk/DiskFolder.tsx` takes what a page needs to show folders of its own kind: `look` (an entry's icon, colour, label
+  and menu), `pathOf` (a folder that shows another folder's files), `openFile` (another view of a file), `revision` (read
+  again) and creators with `items` (the + asks which one). A fixed entry with `path` lives outside the root; an entry of
+  the root with the same name stays visible beside it.
 - `agents/AgentsPage.tsx` is the Agent page of a project and the fixed Personal view in the sidebar. Its header
   has the guide (ⓘ) and the settings (⚙: the project record and the `agent_files.json` choices as fields; Personal
   also has the global `CLUAIZ.md`). A linked project's agent files are read from the folder it links.
