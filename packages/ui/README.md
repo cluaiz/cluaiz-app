@@ -120,8 +120,10 @@ component.
   (customMenus and the with* switches).
 - **A voice call lives in the composer.** `ChatWindow` takes `call` (`ChatCall`: phase, note, times, callbacks) and draws
   the Call button, the strip and the talk button; it opens no microphone and calls no Engine. A full-screen call view
-  was not taken: it hides the chat, and tables, code and links are not read aloud. The strip shows no waveform,
-  because it is given no voice level. Without `call` the composer is unchanged. Checked in the showcase Chat window page (`callPhase`):
+  was not taken: it hides the chat, and tables, code and links are not read aloud. The strip and the box's glow move with
+  `level()`, the host's own loudness of the microphone and the answer; without it they stand still. It is a function, so a
+  frame draws the wave and the glow only, not the composer. A screen reader hears each state from a hidden status region,
+  except Listening and Speaking: it would talk into the recording or over the answer. Without `call` the composer is unchanged. Checked in the showcase Chat window page (`callPhase`):
   the box and the button kept their exact position through a call and while typing in it.
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits

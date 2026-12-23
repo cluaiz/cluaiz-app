@@ -267,7 +267,9 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   or Send starts no call.
 - `ChatCallStrip`: a voice call on top of the box, on the `ComposerAttachment` card: state, time, Pause, End, or why a
   call cannot start. In an empty chat it lies over the gap above the box (the greeting moves up), so the centred box
-  stays in place. The state is always in words, as a polite status region.
+  stays in place. The state is always in words, also in a polite status region. While somebody is heard, bars in front of the
+  time follow the real loudness (`voiceWave`, shared with `VoicePill`): text colour for the user, accent for the answer, none
+  with Reduce motion.
 - `ChatCallTalkButton`: takes the round button's place in a running call, with the same right edge and height. Hold it, or press once
   to start and once to send (Enter and Space too). With text in the field it is a round, quiet microphone beside Send.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.

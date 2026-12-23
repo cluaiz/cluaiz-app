@@ -12,7 +12,7 @@ import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDia
 import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
-import { ChatCallStrip, isCallRunning, type ChatCall } from './ChatCallStrip';
+import { ChatCallStrip, isCallRunning, isCallVoice, type ChatCall } from './ChatCallStrip';
 import { ChatCallTalkButton } from './ChatCallTalkButton';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
@@ -397,11 +397,11 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onStop, 
     };
     const queueShown = queue ?? ownQueue;
     const canSend = Boolean(text.trim()) || files.staged.length > 0;
-    const calling = isCallRunning(call?.phase);
+    const calling = isCallRunning(call?.phase), talking = isCallVoice(call);
     const approvalCards = approvals ?? (pendingApprovals?.length && onDecideApproval
         ? <ChatApprovalCards approvals={pendingApprovals} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} /> : null);
 
-    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} draggingOver={dragging} {...(drop || {})}
+    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive || talking} voiceFrequency={talking ? call!.level : voiceLevel} draggingOver={dragging} {...(drop || {})}
         tabs={<><ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
             onCancelEdit={() => { onCancelEdit?.(); setText(''); }} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => (onJumpToReplyTarget ?? jumpToChatMessage)(i, t)}
             onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} />

@@ -1,5 +1,6 @@
 import React from 'react';
 import BorderGlow from '../effects/BorderGlow';
+import { useVoiceLevel } from './useVoiceLevel';
 
 export interface ComposerFrameProps {
     children: React.ReactNode;
@@ -11,7 +12,8 @@ export interface ComposerFrameProps {
     draggingOver?: boolean;
     /** Voice input is on: the glow follows `voiceFrequency`. */
     voiceActive?: boolean;
-    voiceFrequency?: number;
+    /** Loudness, 0 to 1; a function is asked for it while `voiceActive`, so only the frame is drawn again. */
+    voiceFrequency?: number | (() => number);
     onDragOver?: React.DragEventHandler<HTMLDivElement>;
     onDragLeave?: React.DragEventHandler<HTMLDivElement>;
     onDrop?: React.DragEventHandler<HTMLDivElement>;
@@ -25,6 +27,7 @@ export interface ComposerFrameProps {
  *
  * The App chat's input box: glow border on hover and during voice input, drop zone and private-chat style. */
 export function ComposerFrame({ children, floating = false, isPrivate = false, draggingOver = false, voiceActive = false, voiceFrequency, onDragOver, onDragLeave, onDrop }: ComposerFrameProps) {
+    const level = useVoiceLevel(voiceFrequency, voiceActive);
     return (
         <BorderGlow
             className="w-full min-w-0 max-w-full z-sticky [--composer-r:var(--radius-lg)] has-[[data-composer-layout=single]]:[--composer-r:calc(var(--control-h)*0.75)]"
@@ -38,7 +41,7 @@ export function ComposerFrame({ children, floating = false, isPrivate = false, d
             animated={floating}
             colors={['#c084fc', '#f472b6', '#38bdf8']}
             active={voiceActive}
-            frequency={voiceFrequency}
+            frequency={level}
         >
             <div
                 onDragOver={onDragOver}

@@ -122,7 +122,7 @@ export const ROWS: Row[] = [
     ['showEffort / effort / onEffortChange', 'boolean / string | number / function', "true / own 'medium'", 'The effort popover; shown with onEffortChange.'],
     ['showVoice / voice / voiceActive / voiceLevel / onVoiceStart / onVoiceStop', 'boolean / ReactNode / boolean / number / function / function', 'true', 'Voice input; shown with your voice node or onVoiceStart.'],
     ['showSend', 'boolean', 'true', 'The Send / Stop button.'],
-    ['call', 'ChatCall', undefined, 'Voice calls: the round button is Call while there is nothing to send; phase, note, connectedAt and the callbacks draw the strip (time, Pause, End) and the talk button. The host talks to the Engine.'],
+    ['call', 'ChatCall', undefined, 'Voice calls: the round button is Call while there is nothing to send; phase, note, connectedAt and the callbacks draw the strip (time, Pause, End) and the talk button; level() moves the wave and the glow. The host talks to the Engine.'],
     ['attachments / onRemoveAttachment / onExpandPastedText / onDropFiles', 'StagedAttachment[] / function', '[]', 'The staging deck above the field (shown with files); drop files on the box with onDropFiles.'],
     ['approvals', node, undefined, 'Cards on top of the box for calls waiting for approval.'],
     ['editing / onCancelEdit', '{ messageIndex, text } | null / function', 'null', 'Edit card on top of the box.'],

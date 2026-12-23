@@ -125,6 +125,8 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const showPhase = (next: ChatCallPhase | null) => { if (next === 'starting' || !callStart.current) callStart.current = Date.now(); setTurnAt(Date.now()); setPhase(next); };
     useEffect(() => { showPhase(callPhase === 'none' ? null : callPhase); }, [callPhase]);
     const call: ChatCall = { phase, connectedAt: callStart.current, turnAt,
+        // A sample wave: a host gives the loudness of its microphone and its player
+        level: () => Math.abs(Math.sin(performance.now() / 180) * Math.sin(performance.now() / 70)),
         note: phase === 'blocked' ? { title: 'Calls need a newer Engine', hint: 'The connected Engine offers no voice calls.' } : null,
         onStart: () => { callStart.current = 0; showPhase('ready'); }, onEnd: () => showPhase('ended'), onClose: () => showPhase(null),
         onPause: () => showPhase('paused'), onResume: () => showPhase('ready'), onStopTurn: () => showPhase('ready'),
