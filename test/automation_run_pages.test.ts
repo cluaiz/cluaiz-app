@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as runtime from 'react';
 import { useFlows } from '../src/features/automation/useFlows';
 import { useFlowRuns } from '../src/features/automation/studio/useFlowRuns';
-import { readRunPages } from '../src/features/automation/runPages';
+import { readRuns } from '../src/features/automation/runPages';
 import { flowsApi, flowsIn } from '../src/api/engine/automation';
 import { useAgentsHome } from '../src/store/workspace/useAgentsHome';
 
@@ -16,15 +16,17 @@ const api = flowsApi as any;
 let engine: any[] = [];
 let olderDelay = 0;
 let reads = 0;
+let failRuns = false;
 const run = (home: string, n: number, status = 'succeeded') => ({ run_id: `${home}${n}`, automation: 'w', status, created_at: 'x', home });
 const runs = (home: string, newest: number) => Array.from({ length: newest }, (_, i) => run(home, newest - i));
 api.list = async () => [];
-api.runsPage = async (_ref: unknown, after?: string, _signal?: unknown, project?: string | null) => {
+api.runsPage = async (_ref: unknown, after?: string, _signal?: unknown, project?: string | null, limit = 20) => {
     reads++;
+    if (failRuns) throw new Error('read failed');
     const home = project === undefined ? useAgentsHome.getState().home : project;
     let list = engine.filter(item => item.home === home);
     if (after) { const at = list.findIndex(item => item.run_id === after); list = list.slice(at + 1); }
-    const page = { runs: list.slice(0, 20).map(item => ({ ...item })), next: list.length > 20 ? list[19].run_id : null };
+    const page = { runs: list.slice(0, limit).map(item => ({ ...item })), next: list.length > limit ? list[limit - 1].run_id : null };
     if (after) await tick(olderDelay);
     return page;
 };
@@ -132,8 +134,56 @@ test('a cursor whose run was removed does not read the newest page again and aga
         const list = after && after !== 'A26' ? all.slice(all.findIndex(item => item.run_id === after) + 1) : all;
         return { runs: list.slice(0, 20), next: list.length > 20 ? list[19].run_id : null };
     };
-    const page = await readRunPages(read, 5);
+    const page = await readRuns(read, 100);
     assert.equal(calls, 2);
     assert.equal(page.runs.length, 20);
     assert.equal(page.next, 'A26');
+});
+
+test('an empty page with a next cursor (an older Engine filtering Personal runs) is read on, not taken as the end', async () => {
+    const pages: Record<string, any> = {
+        start: { runs: [], next: 'o20' },
+        o20: { runs: [], next: 'o40' },
+        o40: { runs: [run('A', 3), run('A', 2), run('A', 1)], next: null },
+    };
+    const page = await readRuns(async after => pages[after ?? 'start'], 20);
+    assert.deepEqual(ids(page.runs), ['A3', 'A2', 'A1']);
+    assert.equal(page.next, null);
+});
+
+test('a cursor whose run was removed while a new run arrived keeps the list in order and the cursor where it was', async () => {
+    const first = runs('A', 45).slice(0, 20), again = runs('A', 46).slice(0, 20);
+    const page = await readRuns(async after => after ? { runs: again, next: 'A27' } : { runs: first, next: 'A26' }, 60);
+    assert.deepEqual(ids(page.runs).slice(-2), ['A27', 'A26']);
+    assert.equal(page.runs.length, 20);
+    assert.equal(page.next, 'A26');
+});
+
+test('ten pages of runs with one still going are read in one call per refresh', async () => {
+    olderDelay = 0; engine = runs('A', 400);
+    engine[0].status = 'running';
+    useAgentsHome.setState({ home: 'A' });
+    const view = mount(() => useFlows());
+    await tick(30);
+    for (let click = 0; click < 9; click++) { await view.out.moreRuns!(); await tick(10); }
+    assert.equal(view.out.runs!.length, 200);
+    reads = 0;
+    await view.out.refresh();
+    assert.equal(reads, 1);
+    view.unmount();
+});
+
+test('a failed Show older runs adds one page on the next click, not two', async () => {
+    olderDelay = 0; engine = runs('A', 300);
+    useAgentsHome.setState({ home: 'A' });
+    const view = mount(() => useFlows());
+    await tick(30);
+    failRuns = true;
+    await view.out.moreRuns!();
+    await tick(10);
+    failRuns = false;
+    await view.out.moreRuns!();
+    await tick(20);
+    assert.equal(view.out.runs!.length, 40);
+    view.unmount();
 });

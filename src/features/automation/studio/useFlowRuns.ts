@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../../api/client/errors';
 import { type EditorFlows, type FlowRun, type RunDetail } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
-import { readRunPages } from '../runPages';
+import { RUNS_PER_PAGE, readRuns } from '../runPages';
 
 /** How often a run still going is read again: often enough to see it move step by step */
 const WATCH_MS = 400;
@@ -19,24 +19,31 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
     const [live, setLive] = useState<string | null>(null);
     /** The cursor of the next older page of this automation's runs; none: every run is in the list */
     const [next, setNext] = useState<string | null>(null);
-    /** How many pages are shown; every read takes that many again from the top (`readRunPages`) */
+    /** How many pages are shown; every read takes that many runs again from the top (`readRuns`) */
     const pages = useRef(1);
     /** The newest read; an older answer (another automation, or a read overtaken by a later one) is dropped */
     const reading = useRef(0);
-    const list = useCallback(async (report = false) => {
-        if (!name) return;
+    /** Reads the shown runs again; false when the read failed */
+    const list = useCallback(async (report = false): Promise<boolean | undefined> => {
+        if (!name) return undefined;
         const ticket = ++reading.current;
         try {
-            const page = await readRunPages(after => api.runsPage({ name }, after), pages.current);
-            if (ticket !== reading.current) return;
+            const page = await readRuns((after, limit) => api.runsPage({ name }, after, undefined, limit), pages.current * RUNS_PER_PAGE);
+            if (ticket !== reading.current) return undefined;
             setRuns(page.runs);
             setNext(page.next);
-        } catch (reason) { if (report && ticket === reading.current) toast.error(errorMessage(reason)); }
+            return true;
+        } catch (reason) {
+            if (ticket !== reading.current) return undefined;
+            if (report) toast.error(errorMessage(reason));
+            return false;
+        }
     }, [name, api]);
     const more = useCallback(async () => {
         if (!name || !next) return;
         pages.current += 1;
-        await list(true);
+        // A failed read takes the page back, so the next click adds one page, not two
+        if (await list(true) === false) pages.current = Math.max(1, pages.current - 1);
     }, [name, next, list]);
 
     useEffect(() => { reading.current++; setRuns([]); setNext(null); pages.current = 1; setShown(null); setDetail(null); void list(); }, [list]);

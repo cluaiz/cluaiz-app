@@ -3,7 +3,7 @@ import { flowsApi, missingPermissions, type FlowRef, type Home, type FlowRun, ty
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
-import { readRunPages } from './runPages';
+import { RUNS_PER_PAGE, readRuns } from './runPages';
 
 export const flowKey = (ref: FlowRef) => ref.name;
 const refOf = (flow: FlowSummary): FlowRef => ({ name: flow.name });
@@ -38,14 +38,15 @@ export function useFlows() {
     /** The cursor of the next older page of runs (`automations.runs` `next`); none: every run is shown */
     const [next, setNext] = useState<string | null>(null);
     const [loadingRuns, setLoadingRuns] = useState(false);
-    /** How many pages of runs are shown; a refresh reads that many again from the top (`readRunPages`) */
+    /** How many pages of runs are shown; a refresh reads that many runs again from the top (`readRuns`) */
     const pages = useRef(1);
 
     // The automations are the chosen home's: read them again when the home changes
     const project = useAgentsHome(state => state.home);
     // Another project's list must not stay on screen while this one loads (or fails to)
     useEffect(() => { setFlows(null); setFlowsHome(undefined); setRuns(null); setNext(null); pages.current = 1; }, [project]);
-    const refresh = useCallback(async () => {
+    /** Reads the automations and the shown runs again; false when the read failed, undefined when a later read took over */
+    const refresh = useCallback(async (): Promise<boolean | undefined> => {
         reads.current?.abort();
         const controller = new AbortController();
         reads.current = controller;
@@ -53,15 +54,18 @@ export function useFlows() {
         try {
             // Read in this hook's home: an answer for another home is dropped (the next read aborts this one)
             const [nextFlows, page] = await Promise.all([flowsApi.list(controller.signal, project),
-                readRunPages(after => flowsApi.runsPage(undefined, after, controller.signal, project), pages.current)]);
-            if (controller.signal.aborted) return;
+                readRuns((after, limit) => flowsApi.runsPage(undefined, after, controller.signal, project, limit), pages.current * RUNS_PER_PAGE)]);
+            if (controller.signal.aborted) return undefined;
             for (const flow of nextFlows) listedIn.set(flow, project);
             setFlows(nextFlows);
             setFlowsHome(project);
             setRuns(page.runs);
             setNext(page.next);
+            return true;
         } catch (reason) {
-            if (!controller.signal.aborted) setError(errorMessage(reason));
+            if (controller.signal.aborted) return undefined;
+            setError(errorMessage(reason));
+            return false;
         }
     }, [project]);
 
@@ -120,7 +124,8 @@ export function useFlows() {
         if (!next) return;
         pages.current += 1;
         setLoadingRuns(true);
-        try { await refresh(); } finally { setLoadingRuns(false); }
+        // A failed read takes the page back, so the next click adds one page, not two
+        try { if (await refresh() === false) pages.current = Math.max(1, pages.current - 1); } finally { setLoadingRuns(false); }
     }, [next, refresh]);
 
     return { flows, flowsHome, runs, error, busy, confirmation, refresh, setEnabled, run, remove, rerunFrom, confirm,

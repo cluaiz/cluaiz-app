@@ -26,18 +26,23 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   folder, and shows the whole list when the folder cannot be read or a run names no project. Overview, Activity,
   Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
   use this call. The Engine answers 20 runs a page with a `next` cursor: the Runs page shows a "Show older runs"
-  button (`RunList.tsx`) and the editor's logs bar a History icon (`studio/RunLogs.tsx`). A click shows one page more:
-  the list counts its pages, and every read (a click, a refresh, the 2-second watch of a running run) reads that many
-  pages again from the newest with `after` (`runPages.ts`) and replaces the list. So the list never has a gap, a run on
-  an older page shows when it ends and the watch then stops, and removed runs leave the list. Before, older pages were
+  button (`RunList.tsx`) and the editor's logs bar a History icon (`studio/RunLogs.tsx`). A click shows 20 runs more:
+  the list counts how many runs it shows, and every read (a click, a refresh, the 2-second watch of a running run)
+  reads that many again from the newest (`readRuns` in `runPages.ts`) in one `automations.runs` call with `limit` up to
+  200 (the Engine's maximum; more than 200 follow `next`), and replaces the list. So the list never has a gap, a run
+  further down shows when it ends and the watch then stops, and removed runs leave the list. Before, older pages were
   added once and kept: more than a page of new runs or a refresh during a click left runs that could never be loaded,
-  a running run on an older page was watched for ever, and a home change during a click mixed two homes' runs. An
-  answer for another home or automation, or one overtaken by a later read, is dropped. When the cursor's run was
-  removed, the Engine starts again from the newest page; the read stops there and goes on from the last run read.
-  The button is gone when `next` is empty. Covered by `test/automation_run_pages.test.ts`. With an Engine from before `personal`, pages are filtered after the Engine cut them, so a page
-  can come out short or empty while older pages still hold Personal runs (click again); a run whose `project` path is
-  written differently from the `workspace.get` folder is left out; when the folder cannot be read or a run names no
-  project, other projects' runs are shown too. Checked in Chrome with a stand-in Engine of 45 runs (port 8024,
+  a running run on an older page was watched for ever, and a home change during a click mixed two homes' runs; then
+  every poll made one call per page shown (10 calls for 200 runs). An answer for another home or automation, or one
+  overtaken by a later read, is dropped. A failed click takes its 20 runs back, so the next click adds 20, not 40.
+  When the cursor's run was removed, the Engine starts again from the newest page: a page that repeats a run already
+  read is dropped and the cursor stays at the last run read (before, a new run on top was put at the bottom and the
+  cursor went back to the top). The button is gone when `next` is empty. Covered by
+  `test/automation_run_pages.test.ts`. With an Engine from before `personal`, pages are filtered after the Engine cut
+  them, so a page can come out short or empty with a `next`; the read goes on through such pages until it has the runs
+  it wants or the Engine has no more (before, an empty page ended the list, so Personal runs further back never showed).
+  A run whose `project` path is written differently from the `workspace.get` folder is left out; when the folder cannot
+  be read or a run names no project, other projects' runs are shown too. Checked in Chrome with a stand-in Engine of 45 runs (port 8024,
   `*:8000` refused): Runs page 20, 40, 45 and the button gone; the editor sent `after` run_26 then run_06; the
   committed code before this showed 20 with no button. An open editor
   (`studio/FlowStudio.tsx`) keeps the home it was opened in: its reads, checks, saves, switches and runs go through

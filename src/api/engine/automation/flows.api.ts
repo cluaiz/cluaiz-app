@@ -65,9 +65,10 @@ const folderKey = (folder: string) => folder.replace(/\\/g, '/').replace(/\/+$/,
  * project's runs. An Engine from before the field refuses it (-32602 unknown field); then the runs are kept whose
  * `project` is the current folder (`workspace.get`). When the folder cannot be read, or a run does not name its
  * project, the whole list is shown, as before: nothing is left out on a guess. Each page is the Engine's page of every
- * project's runs with the others taken out, so a page can be short or empty while older pages still hold Personal runs.
+ * project's runs with the others taken out, so a page can be short or empty while older pages still hold Personal runs
+ * (`readRuns` goes on through such pages).
  */
-async function personalRuns(params: { name?: string; after?: string }, signal?: AbortSignal): Promise<RunPage> {
+async function personalRuns(params: { name?: string; after?: string; limit?: number }, signal?: AbortSignal): Promise<RunPage> {
     const engine = useConnectionStore.getState().getBaseUrl();
     if (personalKnown.get(engine) !== false) {
         try {
@@ -184,9 +185,10 @@ export const flowsApi = {
     /** The chosen home's runs: a project's by its id, Personal's with `personal: true` (see `personalRuns`) */
     runs: async (ref?: FlowRef, signal?: AbortSignal, project?: Home): Promise<FlowRun[]> =>
         (await flowsApi.runsPage(ref, undefined, signal, project)).runs,
-    /** One page of runs; `after` is the `next` of the page before (older runs) */
-    runsPage: async (ref?: FlowRef, after?: string, signal?: AbortSignal, project?: Home): Promise<RunPage> => {
-        const params = inProject({ ...(ref?.name && { name: ref.name }), ...(after && { after }) }, project);
+    /** One page of runs; `after` is the `next` of the page before (older runs); `limit`: runs per page, 1-200 (the
+     *  Engine's default 20) */
+    runsPage: async (ref?: FlowRef, after?: string, signal?: AbortSignal, project?: Home, limit?: number): Promise<RunPage> => {
+        const params = inProject({ ...(ref?.name && { name: ref.name }), ...(after && { after }), ...(limit && { limit }) }, project);
         return params.project ? runList(await callCep<unknown>('automations.runs', params, { signal })) : personalRuns(params, signal);
     },
     /** Every page of the run's step records (`next`), so a loop of many rounds is shown whole, and its trigger data */
@@ -231,7 +233,7 @@ export function flowsIn(project: Home) {
         run: (ref: FlowRef & { mocks?: Record<string, unknown> }, signal?: AbortSignal) => flowsApi.run(ref, signal, project),
         runCopy: (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal) => flowsApi.runCopy(automation, mocks, signal, project),
         runs: (ref?: FlowRef, signal?: AbortSignal) => flowsApi.runs(ref, signal, project),
-        runsPage: (ref?: FlowRef, after?: string, signal?: AbortSignal) => flowsApi.runsPage(ref, after, signal, project),
+        runsPage: (ref?: FlowRef, after?: string, signal?: AbortSignal, limit?: number) => flowsApi.runsPage(ref, after, signal, project, limit),
         schemaVersion: flowsApi.schemaVersion, rerunFrom: flowsApi.rerunFrom, runGet: flowsApi.runGet, stop: flowsApi.stop,
     };
 }

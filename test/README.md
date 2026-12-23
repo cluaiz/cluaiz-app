@@ -509,7 +509,7 @@ on 2026-12-21. Browser checks are listed in `src/features/automation/README.md`.
 
 `automation_editor_home.test.tsx` (bundle with `--jsx=automatic`): the step panels of an automation editor read the editor's home (`useEditorHome`), and a run step's automation is read from that home (Personal sends no project).
 
-`automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, and a cursor whose run was removed.
+`automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, a cursor whose run was removed (also with a new run on top), an empty page with a `next` from an older Engine, one call per refresh for 200 runs, and a failed click.
 
 `automation_home_actions.test.ts` (same hook runtime and flags) checks that Remove, on and off, Run and Move to folder taken on home A's list reach home A after a switch to home B, where an automation has the same name.
 
