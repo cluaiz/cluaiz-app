@@ -5,6 +5,7 @@ import { chatRequestModel, isProviderModel, providerChatModels, useProvidersStor
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { useUnsentMessages } from '../../../store/chat/useUnsentMessages';
 import { controlsFor, useChatControlsStore } from '../../../store/chat/useChatControlsStore';
 import { activeChatControls } from '../../../store/chat/activeChatControls';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
@@ -141,12 +142,9 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         }
         if (!isEngineOnline) { toast.error('Cluaiz Engine is offline. Start engine to chat.'); return false; }
         const chat = openChat();
-        // The field keeps the text by itself, but not a queued message, and not after New chat cleared it
-        const keep = () => {
-            const field = composerRef.current, written = field?.getText().trim() ?? '';
-            if (field && text && !written.includes(text.trim())) field.setText([written, text].filter(Boolean).join('\n'));
-            return false;
-        };
+        // The message box keeps the message. It is told only after React has replaced the view, when the open chat has
+        // one of its own: a box that is gone then hands the message to the next one (onUnsent)
+        const keep = async () => { await new Promise(done => setTimeout(done)); return false; };
         if (!await free()) return keep();
         let parts: ChatMessagePart[] | undefined;
         let attachments: SendChatOptions['attachments'];
@@ -168,8 +166,19 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         };
         if (textOnly) return send(text, options) !== false;
         // The field clears once the chat has taken the message (a failed send keeps it)
-        return new Promise<boolean>(resolve => { void send(text, options, () => resolve(true)); });
+        // (one it did not take, e.g. while another chat is answering, is not sent)
+        return new Promise<boolean>(resolve => {
+            let accepted = false;
+            void Promise.resolve(send(text, options, () => { accepted = true; resolve(true); })).finally(() => { if (!accepted) resolve(keep()); });
+        });
     };
+
+    const unsent = useUnsentMessages(state => state.messages);
+    // After every render: the message box may be there later than the message
+    useEffect(() => {
+        if (!unsent.length || textOnly || !composerRef.current) return;
+        for (const message of useUnsentMessages.getState().take()) composerRef.current.restore(message.text, message.extra);
+    });
 
     // The Context Details panel asks for the options the next send would use
     useChatPreviewOptions(previewOptionsRef, composerRef, chatRequestModel(permissions?.chat_models?.text), thinkMode, effort);
@@ -234,6 +243,8 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         composerRef,
         placeholder: textOnly ? 'Ask AI (text only)...' : 'Ask AI...',
         onSend: handleSend,
+        onUnsent: textOnly ? undefined : (text, extra) => useUnsentMessages.getState().add({ text, extra }),
+        queueFor: chatId,
         onStop,
         textOnly: textOnly ? 'Files and tools are not connected to extension chat yet' : undefined,
         offline: isEngineOnline ? null : offline,

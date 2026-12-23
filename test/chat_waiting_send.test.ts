@@ -4,23 +4,26 @@ import assert from 'node:assert/strict';
 import * as runtime from 'react';
 import { mic, newWindow, speaker, until } from './helpers/callHarness';
 import { FakeVoiceEngine } from './helpers/fakeVoiceEngine';
+import { ChatWindow } from '../packages/ui/src/chat/ChatWindow';
+import { ChatWindowComposer } from '../packages/ui/src/chat/ChatWindowComposer';
 import { ChatWorkspace } from '../src/features/chat/components/ChatWorkspace';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { useConnectionStore } from '../src/store/engine/useConnectionStore';
 import { useEngineStore } from '../src/store/engine/useEngineStore';
 
 /**
- * The real ChatWorkspace, with the Send of its text field and the Retry of its messages, while the words of a stopped
- * call are on the way to the chat. The hook runtime draws nothing: what it would draw is read from the elements.
+ * The real ChatWorkspace and its real message box, with Send and the Retry of its messages, while the words of a stopped
+ * call are on the way to the chat. The hook runtime draws nothing: what it would draw is read from the elements. Only the
+ * editable field is a stand-in: a list of texts and chips.
  */
 const element = (type: unknown, props: object) => ({ type, props });
-Object.assign((runtime as any).default, { jsx: element, jsxs: element, createElement: element });
+Object.assign((runtime as any).default, { jsx: element, jsxs: element, createElement: element, useImperativeHandle: (ref: any, make: () => object) => { if (typeof ref === 'function') ref(make()); else if (ref) ref.current = make(); } });
 const find = (node: any, has: (props: any) => boolean): any => {
     if (Array.isArray(node)) { for (const child of node) { const hit = find(child, has); if (hit) return hit; } return null; }
     if (!node?.props) return null;
     return has(node.props) ? node.props : find(Object.values(node.props).filter(value => value && typeof value === 'object'), has);
 };
-Object.assign(globalThis, { document: Object.assign(new EventTarget(), { body: { style: {} }, querySelector: () => null }) });
+Object.assign(globalThis, { requestAnimationFrame: (run: () => void) => setTimeout(run), cancelAnimationFrame: clearTimeout, CSS: { supports: () => false, escape: (text: string) => text }, document: Object.assign(new EventTarget(), { body: { style: {} }, querySelector: () => null }) });
 const nap = (ms: number) => new Promise(done => setTimeout(done, ms));
 const message = (id: string, sender: string, text: string, more = {}) => ({ id, sender, text, date: 1, time: '', ...more }) as any;
 const A = () => [message('a1', 'user', 'A question'), message('a2', 'assistant', 'Request failed: x', { finishReason: 'error' })];
@@ -28,11 +31,32 @@ const B = () => [message('b1', 'user', 'B question'), message('b2', 'assistant',
 const texts = (id: string) => useChatStore.getState().sessions[id].messages.map(item => item.text);
 const saved = (id: string) => engine.view(id).map(item => item.text);
 
-let engine: FakeVoiceEngine, view: any, field = '';
+const chipText = (chip: any) => chip.type === 'folder' ? `@[${chip.rawPath}/]` : `@[${chip.rawPath ?? chip.name}]`;
+class Field {
+    parts: any[] = [];
+    clear() { this.parts = []; }
+    insertText(text: string) { this.parts.push(text); }
+    insertChip(chip: any) { this.parts.push(chip, ' '); }
+    getSerializedContent() {
+        const chips = this.parts.filter(part => typeof part !== 'string');
+        return { text: this.parts.map(part => typeof part === 'string' ? part : ` ${chipText(part)} `).join('').replace(/[ \t]+/g, ' ').trim(),
+            files: chips.filter(chip => chip.type !== 'skill').map(chip => ({ path: chip.rawPath, name: chip.name, lineRange: chip.lineRange })), skills: chips.filter(chip => chip.type === 'skill').map(chip => chip.name) };
+    }
+}
+
+let engine: FakeVoiceEngine, view: any, box: any, field: Field, last: Promise<unknown>;
+const show = () => {
+    view = (runtime as any).mount(() => { queueMicrotask(() => box?.render()); return (ChatWorkspace as any)({}); });
+    box = (runtime as any).mount(() => (ChatWindowComposer as any)({ ...chat(), onSend: (text: string, extra: any) => last = chat().onSend(text, extra) }));
+    find(box.out, props => 'onDropSnippet' in props).ref.current = field = new Field();
+};
+/** React does this when a view goes away. */
+const hide = () => { const ref = chat().composerRef; view.unmount(); find(box.out, props => 'onDropSnippet' in props).ref.current = null; box.unmount(); box = null; ref.current = null; };
+const written = () => field.getSerializedContent().text;
+const staged = () => find(box.out, props => 'attachments' in props && 'onRemove' in props)?.attachments.map((item: any) => item.name) ?? [];
 beforeEach(() => {
     newWindow();
     speaker.speed = 20;
-    field = '';
     engine = new FakeVoiceEngine();
     globalThis.fetch = engine.fetch as typeof fetch;
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
@@ -43,10 +67,9 @@ beforeEach(() => {
     }
     const session = (id: string, messages: any[]) => ({ id, title: id, messages, hasOlderMessages: false });
     useChatStore.setState({ activeSessionId: 'chat-a', streamingSessionId: null, sessions: { 'chat-a': session('chat-a', A()), 'chat-b': session('chat-b', B()) } } as any);
-    view = (runtime as any).mount(() => (ChatWorkspace as any)({}));
-    chat().composerRef.current = { getText: () => field, setText: (text: string) => { field = text; }, clear: () => { field = ''; } };
+    show();
 });
-afterEach(() => { chat().call.onEnd(); view.unmount(); });
+afterEach(() => { chat().call.onEnd(); hide(); });
 const chat = () => find(view.out, props => 'onSend' in props && 'messages' in props);
 const phase = (wanted: string) => until(() => chat().call.phase === wanted);
 /** A spoken turn that was stopped while the chat model loads: its words come into the chat `loads` ms later. */
@@ -61,16 +84,19 @@ const stopped = async (loads: number) => {
     chat().call.onStopTurn();
     await phase('ready');
 };
-const go = { send: () => { field = 'Typed in A'; return chat().onSend(field, { attachments: [], files: [], skills: [] }); }, retry: () => chat().messages.at(-1).onRetry() };
+const type = (text: string) => { field.clear(); field.insertText(text); };
+const press = () => find(box.out, props => 'onSubmit' in props).onSubmit();
+/** Send as the box does it, with the result that the box gets. */
+const sent = () => { press(); return last; };
+const go = { send: () => { type('Typed in A'); return sent(); }, retry: () => chat().messages.at(-1).onRetry() };
 
 for (const what of ['send', 'retry'] as const) test(`${what} waits in chat A and the user opens chat B: B stays as it is, and nothing is lost`, async () => {
     await stopped(2500);
     const going = go[what]();
     await nap(300);
-    if (what === 'send') field = '';
     useChatStore.setState({ activeSessionId: 'chat-b' });
     const result = await Promise.race([going, nap(5000).then(() => 'still waiting')]);
-    if (what === 'send') assert.deepEqual([result, field], [false, 'Typed in A']);
+    if (what === 'send') assert.deepEqual([result, written()], [false, 'Typed in A']);
     await nap(3000);
     assert.deepEqual([texts('chat-b'), saved('chat-b')], [['B question', 'B good answer'], ['B question', 'B good answer']]);
     assert.deepEqual([texts('chat-a').slice(0, 2), saved('chat-a').slice(0, 2)], [['A question', 'Request failed: x'], ['A question', 'Request failed: x']]);
@@ -106,7 +132,7 @@ test('the user talks again while a message waits: it is not sent into the turn, 
     chat().call.onTalk('start');
     await phase('listening');
     assert.equal(await going, false);
-    assert.equal(field, 'Typed in A');
+    assert.equal(written(), 'Typed in A');
     assert.ok(!texts('chat-a').includes('Typed in A'));
     chat().call.onTalk('cancel');
 });
@@ -116,4 +142,155 @@ test('Retry while another chat is answering deletes nothing', async () => {
     await nap(20);
     await go.retry();
     assert.deepEqual(texts('chat-a'), ['A question', 'Request failed: x']);
+});
+
+const file = (name: string) => new File(['x'], name, { type: 'text/plain' });
+const newChat = () => document.dispatchEvent(new CustomEvent('start-new-chat'));
+const inB = () => useChatStore.setState({ activeSessionId: 'chat-b' });
+/** Text with a project file and a skill, and two files, as the user would send it. */
+const fill = () => {
+    type('ok look at');
+    field.insertChip({ type: 'folder', rawPath: 'src', name: 'src' });
+    field.insertChip({ type: 'skill', name: 'review' });
+    field.insertText('please');
+    chat().composerRef.current.stageFiles([file('a.txt'), file('b.txt')]);
+};
+const FILLED = 'ok look at @[src/] @[review] please', chips = () => field.parts.filter(part => typeof part !== 'string').map(part => [part.type, part.rawPath ?? part.name]);
+const CHIPS = [['folder', 'src'], ['skill', 'review']], FILES = ['a.txt', 'b.txt'];
+
+test('New chat empties the box while a message waits: text, chips and files come back', async () => {
+    await stopped(2500);
+    fill();
+    await nap(20);
+    const going = sent();
+    await nap(200);
+    newChat();
+    assert.equal(written(), '');
+    assert.equal(await going, false);
+    await nap(50);
+    assert.deepEqual([written(), chips(), staged().sort()], [FILLED, CHIPS, FILES]);
+});
+
+test('what was written after New chat stays above the message that came back, also when it contains its words', async () => {
+    await stopped(2500);
+    const going = (type('ok'), sent());
+    await nap(200);
+    // The wait ends with the chat, so the new words are there before the box hears of it
+    chat().composerRef.current.clear();
+    field.insertText('book');
+    inB();
+    assert.equal(await going, false);
+    await nap(50);
+    assert.equal(written(), 'book\nok');
+});
+
+test('files without a text come back too', async () => {
+    await stopped(2500);
+    chat().composerRef.current.stageFiles([file('a.txt')]);
+    await nap(20);
+    const going = sent();
+    await nap(200);
+    newChat();
+    assert.equal(await going, false);
+    await nap(50);
+    assert.deepEqual([written(), staged()], ['', ['a.txt']]);
+});
+
+test('the chat is deleted while its message waits: the message is in the box once', async () => {
+    await stopped(2500);
+    fill();
+    await nap(20);
+    const going = sent();
+    await nap(200);
+    const { 'chat-a': _, ...sessions } = useChatStore.getState().sessions;
+    useChatStore.setState({ activeSessionId: null, sessions });
+    assert.equal(await going, false);
+    await nap(50);
+    assert.deepEqual([written(), staged().sort()], [FILLED, FILES]);
+});
+
+for (const [when, wait] of [['before', 0], ['after', 100]] as const) test(`another project chat replaces the whole view, and its box is there ${when} the message is given back`, async () => {
+    await stopped(2500);
+    fill();
+    await nap(20);
+    void sent();
+    await nap(200);
+    const { call } = chat();
+    inB();
+    hide();
+    if (wait) await nap(wait);
+    show();
+    view.render();
+    await nap(100);
+    assert.deepEqual([written(), chips(), staged().sort()], [FILLED, CHIPS, FILES]);
+    assert.deepEqual(texts('chat-b'), ['B question', 'B good answer']);
+    // It is handed over once
+    hide();
+    show();
+    view.render();
+    await nap(50);
+    assert.deepEqual([written(), staged()], ['', []]);
+    call.onEnd();
+});
+
+test('words and files added while the message waits are not cleared with it', async () => {
+    await stopped(1500);
+    fill();
+    await nap(20);
+    const going = sent();
+    await nap(200);
+    field.insertText(' and then this');
+    field.insertChip({ type: 'file', rawPath: 'later.ts', name: 'later.ts' });
+    chat().composerRef.current.stageFiles([file('later.txt')]);
+    assert.equal(await going, true);
+    await nap(50);
+    assert.deepEqual([written(), chips(), staged()], ['and then this @[later.ts]', [['file', 'later.ts']], ['later.txt']]);
+    assert.ok(texts('chat-a').some(text => text.startsWith('ok look at')));
+});
+
+test('a queued message that is refused comes back with its files', async () => {
+    useChatStore.setState({ streamingSessionId: 'chat-a' });
+    await nap(20);
+    fill();
+    await nap(20);
+    press();
+    await nap(20);
+    assert.deepEqual([written(), staged()], ['', []]);
+    // The answer ends, and the Engine is away when the message goes out
+    useEngineStore.setState({ permissions: null } as any);
+    useChatStore.setState({ streamingSessionId: null });
+    await nap(300);
+    assert.deepEqual([written(), chips(), staged().sort()], [FILLED, CHIPS, FILES]);
+});
+
+test('a queued message stays with the chat it was written for: when another chat opens it comes back, and is not sent there', async () => {
+    useChatStore.setState({ streamingSessionId: 'chat-a' });
+    await nap(20);
+    fill();
+    await nap(20);
+    press();
+    inB();
+    await nap(400);
+    assert.deepEqual([written(), chips(), staged().sort()], [FILLED, CHIPS, FILES]);
+    assert.deepEqual(texts('chat-b'), ['B question', 'B good answer']);
+});
+
+test('the first message of a chat does not make a new message box: it stays in the same place of the tree', () => {
+    // React keeps what is written only when the parents and their order are the same
+    const place = (node: any): string[] | null => {
+        if (Array.isArray(node)) { for (const [at, child] of node.entries()) { const hit = place(child); if (hit) return [`${at}`, ...hit]; } return null; }
+        if (!node?.props) return null;
+        const name = typeof node.type === 'string' ? node.type : node.type?.name ?? 'component';
+        if (node.type === ChatWindowComposer) return [name];
+        const hit = place(node.props.children);
+        return hit && [`${name}:${node.props.key ?? ''}`, ...hit];
+    };
+    const places = [[], [{ id: '1', role: 'user', text: 'x' }]].map(messages => {
+        const window = (runtime as any).mount(() => (ChatWindow as any)({ messages, onSend() {}, showHeader: false }));
+        const found = place(window.out);
+        window.unmount();
+        return found;
+    });
+    assert.ok(places[0]);
+    assert.deepEqual(places[0], places[1]);
 });

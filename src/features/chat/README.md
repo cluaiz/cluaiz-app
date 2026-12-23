@@ -240,7 +240,11 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   (`modelInputs`), effort, thinking mode, approval mode, chat settings and the budget text from the stores,
   the offline Retry (`useEngineReconnect`), the Engine microphone (`useVoiceInput`: dictation, voice turns,
   the shortcut), waiting approvals, "Add to chat" from other screens, and `onSend`, which serialises the staged
-  files into the request. The SDK composer stages files, filters them by the model, keeps the queue while an
+  files into the request. A message that `onSend` refuses comes back into the box with its chips and files (the SDK
+  composer's `restore`); when its box is gone, `store/chat/useUnsentMessages.ts` hands it to the next one.
+  `ChatWindow` keeps the box in one place from the empty chat to the first message, so words written meanwhile stay.
+  `queueFor` names the open chat: when it changes, queued messages come back into the box and are not sent to the other chat.
+  The SDK composer stages files, filters them by the model, keeps the queue while an
   answer streams, puts an edited message back in the field and draws the approval cards.
 - `hooks/useVoiceCall.ts`: the composer's `call`. The round button is Call while the field is empty (text, or an
   attachment, makes it Send; an answer being written makes it Stop). A click checks what a call needs and the strip says

@@ -43,7 +43,7 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | The App looks for the logged question until the turn has ended, then for about 8 s more | The Engine logs it when the chat model has loaded, which can take minutes; typing stays closed for that time | A fixed time from the recognised words |
 | A logged text over 8 KB is read with `sessions.get_blob`; when that fails, the sentences that arrived are shown | The log holds a reference for it, and a stopped answer has no `answer.final` | Show the last known text only |
 | A failed message is tried again under the same check as a typed one | It would be written into the middle of the spoken turn | Check it in the composer only |
-| A message that waits for spoken words belongs to the chat it was written in. When another chat is opened, it is not sent and its text is in the field | After the wait the open chat is another one, and a retry would remove messages there | Send it into the first chat, out of sight |
+| A message that waits for spoken words belongs to the chat it was written in. When another chat is opened, it is not sent; its text, chips and files are in the message box, also when the whole view was replaced (`store/chat/useUnsentMessages.ts`). What was added during the wait stays when it goes out | After the wait the open chat is another one, and a retry would remove messages there | Send it into the first chat, out of sight; a comparison of texts to see whether the box still has it, which takes "book" for "ok" |
 | Words on the way hold up their own chat only | Other chats have no turn to wait for | One wait for all chats |
 | While the Engine does not answer, the shown part of an answer stays, and messages do not wait for it | It may be logged and is saved when the Engine is back | Remove it after 8 s |
 | When events were missed (`cursor_expired`) and the Engine listens again, the turn is over | Its end was among them | Wait for an event that does not come |
@@ -59,7 +59,7 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 lost microphone), `test/call_lost.test.ts` (outages of 0.1 to 2.5 s while talking, in a pause and in silence, missed events),
 `test/call_texts.test.ts` (a chat model that loads for 10 s, End and Stop during a save, answers over 8 KB) and
 `test/call_type.test.ts` (when a message may be typed) and `test/chat_waiting_send.test.ts` (Send and Retry of the real
-`ChatWorkspace` during the wait, also with another chat opened) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
+`ChatWorkspace` during the wait: another chat, New chat, a deleted chat, a replaced view, words and files added meanwhile) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
 contract and timing without models. How to run: `test/README.md`.
 
 ## Pending
