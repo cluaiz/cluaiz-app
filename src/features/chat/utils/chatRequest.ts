@@ -66,6 +66,12 @@ function withoutMedia(message: ChatMessage): ChatMessage | null {
 /** Keep safe plain-text prompts across provider failures, while never retrying failed attachments or failed answers implicitly. */
 export function selectChatContext(messages: ChatMessage[], contextOptions?: ChatContextOptions): ChatMessage[] {
     const keepText = Boolean(contextOptions?.preservePlainUserErrors);
+    // The turn after each message (a prompt, or an answer with content), found in one pass from the end
+    const nextTurns: Array<ChatMessage | undefined> = new Array(messages.length);
+    for (let i = messages.length - 2; i >= 0; i--) {
+        const next = messages[i + 1];
+        nextTurns[i] = next.sender === 'user' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)) ? next : nextTurns[i + 1];
+    }
     return messages.flatMap((message, index): ChatMessage[] => {
         // Compaction cards are sent as their summary (buildChatHistory), never as a message
         if (message.compaction) return [];
@@ -84,8 +90,7 @@ export function selectChatContext(messages: ChatMessage[], contextOptions?: Chat
         // Older clients saved neither an error nor a completed answer for failed turns,
         // or left non-text attachment turns adjacent to an assistant failure.
         if (index < messages.length - 1) {
-            const nextTurn = messages.slice(index + 1).find(next =>
-                next.sender === 'user' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)));
+            const nextTurn = nextTurns[index];
             if (nextTurn?.sender === 'user') return [];
             if (nextTurn?.finishReason === 'error' && hasNonTextPayload(message)) return failedMedia();
         }

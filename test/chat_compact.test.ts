@@ -1,6 +1,7 @@
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { useChatStore } from '../src/store/chat/useChatStore';
+import { temporaryRowId } from '../src/store/chat/temporaryRow';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatApi } from '../src/api/engine/chat';
 import { compactSession, messagesSinceCompaction } from '../src/features/chat/utils/compactChat';
@@ -280,18 +281,18 @@ for (const [name, rows] of Object.entries(LEFT_OUT)) for (const works of [true, 
     });
 }
 
-test('no compaction while a spoken answer is still being written, and a mark on it saves no half answer', async t => {
+for (const live of [true, false]) test(`no compaction while a spoken answer ${live ? 'is written' : 'was stopped and is not logged yet'}, and a mark on it saves nothing`, async t => {
     const engine = savingChat(t, 'n2', 40);
     await useChatStore.getState().loadMessages('n2');
     let calls = 0;
     t.mock.method(chatApi, 'createCompletion', async () => { calls++; return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
     const chat = useChatStore.getState().sessions.n2;
-    const live = { id: 'voice-live-1', sender: 'assistant', text: 'One. ', time: '', date: 99, live: true } as any;
-    useChatStore.setState({ sessions: { n2: { ...chat, messages: [...chat.messages, live] } } } as any);
+    const row = { id: temporaryRowId(), sender: 'assistant', text: 'One. ', time: '', date: 99, live } as any;
+    useChatStore.setState({ sessions: { n2: { ...chat, messages: [...chat.messages, row] } } } as any);
     await compactSession('n2', true);
     await compactSession('n2', false);
     assert.equal(calls, 0);
     useChatStore.getState().updateMessage('n2', useChatStore.getState().sessions.n2.messages.length - 1, m => ({ ...m, pinned: true }));
     await tick();
-    assert.equal(engine.saved.some(m => m.id === 'voice-live-1'), false);
+    assert.equal(engine.saved.some(m => m.id === row.id), false);
 });

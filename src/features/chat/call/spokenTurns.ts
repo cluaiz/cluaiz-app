@@ -3,6 +3,7 @@ import { chatRecordsApi } from '../../../api/engine/chat/chatHistory.api';
 import { errorMessage } from '../../../api/client/errors';
 import { chatStorageManager } from '../../../services/storage/ChatStorageManager';
 import { markSaved, markUnsaved, track } from '../../../store/chat/pendingWrites';
+import { temporaryRowId } from '../../../store/chat/temporaryRow';
 import { syncIndexToStorage, withSaveError } from '../../../store/chat/sessionStorageSync';
 import { useChatStore, type ChatMessage } from '../../../store/chat/useChatStore';
 
@@ -44,7 +45,7 @@ export class SpokenTurns {
         this.from = chatRecordsApi.header(chatId).then(header => (header.last_seq || 0) + 1, () => 1);
     }
 
-    heard(said: string): void { this.turns.push({ said, sentences: [], live: `voice-live-${crypto.randomUUID()}` }); this.poke(); }
+    heard(said: string): void { this.turns.push({ said, sentences: [], live: temporaryRowId() }); this.poke(); }
     /** The next sentence of the answer. The same one again changes nothing. */
     wrote(sentence: number, text: string): void {
         const turn = this.turns.at(-1);

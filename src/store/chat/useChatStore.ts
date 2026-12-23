@@ -1,3 +1,4 @@
+import { isTemporaryRow } from './temporaryRow';
 import { create } from 'zustand';
 import { currentChatPrefs } from './useChatPrefsStore';
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
@@ -617,8 +618,8 @@ export const useChatStore = create<ChatStore>()(
             let updatedMessage: ChatMessage | undefined;
             set((state) => {
                 const session = state.sessions[sessionId];
-                // A `live` row is never saved: a mark on it would save half a spoken answer beside the logged one
-                if (!session?.messages[messageIndex] || session.messages[messageIndex].live) return state;
+                // A mark on a temporary row would save a spoken answer a second time, beside the logged one
+                if (!session?.messages[messageIndex] || isTemporaryRow(session.messages[messageIndex])) return state;
                 const messages = [...session.messages];
                 messages[messageIndex] = updater(messages[messageIndex]);
                 if (!session.isIncognito) updatedMessage = messages[messageIndex];

@@ -1,5 +1,6 @@
 import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { isTemporaryRow } from '../../../store/chat/temporaryRow';
 import type { ChatMessage } from '../../../store/chat/types';
 import { buildChatHistory, compactionCovers, historyIds, lastCompaction, selectChatContext } from './chatRequest';
 import { toast } from '@cluaiz/ui/feedback';
@@ -46,9 +47,9 @@ const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
     // Never while this chat streams an answer, read from the store: the chat view's own flag is lost when another view
     // is opened. A compaction already running when an answer starts is safe: its card sits above that answer.
-    // A spoken answer still being written (`live`) sets no stream flag, and its row's id is a temporary one.
+    // A spoken answer sets no stream flag, and until it is logged its row has a temporary id a card must not name.
     const { streamingSessionId, sessions } = useChatStore.getState();
-    if (running.has(sessionId) || streamingSessionId === sessionId || sessions[sessionId]?.messages.some(m => m.live)) return;
+    if (running.has(sessionId) || streamingSessionId === sessionId || sessions[sessionId]?.messages.some(isTemporaryRow)) return;
     running.add(sessionId);
     // The card goes in first, before any wait: a message sent while the chat is read comes after it, so the
     // answer that streams into the newest message is never cut off by a card added later
