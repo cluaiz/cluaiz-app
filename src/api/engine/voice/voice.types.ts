@@ -45,7 +45,7 @@ export interface VoiceEvent {
     data: Record<string, unknown> | null;
 }
 
-export interface VoiceChunk { chunk: number; rate: number; pcm_b64: string; last: boolean }
+export interface VoiceChunk { chunk: number; rate: number; pcm_b64: string; last: boolean; /** Number of the `answer.delta` it says; not sent by every Engine. */ sentence?: number }
 
 export interface VoicePage {
     events: VoiceEvent[];

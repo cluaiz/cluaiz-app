@@ -32,7 +32,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not 
     cancel: { from: ['listening', 'transcribing'], to: 'ready' },
     transcript: { from: ['transcribing'], to: 'thinking' },
     answer: { from: ['transcribing', 'thinking'], to: 'voicing' },
-    audio: { from: ['thinking', 'voicing'], to: 'speaking' },
+    audio: { from: ['transcribing', 'thinking', 'voicing'], to: 'speaking' },
     listen: { from: WORKING, to: 'ready' },
     stopped: { from: WORKING, to: 'ready' },
     pause: { from: ['ready', 'listening', ...WORKING], to: 'paused' },

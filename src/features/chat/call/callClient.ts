@@ -1,9 +1,11 @@
 import type { ChatCallNote } from '@cluaiz/ui/chat';
 import { CepError } from '../../../api/client/cep';
 import { errorMessage } from '../../../api/client/errors';
-import { voiceApi, type VoiceCommand, type VoiceCommandReply, type VoiceLease, type VoiceOpened, type VoicePage, type VoiceState } from '../../../api/engine/voice/voice.api';
+import { voiceApi, type VoiceChunk, type VoiceCommand, type VoiceCommandReply, type VoiceLease, type VoiceOpened, type VoicePage, type VoiceState } from '../../../api/engine/voice/voice.api';
 import type { CallEvent } from '../utils/callState';
 import { isTransient, refusalOf } from './openCall';
+import { turnNote } from './callNotes';
+import { CallPlayer } from './callPlayer';
 import { Recording } from './recording';
 
 /** One `voice.events` request waits this long. Each one renews the call's lease, which is 40 s at least. */
@@ -18,11 +20,21 @@ const PHASE_OF: Record<VoiceState, 'ready' | 'thinking' | 'speaking' | 'paused'>
 export interface CallOwner {
     /** What the strip shows. */
     emit(event: CallEvent): void;
+    /** What was recognised, the whole answer, and the end of a turn. */
+    said?(text: string): void;
+    answered?(text: string): void;
+    /** A sentence of the answer, while it is written; not every Engine sends them. */
+    wrote?(sentence: number, text: string): void;
+    over?(how: 'ended' | 'failed'): void;
 }
 
+/** Events after which the call listens again. */
+const LAST = ['voice.repeat', 'voice.text_only', 'voice.error', 'voice.stop', 'voice.listen'];
+const PHASES: Record<string, CallEvent> = { 'transcript.final': { type: 'transcript' }, 'answer.final': { type: 'answer' }, 'voice.stop': { type: 'stopped' } };
+
 /**
- * One open call: keeps it alive, follows the Engine's events and ends it. It has no React and no sound of its own.
- * Everything it reports happened in the Engine.
+ * One open call: keeps it alive, sends what is said, follows the Engine's events, plays the answer and ends it. It has
+ * no React. Everything it reports happened in the Engine.
  */
 export class CallClient {
     closed = false;
@@ -41,8 +53,18 @@ export class CallClient {
     private commands: Promise<unknown> = Promise.resolve();
     /** What must be over before the next recording is sent. */
     private clear: Promise<unknown> = Promise.resolve();
+    private sending: Promise<unknown> = Promise.resolve();
+    private heard: Promise<unknown> = Promise.resolve();
+    /** From the end of a recording to the end of its turn. */
+    private busy = false;
+    /** The highest turn seen, and the one up to which everything is over. Events and sound of an older turn come too late. */
+    private seen = 0;
+    private done = 0;
+    /** The last chunk that arrived. */
+    private chunk: { generation: number; after_chunk: number } | null = null;
+    private note: ChatCallNote | undefined;
 
-    constructor(opened: VoiceOpened, private readonly owner: CallOwner) {
+    constructor(opened: VoiceOpened, private readonly owner: CallOwner, private readonly player = new CallPlayer()) {
         this.lease = { call_id: opened.call_id, lease_id: opened.lease_id };
         this.epoch = opened.epoch;
         this.seq = opened.next_seq;
@@ -58,21 +80,30 @@ export class CallClient {
         const now = this.recording;
         if (this.closed || this.lost || (action === 'start') === Boolean(now)) return;
         if (action === 'start') {
+            // Talking over the answer stops it. The recording runs meanwhile, so no word is lost
+            if (this.busy) this.interrupt('speech');
             const recording = this.recording = new Recording();
             this.owner.emit({ type: 'talk', at: Date.now() });
-            void this.send(recording);
+            this.sending = this.send(recording);
             return;
         }
         this.recording = null;
         this.owner.emit({ type: action });
-        if (action === 'send') now!.end(); else this.drop(now!);
+        if (action === 'send') { this.busy = true; now!.end(); } else this.drop(now!);
+    }
+
+    /** Stops what the Engine makes of the last recording: its text, the answer or the speech. */
+    stopTurn(): void {
+        if (this.closed || this.lost || !this.busy) return;
+        this.interrupt('manual');
+        this.owner.emit({ type: 'stopped' });
     }
 
     /** Follows the call until it is over. */
     async follow(): Promise<void> {
         while (!this.closed) {
             try {
-                const page = await this.keepAsking(() => voiceApi.events(this.lease, { after: this.after, wait_ms: WAIT_MS }, this.polling.signal), true);
+                const page = await this.keepAsking(() => voiceApi.events(this.lease, { after: this.after, wait_ms: WAIT_MS, ...this.chunk }, this.polling.signal), true);
                 if (this.closed) return;
                 this.after = page.next;
                 if (this.lost) { this.lost = false; this.owner.emit({ type: 'restored', to: PHASE_OF[page.state] ?? 'ready' }); }
@@ -94,7 +125,53 @@ export class CallClient {
         void voiceApi.end(this.lease).catch(() => { /* the lease runs out in the Engine */ });
     }
 
-    private take(_page: VoicePage): void {}
+    private take(page: VoicePage): void {
+        this.seen = Math.max(this.seen, page.generation);
+        for (const { type, generation, data } of page.events) {
+            this.seen = Math.max(this.seen, generation ?? 0);
+            // A stopped turn keeps its texts in the chat
+            if (type === 'transcript.final') this.owner.said?.(String(data?.text ?? ''));
+            if (type === 'answer.final') this.owner.answered?.(String(data?.text ?? ''));
+            if (generation !== null && LAST.includes(type)) this.owner.over?.(type === 'voice.error' ? 'failed' : 'ended');
+            // Without a turn it is the echo of a pause or a resume, which have their own replies
+            if (generation === null || generation <= this.done) continue;
+            // An event that is not known here changes nothing
+            if (type === 'answer.delta') this.owner.wrote?.(Number(data?.sentence), String(data?.text ?? ''));
+            else if (type === 'voice.shortened') this.note = turnNote(type, data);
+            else if (PHASES[type]) this.owner.emit(PHASES[type]);
+            else if (LAST.includes(type)) this.owner.emit({ type: 'listen', note: turnNote(type, data) ?? this.note });
+            if (LAST.includes(type)) { this.busy = false; this.done = generation; this.note = undefined; }
+        }
+        if (page.generation <= this.done) return;
+        for (const chunk of page.audio) this.play(page.generation, chunk);
+    }
+
+    private play(generation: number, chunk: VoiceChunk): void {
+        if (this.chunk?.generation !== generation) this.player.stop();
+        else if (chunk.chunk <= this.chunk.after_chunk) return;
+        this.chunk = { generation, after_chunk: chunk.chunk };
+        this.owner.emit({ type: 'audio' });
+        this.player.play(chunk, samples => {
+            this.heard = this.heard.then(() => this.keepAsking(() => voiceApi.played(this.lease, { generation, chunk: chunk.chunk, samples })))
+                .catch(() => { /* the turn or the call is over, which the open events request tells */ });
+        });
+    }
+
+    /** Stops the turn that runs now. The next recording waits for it. */
+    private interrupt(reason: 'manual' | 'speech'): void {
+        this.busy = false;
+        this.done = this.seen;
+        this.note = undefined;
+        this.player.stop();
+        const before = Promise.all([this.clear, this.sending]);
+        this.clear = before.then(async () => {
+            // The number of a turn that has just begun is not known here yet
+            const { turn, generation } = await this.keepAsking(() => voiceApi.events(this.lease, { after: this.after, wait_ms: 0 }));
+            if (!turn) return;
+            this.done = Math.max(this.done, generation);
+            await this.command(c => voiceApi.interrupt(this.lease, c, { turn, generation, reason }));
+        }).catch(error => { if (!['stale_turn', 'cursor_expired'].includes(refusalOf(error).type ?? '')) this.fail(error); });
+    }
 
     /** Sends a recording packet by packet, one at a time, so they arrive in order. */
     private async send(recording: Recording): Promise<void> {
@@ -102,6 +179,8 @@ export class CallClient {
         let at = 0, refusals = 0;
         while (!this.closed && !recording.dropped) {
             const packet = recording.packets[at] ?? await recording.next(this.epoch, this.seq, this.credit);
+            // The turn it starts is newer than everything seen so far
+            if (packet?.final) this.done = this.seen;
             if (!packet) { if (!recording.dropped) this.lose(recording, 'Nothing was recorded'); return; }
             try {
                 this.credit = (await this.keepAsking(() => voiceApi.input(this.lease, packet))).credit_frames;
@@ -116,7 +195,7 @@ export class CallClient {
                     // The Engine names the packet it waits for: one it has not got yet, or this one with another number
                     const missing = recording.packets.findIndex(item => item.seq === expected);
                     if (missing >= 0 && missing !== at) at = missing; else packet.seq = expected;
-                } else if (data.type === 'too_long') { packet.pcm_b64 = ''; packet.final = true; this.recording = null; this.owner.emit({ type: 'send' }); }
+                } else if (data.type === 'too_long') { packet.pcm_b64 = ''; packet.final = true; this.recording = null; this.busy = true; this.owner.emit({ type: 'send' }); }
                 else if (data.type === 'stale_epoch') { this.inEpoch(data.epoch as number, expected); return this.lose(recording); }
                 else if (data.type === 'not_listening') return this.lose(recording);
                 else return this.fail(error);
@@ -128,6 +207,7 @@ export class CallClient {
     private lose(recording: Recording, title = 'The recording was lost'): void {
         if (this.recording === recording) this.recording = null;
         recording.drop();
+        this.busy = false;
         this.owner.emit({ type: 'cancel', note: { title, hint: 'Hold the button and say it again' } });
     }
 
@@ -207,6 +287,7 @@ export class CallClient {
         if (this.closed) return;
         this.closed = true;
         this.polling.abort();
+        this.player.close();
         this.recording?.drop();
         this.recording = null;
         this.owner.emit(event);
