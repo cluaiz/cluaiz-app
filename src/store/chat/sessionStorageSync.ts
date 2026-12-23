@@ -233,7 +233,11 @@ export async function loadOlderPage(sessionId: string, size: number, get: () => 
         set(state => {
             const current = state.sessions[sessionId];
             if (!current || current.messages !== session.messages) return state;
-            const combined = joinPages(kept(messages), current.messages);
+            // Only messages older than the loaded ones go on top: one saved meanwhile by another window can come after
+            // the loaded messages in the read (with few loaded, the page starts at the newest) and is not put above them
+            const ids = new Set(current.messages.map(message => message.id));
+            const edge = messages.findIndex(message => ids.has(message.id));
+            const combined = joinPages(kept(edge < 0 ? messages : messages.slice(0, edge)), current.messages);
             return { sessions: { ...state.sessions, [sessionId]: {
                 ...current, messages: combined, hasOlderMessages: messages.length > 0 && offset < total,
             } } };

@@ -92,3 +92,15 @@ test('messages another window deleted among the loaded ones do not make later sc
     const sent = new Set((await useChatStore.getState().historyMessages('m4')).map(m => m.id));
     assert.deepEqual(engine.saved.filter(m => !sent.has(m.id)).map(m => m.id), []);
 });
+
+test('a message another window saved is not put above older messages when few loaded messages are left', async t => {
+    const engine = savedChat(t, 'l7', 200);
+    await useChatStore.getState().loadMessages('l7');
+    useChatStore.getState().deleteMessages('l7', Array.from({ length: 49 }, (_, i) => i));
+    await tick();
+    engine.saved = [...engine.saved, { id: 'w1', sender: 'user', text: 'from another window', time: '', date: 1 }];
+    await useChatStore.getState().loadOlderMessages('l7');
+    const shown = useChatStore.getState().sessions.l7.messages.map(m => m.id);
+    const at = shown.indexOf('w1');
+    assert.ok(at < 0 || at > shown.indexOf('d199'), `w1 is at ${at}, above d199 at ${shown.indexOf('d199')}`);
+});
