@@ -182,7 +182,7 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
                 {option('move', 'Move the projects', 'They stay, in the collection you choose.')}
                 {mode === 'move' && <Dropdown className="w-full" value={target} onChange={setTarget}
                     options={[{ value: 'none', label: 'No collection' }, ...others.map((item) => ({ value: item.id, label: item.name }))]} />}
-                {option('delete', 'Remove the projects from Work', projects.length > 1 ? `All ${projects.length} projects are removed from Work. Files stay on disk.` : 'The project is removed from Work. Files stay on disk.')}
+                {option('delete', 'Remove from projects', projects.length > 1 ? `All ${projects.length} projects are removed from the list. Files stay on disk.` : 'The project is removed from the list. Files stay on disk.')}
             </div>}
     </Dialog>;
 }

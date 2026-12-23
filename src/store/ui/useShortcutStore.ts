@@ -114,7 +114,7 @@ const defaultShortcuts: ShortcutItem[] = [
         binding: { key: 'escape', ctrlKey: false, altKey: false, shiftKey: false, metaKey: false }
     },
     pushToTalk,
-    shortcut('openWork', 'Open Work', 'Open your projects.', 'w'),
+    shortcut('openWork', 'Open projects', 'Open your projects.', 'w'),
     shortcut('openLibrary', 'Open Library', 'Open your files and media.', 'l'),
     shortcut('openModelsTools', 'Open Models & Tools', 'Open models and tools.', 'm'),
 ];

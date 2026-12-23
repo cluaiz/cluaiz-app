@@ -351,7 +351,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                             <div className="h-[1px] bg-[var(--border-color)] my-xs" />
 
                             <DropdownItem danger icon={<Trash2 size={14} />} onClick={handleDelete}>
-                                Remove from Work
+                                Remove from projects
                             </DropdownItem>
                         </Dropdown>
                     </div>
@@ -482,7 +482,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
             {/* Delete Modal */}
             {item && (
                 <Dialog open={isDeleteModalOpen} size="sm" tone="danger"
-                    title="Remove project from Work?"
+                    title="Remove this project from the list?"
                     description={`Are you sure you want to delete "${item.title}"? ${
                         isBook ? 'Your project files stay on disk.' : 'Your project files stay on disk.'
                     }`}

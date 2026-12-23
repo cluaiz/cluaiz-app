@@ -4,7 +4,7 @@ import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/u
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Boxes, CircleUserRound, Code2, FolderGit2, Image, Layers, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '@cluaiz/ui/icon';
+import { Boxes, CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
@@ -101,8 +101,8 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     </>)}
 
                     <DockIconButton
-                        tooltip="Work"
-                        icon={Layers}
+                        tooltip="Projects"
+                        icon={Folder}
                         isActive={!settingsOpen && activeView === 'notebook'}
                         onClick={() => {
                             useLayoutStore.getState().setActiveView('notebook');

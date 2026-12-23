@@ -47,10 +47,10 @@ export function OverviewPage({
     const checklist = [
         {
             id: 'project',
-            title: 'Link a Work project',
+            title: 'Link a project',
             desc: linkedProject ? `Connected to ${linkedProject.name}` : 'Connect instructions, files, and project chats.',
             done: Boolean(linkedProject),
-            actionLabel: linkedProject ? 'Open in Work' : 'Choose below',
+            actionLabel: linkedProject ? 'Open project' : 'Choose below',
             onAction: () => { if (linkedProject) onOpenWork(); },
         },
         {
@@ -100,7 +100,7 @@ export function OverviewPage({
                 >
                     <CardTitle>{config.identity.name || 'Website Chat Widget'}</CardTitle>
                     <CardDescription>
-                        Design your launcher and chat window live, connect a Work project, then handle handovers and leads from the App.
+                        Design your launcher and chat window live, connect a project, then handle handovers and leads from the App.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-sm">
@@ -173,7 +173,7 @@ export function OverviewPage({
             <div className="grid gap-lg md:grid-cols-2">
                 <Card padding="md">
                     <CardHeader>
-                        <CardTitle>Work project</CardTitle>
+                        <CardTitle>Project</CardTitle>
                         <CardDescription>Choose which project holds instructions, files, and internal chats.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-md">
@@ -194,7 +194,7 @@ export function OverviewPage({
                             />
                         )}
                         {linkedProject && (
-                            <Button variant="outline" size="sm" onClick={onOpenWork}>Open project in Work</Button>
+                            <Button variant="outline" size="sm" onClick={onOpenWork}>Open project</Button>
                         )}
                     </CardContent>
                 </Card>

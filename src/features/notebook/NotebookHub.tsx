@@ -321,7 +321,7 @@ export const NotebookHub: React.FC = () => {
                     <BookWorkspace key={currentBook.id} book={currentBook} route={route} />
                 ) : currentFolderId && !loading && !loadError ? (
                     <div role="status" className="space-y-md p-lg text-base">
-                        <p>This project is no longer in Work.</p>
+                        <p>This project is no longer in your projects.</p>
                         <Button size="sm" onClick={() => openWorkRoute({ viewId: workspaceId })}>Back to projects</Button>
                     </div>
                 ) : (

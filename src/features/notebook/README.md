@@ -1,4 +1,6 @@
-# Work projects
+# Projects
+
+The sidebar calls this section Projects; the code and this page also say Work.
 
 Work reads project records and groups from the connected Engine. New creates
 a dedicated folder. Workspace links a selected folder, and Open in IDE uses

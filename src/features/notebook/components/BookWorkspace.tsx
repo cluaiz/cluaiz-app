@@ -114,7 +114,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     const openAgent = () => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'agent' });
     if (route.invalidPath) {
         return <div role="status" className="space-y-md p-lg text-base">
-            <p>This Work link contains an invalid path.</p>
+            <p>This project link contains an invalid path.</p>
             <Button size="sm" onClick={goToProject}>Back to project</Button>
         </div>;
     }

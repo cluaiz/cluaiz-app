@@ -38,7 +38,7 @@ export function WorkSidebar() {
     // Picking anything here returns the page to the project cards (on a phone it also switches to the page)
     const go = (id: string) => { openWorkRoute({ viewId: id }); setCurrentFolderId(null); setActivePageId(null); showPage(); };
 
-    return <nav aria-label="Work" className="px-sm pb-lg">
+    return <nav aria-label="Projects" className="px-sm pb-lg">
         <div className={sectionClass}>Views</div>
         <Button variant="bare" type="button" onClick={() => go('all')} className={navClass(activeId === 'all')}>
             <AllProjectsIcon className="h-4 w-4 shrink-0" /><span className="flex-1">All projects</span>

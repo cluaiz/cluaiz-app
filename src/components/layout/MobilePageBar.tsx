@@ -9,7 +9,7 @@ const VIEW_TITLES: Record<string, string> = {
     'app-studio': 'App SDK',
     library: 'Library',
     automation: 'Agents',
-    notebook: 'Work',
+    notebook: 'Projects',
     extensions: 'Extension',
     profile: 'Profile',
 };

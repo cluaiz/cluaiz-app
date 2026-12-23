@@ -73,7 +73,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     // An open automation puts its Nodes | Chat tabs in the title's row
     const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
     const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : widgetNav ? 'Website Widget' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
-        ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Work'
+        ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
         : activeView === 'profile' ? 'Profile' : 'Chats';
     const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();
@@ -472,7 +472,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 readOnly={chatReadOnly(chat.id)}
                 key={chat.id}
                 chat={chat}
-                footer={!projectChatsId && project && <button type="button" title="Open project in Work"
+                footer={!projectChatsId && project && <button type="button" title="Open project"
                     className="mt-0.5 w-fit max-w-full cursor-pointer truncate text-left text-2xs text-[var(--text-muted)] hover:text-[var(--accent-color)]"
                     onClick={(event) => { event.stopPropagation(); openInWork(project.id); }}>{project.name}</button>}
                 isSelected={isSelected}
@@ -601,7 +601,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
             {/* Project picker or selected project above the chat list */}
             <div className={`flex-1 min-h-0 overflow-y-auto py-xs space-y-md custom-scrollbar ${inFlyout ? 'px-xs' : 'px-sm'}`}>
                 {showProjectsSection && (
-                    <div aria-label="Work projects" className="space-y-xs px-sm">
+                    <div aria-label="Projects" className="space-y-xs px-sm">
                         {workProjects.filter((project) => project.name.toLowerCase().includes(searchQuery.trim().toLowerCase())).map((project) => (
                             <button key={project.id} type="button"
                                 className="flex w-full cursor-pointer items-center gap-sm rounded-[var(--radius-md)] px-sm py-sm text-left text-sm hover:bg-[var(--state-hover)]"
@@ -610,17 +610,17 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                                 <span className="truncate">{project.name}</span>
                             </button>
                         ))}
-                        {projectError && <p role="alert" className="px-sm text-sm text-[var(--text-muted)]">Work projects could not be loaded.</p>}
+                        {projectError && <p role="alert" className="px-sm text-sm text-[var(--text-muted)]">Projects could not be loaded.</p>}
                     </div>
                 )}
                 {(projectChatsId || (activeFilter === 'Project' && projectFilter)) && <div className="flex items-center gap-sm px-sm text-sm">
-                    <BackButton label={projectChatsId ? 'Back to Work' : 'Back to project list'} onClick={() => {
+                    <BackButton label={projectChatsId ? 'Back to projects' : 'Back to project list'} onClick={() => {
                         if (projectChatsId) openWorkRoute({ ...workRoute, area: modeForWorkView(workRoute.viewId) === 'study' && scopedProject?.modes?.includes('study') ? 'study' : undefined });
                         else { setProjectFilter(null); setSearchQuery(''); }
                     }} />
-                    {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Work'}</span>
+                    {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Project'}</span>
                         : projectFilter && <button type="button" onClick={() => openInWork(projectFilter)}
-                            className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project in Work'}</button>}
+                            className="min-w-0 cursor-pointer truncate hover:text-[var(--accent-color)]">{workById.get(projectFilter)?.name ?? 'Open project'}</button>}
                     <button type="button" onClick={startSidebarChat}
                         className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-xs whitespace-nowrap rounded-[var(--radius-md)] px-sm py-1.5 font-medium text-[var(--accent-color)] transition-colors hover:bg-[var(--state-hover)]">
                         <LucidePlus size={14} aria-hidden="true" />

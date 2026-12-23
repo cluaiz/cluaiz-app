@@ -131,7 +131,7 @@ export function LiveWidgetPreview({
                 ? 'I can connect you with a teammate. Use "Talk to a human" below in this preview.'
                 : match
                     ? match.answer
-                    : `Preview reply: On your live site, ${config.identity.name || 'the assistant'} answers from your linked Work project.`;
+                    : `Preview reply: On your live site, ${config.identity.name || 'the assistant'} answers from your linked project.`;
             setTyping(false);
             setMessages(prev => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: replyText }]);
         }, 420);
