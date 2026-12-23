@@ -95,14 +95,14 @@ export function NotificationsCard({
     const hasBehavior = (b: LauncherTriggerSituation) => activeBehaviors.includes(b);
     const aiStyle: LauncherAiEagerness =
         l.aiEagerness === 'silent' || l.aiEagerness === 'progressive' ? l.aiEagerness : 'medium';
-    const sound: LauncherSoundPreset = l.notificationSound ?? 'chime';
+    const sound: LauncherSoundPreset = l.notificationSound ?? 'pulse';
     const messageSource: LauncherMessageSource = l.messageSource ?? 'ai';
     const budget = Math.max(1, l.notificationBudget || 2);
     const scrollCount = Math.max(1, Math.min(3, l.scrollTriggerCount || 1));
     const iconAnimMode: LauncherIconAnimationMode = l.iconAnimationMode ?? (l.animatedIcon ? 'loop' : 'off');
     const themeVars = widgetThemeVars(config);
     const { phase, sentCount, unreadCount, secsLeft } = notifSim;
-    const showUnreadBadge = phase !== 'showing' && unreadCount > 0;
+    const showUnreadBadge = unreadCount > 0;
 
     const updateBehaviors = (nextVals: string[]) => {
         const valid = nextVals.filter((v): v is LauncherTriggerSituation =>

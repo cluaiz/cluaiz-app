@@ -136,7 +136,7 @@ function WidgetWorkspace({
             setNotifSim(curr => {
                 if (curr.phase !== 'showing') return curr;
                 if (curr.secsLeft <= 1) {
-                    const nextUnread = Math.min(notifBudget, curr.unreadCount + 1);
+                    const nextUnread = curr.unreadCount + 1;
                     const nextPhase = isFixedMode && curr.sentCount >= notifBudget ? 'exhausted' : 'folded';
                     return { ...curr, phase: nextPhase, unreadCount: nextUnread, secsLeft: 0 };
                 }
@@ -149,13 +149,13 @@ function WidgetWorkspace({
     const triggerNotifNow = () => {
         if (!activeStudioConfig.launcher.showTeaser) return;
         setNotifPaused(false);
-        playNotificationSound(activeStudioConfig.launcher.notificationSound ?? 'chime');
+        playNotificationSound(activeStudioConfig.launcher.notificationSound ?? 'pulse');
         setNotifSim(prev => {
             const restarting = prev.sentCount >= notifBudget;
             return {
                 phase: 'showing',
                 sentCount: restarting ? 1 : prev.sentCount + 1,
-                unreadCount: restarting ? 0 : prev.unreadCount,
+                unreadCount: prev.unreadCount,
                 secsLeft: FIXED_POPUP_STAY_SECS,
             };
         });
@@ -166,7 +166,7 @@ function WidgetWorkspace({
         setNotifSim(curr => ({
             ...curr,
             phase: isFixedMode && curr.sentCount >= notifBudget ? 'exhausted' : 'folded',
-            unreadCount: Math.min(notifBudget, curr.unreadCount + 1),
+            unreadCount: curr.unreadCount + 1,
             secsLeft: 0,
         }));
     };
