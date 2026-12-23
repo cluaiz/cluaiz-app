@@ -43,6 +43,7 @@ export class CallClient {
     /** `next` of the last reply. */
     private after = 0;
     private lost = false;
+    private paused = false;
     private epoch: number;
     /** Number of the next microphone packet in this epoch. */
     private seq: number;
@@ -78,7 +79,7 @@ export class CallClient {
     /** The talk button. A recording is sent while it is made; `send` closes it and the Engine starts the turn. */
     talk(action: 'start' | 'send' | 'cancel'): void {
         const now = this.recording;
-        if (this.closed || this.lost || (action === 'start') === Boolean(now)) return;
+        if (this.closed || this.lost || this.paused || (action === 'start') === Boolean(now)) return;
         if (action === 'start') {
             // Talking over the answer stops it. The recording runs meanwhile, so no word is lost
             if (this.busy) this.interrupt('speech');
@@ -97,6 +98,28 @@ export class CallClient {
         if (this.closed || this.lost || !this.busy) return;
         this.interrupt('manual');
         this.owner.emit({ type: 'stopped' });
+    }
+
+    /** Drops a recording, stops the turn, and takes no talk until `resume`. */
+    pause(reason: 'mute' | 'device_lost', note?: ChatCallNote): void {
+        if (this.closed || this.paused) return;
+        this.paused = true;
+        this.recording?.drop();
+        this.recording = null;
+        this.quiet();
+        this.owner.emit({ type: 'pause', note });
+        this.clear = Promise.all([this.clear, this.sending]).then(() => this.command(c => voiceApi.pause(this.lease, c, reason))).catch(error => this.fail(error));
+    }
+
+    /** The call listens again once the Engine has said so. */
+    async resume(): Promise<void> {
+        if (this.closed || !this.paused) return;
+        const listening = this.clear.then(() => this.command(c => voiceApi.resume(this.lease, c)));
+        this.clear = listening.catch(error => this.fail(error));
+        await this.clear;
+        if (this.closed) return;
+        this.paused = false;
+        this.owner.emit({ type: 'resume' });
     }
 
     /** Follows the call until it is over. */
@@ -132,7 +155,8 @@ export class CallClient {
             // A stopped turn keeps its texts in the chat
             if (type === 'transcript.final') this.owner.said?.(String(data?.text ?? ''));
             if (type === 'answer.final') this.owner.answered?.(String(data?.text ?? ''));
-            if (generation !== null && LAST.includes(type)) this.owner.over?.(type === 'voice.error' ? 'failed' : 'ended');
+            // Also the stop of a pause, which names no turn
+            if (LAST.includes(type)) this.owner.over?.(type === 'voice.error' ? 'failed' : 'ended');
             // Without a turn it is the echo of a pause or a resume, which have their own replies
             if (generation === null || generation <= this.done) continue;
             // An event that is not known here changes nothing
@@ -157,12 +181,17 @@ export class CallClient {
         });
     }
 
-    /** Stops the turn that runs now. The next recording waits for it. */
-    private interrupt(reason: 'manual' | 'speech'): void {
+    /** Nothing more of the turn that runs now is shown or heard. */
+    private quiet(): void {
         this.busy = false;
         this.done = this.seen;
         this.note = undefined;
         this.player.stop();
+    }
+
+    /** Stops the turn that runs now. The next recording waits for it. */
+    private interrupt(reason: 'manual' | 'speech'): void {
+        this.quiet();
         const before = Promise.all([this.clear, this.sending]);
         this.clear = before.then(async () => {
             // The number of a turn that has just begun is not known here yet

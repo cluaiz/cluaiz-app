@@ -20,7 +20,7 @@ export interface CallChecks {
 /** Why a call cannot start. `retry`: trying again can help; `models`: the models screen helps. */
 export type CallRefusal = Omit<ChatCallNote, 'action'> & { retry?: boolean; models?: boolean };
 
-function microphoneRefusal(error: unknown): CallRefusal {
+export function microphoneRefusal(error: unknown): CallRefusal {
     const name = (error as { name?: string } | null)?.name;
     if (name === 'NotAllowedError' || name === 'SecurityError') return { title: 'Microphone is blocked', hint: 'Allow it in the privacy settings of your system or browser.', failed: true, retry: true };
     if (name === 'NotFoundError') return { title: 'No microphone found', hint: 'Connect one and try again.', failed: true, retry: true };

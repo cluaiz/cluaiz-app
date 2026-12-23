@@ -28,6 +28,7 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | After a reload the same window takes its call over; another window asks "Move it here" | A mark in `sessionStorage` (the chat's ID, no lease) tells the two apart. Without the question a second window would cut off the first | Always take over |
 | Packets go out one at a time, while the user talks | They must arrive in order, and the Engine has nearly everything when the button is released | Send the whole recording at the end |
 | The microphone stays open during the call, its samples are dropped unless the user talks | Opening it takes a moment, in which the first word is lost | Open it at each press |
+| Pause closes the microphone at once and stops the turn; Resume opens it again and shows Ready on the Engine's answer. An unplugged microphone is a pause with a note | The system's microphone sign must go out with the click. A lost device can come back in the same call | Mute only; end the call |
 | Cancel sends `voice.pause` and `voice.resume` when packets were sent | The contract has no "forget this recording"; a new epoch drops it | Send it and stop the answer |
 | `packet_gap` goes back to the packet the Engine names; `stale_epoch` and `not_listening` lose the recording and say so | The Engine keeps the rest of the recording in the first case only | Repeat the whole recording |
 | Playing starts with the first part; the turn is over at `voice.listen`, not at a silence or at `last` | Parts arrive while the speech is still being made, so a pause between them is normal. They may come before `answer.final` | Wait for the whole answer |
@@ -35,12 +36,22 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | Talking over the answer stops the sound at once and starts recording at once; the packets wait for `voice.interrupt` | No word is lost and no old sound is heard. Sound and events of the old turn are dropped by its generation | Record after the Engine has answered |
 | `answer.delta` grows a row in the chat that is never saved; the logged answer takes its place | The user reads along. An Engine without these events shows the answer when it is complete | Save the growing text |
 | The Engine writes the spoken turn. In a chat where only the Engine wrote, its messages are read; in a chat with messages of the App, the logged message is saved as an App message with the ID `voice-<event ID>` | `sessions.messages` shows the App's messages only, once there is one. The ID from the log keeps a message from being there twice | Write the texts from the events: two writers of the same message |
+| A typed message is answered in the chat, not aloud, and the strip says so; talking waits for that answer | The Engine speaks the answers to spoken words only | Read it aloud with the message reader, outside the call |
 | A message can be typed once the answer is written, not while it is | It takes its place behind the spoken turn, in the chat and in the log | Queue it |
 | An event the App does not know changes nothing | A newer Engine keeps working | Fail the call |
 | Another chat, a private switch, leaving the screen and closing the page end the call | A call that nobody sees holds the microphone and the models | Keep it running in the background |
 
 ## Tests
 
-`test/call_open.test.ts` (start, lease, take-over, end), `test/call_talk.test.ts` (packets, refusals, cancel) and
-`test/call_turn.test.ts` (events, sound, interrupt, the texts in the chat) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
+`test/call_open.test.ts` (start, lease, take-over, end), `test/call_talk.test.ts` (packets, refusals, cancel),
+`test/call_turn.test.ts` (events, sound, interrupt, the texts in the chat) and `test/call_pause.test.ts` (pause, resume, a
+lost microphone) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
 contract without models. How to run: `test/README.md`.
+
+## Pending
+
+| Item | Why it is open |
+|---|---|
+| Background jobs in the strip | The App starts no `work.start` job, and the Engine has no method that lists the jobs of a chat, so there is nothing to show yet |
+| Spoken turns of a chat with typed messages when the page closes before they are saved | They stay in the Engine's log, but `sessions.messages` does not show them. The place for it is the Engine |
+| A run with real models | `test/README.md` says how |

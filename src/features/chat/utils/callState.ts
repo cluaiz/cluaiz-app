@@ -16,7 +16,7 @@ export type CallEvent =
     | { type: 'start' } | { type: 'blocked'; note: ChatCallNote } | { type: 'connected'; at: number }
     | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel'; note?: ChatCallNote }
     | { type: 'transcript' } | { type: 'answer' } | { type: 'audio' } | { type: 'listen'; note?: ChatCallNote } | { type: 'stopped' }
-    | { type: 'pause' } | { type: 'resume' } | { type: 'lost' } | { type: 'restored'; to: ChatCallPhase }
+    | { type: 'pause'; note?: ChatCallNote } | { type: 'resume' } | { type: 'lost' } | { type: 'restored'; to: ChatCallPhase }
     | { type: 'end'; at: number; note?: ChatCallNote } | { type: 'close' };
 
 export const NO_CALL: CallState = { phase: null, note: null, connectedAt: null, turnAt: null };
@@ -35,7 +35,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not 
     audio: { from: ['transcribing', 'thinking', 'voicing'], to: 'speaking' },
     listen: { from: WORKING, to: 'ready' },
     stopped: { from: WORKING, to: 'ready' },
-    pause: { from: ['ready', 'listening', ...WORKING], to: 'paused' },
+    pause: { from: ['ready', 'listening', ...WORKING, 'paused'], to: 'paused' },
     resume: { from: ['paused'], to: 'ready' },
     lost: { from: OPEN, to: 'lost' },
     restored: { from: ['lost'] },

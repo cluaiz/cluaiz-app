@@ -1,7 +1,7 @@
 import type { ChatCallNote } from '@cluaiz/ui/chat';
 
 const ROLES: Record<string, string> = { stt: 'Speech-to-text', chat: 'The chat model', tts: 'The voice' };
-const REASONS: Record<string, string> = { deadline: 'It took too long.', busy: 'The Engine is busy.', model_not_found: 'The model is not installed.', worker_failed: 'It stopped with an error.', empty_answer: 'It gave no answer.' };
+const REASONS: Record<string, string> = { deadline: 'It took too long.', busy: 'The Engine is busy.', model_not_found: 'The model is not installed.', voice_media: 'Its sound could not be used.', worker_failed: 'It stopped with an error.', empty_answer: 'It gave no answer.' };
 const IN_CHAT = 'The whole answer is in the chat';
 
 /** What the strip says beside "Ready" after a turn that did not go to its end. `data` is that of the Engine's event. */

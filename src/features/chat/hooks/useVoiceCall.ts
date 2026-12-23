@@ -8,7 +8,7 @@ import { CallPlayer } from '../call/callPlayer';
 import { SpokenTurns } from '../call/spokenTurns';
 import { openCallMicrophone, type CallMicrophone } from '../call/callMicrophone';
 import { callSettings, openCall, openMark, openRefusal, type OpenRefusal } from '../call/openCall';
-import { callRefusal, type CallRefusal, type CallSetup } from '../utils/callRefusal';
+import { callRefusal, microphoneRefusal, type CallRefusal, type CallSetup } from '../utils/callRefusal';
 import { NO_CALL, nextCall } from '../utils/callState';
 import { createDraftChat } from '../utils/draftChat';
 import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
@@ -18,21 +18,35 @@ import { openToolkitSection } from '../components/chatInputHelpers';
  * The voice call of the open chat for the SDK composer's `call` prop. Start checks what a call needs and says plainly
  * what is missing; it shows a running call only on the Engine's answer. A new chat is created by its call. Another
  * chat, a private switch, leaving the screen or closing the page ends the call. The microphone is open as long as the
- * call, so the first word is not lost; what it hears leaves this hook only while the user talks.
+ * call is, so the first word is not lost, and closed in a pause; what it hears leaves this hook only while the user talks.
  */
 export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: CallSetup }): ChatCall & { writing(): boolean; settled(): Promise<void> } {
     const [state, dispatch] = useReducer(nextCall, NO_CALL);
     const run = useRef(0), latest = useRef(setup), client = useRef<CallClient | null>(null), microphone = useRef<CallMicrophone | null>(null);
     const texts = useRef<SpokenTurns | null>(null);
     /** The chat of this start or call: it may be created by it. */
-    const chat = useRef<string | null>(chatId), creating = useRef(false);
+    const chat = useRef<string | null>(chatId), creating = useRef(false), resuming = useRef(false);
     latest.current = setup;
 
     const closeMicrophone = () => { microphone.current?.close(); microphone.current = null; };
-    const openMicrophone = async () => {
-        const mine = run.current;
-        const opened = await openCallMicrophone(samples => client.current?.hear(samples), () => client.current?.end());
-        if (mine !== run.current) opened.close(); else microphone.current = opened;
+    /** `wanted`: asked once it is open, which can take as long as the user needs to allow it. */
+    const openMicrophone = async (wanted: () => boolean) => {
+        const opened = await openCallMicrophone(samples => client.current?.hear(samples), () => { closeMicrophone(); microphoneLost(); });
+        if (!wanted()) opened.close(); else microphone.current = opened;
+    };
+    const microphoneLost = () => client.current?.pause('device_lost', { title: 'The microphone was disconnected', hint: 'Connect one, then resume the call', failed: true });
+    const pause = () => { closeMicrophone(); client.current?.pause('mute'); };
+    const resume = async () => {
+        const call = client.current;
+        if (!call || resuming.current) return;
+        resuming.current = true;
+        try {
+            if (!microphone.current) await openMicrophone(() => client.current === call);
+            await call.resume();
+        } catch (error) {
+            const { title, hint, failed } = microphoneRefusal(error);
+            if (client.current === call) dispatch({ type: 'pause', note: { title, hint, failed } });
+        } finally { resuming.current = false; }
     };
 
     const start = async (takeOver = false) => {
@@ -50,7 +64,7 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
                     : retry ? { label: 'Try again', onSelect: () => void start() }
                         : models ? { label: 'Open models', onSelect: () => openToolkitSection('models') } : undefined } });
         };
-        const refusal = await callRefusal(latest.current, { engineHasCalls: () => voiceApi.available(), openMicrophone });
+        const refusal = await callRefusal(latest.current, { engineHasCalls: () => voiceApi.available(), openMicrophone: () => openMicrophone(() => !gone()) });
         if (refusal) return refuse(refusal);
         if (gone()) { player.close(); return; }
         const { chatModel, sttModel, ttsModel } = latest.current;
@@ -87,6 +101,7 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         openMark.set(id);
         dispatch({ type: 'connected', at: Date.now() });
         void call.follow();
+        if (!microphone.current) microphoneLost();
     };
     const drop = () => { run.current++; client.current?.end(); client.current = null; closeMicrophone(); dispatch({ type: 'close' }); };
     const end = () => { if (client.current) client.current.end(); else drop(); };
@@ -104,6 +119,6 @@ export function useVoiceCall({ chatId, setup }: { chatId: string | null; setup: 
         return () => window.removeEventListener('pagehide', leave);
     }, []);
 
-    return useMemo(() => ({ ...state, onStart: () => void start(), onEnd: end, onClose: drop, onTalk: action => client.current?.talk(action), onStopTurn: () => client.current?.stopTurn(),
+    return useMemo(() => ({ ...state, onStart: () => void start(), onEnd: end, onClose: drop, onPause: pause, onResume: () => void resume(), onTalk: action => client.current?.talk(action), onStopTurn: () => client.current?.stopTurn(),
         writing: () => Boolean(texts.current?.writing), settled: async () => texts.current?.settled() }), [state]); // eslint-disable-line react-hooks/exhaustive-deps
 }

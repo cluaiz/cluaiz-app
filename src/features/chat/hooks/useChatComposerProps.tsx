@@ -140,6 +140,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         }
         if (!isEngineOnline) { toast.error('Cluaiz Engine is offline. Start engine to chat.'); return false; }
         // A typed message goes behind the spoken turn, in the chat and in the Engine's log
+        if (call.phase === 'listening') { toast.info('You are talking. Send your words first, or press Escape to drop them.'); return false; }
         if (call.phase === 'transcribing' || call.writing()) { toast.info('The answer to your words is being written. Wait for it, or stop it, then send.'); return false; }
         await call.settled();
         let parts: ChatMessagePart[] | undefined;
@@ -167,11 +168,14 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     // The Context Details panel asks for the options the next send would use
     useChatPreviewOptions(previewOptionsRef, composerRef, chatRequestModel(permissions?.chat_models?.text), thinkMode, effort);
 
-    const call = useVoiceCall({ chatId, setup: {
+    const voiceCall = useVoiceCall({ chatId, setup: {
         privateChat, chatModel: localModel, cloudChatModel: cloudModel ? modelName : null,
         sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
         isCloud: id => isProviderModel(id, providers),
     } });
+    // A typed message is answered in the chat: the Engine speaks the answers to spoken words only
+    const call = !streaming ? voiceCall : { ...voiceCall, onTalk: undefined,
+        note: voiceCall.phase === 'ready' ? { title: 'Answering your message', hint: 'Typed messages are answered in the chat, not aloud' } : voiceCall.note };
     useCallKeys(call);
     const calling = call.phase === 'starting' || isCallRunning(call.phase);
 
@@ -257,7 +261,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         onEffortChange: chooseEffort,
         showVoice: !textOnly,
         ...voice,
-        call: textOnly ? undefined : { ...call, onStart: startCall, onTalk: streaming ? undefined : call.onTalk },
+        call: textOnly ? undefined : { ...call, onStart: startCall },
         pendingApprovals: pendingApprovals.map(a => ({ id: a.requestId, toolName: a.toolName, parameters: a.parameters })),
         onDecideApproval: async (card, approved, reason, remember) => {
             const approval = pendingApprovals.find(a => a.requestId === card.id);
