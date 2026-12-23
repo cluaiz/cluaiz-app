@@ -15,16 +15,20 @@ layout) and `PageBar`:
   (`pages/LeadsRepliesPage.tsx`)
 - `Deploy`: `Install` (`pages/InstallPage.tsx`)
 
-`studio/LiveWidgetPreview.tsx` replaces the old static launcher iframe with a
-live React preview inside a mock browser viewport. Switch between **Launcher**
-(closed button in the chosen corner/offset/shape/size with optional teaser
-bubble and unread badge) and **Chat window** (interactive Home, Chat, FAQ, and
-Form views rendered by `studio/PreviewViews.tsx`). Matching `auto` inherits
-live App theme CSS variables; explicit `light` or `dark` previews simulate the
-visitor window theme with matched surfaces, bubbles, borders, and contrast.
-Chat replies inside the preview match configured FAQs or show an honest local
-preview message; no fake visitor conversations or leads are shown in Inbox or
-Leads CRM.
+`studio/LiveWidgetPreview.tsx` floats directly over the Widget Studio content
+viewport below `PageBar` (never trapped inside a narrow side card). Drag the
+launcher button or the open chat window header anywhere in the studio to snap
+it to Top Left, Top Right, Bottom Left, or Bottom Right with synced `offsetX`
+and `offsetY` sliders. Click the launcher to open the interactive chat window
+with **Home**, **Chat**, **FAQ**, and **Form** views (`studio/PreviewViews.tsx`).
+Two chat layouts are supported via `window.layout`:
+- `floating`: classic popup window anchored to the chosen screen corner
+- `footer`: mobile-app style bottom-docked sheet with drag handle and bottom nav bar
+Matching `auto` inherits live App theme CSS variables; explicit `light` or
+`dark` previews simulate the visitor window theme with matched surfaces,
+bubbles, borders, and contrast. Chat replies inside the preview match
+configured FAQs or show an honest local preview message; no fake visitor
+conversations or leads are shown in Inbox or Leads CRM.
 
 `pages/LeadsRepliesPage.tsx` provides a 6-stage CRM pipeline layout (honestly
 showing `0` until the closed `widgets.*` Engine extension is connected) and

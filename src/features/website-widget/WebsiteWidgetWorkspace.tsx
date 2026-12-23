@@ -20,6 +20,7 @@ import {
     type WidgetStudioConfig,
 } from './studio/types';
 import { StudioEditor, type StudioTab } from './studio/StudioEditor';
+import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage, type WorkspacePage } from './pages/OverviewPage';
 import { InboxPage } from './pages/InboxPage';
 import { LeadsRepliesPage, type CrmTab } from './pages/LeadsRepliesPage';
@@ -99,12 +100,33 @@ function WidgetWorkspace({
     const [page, setPage] = useState<WorkspacePage>('studio');
     const [studioTab, setStudioTab] = useState<StudioTab>('window');
     const [crmTab, setCrmTab] = useState<CrmTab>('leads');
+    const [studioDraft, setStudioDraft] = useState<WidgetStudioConfig | null>(null);
+    const [studioSaving, setStudioSaving] = useState(false);
+    const [previewVisible, setPreviewVisible] = useState(true);
+    const [previewOpen, setPreviewOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
     const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
     const [settings, setSettings] = useState(() => {
         const all = sdk.storage.get(STORAGE_KEY) as Record<string, unknown> | null;
         return readSettings(all?.[scope]);
     });
+    const activeStudioConfig = studioDraft ?? settings.studioConfig;
+    const patchStudio = (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => {
+        if (readOnly || studioSaving) return;
+        setStudioDraft(curr => updater(structuredClone(curr ?? settings.studioConfig)));
+    };
+    const saveStudioDraft = async () => {
+        if (!studioDraft || readOnly) return;
+        setStudioSaving(true);
+        try {
+            persist({ studioConfig: studioDraft });
+            setStudioDraft(null);
+        } catch {
+            /* error shown above */
+        } finally {
+            setStudioSaving(false);
+        }
+    };
     const [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
     const projects = useProfileQuery(projectsApi.list, revision);
@@ -217,7 +239,7 @@ function WidgetWorkspace({
             />
 
             <div
-                className={`flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] ${
+                className={`relative flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] ${
                     floating ? panelClass : ''
                 }`}
                 style={panelStyle}
@@ -225,12 +247,13 @@ function WidgetWorkspace({
                 <PageBar
                     title={PAGE_TITLES[page]}
                     actions={
-                        <Badge tone={settings.studioConfig.status === 'active' ? 'success' : 'warning'} size="sm">
-                            {settings.studioConfig.status === 'active' ? 'Active' : 'Paused'}
+                        <Badge tone={activeStudioConfig.status === 'active' ? 'success' : 'warning'} size="sm">
+                            {activeStudioConfig.status === 'active' ? 'Active' : 'Paused'}
                         </Badge>
                     }
                 />
 
+                <div className="relative flex min-h-0 flex-1 overflow-hidden">
                 <main className="min-h-0 flex-1 overflow-y-auto">
                     <div className="mx-auto flex max-w-7xl flex-col gap-lg p-lg">
                         {error && (
@@ -275,10 +298,18 @@ function WidgetWorkspace({
                         {page === 'studio' && (
                             <StudioEditor
                                 key={studioTab}
-                                saved={settings.studioConfig}
+                                config={activeStudioConfig}
+                                dirty={studioDraft !== null}
                                 readOnly={readOnly}
+                                saving={studioSaving}
                                 initialTab={studioTab}
-                                onSave={studioConfig => persist({ studioConfig })}
+                                previewOpen={previewOpen}
+                                previewVisible={previewVisible}
+                                onPreviewOpenChange={setPreviewOpen}
+                                onPreviewVisibleChange={setPreviewVisible}
+                                onPatch={patchStudio}
+                                onSave={saveStudioDraft}
+                                onDiscard={() => setStudioDraft(null)}
                             />
                         )}
 
@@ -316,6 +347,31 @@ function WidgetWorkspace({
                         )}
                     </div>
                 </main>
+
+                {page === 'studio' && (
+                    <LiveWidgetPreview
+                        config={activeStudioConfig}
+                        open={previewOpen}
+                        visible={previewVisible}
+                        onOpenChange={setPreviewOpen}
+                        onPositionChange={pos =>
+                            patchStudio(c => {
+                                c.launcher.horizontal = pos.horizontal;
+                                c.launcher.vertical = pos.vertical;
+                                c.launcher.offsetX = pos.offsetX;
+                                c.launcher.offsetY = pos.offsetY;
+                                return c;
+                            })
+                        }
+                        onLayoutChange={layout =>
+                            patchStudio(c => {
+                                c.window.layout = layout;
+                                return c;
+                            })
+                        }
+                    />
+                )}
+                </div>
             </div>
         </div>
     );

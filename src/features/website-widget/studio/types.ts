@@ -12,6 +12,7 @@ export type WindowAccentMode = 'theme' | 'custom';
 export type WindowSize = 'compact' | 'standard' | 'tall';
 export type WindowHeaderStyle = 'solid' | 'minimal';
 export type WindowStartView = 'home' | 'chat';
+export type WindowLayout = 'floating' | 'footer';
 export type WidgetMode = 'ai-and-human' | 'ai-only' | 'human-only';
 export type LeadFieldKey = 'name' | 'email' | 'phone' | 'company';
 
@@ -50,6 +51,7 @@ export interface WidgetStudioConfig {
         offsetY: number;
     };
     window: {
+        layout: WindowLayout;
         theme: WindowTheme;
         accentMode: WindowAccentMode;
         customAccent: string;
@@ -94,6 +96,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         offsetY: 20,
     },
     window: {
+        layout: 'floating',
         theme: 'auto',
         accentMode: 'theme',
         customAccent: '#2563EB',

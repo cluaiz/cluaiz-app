@@ -6,7 +6,6 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
-import { LiveWidgetPreview } from './LiveWidgetPreview';
 import { LAUNCHER_ICON_OPTIONS } from './WidgetIcons';
 import {
     ACCENT_SWATCHES,
@@ -19,32 +18,41 @@ import {
 export type StudioTab = 'content' | 'launcher' | 'window' | 'behavior';
 
 export function StudioEditor({
-    saved,
+    config,
+    dirty,
     readOnly,
+    saving,
     initialTab = 'content',
+    previewOpen,
+    previewVisible,
+    onPreviewOpenChange,
+    onPreviewVisibleChange,
+    onPatch,
     onSave,
+    onDiscard,
 }: {
-    saved: WidgetStudioConfig;
+    config: WidgetStudioConfig;
+    dirty: boolean;
     readOnly: boolean;
+    saving: boolean;
     initialTab?: StudioTab;
-    onSave: (next: WidgetStudioConfig) => void | Promise<void>;
+    previewOpen: boolean;
+    previewVisible: boolean;
+    onPreviewOpenChange: (open: boolean) => void;
+    onPreviewVisibleChange: (visible: boolean) => void;
+    onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
+    onSave: () => void | Promise<void>;
+    onDiscard: () => void;
 }) {
     const [tab, setTab] = useState<StudioTab>(initialTab);
-    const [draft, setDraft] = useState<WidgetStudioConfig | null>(null);
-    const [saving, setSaving] = useState(false);
     const [newReply, setNewReply] = useState('');
     const [newFaqQ, setNewFaqQ] = useState('');
     const [newFaqA, setNewFaqA] = useState('');
     const [newOrigin, setNewOrigin] = useState('');
     const [originError, setOriginError] = useState('');
 
-    const config = draft ?? saved;
     const canEdit = !readOnly && !saving;
-
-    const patch = (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => {
-        if (!canEdit) return;
-        setDraft(curr => updater(structuredClone(curr ?? saved)));
-    };
+    const patch = onPatch;
 
     const toggleLeadField = (key: LeadFieldKey) => {
         patch(curr => {
@@ -95,20 +103,14 @@ export function StudioEditor({
     };
 
     const saveChanges = async () => {
-        if (!draft) return;
-        setSaving(true);
-        try {
-            await onSave(draft);
-            setDraft(null);
-        } catch {
-            /* Workspace surfaces error */
-        } finally {
-            setSaving(false);
-        }
+        if (!dirty) return;
+        await onSave();
     };
 
+    const cornerText = `${config.launcher.vertical === 'top' ? 'Top' : 'Bottom'} ${config.launcher.horizontal} · ${config.launcher.offsetX}px, ${config.launcher.offsetY}px`;
+
     return (
-        <div className="flex flex-col gap-lg">
+        <div className="flex flex-col gap-lg pb-24">
             <div className="flex flex-wrap items-center justify-between gap-md">
                 <Tabs
                     variant="underline"
@@ -122,11 +124,28 @@ export function StudioEditor({
                         { id: 'behavior', label: 'Behavior & domains', icon: Icons.ShieldCheck },
                     ]}
                 />
-                <div className="flex items-center gap-sm">
-                    {draft ? (
+                <div className="flex flex-wrap items-center gap-sm">
+                    <Badge tone="neutral" size="sm">{cornerText}</Badge>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onPreviewVisibleChange(!previewVisible)}
+                    >
+                        {previewVisible ? 'Hide preview' : 'Show preview'}
+                    </Button>
+                    {previewVisible && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onPreviewOpenChange(!previewOpen)}
+                        >
+                            {previewOpen ? 'Minimize widget' : 'Open chat window'}
+                        </Button>
+                    )}
+                    {dirty ? (
                         <>
-                            <Badge tone="warning" size="sm">Unsaved changes</Badge>
-                            <Button variant="ghost" size="sm" disabled={saving} onClick={() => setDraft(null)}>
+                            <Badge tone="warning" size="sm">Unsaved</Badge>
+                            <Button variant="ghost" size="sm" disabled={saving} onClick={onDiscard}>
                                 Discard
                             </Button>
                             <Button size="sm" disabled={saving} onClick={() => void saveChanges()}>
@@ -135,14 +154,11 @@ export function StudioEditor({
                         </>
                     ) : readOnly ? (
                         <Badge tone="neutral" size="sm">Read-only</Badge>
-                    ) : (
-                        <span className="text-xs text-[var(--text-muted)]">All changes saved</span>
-                    )}
+                    ) : null}
                 </div>
             </div>
 
-            <div className="grid items-start gap-lg xl:grid-cols-[minmax(0,1fr)_24rem]">
-                <div className="flex min-w-0 flex-col gap-lg">
+            <div className="flex min-w-0 max-w-4xl flex-col gap-lg">
                     {tab === 'content' && (
                         <>
                             <Card padding="md">
@@ -450,6 +466,39 @@ export function StudioEditor({
                         <>
                             <Card padding="md">
                                 <CardHeader>
+                                    <CardTitle>Widget layout mode</CardTitle>
+                                    <CardDescription>Choose a floating popup anchored to any corner, or a bottom footer sheet like a mobile app. Drag the live widget anywhere in this studio.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="grid gap-sm sm:grid-cols-2">
+                                    <SelectableCard
+                                        selected={config.window.layout === 'floating'}
+                                        title="Classic popup"
+                                        description="Floating chat window snapped to a screen corner (top or bottom)."
+                                        icon={<Icons.Maximize2 size={16} aria-hidden="true" />}
+                                        disabled={!canEdit}
+                                        onClick={() => {
+                                            patch(c => { c.window.layout = 'floating'; return c; });
+                                            onPreviewVisibleChange(true);
+                                            onPreviewOpenChange(true);
+                                        }}
+                                    />
+                                    <SelectableCard
+                                        selected={config.window.layout === 'footer'}
+                                        title="Footer / Mobile app"
+                                        description="Bottom-docked sheet with drag handle and mobile tab bar."
+                                        icon={<Icons.Smartphone size={16} aria-hidden="true" />}
+                                        disabled={!canEdit}
+                                        onClick={() => {
+                                            patch(c => { c.window.layout = 'footer'; return c; });
+                                            onPreviewVisibleChange(true);
+                                            onPreviewOpenChange(true);
+                                        }}
+                                    />
+                                </CardContent>
+                            </Card>
+
+                            <Card padding="md">
+                                <CardHeader>
                                     <CardTitle>Theme & brand accent</CardTitle>
                                     <CardDescription>Match the App theme automatically or pick a brand accent for visitors.</CardDescription>
                                 </CardHeader>
@@ -678,14 +727,6 @@ export function StudioEditor({
                             </Card>
                         </>
                     )}
-                </div>
-
-                <div className="xl:sticky xl:top-lg">
-                    <LiveWidgetPreview
-                        config={config}
-                        defaultMode={tab === 'launcher' ? 'launcher' : 'window'}
-                    />
-                </div>
             </div>
         </div>
     );
