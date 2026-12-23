@@ -29,9 +29,6 @@ export function AgentsGuide({ open, onClose }: { open: boolean; onClose: () => v
             <Part title="The five parts">
                 <p>Every home (Personal and each project) has the same five: Instructions, Rules, Skills, Memory and Automations. They are fixed: the Engine reads nothing else in this folder, so another folder here would never reach the AI.</p>
             </Part>
-            <Part title="Websites & APIs">
-                <p>Websites, external APIs and links you add for the chats of a home. Cluaiz keeps each one as a skill in <code>skills/sources</code>, with the copies of a website's pages beside it. Change them on their own page: a change by hand to their SKILL.md is replaced.</p>
-            </Part>
             <Part title="What a chat gets">
                 <p>CLUAIZ.md first, then the Instructions from the project root down to the open folder, then the rules, skills and memory of that project. A nearer file wins over a farther one with the same name.</p>
                 <p>By default a project chat also gets the Personal skills, but not the Personal Instructions or rules. The gear on a home, or Settings at the bottom, changes this.</p>

@@ -144,8 +144,7 @@ in the browser. The View button uses the icon for the selected layout.
   `memory` and `automations` are fixed: always shown first, each folder in its own colour with a white icon in its
   centre (`FolderArtwork` takes `icon`, `iconColor` and `color` for any folder), with no rename or delete, and the root
   has no search, view, filter or +. Inside a part the + offers only what fits it (New rule, New skill, New fact), and
-  each new file starts from a template. `automations` opens the Automation section on that home. "Websites & APIs" opens
-  `features/sources` in the same place (address `workFolder=sources`); its files are in `skills/sources`. `project.json` is
+  each new file starts from a template. `automations` opens the Automation section on that home. `project.json` is
   not listed; it is shown in the settings. The header shows the real `.agents` path: a project's own folder in the Cluaiz workspace (for a linked project not
   the linked folder), which is where the Engine keeps `project.json`. The tiles follow the project page's view and
   size choice. The Personal view keeps its folder and file in the Work address

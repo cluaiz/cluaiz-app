@@ -70,7 +70,7 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   `projects.update` (`projects/useAgentsProjects.ts`); the + opens `projects/AddProjectDialog.tsx` (pick from the
   workspace, make a new project, or import a folder with `projects.link`).
 - **Home page** (`notebook/agents/AgentsFolder.tsx`): a home opens on one card per fixed part of its `.agents/`
-  (Instructions = AGENTS.md, Rules, Skills, Memory, Automations), and one for Websites & APIs (`features/sources`). There
+  (Instructions = AGENTS.md, Rules, Skills, Memory, Automations). There
   is no search, view, filter or + here, and the word `.agents` is not shown: the Engine reads nothing else in that
   folder, so the top is fixed. A part opens in the Work page's file browser (`notebook/disk/DiskFolder.tsx`) with
   only what fits it: Rules and Skills take folders, Memory does not (the Engine reads it flat). New files start from
