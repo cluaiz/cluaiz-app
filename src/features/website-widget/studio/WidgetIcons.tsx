@@ -19,13 +19,23 @@ export const LAUNCHER_ICON_OPTIONS: LauncherIconOption[] = [
 export function LauncherIcon({
     id,
     size = 20,
-    className,
+    animated = false,
+    className = '',
 }: {
     id: LauncherIconId;
     size?: number;
+    animated?: boolean;
     className?: string;
 }) {
     const found = LAUNCHER_ICON_OPTIONS.find(item => item.id === id) ?? LAUNCHER_ICON_OPTIONS[0];
     const Icon = found.Icon;
-    return <Icon size={size} className={className} aria-hidden="true" />;
+    return (
+        <span
+            className={`${animated ? 'cw-l-icon-alive' : 'cw-l-icon-static'} ${className}`}
+            data-icon={id}
+            aria-hidden="true"
+        >
+            <Icon size={size} />
+        </span>
+    );
 }

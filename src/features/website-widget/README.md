@@ -20,9 +20,16 @@ via `widgetNavStore.ts`:
   and expandable `Script endpoint` override drawer, a `Trusted domains` card
   with dev quick-add chips and HTTPS/Local origin rows, and an interactive
   3-step `Setup checklist` with progress bar and copyable DevTools console
-  probe — zero nested borders or JSON dump), followed by `Content`, `Launcher`,
-  `Chat window`, and `Behavior` (`studio/StudioEditor.tsx` +
-  `studio/LiveWidgetPreview.tsx` + `pages/InstallPage.tsx`). Header `Discard` /
+  probe — zero nested borders or JSON dump), followed by `Content`,
+  **`Launcher`** (`studio/LauncherEditor.tsx` + `studio/launcherMotion.css`:
+  dot-grid real-time interactive stage with live cursor `Magnetic` pull,
+  entrance replay, click bursts, 6 icon tiles with `Animated SVG icon` ON/OFF
+  toggle, `Circle` / `Rounded` / `Square` / `Pill` shapes, `Small` / `Medium` /
+  `Large` sizes, idle/entrance/hover/click presets, `Speed` and `Intensity`
+  sliders, and interactive 4-corner viewport position picker mirrored live onto
+  `studio/LiveWidgetPreview.tsx`), `Chat window`, and `Behavior`
+  (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
+  `pages/InstallPage.tsx`). Header `Discard` /
   `Save changes` buttons were removed from `PageBar` while their placement is
   decided; `Trusted domains` and custom script URL save immediately.
 - `Overview` (`pages/OverviewPage.tsx`)

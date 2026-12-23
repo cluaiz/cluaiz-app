@@ -1,5 +1,9 @@
-export type LauncherShape = 'circle' | 'rounded' | 'pill';
+export type LauncherShape = 'circle' | 'rounded' | 'square' | 'pill';
 export type LauncherSize = 'sm' | 'md' | 'lg';
+export type LauncherIdleAnimation = 'none' | 'ripple' | 'pulse' | 'float' | 'glow' | 'bounce' | 'swing' | 'beat';
+export type LauncherEntranceAnimation = 'none' | 'popup' | 'slide' | 'fade' | 'zoom' | 'elastic';
+export type LauncherHoverEffect = 'none' | 'magnetic' | 'scale' | 'bounce' | 'tilt' | 'glow';
+export type LauncherClickEffect = 'none' | 'ripple' | 'pop' | 'shake' | 'flip';
 export type LauncherIconId =
     | 'message-square'
     | 'message-circle'
@@ -42,9 +46,16 @@ export interface WidgetStudioConfig {
         shape: LauncherShape;
         size: LauncherSize;
         icon: LauncherIconId;
+        animatedIcon: boolean;
         label: string;
         showTeaser: boolean;
         showUnreadBadge: boolean;
+        idleAnimation: LauncherIdleAnimation;
+        entranceAnimation: LauncherEntranceAnimation;
+        hoverEffect: LauncherHoverEffect;
+        clickEffect: LauncherClickEffect;
+        motionSpeed: number;
+        motionIntensity: number;
         horizontal: 'left' | 'right';
         vertical: 'top' | 'bottom';
         offsetX: number;
@@ -87,9 +98,16 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         shape: 'circle',
         size: 'md',
         icon: 'message-square',
+        animatedIcon: true,
         label: 'Chat with us',
         showTeaser: false,
         showUnreadBadge: false,
+        idleAnimation: 'ripple',
+        entranceAnimation: 'popup',
+        hoverEffect: 'magnetic',
+        clickEffect: 'ripple',
+        motionSpeed: 1,
+        motionIntensity: 1,
         horizontal: 'right',
         vertical: 'bottom',
         offsetX: 20,

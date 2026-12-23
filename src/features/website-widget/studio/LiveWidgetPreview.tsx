@@ -5,6 +5,7 @@ import { THEMES, contrastColor } from '@cluaiz/ui/theme';
 import { ChatView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig } from './types';
+import './launcherMotion.css';
 
 type WindowTab = 'home' | 'chat' | 'faq' | 'form';
 
@@ -72,6 +73,8 @@ export function LiveWidgetPreview({
     const overlayRef = useRef<HTMLDivElement>(null);
     const widgetRef = useRef<HTMLDivElement>(null);
     const [drag, setDrag] = useState<DragState | null>(null);
+    const [mag, setMag] = useState({ x: 0, y: 0 });
+    const [burst, setBurst] = useState(0);
     const [winTab, setWinTab] = useState<WindowTab>(config.window.startView);
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
@@ -249,7 +252,30 @@ export function LiveWidgetPreview({
         ? 'rounded-full'
         : config.launcher.shape === 'rounded'
             ? 'rounded-lg'
-            : 'rounded-full px-md';
+            : config.launcher.shape === 'square'
+                ? 'rounded-sm'
+                : 'rounded-full px-md';
+
+    const motionVars = {
+        '--cw-spd': String(config.launcher.motionSpeed || 1),
+        '--cw-amp': String(config.launcher.motionIntensity || 1),
+    } as CSSProperties;
+
+    const idleCls = !drag && config.launcher.idleAnimation !== 'none'
+        ? `cw-l-idle-${config.launcher.idleAnimation}`
+        : '';
+    const hoverCls = !drag && config.launcher.hoverEffect !== 'none' && config.launcher.hoverEffect !== 'magnetic'
+        ? `cw-l-hover-${config.launcher.hoverEffect}`
+        : '';
+
+    const handleLauncherMagnet = (event: ReactPointerEvent<HTMLDivElement>) => {
+        if (drag || config.launcher.hoverEffect !== 'magnetic') return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const strength = 0.25 * (config.launcher.motionIntensity || 1);
+        setMag({ x: clamp(dx * strength, -12, 12), y: clamp(dy * strength, -12, 12) });
+    };
 
     const navItems: Array<{ id: WindowTab; label: string; Icon: typeof Icons.Home }> = [
         { id: 'home', label: 'Home', Icon: Icons.Home },
@@ -298,37 +324,57 @@ export function LiveWidgetPreview({
                 <div
                     ref={widgetRef}
                     style={{ ...themeVars, ...dockedPositionStyle }}
+                    onPointerMove={handleLauncherMagnet}
+                    onPointerLeave={() => { if (mag.x !== 0 || mag.y !== 0) setMag({ x: 0, y: 0 }); }}
                     className={`pointer-events-auto absolute flex flex-col gap-xs ${
                         config.launcher.horizontal === 'left' ? 'items-start' : 'items-end'
                     } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'}`}
                 >
-                    <button
-                        type="button"
-                        onPointerDown={e => startDrag('launcher', e)}
-                        onPointerMove={moveDrag}
-                        onPointerUp={endDrag}
-                        onPointerCancel={endDrag}
-                        className={`relative flex touch-none items-center justify-center gap-xs bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-lg)] ${
-                            drag ? 'cursor-grabbing' : 'cursor-pointer'
-                        } ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass}`}
-                        title="Click to open chat · Hold and drag to move"
-                        aria-label="Open or drag widget launcher"
+                    <div
+                        className="cw-l-mag"
+                        style={{
+                            ...motionVars,
+                            transform: !drag && config.launcher.hoverEffect === 'magnetic'
+                                ? `translate3d(${mag.x}px, ${mag.y}px, 0)`
+                                : undefined,
+                        }}
                     >
-                        <LauncherIcon
-                            id={config.launcher.icon}
-                            size={config.launcher.size === 'lg' ? 22 : config.launcher.size === 'sm' ? 16 : 20}
-                        />
-                        {config.launcher.shape === 'pill' && (
-                            <span className="whitespace-nowrap text-xs font-semibold">
-                                {config.launcher.label || 'Chat with us'}
-                            </span>
-                        )}
-                        {config.launcher.showUnreadBadge && (
-                            <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-error)] px-xs text-2xs font-semibold text-[var(--bg-primary)]">
-                                1
-                            </span>
-                        )}
-                    </button>
+                        <button
+                            type="button"
+                            style={motionVars}
+                            onPointerDown={e => {
+                                setBurst(k => k + 1);
+                                startDrag('launcher', e);
+                            }}
+                            onPointerMove={moveDrag}
+                            onPointerUp={endDrag}
+                            onPointerCancel={endDrag}
+                            className={`cw-l-btn relative flex touch-none items-center justify-center gap-xs bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-[var(--shadow-lg)] ${
+                                drag ? 'cursor-grabbing' : 'cursor-pointer'
+                            } ${LAUNCHER_DIM[config.launcher.size]} ${shapeClass} ${idleCls} ${hoverCls}`}
+                            title="Click to open chat · Hold and drag to move"
+                            aria-label="Open or drag widget launcher"
+                        >
+                            <LauncherIcon
+                                id={config.launcher.icon}
+                                animated={config.launcher.animatedIcon}
+                                size={config.launcher.size === 'lg' ? 22 : config.launcher.size === 'sm' ? 16 : 20}
+                            />
+                            {config.launcher.shape === 'pill' && (
+                                <span className="whitespace-nowrap text-xs font-semibold">
+                                    {config.launcher.label || 'Chat with us'}
+                                </span>
+                            )}
+                            {config.launcher.showUnreadBadge && (
+                                <span className="absolute -right-xs -top-xs flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-error)] px-xs text-2xs font-semibold text-[var(--bg-primary)]">
+                                    1
+                                </span>
+                            )}
+                            {burst > 0 && config.launcher.clickEffect === 'ripple' && (
+                                <span key={`lb-${burst}`} className="cw-l-burst-ring" aria-hidden="true" />
+                            )}
+                        </button>
+                    </div>
                 </div>
             ) : (
                 <div

@@ -7,7 +7,7 @@ import { Input, TextArea } from '@cluaiz/ui/input';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
-import { LAUNCHER_ICON_OPTIONS } from './WidgetIcons';
+import { LauncherEditor } from './LauncherEditor';
 import {
     LEAD_FIELD_OPTIONS,
     type LeadFieldKey,
@@ -245,124 +245,11 @@ export function StudioEditor({
                     )}
 
                     {tab === 'launcher' && (
-                        <>
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Icon & shape</CardTitle>
-                                    <CardDescription>Customize the floating button visitors click to open the chat window.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-lg">
-                                    <div className="grid grid-cols-2 gap-sm sm:grid-cols-3">
-                                        {LAUNCHER_ICON_OPTIONS.map(({ id, label, Icon }) => (
-                                            <SelectableCard
-                                                key={id}
-                                                selected={config.launcher.icon === id}
-                                                title={label}
-                                                icon={<Icon size={16} aria-hidden="true" />}
-                                                disabled={!canEdit}
-                                                onClick={() => patch(c => { c.launcher.icon = id; return c; })}
-                                            />
-                                        ))}
-                                    </div>
-                                    <div className="grid gap-md sm:grid-cols-2">
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Button shape</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.launcher.shape}
-                                                onChange={val => patch(c => { c.launcher.shape = val as WidgetStudioConfig['launcher']['shape']; return c; })}
-                                                items={[
-                                                    { id: 'circle', label: 'Circle' },
-                                                    { id: 'rounded', label: 'Rounded' },
-                                                    { id: 'pill', label: 'Pill' },
-                                                ]}
-                                            />
-                                        </div>
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Size</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.launcher.size}
-                                                onChange={val => patch(c => { c.launcher.size = val as WidgetStudioConfig['launcher']['size']; return c; })}
-                                                items={[
-                                                    { id: 'sm', label: 'Small' },
-                                                    { id: 'md', label: 'Medium' },
-                                                    { id: 'lg', label: 'Large' },
-                                                ]}
-                                            />
-                                        </div>
-                                    </div>
-                                    {config.launcher.shape === 'pill' && (
-                                        <Input
-                                            label="Pill label text"
-                                            labelPosition="stacked"
-                                            value={config.launcher.label}
-                                            disabled={!canEdit}
-                                            onChange={e => patch(c => { c.launcher.label = e.target.value; return c; })}
-                                        />
-                                    )}
-                                    <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
-                                        <span className="text-sm text-[var(--text-primary)]">Unread count badge</span>
-                                        <ToggleSwitch
-                                            size="sm"
-                                            active={config.launcher.showUnreadBadge}
-                                            disabled={!canEdit}
-                                            aria-label="Toggle unread badge"
-                                            onToggle={() => patch(c => { c.launcher.showUnreadBadge = !c.launcher.showUnreadBadge; return c; })}
-                                        />
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Screen position</CardTitle>
-                                    <CardDescription>Corner placement and distance from viewport edges.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-md">
-                                    <div className="grid grid-cols-2 gap-sm">
-                                        {([
-                                            { h: 'left', v: 'top', label: 'Top left' },
-                                            { h: 'right', v: 'top', label: 'Top right' },
-                                            { h: 'left', v: 'bottom', label: 'Bottom left' },
-                                            { h: 'right', v: 'bottom', label: 'Bottom right' },
-                                        ] as const).map(opt => (
-                                            <SelectableCard
-                                                key={`${opt.v}-${opt.h}`}
-                                                selected={config.launcher.horizontal === opt.h && config.launcher.vertical === opt.v}
-                                                title={opt.label}
-                                                disabled={!canEdit}
-                                                onClick={() => patch(c => {
-                                                    c.launcher.horizontal = opt.h;
-                                                    c.launcher.vertical = opt.v;
-                                                    return c;
-                                                })}
-                                            />
-                                        ))}
-                                    </div>
-                                    <ElasticSlider
-                                        label="Horizontal offset"
-                                        min={8}
-                                        max={64}
-                                        value={config.launcher.offsetX}
-                                        formatValue={v => `${v}px`}
-                                        disabled={!canEdit}
-                                        onChange={v => patch(c => { c.launcher.offsetX = v; return c; })}
-                                    />
-                                    <ElasticSlider
-                                        label="Vertical offset"
-                                        min={8}
-                                        max={64}
-                                        value={config.launcher.offsetY}
-                                        formatValue={v => `${v}px`}
-                                        disabled={!canEdit}
-                                        onChange={v => patch(c => { c.launcher.offsetY = v; return c; })}
-                                    />
-                                </CardContent>
-                            </Card>
-                        </>
+                        <LauncherEditor
+                            config={config}
+                            canEdit={canEdit}
+                            onPatch={patch}
+                        />
                     )}
 
                     {tab === 'window' && (
