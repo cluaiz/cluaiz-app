@@ -52,6 +52,9 @@ export function siteTitle(pages: Pick<FoundPage, 'title' | 'error'>[], start: st
 /** The picked pages, not copied yet */
 export const pagesOf = (draft: SiteDraft): SavedPage[] => (draft.found ?? []).filter(page => draft.chosen.includes(page.url)).map(({ url, title }) => ({ url, title, file: '' }));
 
+/** The path as an address has it, or null when there is no such address: `/\` is read as the start of a host */
+const pathIn = (path: string, start: URL) => { try { return new URL(path, start).pathname; } catch { return null; } };
+
 /** Why pages cannot be looked for, or null (the Engine checks again) */
 export function siteProblem(draft: SiteDraft): string | null {
     const start = typedUrl(draft.start), sitemap = draft.sitemap.trim() ? typedUrl(draft.sitemap) : undefined;
@@ -60,7 +63,7 @@ export function siteProblem(draft: SiteDraft): string | null {
     if (sitemap && draft.depth < 1) return 'With a sitemap, follow at least one link';
     for (const list of [pathsOf(draft.include), pathsOf(draft.exclude)]) {
         if (list.length > 32) return 'Use up to 32 paths';
-        const wrong = list.find(path => !path.startsWith('/') || path.startsWith('//') || new URL(path, start).pathname !== path);
+        const wrong = list.find(path => !path.startsWith('/') || path.startsWith('//') || pathIn(path, start) !== path);
         if (wrong) return `"${wrong}" is not a path. Write it like /docs`;
     }
     return null;

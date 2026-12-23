@@ -26,13 +26,16 @@ export const removePage = (base: string, source: Site, { url }: SavedPage): Prom
 export const unread = (source: Site) => source.website.pages.filter(page => !page.file && !page.error);
 
 /** Reads the pages one after another. A page that fails keeps its old copy and says why; a page removed meanwhile stays removed.
- * Asked while it runs, it takes the pages it does not have yet along. It ends when its website is deleted, and one added again under the same name starts its own */
+ * Asked while it runs, it takes the pages it does not have yet along; when it is stopping, it goes on after the page being read with the pages asked now only. It ends when its website is deleted, and one added again under the same name starts its own */
 export async function refreshSite({ base, work }: Pick<Home, 'base' | 'work'>, source: Site, pages: SavedPage[] = source.website.pages): Promise<void> {
     const key = sourceFolder(base, source), life = timesRemoved(key), at = () => useRefresh.getState().byFolder[key], gone = () => timesRemoved(key) !== life;
     const running = at();
     if (running?.running && running.life === life) {
-        const more = pages.filter(page => !running.todo.some(item => item.url === page.url));
-        put(key, { todo: [...running.todo, ...more], total: running.total + more.length });
+        const without = (list: SavedPage[]) => pages.filter(page => !list.some(item => item.url === page.url));
+        // The same pages asked again do not take a stop back
+        if (!without(running.todo).length) return;
+        const kept = running.stopping ? running.todo.slice(0, running.done + 1) : running.todo, todo = [...kept, ...without(kept)];
+        put(key, { stopping: false, todo, total: todo.length });
         return;
     }
     put(key, { running: true, stopping: false, life, todo: pages, done: 0, total: pages.length, problem: undefined });

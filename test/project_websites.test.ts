@@ -1,5 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as runtime from 'react';
+import { useFindPages } from '../src/features/sources/useFindPages';
 import { FORMAT, type SavedPage } from '../src/features/sources/record';
 import { findPages, furtherSite, pathsOf, readPage, siteProblem, shortTitle, siteTitle, type SiteDraft } from '../src/features/sources/crawl';
 import { changeSource, listSources, readSource, removeSource, writeSource } from '../src/features/sources/disk';
@@ -217,6 +219,45 @@ test('pages added during a refresh are copied by it', async () => {
     await refreshSite(HOME, more, unread(more));
     await run;
     assert.deepEqual([(await saved()).map(item => item.file), useRefresh.getState().byFolder[KEY].total], [['a.md', 'b.md', 'c.md'], 3]);
+});
+
+test('pages added while a refresh is stopping are copied, and those it left out as they are after a stop', async () => {
+    const read: string[] = [];
+    web(async input => { read.push(input.url.slice(-1)); await nap(20); return { status: 'success', content: 'x' }; });
+    const source = await writeSource(BASE, site([page('a'), page('b')])) as Site, run = refreshSite(HOME, source);
+    await nap(10); stopRefresh(KEY);
+    const more = await changeSource(BASE, source, now => ({ ...now, website: { ...now.website, pages: [...now.website.pages, page('c')] } }));
+    assert.deepEqual([useRefresh.getState().byFolder[KEY].stopping, useRefresh.getState().byFolder[KEY].running], [true, true]);
+    await refreshSite(HOME, more, unread(more));
+    await run;
+    assert.deepEqual((await saved()).map(item => item.file), ['a.md', 'b.md', 'c.md']);
+    const { done, total, running, stopping } = useRefresh.getState().byFolder[KEY];
+    assert.deepEqual([read, done, total, running, stopping], [['a', 'b', 'c'], 3, 3, false, false]);
+});
+
+test('pages added while a whole refresh is stopping are copied, and the pages left to refresh are not read', async () => {
+    const read: string[] = [];
+    web(async input => { read.push(input.url.slice(-1)); await nap(20); return { status: 'success', content: 'x' }; });
+    const source = await writeSource(BASE, site([page('a', { file: 'a.md' }), page('b', { file: 'b.md' })])) as Site, run = refreshSite(HOME, source);
+    await nap(10); stopRefresh(KEY);
+    const more = await changeSource(BASE, source, now => ({ ...now, website: { ...now.website, pages: [...now.website.pages, page('c')] } }));
+    await refreshSite(HOME, more, unread(more));
+    await run;
+    assert.deepEqual([read, (await saved()).map(item => item.file), useRefresh.getState().byFolder[KEY].total], [['a', 'c'], ['a.md', 'b.md', 'c.md'], 2]);
+});
+
+test('a path that is no address is named, not thrown', () => {
+    for (const path of ['/\\', '/\\[', '/\\a', '//', '/a\\b', '/[ x'])
+        for (const field of ['include', 'exclude'] as const) assert.equal(siteProblem(draft({ [field]: path })), `"${path}" is not a path. Write it like /docs`);
+    assert.equal(siteProblem(draft({ exclude: '/[a]' })), null);
+});
+
+test('a search with such a path says what is wrong and asks nothing', async () => {
+    const page = (runtime as any).mount(() => useFindPages(HOME.work, () => undefined));
+    await page.out.find(draft({ exclude: '/\\' }));
+    await nap(1);
+    assert.deepEqual([page.out.busy, page.out.error, engine.calls.length], [false, '"/\\" is not a path. Write it like /docs', 0]);
+    page.unmount();
 });
 
 test('a removed page takes its copy along, also when the copy is gone already', async () => {
