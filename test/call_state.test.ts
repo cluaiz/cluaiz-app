@@ -59,7 +59,9 @@ test('pause and a lost Engine take no talk until they are over', () => {
     assert.equal(run([{ type: 'resume' }], paused).phase, 'ready');
     const lost = run([{ type: 'lost' }], ready);
     assert.equal(run([{ type: 'talk', at: 1 }], lost), lost);
-    assert.equal(run([{ type: 'restored' }], lost).phase, 'ready');
+    assert.equal(run([{ type: 'restored', to: 'ready' }], lost).phase, 'ready');
+    // The Engine went on answering meanwhile
+    assert.equal(run([{ type: 'restored', to: 'speaking' }], lost).phase, 'speaking');
 });
 
 test('an ended call stays ended until it is closed', () => {
@@ -67,6 +69,8 @@ test('an ended call stays ended until it is closed', () => {
     assert.deepEqual([ended.phase, ended.connectedAt, ended.turnAt], ['ended', 100, 5100]);
     for (const event of [{ type: 'talk', at: 1 }, { type: 'listen' }, { type: 'audio' }, { type: 'connected', at: 1 }, { type: 'lost' }] as CallEvent[]) assert.equal(nextCall(ended, event), ended);
     assert.equal(run([{ type: 'close' }], ended), NO_CALL);
+    const note = { title: 'The Engine closed the call' };
+    assert.equal(run([{ type: 'end', at: 1, note }], ready).note, note);
     // Ended before the Engine answered: there was no call, so nothing says "Call ended"
     assert.equal(run([{ type: 'start' }, { type: 'end', at: 1 }]), NO_CALL);
 });

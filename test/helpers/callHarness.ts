@@ -1,0 +1,35 @@
+import { mount } from './hookReact';
+import { FakeVoiceEngine } from './fakeVoiceEngine';
+import { useVoiceCall } from '../../src/features/chat/hooks/useVoiceCall';
+import type { CallSetup } from '../../src/features/chat/utils/callRefusal';
+import { useChatStore } from '../../src/store/chat/useChatStore';
+import { useConnectionStore } from '../../src/store/engine/useConnectionStore';
+
+/** Browser parts Node does not have. One `sessionStorage` is one window. */
+const store = () => { const map = new Map<string, string>(); return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) }; };
+const page = new EventTarget();
+Object.assign(globalThis, { window: globalThis, localStorage: store(), sessionStorage: store(), location: { pathname: '/', search: '', hash: '', href: 'http://app/' }, history: { pushState() {}, replaceState() {}, state: null },
+    addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page) });
+export const newWindow = () => Object.assign(globalThis, { sessionStorage: store() });
+export const leavePage = () => page.dispatchEvent(new Event('pagehide'));
+
+export const until = async (what: () => unknown, ms = 3000) => {
+    for (const end = Date.now() + ms; !what();) {
+        if (Date.now() > end) throw new Error(`Not reached: ${what}`);
+        await new Promise(done => setTimeout(done, 3));
+    }
+};
+
+export const setup: CallSetup = { privateChat: false, chatModel: 'chat', cloudChatModel: null, sttModel: 'stt', ttsModel: 'tts', isCloud: () => false };
+
+/** The App's own hook and API client over a fake Engine. */
+export function app(engine: FakeVoiceEngine, chatId: string | null = 'chat-a', over: Partial<CallSetup> = {}) {
+    useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
+    globalThis.fetch = engine.fetch as typeof fetch;
+    if (chatId && !engine.logs.has(chatId)) engine.logs.set(chatId, []);
+    const props = { chatId, setup: { ...setup, ...over } };
+    useChatStore.setState({ activeSessionId: chatId, sessions: chatId ? { [chatId]: { id: chatId, title: '', messages: [], hasOlderMessages: false } as any } : {} });
+    const hook = mount(() => useVoiceCall(props));
+    return { get call() { return hook.out as ReturnType<typeof useVoiceCall>; }, props, unmount: () => hook.unmount(), render: () => hook.render(),
+        phase: (phase: string | null) => until(() => hook.out.phase === phase) };
+}

@@ -29,9 +29,9 @@ function microphoneRefusal(error: unknown): CallRefusal {
 
 /**
  * Checks in the order that saves the user a second refusal: what no setting can change first (private chat, the
- * Engine), then the models, then the microphone, which is opened only when everything else is there.
+ * Engine), then the models, then the microphone, which is opened only when everything else is there. Null: nothing is missing.
  */
-export async function callRefusal(setup: CallSetup, checks: CallChecks): Promise<CallRefusal> {
+export async function callRefusal(setup: CallSetup, checks: CallChecks): Promise<CallRefusal | null> {
     if (setup.privateChat) return { title: 'No calls in a private chat', hint: 'A call is saved in its chat. Start a normal chat to talk.' };
     try {
         if (!await checks.engineHasCalls()) return { title: 'Calls need a newer Engine', hint: 'The connected Engine offers no voice calls.' };
@@ -45,5 +45,5 @@ export async function callRefusal(setup: CallSetup, checks: CallChecks): Promise
     if (missing.length) return { title: 'Calls need speech models', hint: `Choose an installed ${missing.join(' and ')} model in Settings.`, models: true };
     try { await checks.openMicrophone(); }
     catch (error) { return microphoneRefusal(error); }
-    return { title: 'This App cannot open calls yet', hint: 'The connected Engine can.' };
+    return null;
 }

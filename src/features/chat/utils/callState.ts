@@ -16,8 +16,8 @@ export type CallEvent =
     | { type: 'start' } | { type: 'blocked'; note: ChatCallNote } | { type: 'connected'; at: number }
     | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel' }
     | { type: 'transcript' } | { type: 'answer' } | { type: 'audio' } | { type: 'listen'; note?: ChatCallNote } | { type: 'stopped' }
-    | { type: 'pause' } | { type: 'resume' } | { type: 'lost' } | { type: 'restored' }
-    | { type: 'end'; at: number } | { type: 'close' };
+    | { type: 'pause' } | { type: 'resume' } | { type: 'lost' } | { type: 'restored'; to: ChatCallPhase }
+    | { type: 'end'; at: number; note?: ChatCallNote } | { type: 'close' };
 
 export const NO_CALL: CallState = { phase: null, note: null, connectedAt: null, turnAt: null };
 
@@ -25,7 +25,7 @@ const WORKING: ChatCallPhase[] = ['transcribing', 'thinking', 'voicing', 'speaki
 const OPEN: ChatCallPhase[] = ['ready', 'listening', ...WORKING, 'paused', 'lost'];
 
 /** Which phases an event counts in, and the phase it leads to. An event in any other phase is late and changes nothing. */
-const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; to: ChatCallPhase }>> = {
+const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not set: the event names the phase. */ to?: ChatCallPhase }>> = {
     connected: { from: ['starting'], to: 'ready' },
     talk: { from: ['ready', ...WORKING], to: 'listening' },
     send: { from: ['listening'], to: 'transcribing' },
@@ -38,7 +38,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; to: Chat
     pause: { from: ['ready', 'listening', ...WORKING], to: 'paused' },
     resume: { from: ['paused'], to: 'ready' },
     lost: { from: OPEN, to: 'lost' },
-    restored: { from: ['lost'], to: 'ready' },
+    restored: { from: ['lost'] },
     end: { from: OPEN, to: 'ended' },
 };
 
@@ -50,8 +50,8 @@ export function nextCall(state: CallState, event: CallEvent): CallState {
     const move = MOVES[event.type];
     if (!move || !state.phase || !move.from.includes(state.phase)) return state;
     return {
-        phase: move.to,
-        note: event.type === 'listen' ? event.note ?? null : null,
+        phase: event.type === 'restored' ? event.to : move.to!,
+        note: 'note' in event ? event.note ?? null : null,
         connectedAt: event.type === 'connected' ? event.at : state.connectedAt,
         turnAt: event.type === 'talk' || event.type === 'end' ? event.at : null,
     };
