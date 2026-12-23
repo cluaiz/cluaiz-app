@@ -1,0 +1,216 @@
+export type LauncherShape = 'circle' | 'rounded' | 'pill';
+export type LauncherSize = 'sm' | 'md' | 'lg';
+export type LauncherIconId =
+    | 'message-square'
+    | 'message-circle'
+    | 'bot'
+    | 'sparkles'
+    | 'headphones'
+    | 'help-circle';
+export type WindowTheme = 'auto' | 'light' | 'dark';
+export type WindowAccentMode = 'theme' | 'custom';
+export type WindowSize = 'compact' | 'standard' | 'tall';
+export type WindowHeaderStyle = 'solid' | 'minimal';
+export type WindowStartView = 'home' | 'chat';
+export type WidgetMode = 'ai-and-human' | 'ai-only' | 'human-only';
+export type LeadFieldKey = 'name' | 'email' | 'phone' | 'company';
+
+export interface FaqItem {
+    id: string;
+    question: string;
+    answer: string;
+}
+
+export interface SavedReply {
+    id: string;
+    title: string;
+    body: string;
+    updatedAt: string;
+}
+
+export interface WidgetStudioConfig {
+    status: 'active' | 'paused';
+    identity: {
+        name: string;
+        subtitle: string;
+        greeting: string;
+        placeholder: string;
+        offlineMessage: string;
+    };
+    launcher: {
+        shape: LauncherShape;
+        size: LauncherSize;
+        icon: LauncherIconId;
+        label: string;
+        showTeaser: boolean;
+        showUnreadBadge: boolean;
+        horizontal: 'left' | 'right';
+        vertical: 'top' | 'bottom';
+        offsetX: number;
+        offsetY: number;
+    };
+    window: {
+        theme: WindowTheme;
+        accentMode: WindowAccentMode;
+        customAccent: string;
+        headerStyle: WindowHeaderStyle;
+        size: WindowSize;
+        startView: WindowStartView;
+        allowAttachments: boolean;
+        allowHumanHandoff: boolean;
+    };
+    content: {
+        quickReplies: string[];
+        faqs: FaqItem[];
+        leadFields: LeadFieldKey[];
+    };
+    behavior: {
+        mode: WidgetMode;
+        handoffTimeoutSecs: number;
+        aiReturnHours: number;
+        allowedOrigins: string[];
+    };
+}
+
+export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
+    status: 'active',
+    identity: {
+        name: 'Support Assistant',
+        subtitle: 'Replies in a few seconds',
+        greeting: 'Hi! Ask anything about our product, pricing, or setup.',
+        placeholder: 'Write a message…',
+        offlineMessage: 'Our team is away right now. Leave your email and we will follow up.',
+    },
+    launcher: {
+        shape: 'circle',
+        size: 'md',
+        icon: 'message-square',
+        label: 'Chat with us',
+        showTeaser: true,
+        showUnreadBadge: false,
+        horizontal: 'right',
+        vertical: 'bottom',
+        offsetX: 20,
+        offsetY: 20,
+    },
+    window: {
+        theme: 'auto',
+        accentMode: 'theme',
+        customAccent: '#2563EB',
+        headerStyle: 'solid',
+        size: 'standard',
+        startView: 'home',
+        allowAttachments: true,
+        allowHumanHandoff: true,
+    },
+    content: {
+        quickReplies: ['Pricing details', 'How does setup work?', 'Talk to a human'],
+        faqs: [
+            {
+                id: 'faq-setup',
+                question: 'How do I add this widget to my website?',
+                answer: 'Paste the generated script tag before the closing body tag of your website.',
+            },
+            {
+                id: 'faq-handoff',
+                question: 'Can a person take over from AI?',
+                answer: 'Yes. Click Talk to a human to route the chat to your team in the Cluaiz App.',
+            },
+        ],
+        leadFields: ['name', 'email', 'company'],
+    },
+    behavior: {
+        mode: 'ai-and-human',
+        handoffTimeoutSecs: 60,
+        aiReturnHours: 24,
+        allowedOrigins: [],
+    },
+};
+
+export const LEAD_FIELD_OPTIONS: Array<{ key: LeadFieldKey; label: string; placeholder: string; required?: boolean }> = [
+    { key: 'name', label: 'Full name', placeholder: 'Your name', required: true },
+    { key: 'email', label: 'Email address', placeholder: 'you@company.com', required: true },
+    { key: 'phone', label: 'Phone number', placeholder: '+91 98765 43210' },
+    { key: 'company', label: 'Company', placeholder: 'Company name' },
+];
+
+export const CRM_STAGES = [
+    { id: 'new', label: 'New' },
+    { id: 'contacted', label: 'Contacted' },
+    { id: 'discussion', label: 'In discussion' },
+    { id: 'converted', label: 'Converted' },
+    { id: 'lost', label: 'Lost' },
+    { id: 'on_hold', label: 'On hold' },
+] as const;
+
+export const ACCENT_SWATCHES = [
+    '#2563EB',
+    '#4F46E5',
+    '#0D9488',
+    '#16A34A',
+    '#D97706',
+    '#DC2626',
+    '#111827',
+] as const;
+
+export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
+    const base = structuredClone(DEFAULT_STUDIO_CONFIG);
+    if (!raw || typeof raw !== 'object') return base;
+    const obj = raw as Partial<WidgetStudioConfig>;
+    return {
+        status: obj.status === 'paused' ? 'paused' : base.status,
+        identity: { ...base.identity, ...(obj.identity ?? {}) },
+        launcher: { ...base.launcher, ...(obj.launcher ?? {}) },
+        window: { ...base.window, ...(obj.window ?? {}) },
+        content: {
+            quickReplies: Array.isArray(obj.content?.quickReplies)
+                ? obj.content.quickReplies.filter((item): item is string => typeof item === 'string')
+                : base.content.quickReplies,
+            faqs: Array.isArray(obj.content?.faqs)
+                ? obj.content.faqs.filter((f): f is FaqItem => !!f && typeof f.id === 'string' && typeof f.question === 'string' && typeof f.answer === 'string')
+                : base.content.faqs,
+            leadFields: Array.isArray(obj.content?.leadFields)
+                ? obj.content.leadFields.filter((k): k is LeadFieldKey => k === 'name' || k === 'email' || k === 'phone' || k === 'company')
+                : base.content.leadFields,
+        },
+        behavior: {
+            ...base.behavior,
+            ...(obj.behavior ?? {}),
+            allowedOrigins: Array.isArray(obj.behavior?.allowedOrigins)
+                ? obj.behavior.allowedOrigins.filter((item): item is string => typeof item === 'string')
+                : base.behavior.allowedOrigins,
+        },
+    };
+}
+
+export function normalizeScriptUrl(input: string): URL | undefined {
+    try {
+        const url = new URL(input.trim());
+        const local = url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+        if ((!local && url.protocol !== 'https:') || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('.js')) {
+            return undefined;
+        }
+        return url;
+    } catch {
+        return undefined;
+    }
+}
+
+export function normalizeOrigin(input: string): string | null {
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+    try {
+        const parsed = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+        return parsed.origin;
+    } catch {
+        return null;
+    }
+}
+
+const escapeAttr = (value: string) =>
+    value.replace(/[&"<>]/g, mark => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[mark]!);
+
+export function buildEmbedSnippet(scriptUrl: string, orgId: string): string {
+    return `<script\n  src="${escapeAttr(scriptUrl)}"\n  data-org-id="${escapeAttr(orgId)}"\n  defer>\n</script>`;
+}
