@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Field } from '@cluaiz/ui/form';
+import { Braces } from '@cluaiz/ui/icon';
 import { TextArea } from '@cluaiz/ui/input';
 import { inProject } from '../../api/engine/projects/inProject';
 import { decideApproval } from '../../api/engine/permission/approvals';
@@ -38,7 +39,7 @@ export function EndpointTest({ home, api, endpoint, onClose }: { home: Home; api
     const close = () => { if (ask) void decideApproval(false, ask.approval).catch(() => undefined); onClose(); };
     return <section aria-label={`Test ${endpoint.name}`} className="border-t border-[var(--border-color)] p-lg">
         <div className="space-y-md">
-            {writes && <Field label="Body (JSON)"><TextArea sizeVariant="sm" rows={4} value={body} disabled={Boolean(ask) || busy} onChange={event => setBody(event.target.value)} /></Field>}
+            {writes && <Field label="Body (JSON)"><TextArea leftIcon={<Braces />} sizeVariant="sm" rows={4} value={body} disabled={Boolean(ask) || busy} onChange={event => setBody(event.target.value)} /></Field>}
             {ask && <p role="alert" className="break-all text-sm text-[var(--text-primary)]">Allow this one call? <span className="font-mono text-sm text-[var(--text-secondary)]">{ask.target}</span></p>}
             {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
             {answer && <div role="status" className="space-y-xs">

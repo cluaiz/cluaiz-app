@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Field } from '@cluaiz/ui/form';
+import { FileText, Tag } from '@cluaiz/ui/icon';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { errorMessage } from '../../api/client/errors';
 import { editSource } from './add';
@@ -38,7 +39,7 @@ export function EditSource({ home, source, onSaved, onClose }: { home: Home; sou
     const { busy, error, save } = useSave();
     const edit = () => void save(async () => { const saved = await editSource(home, source, about); if (typeof saved === 'string') return saved; onSaved(saved); return null; });
     return <InlineForm label={`Edit ${source.name}`} busy={busy} error={error} onSave={edit} onCancel={onClose}>
-        <Field label="Name"><Input autoFocus value={about.name} maxLength={60} onChange={event => setAbout({ ...about, name: event.target.value })} /></Field>
-        <Field label="Note for chats" description="When should a chat use it?"><TextArea rows={2} value={about.note} maxLength={600} onChange={event => setAbout({ ...about, note: event.target.value })} /></Field>
+        <Field label="Name"><Input leftIcon={<Tag />} autoFocus value={about.name} maxLength={60} onChange={event => setAbout({ ...about, name: event.target.value })} /></Field>
+        <Field label="Note for chats" description="When should a chat use it?"><TextArea leftIcon={<FileText />} rows={2} value={about.note} maxLength={600} onChange={event => setAbout({ ...about, note: event.target.value })} /></Field>
     </InlineForm>;
 }

@@ -1,4 +1,5 @@
 import { Field } from '@cluaiz/ui/form';
+import { KeyRound, Lock, Send, Tag, User } from '@cluaiz/ui/icon';
 import { Input, PasswordInput } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
@@ -19,13 +20,13 @@ export function SignIn({ draft, set, home }: { draft: ApiDraft; set: (part: Part
             <Tabs variant="segment" fullWidth aria-label="How does it let you in?" value={way} items={[{ id: 'none', label: 'No key' }, { id: 'key', label: 'API key' }, { id: 'basic', label: 'User and password' }]}
                 onChange={next => { if (next !== way) set({ sign_in: next === 'key' ? 'bearer' : next as 'none' | 'basic', secret: '' }); }} /></div>
         {way === 'key' && <div className="grid gap-md sm:grid-cols-[1fr_14rem]">
-            <Field label="Key"><PasswordInput autoComplete="off" value={secret} onChange={event => set({ secret: event.target.value })} /></Field>
-            <Field label="Sent"><Dropdown aria-label="Sent" className="w-full" triggerClassName="w-full" value={sign_in} options={SENT} onChange={next => set({ sign_in: next as ApiDraft['sign_in'] })} /></Field>
+            <Field label="Key"><PasswordInput leftIcon={<KeyRound />} autoComplete="off" value={secret} onChange={event => set({ secret: event.target.value })} /></Field>
+            <Field label="Sent"><Dropdown icon={<Send className="text-[var(--text-muted)]" />} aria-label="Sent" className="w-full" triggerClassName="w-full" value={sign_in} options={SENT} onChange={next => set({ sign_in: next as ApiDraft['sign_in'] })} /></Field>
         </div>}
-        {sign_in === 'api_key_query' && <Field label="Name in the address" description="Such as api_key"><Input value={draft.parameter} onChange={event => set({ parameter: event.target.value })} /></Field>}
+        {sign_in === 'api_key_query' && <Field label="Name in the address" description="Such as api_key"><Input leftIcon={<Tag />} value={draft.parameter} onChange={event => set({ parameter: event.target.value })} /></Field>}
         {way === 'basic' && <div className="grid gap-md sm:grid-cols-2">
-            <Field label="User"><Input autoComplete="off" value={user} onChange={event => set({ secret: `${event.target.value.replace(/:/g, '')}:${password}` })} /></Field>
-            <Field label="Password"><PasswordInput autoComplete="off" value={password} onChange={event => set({ secret: `${user}:${event.target.value}` })} /></Field>
+            <Field label="User"><Input leftIcon={<User />} autoComplete="off" value={user} onChange={event => set({ secret: `${event.target.value.replace(/:/g, '')}:${password}` })} /></Field>
+            <Field label="Password"><PasswordInput leftIcon={<Lock />} autoComplete="off" value={password} onChange={event => set({ secret: `${user}:${event.target.value}` })} /></Field>
         </div>}
         {way !== 'none' && <p className="text-sm text-[var(--text-secondary)]">It stays in the Engine and is never written in the project.</p>}
     </div>;

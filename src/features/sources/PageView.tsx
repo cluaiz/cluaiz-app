@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Field } from '@cluaiz/ui/form';
-import { ExternalLink, Pencil, Trash2 } from '@cluaiz/ui/icon';
+import { ExternalLink, Pencil, FileText, Trash2 } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { MarkdownRenderer } from '@cluaiz/ui/markdown';
 import { errorMessage } from '../../api/client/errors';
@@ -37,7 +37,7 @@ export function PageView({ folder, title, page, onNote, onRemove }: { folder: st
                 { type: 'separator' }, { value: 'remove', label: 'Remove', icon: Trash2, danger: true, onSelect: onRemove }]} />
         </header>
         {note !== null && <InlineForm label="Note" busy={busy} error={error} onCancel={() => setNote(null)} onSave={() => void save(async () => { await onNote(note.trim()); setNote(null); return null; })}>
-            <Field label="Note" description="What chats should know about this page"><Input autoFocus value={note} maxLength={300} onChange={event => setNote(event.target.value)} /></Field>
+            <Field label="Note" description="What chats should know about this page"><Input leftIcon={<FileText />} autoFocus value={note} maxLength={300} onChange={event => setNote(event.target.value)} /></Field>
         </InlineForm>}
         {failed ? <Problem>{failed} Go back and choose Refresh to copy the page again.</Problem>
             : body === undefined ? <PageSkeleton variant="document" label="Reading the copy" />

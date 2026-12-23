@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Field } from '@cluaiz/ui/form';
-import { Search, SlidersHorizontal } from '@cluaiz/ui/icon';
+import { EyeOff, Layers, ListOrdered, Network, Search, SlidersHorizontal } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { shortTitle, siteTitle, type FoundPage, type SiteDraft } from './crawl';
@@ -65,16 +65,16 @@ const MOST = ['20', '50', '100'].map(value => ({ value, label: `Up to ${value}` 
 export function Reach({ draft, set, finder }: Pick<PickerProps, 'draft' | 'set' | 'finder'>) {
     const pick = (part: Partial<SiteDraft>) => { set(part); if (draft.found) void finder.find({ ...draft, ...part }); };
     return <div className="flex flex-wrap items-center gap-sm">
-        <Dropdown size="sm" aria-label="Which pages" title="Which pages" className="w-48" triggerClassName="w-full" disabled={finder.busy} value={String(draft.depth)} options={FAR} onChange={depth => pick({ depth: Number(depth) })} />
-        {draft.depth > 0 && <Dropdown size="sm" aria-label="How many pages" title="How many pages" className="w-32" triggerClassName="w-full" disabled={finder.busy} value={String(draft.max_pages)} options={MOST} onChange={most => pick({ max_pages: Number(most) })} />}
+        <Dropdown icon={<Network className="text-[var(--text-muted)]" />} size="sm" aria-label="Which pages" title="Which pages" className="w-52" triggerClassName="w-full" disabled={finder.busy} value={String(draft.depth)} options={FAR} onChange={depth => pick({ depth: Number(depth) })} />
+        {draft.depth > 0 && <Dropdown icon={<Layers className="text-[var(--text-muted)]" />} size="sm" aria-label="How many pages" title="How many pages" className="w-36" triggerClassName="w-full" disabled={finder.busy} value={String(draft.max_pages)} options={MOST} onChange={most => pick({ max_pages: Number(most) })} />}
     </div>;
 }
 
 /** Less common ways to look. Nothing is looked for again until it is asked */
 function SiteOptions({ draft, set, busy, onFind }: Pick<PickerProps, 'draft' | 'set'> & { busy: boolean; onFind: () => void }) {
     return <div role="group" aria-label="Options" className="space-y-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-lg">
-        <Field label="Skip these parts" description="Such as /blog, /news"><Input value={draft.exclude} onChange={event => set({ exclude: event.target.value })} /></Field>
-        <Field label="Sitemap" description="The address of the website's page list, if it has one"><Input value={draft.sitemap} onChange={event => set({ sitemap: event.target.value })} /></Field>
+        <Field label="Skip these parts" description="Such as /blog, /news"><Input leftIcon={<EyeOff />} value={draft.exclude} onChange={event => set({ exclude: event.target.value })} /></Field>
+        <Field label="Sitemap" description="The address of the website's page list, if it has one"><Input leftIcon={<ListOrdered />} value={draft.sitemap} onChange={event => set({ sitemap: event.target.value })} /></Field>
         <div className="flex justify-end"><Button variant="secondary" disabled={busy} onClick={onFind}>Look again</Button></div>
     </div>;
 }
