@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatApi } from '../src/api/engine/chat';
-import { compactSession } from '../src/features/chat/utils/compactChat';
+import { compactSession, messagesSinceCompaction } from '../src/features/chat/utils/compactChat';
 import { wholeChatFor } from '../src/features/chat/hooks/useChatPanels';
 import { buildChatHistory } from '../src/features/chat/utils/chatRequest';
 
@@ -229,4 +229,22 @@ test('a prompt and a half-written answer saved while a never-loaded chat is read
     assert.equal(input.includes('par'), false);
     const live = texts(buildChatHistory(useChatStore.getState().sessions.m3.messages));
     assert.deepEqual(live.slice(-2), ['SENT-DURING', 'partial-FULL']);
+});
+
+test('after a failed compaction, Compact now can try again at once; automatic compaction waits for new messages', async t => {
+    savingChat(t, 'l6', 40);
+    await useChatStore.getState().loadMessages('l6');
+    let calls = 0, fail = true;
+    t.mock.method(chatApi, 'createCompletion', async () => { calls++; if (fail) throw new Error('model unavailable'); return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+    await compactSession('l6', false);
+    await tick();
+    const after = useChatStore.getState().sessions.l6.messages;
+    assert.equal(after.find(m => m.compaction)?.compaction?.status, 'failed');
+    assert.ok(messagesSinceCompaction(after, false).length >= 2);
+    assert.equal(messagesSinceCompaction(after).length, 0);
+    fail = false;
+    await compactSession('l6', false);
+    await tick();
+    assert.equal(calls, 2);
+    assert.equal(useChatStore.getState().sessions.l6.messages.filter(m => m.compaction).at(-1)?.compaction?.status, 'done');
 });

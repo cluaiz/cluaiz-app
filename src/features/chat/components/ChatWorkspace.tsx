@@ -599,7 +599,7 @@ main().catch(console.error);`);
                     onCompact: !readOnly && !isBoundChat && activeSessionId && !streamingHere ? () => compactSession(activeSessionId, false) : undefined,
                     model: contextModelInfo,
                     compact: {
-                        canCompact: messagesSinceCompaction(messages).length >= MIN_MANUAL_COMPACT,
+                        canCompact: messagesSinceCompaction(messages, false).length >= MIN_MANUAL_COMPACT,
                         autoEligible: messagesSinceCompaction(messages).length >= MIN_AUTO_COMPACT,
                     },
                 }}

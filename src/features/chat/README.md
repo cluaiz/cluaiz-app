@@ -193,7 +193,7 @@ when it finishes) and is still sent, live and after a reload. A card saved befor
 above it, as before. The covered messages stay visible but are no longer sent. It runs from
 "Compact now" in the context popover, or on its own when an answer leaves the context
 `AUTO_COMPACT_PERCENT` (80%) full and at least 4 messages came after the last compaction
-(`ChatWorkspace`). A failed compaction leaves the full conversation in use.
+(`ChatWorkspace`). A failed compaction leaves the full conversation in use, and "Compact now" can try again at once (a failed card does not count for it; before, the button stayed hidden until 2 new messages came); automatic compaction still waits for 4 new messages after a failed one, so it does not try after every answer.
 The summary covers the whole chat (`historyMessages`), also the saved messages older than the loaded page of a
 reopened chat; before, only the loaded page was summarized and the older messages were silently left out. When the
 saved chat cannot be read, the card is taken away again, nothing is sent and the error shows as a toast

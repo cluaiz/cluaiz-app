@@ -19,9 +19,13 @@ const COMPACT_REQUEST =
 
 const running = new Set<string>();
 
-/** Messages that a new compaction would replace: those the newest card (of any status) does not cover. */
-export function messagesSinceCompaction(messages: ChatMessage[]) {
-    const card = lastCompaction(messages, false);
+/**
+ * Messages that a new compaction would replace: those the newest card does not cover. `countFailed`: a failed card
+ * counts too, so automatic compaction does not try again after every answer; "Compact now" passes false, so a failed
+ * compaction can be tried again at once.
+ */
+export function messagesSinceCompaction(messages: ChatMessage[], countFailed = true) {
+    const card = countFailed ? lastCompaction(messages, false) : lastCompaction(messages.filter(m => m.compaction?.status !== 'failed'), false);
     const covered = card ? compactionCovers(messages, card) : new Set<string>();
     return messages.filter(m => !m.compaction && !covered.has(m.id));
 }
@@ -80,7 +84,7 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
         const newer = new Set(open.slice(open.findIndex(m => m.id === cardId) + 1).map(m => m.id));
         const at = whole.findIndex(m => m.id === cardId);
         const messages = (at < 0 ? whole : whole.slice(0, at)).filter(m => m.id !== cardId && !newer.has(m.id));
-        const replaced = messagesSinceCompaction(messages).length;
+        const replaced = messagesSinceCompaction(messages, auto).length;
         const history = buildChatHistory(messages);
         if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { drop(); return; }
         // Exactly what the summary is written from (`history`): a message left out of it is not covered and is sent later

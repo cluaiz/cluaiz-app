@@ -153,7 +153,6 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     const [activeChips, setActiveChips] = useState<ActiveMountedChip[]>([]);
     const [isEmpty, setIsEmpty] = useState(true);
     const [isFocused, setIsFocused] = useState(false);
-    const [hasRawInput, setHasRawInput] = useState(false);
     const lastSavedRangeRef = useRef<Range | null>(null);
 
     // "@" list: the text typed after "@" up to the caret, and the highlighted row
@@ -260,9 +259,6 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
     // Input/change events still keep the visual placeholder in sync.
     const checkEmpty = useCallback(() => {
         const empty = readEmpty();
-        const rawText = (editorRef.current?.innerText ?? editorRef.current?.textContent ?? '').replace(/\u200B/g, '');
-        const hasNodes = (editorRef.current?.childNodes?.length ?? 0) > 0 && rawText.length > 0;
-        setHasRawInput(rawText.length > 0 || hasNodes);
         setIsEmpty(empty);
         return empty;
     }, [readEmpty]);
@@ -467,7 +463,6 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
             editorRef.current.innerHTML = '';
         }
         setActiveChips([]);
-        setHasRawInput(false);
         setIsEmpty(true);
         lastSavedRangeRef.current = null;
         if (onTextChange) onTextChange('');
@@ -743,8 +738,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
 
     return (
         <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
-            {/* Native placeholder only when idle, unfocused, and free of whitespace/breaks/chips */}
-            {isEmpty && !isFocused && !hasRawInput && (
+            {/* Shown when unfocused with no text and no chip. Spaces and breaks do not count: a browser leaves a <br> in a cleared field */}
+            {isEmpty && !isFocused && (
                 <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none select-none text-base font-medium leading-[24px] text-[var(--text-muted)] truncate max-w-full">
                     {placeholder}
                 </div>
