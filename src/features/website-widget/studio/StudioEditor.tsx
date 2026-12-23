@@ -4,11 +4,9 @@ import { ElasticSlider, SelectableCard, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Tag } from '@cluaiz/ui/display';
 import * as Icons from '@cluaiz/ui/icon';
 import { Input, TextArea } from '@cluaiz/ui/input';
-import { ColorField } from '@cluaiz/ui/picker';
-import { Tabs } from '@cluaiz/ui/navigation';
-import { Dropdown } from '@cluaiz/ui/select';
 import { INITIAL_NOTIF_SIM, type NotifSimState } from './NotifBubble';
 import { LauncherEditor } from './LauncherEditor';
+import { WindowStudioEditor } from './WindowStudioEditor';
 import {
     LEAD_FIELD_OPTIONS,
     type LeadFieldKey,
@@ -22,6 +20,7 @@ export function StudioEditor({
     config,
     readOnly,
     saving,
+    previewOpen = false,
     notifSim = INITIAL_NOTIF_SIM,
     notifPaused = false,
     onNotifHoverChange,
@@ -36,6 +35,7 @@ export function StudioEditor({
     config: WidgetStudioConfig;
     readOnly: boolean;
     saving: boolean;
+    previewOpen?: boolean;
     notifSim?: NotifSimState;
     notifPaused?: boolean;
     onNotifHoverChange?: (hovered: boolean) => void;
@@ -272,161 +272,14 @@ export function StudioEditor({
                     )}
 
                     {tab === 'window' && (
-                        <>
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Widget layout mode</CardTitle>
-                                    <CardDescription>Choose a floating popup anchored to any corner, or a bottom footer sheet like a mobile app. Drag the live widget anywhere in this studio.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="grid gap-sm sm:grid-cols-2">
-                                    <SelectableCard
-                                        selected={config.window.layout === 'floating'}
-                                        title="Classic popup"
-                                        description="Floating chat window snapped to a screen corner (top or bottom)."
-                                        icon={<Icons.Maximize2 size={16} aria-hidden="true" />}
-                                        disabled={!canEdit}
-                                        onClick={() => {
-                                            patch(c => { c.window.layout = 'floating'; return c; });
-                                            onPreviewVisibleChange(true);
-                                            onPreviewOpenChange(true);
-                                        }}
-                                    />
-                                    <SelectableCard
-                                        selected={config.window.layout === 'footer'}
-                                        title="Footer / Mobile app"
-                                        description="Bottom-docked sheet with drag handle and mobile tab bar."
-                                        icon={<Icons.Smartphone size={16} aria-hidden="true" />}
-                                        disabled={!canEdit}
-                                        onClick={() => {
-                                            patch(c => { c.window.layout = 'footer'; return c; });
-                                            onPreviewVisibleChange(true);
-                                            onPreviewOpenChange(true);
-                                        }}
-                                    />
-                                </CardContent>
-                            </Card>
-
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Theme & brand accent</CardTitle>
-                                    <CardDescription>Match the App theme automatically or pick a brand accent for visitors.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-lg">
-                                    <div className="grid gap-md sm:grid-cols-2">
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Window theme</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.window.theme}
-                                                onChange={val => patch(c => { c.window.theme = val as WidgetStudioConfig['window']['theme']; return c; })}
-                                                items={[
-                                                    { id: 'auto', label: 'Match app' },
-                                                    { id: 'light', label: 'Light' },
-                                                    { id: 'dark', label: 'Dark' },
-                                                ]}
-                                            />
-                                        </div>
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Accent color</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.window.accentMode}
-                                                onChange={val => patch(c => { c.window.accentMode = val as WidgetStudioConfig['window']['accentMode']; return c; })}
-                                                items={[
-                                                    { id: 'theme', label: 'App accent' },
-                                                    { id: 'custom', label: 'Custom' },
-                                                ]}
-                                            />
-                                        </div>
-                                    </div>
-                                    {config.window.accentMode === 'custom' && (
-                                        <div className="max-w-xs">
-                                            <ColorField
-                                                label="Brand accent"
-                                                value={config.window.customAccent}
-                                                disabled={!canEdit}
-                                                onChange={hex => patch(c => { c.window.customAccent = hex; return c; })}
-                                            />
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
-
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Layout & controls</CardTitle>
-                                    <CardDescription>Header look, starting screen, size, and visitor actions.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-md">
-                                    <div className="grid gap-md sm:grid-cols-3">
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Header style</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.window.headerStyle}
-                                                onChange={val => patch(c => { c.window.headerStyle = val as WidgetStudioConfig['window']['headerStyle']; return c; })}
-                                                items={[
-                                                    { id: 'solid', label: 'Solid' },
-                                                    { id: 'minimal', label: 'Minimal' },
-                                                ]}
-                                            />
-                                        </div>
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Start view</span>
-                                            <Tabs
-                                                variant="segment"
-                                                size="sm"
-                                                value={config.window.startView}
-                                                onChange={val => patch(c => { c.window.startView = val as WidgetStudioConfig['window']['startView']; return c; })}
-                                                items={[
-                                                    { id: 'home', label: 'Home' },
-                                                    { id: 'chat', label: 'Chat' },
-                                                ]}
-                                            />
-                                        </div>
-                                        <div className="flex flex-col gap-xs">
-                                            <span className="text-sm font-medium text-[var(--text-secondary)]">Window size</span>
-                                            <Dropdown
-                                                size="sm"
-                                                disabled={!canEdit}
-                                                value={config.window.size}
-                                                options={[
-                                                    { value: 'compact', label: 'Compact' },
-                                                    { value: 'standard', label: 'Standard' },
-                                                    { value: 'tall', label: 'Tall' },
-                                                ]}
-                                                onChange={val => patch(c => { c.window.size = val as WidgetStudioConfig['window']['size']; return c; })}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="grid gap-sm sm:grid-cols-2">
-                                        <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
-                                            <span className="text-sm text-[var(--text-primary)]">Allow file attachments</span>
-                                            <ToggleSwitch
-                                                size="sm"
-                                                active={config.window.allowAttachments}
-                                                disabled={!canEdit}
-                                                aria-label="Toggle attachments"
-                                                onToggle={() => patch(c => { c.window.allowAttachments = !c.window.allowAttachments; return c; })}
-                                            />
-                                        </div>
-                                        <div className="flex items-center justify-between rounded-lg bg-[var(--bg-primary)] px-md py-sm">
-                                            <span className="text-sm text-[var(--text-primary)]">Show “Talk to a human”</span>
-                                            <ToggleSwitch
-                                                size="sm"
-                                                active={config.window.allowHumanHandoff}
-                                                disabled={!canEdit}
-                                                aria-label="Toggle human handover button"
-                                                onToggle={() => patch(c => { c.window.allowHumanHandoff = !c.window.allowHumanHandoff; return c; })}
-                                            />
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </>
+                        <WindowStudioEditor
+                            config={config}
+                            canEdit={canEdit}
+                            previewOpen={previewOpen}
+                            onPreviewOpenChange={onPreviewOpenChange}
+                            onPreviewVisibleChange={onPreviewVisibleChange}
+                            onPatch={patch}
+                        />
                     )}
 
                     {tab === 'behavior' && (

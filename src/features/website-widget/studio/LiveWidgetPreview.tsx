@@ -5,7 +5,7 @@ import { THEMES, contrastColor } from '@cluaiz/ui/theme';
 import { ChatView, FaqView, FormView, HomeView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
-import type { WidgetStudioConfig } from './types';
+import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
 import './launcherMotion.css';
 
 type WindowTab = 'home' | 'chat' | 'faq' | 'form';
@@ -30,6 +30,14 @@ interface DragState {
     moved: boolean;
 }
 
+interface ResizeState {
+    mode: 'side' | 'corner';
+    startX: number;
+    startY: number;
+    startW: number;
+    startH: number;
+}
+
 function previewThemeVars(config: WidgetStudioConfig): CSSProperties | undefined {
     const vars: Record<string, string> = {};
     if (config.window.theme === 'light' || config.window.theme === 'dark') {
@@ -42,13 +50,8 @@ function previewThemeVars(config: WidgetStudioConfig): CSSProperties | undefined
     return Object.keys(vars).length > 0 ? (vars as CSSProperties) : undefined;
 }
 
-const WINDOW_HEIGHT: Record<WidgetStudioConfig['window']['size'], number> = {
-    compact: 380,
-    standard: 460,
-    tall: 540,
-};
-
 const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
+const DOCK_SNAP_EDGE_PX = 72;
 
 export function LiveWidgetPreview({
     config,
@@ -61,6 +64,8 @@ export function LiveWidgetPreview({
     onOpenChange,
     onPositionChange,
     onLayoutChange,
+    onDockSideChange,
+    onResize,
 }: {
     config: WidgetStudioConfig;
     open: boolean;
@@ -71,14 +76,17 @@ export function LiveWidgetPreview({
     onDismissNotif?: () => void;
     onOpenChange: (open: boolean) => void;
     onPositionChange: (patch: PositionPatch) => void;
-    onLayoutChange: (layout: WidgetStudioConfig['window']['layout']) => void;
+    onLayoutChange: (layout: WindowLayout) => void;
+    onDockSideChange: (side: WindowDockSide) => void;
+    onResize: (size: { widthPx?: number; heightPx?: number }) => void;
 }) {
     const overlayRef = useRef<HTMLDivElement>(null);
     const widgetRef = useRef<HTMLDivElement>(null);
     const [drag, setDrag] = useState<DragState | null>(null);
+    const [resize, setResize] = useState<ResizeState | null>(null);
     const [mag, setMag] = useState({ x: 0, y: 0 });
     const [burst, setBurst] = useState(0);
-    const [winTab, setWinTab] = useState<WindowTab>(config.window.startView);
+    const [winTab, setWinTab] = useState<WindowTab>(config.window.showHomePage ? config.window.startView : 'chat');
     const [messages, setMessages] = useState<PreviewMessage[]>(() => [
         { id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
     ]);
@@ -90,9 +98,32 @@ export function LiveWidgetPreview({
     const [formSubmitted, setFormSubmitted] = useState(false);
     const timerRef = useRef<number | null>(null);
 
+    const w = config.window;
+    const isSidePanel = w.layout === 'sidepanel';
+    const dockSide: WindowDockSide = w.dockSide || 'right';
+    const widthPx = clamp(w.widthPx || 380, 320, 480);
+    const heightPx = clamp(w.heightPx || 520, 400, 680);
+    const radiusPx = clamp(w.radiusPx ?? 16, 8, 24);
+    const elevationCls = w.elevation === 'flat' ? '' : w.elevation === 'subtle' ? 'shadow-[var(--shadow-sm)]' : 'shadow-[var(--shadow-lg)]';
+
+    const navItems = useMemo(() => {
+        const list: Array<{ id: WindowTab; label: string; Icon: typeof Icons.Home }> = [];
+        if (w.showHomePage) list.push({ id: 'home', label: 'Home', Icon: Icons.Home });
+        list.push({ id: 'chat', label: 'Chat', Icon: Icons.MessageSquare });
+        if (w.showFaqPage) list.push({ id: 'faq', label: 'FAQ', Icon: Icons.HelpCircle });
+        if (w.showFormPage) list.push({ id: 'form', label: 'Form', Icon: Icons.FileText });
+        return list;
+    }, [w.showHomePage, w.showFaqPage, w.showFormPage]);
+
     useEffect(() => {
-        setWinTab(config.window.startView);
-    }, [config.window.startView]);
+        if (!navItems.some(item => item.id === winTab)) {
+            setWinTab(w.showHomePage ? w.startView : 'chat');
+        }
+    }, [navItems, winTab, w.showHomePage, w.startView]);
+
+    useEffect(() => {
+        setWinTab(w.showHomePage ? w.startView : 'chat');
+    }, [w.startView, w.showHomePage]);
 
     useEffect(() => {
         setMessages(prev =>
@@ -105,6 +136,32 @@ export function LiveWidgetPreview({
     useEffect(() => () => {
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     }, []);
+
+    useEffect(() => {
+        if (!resize) return;
+        const onMove = (e: PointerEvent) => {
+            const dx = e.clientX - resize.startX;
+            const dy = e.clientY - resize.startY;
+            if (resize.mode === 'side') {
+                const nextW = dockSide === 'right' ? resize.startW - dx : resize.startW + dx;
+                onResize({ widthPx: Math.round(clamp(nextW, 320, 480)) });
+            } else {
+                const signX = config.launcher.horizontal === 'right' ? -1 : 1;
+                const signY = config.launcher.vertical === 'bottom' ? -1 : 1;
+                onResize({
+                    widthPx: Math.round(clamp(resize.startW + dx * signX, 320, 480)),
+                    heightPx: Math.round(clamp(resize.startH + dy * signY, 400, 680)),
+                });
+            }
+        };
+        const onUp = () => setResize(null);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        return () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+        };
+    }, [resize, dockSide, config.launcher.horizontal, config.launcher.vertical, onResize]);
 
     const themeVars = useMemo(() => previewThemeVars(config), [config]);
 
@@ -159,12 +216,12 @@ export function LiveWidgetPreview({
         setHandoffActive(false);
         setFormSubmitted(false);
         setMessages([{ id: 'greet', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' }]);
-        setWinTab(config.window.startView);
+        setWinTab(w.showHomePage ? w.startView : 'chat');
     };
 
     const startDrag = (kind: 'launcher' | 'window', event: ReactPointerEvent<HTMLElement>) => {
         if (event.button !== 0) return;
-        const container = overlayRef.current?.getBoundingClientRect();
+        const container = overlayRef.current?.getBoundingClientRect() ?? event.currentTarget.closest('.cw-workspace-split')?.getBoundingClientRect();
         const el = widgetRef.current?.getBoundingClientRect();
         if (!container || !el) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -184,13 +241,19 @@ export function LiveWidgetPreview({
 
     const moveDrag = (event: ReactPointerEvent<HTMLElement>) => {
         if (!drag) return;
-        const container = overlayRef.current?.getBoundingClientRect();
+        const container = overlayRef.current?.getBoundingClientRect() ?? widgetRef.current?.closest('.cw-workspace-split')?.getBoundingClientRect();
         if (!container) return;
         const dx = event.clientX - drag.startX;
         const dy = event.clientY - drag.startY;
-        const moved = drag.moved || Math.hypot(dx, dy) > 5;
-        const curLeft = clamp(drag.originLeft + dx, 8, Math.max(8, container.width - drag.elWidth - 8));
-        const curTop = clamp(drag.originTop + dy, 8, Math.max(8, container.height - drag.elHeight - 8));
+        const moved = drag.moved || Math.hypot(dx, dy) > 8;
+        // Pull header outward from docked side panel -> immediately undock back to Floating popup!
+        if (isSidePanel && drag.kind === 'window' && Math.abs(dx) > 36) {
+            onLayoutChange('floating');
+            setDrag(null);
+            return;
+        }
+        const curLeft = clamp(drag.originLeft + dx, 0, Math.max(0, container.width - drag.elWidth));
+        const curTop = clamp(drag.originTop + dy, 0, Math.max(0, container.height - drag.elHeight));
         setDrag(prev => (prev ? { ...prev, curLeft, curTop, moved } : null));
     };
 
@@ -207,6 +270,18 @@ export function LiveWidgetPreview({
             return;
         }
         if (!container) return;
+        if (finished.kind === 'window') {
+            if (finished.curLeft <= DOCK_SNAP_EDGE_PX) {
+                onDockSideChange('left');
+                onLayoutChange('sidepanel');
+                return;
+            }
+            if (container.width - (finished.curLeft + finished.elWidth) <= DOCK_SNAP_EDGE_PX) {
+                onDockSideChange('right');
+                onLayoutChange('sidepanel');
+                return;
+            }
+        }
         const centerX = finished.curLeft + finished.elWidth / 2;
         const centerY = finished.curTop + finished.elHeight / 2;
         const horizontal: 'left' | 'right' = centerX < container.width / 2 ? 'left' : 'right';
@@ -225,31 +300,21 @@ export function LiveWidgetPreview({
         });
     };
 
-    const snapQuadrant = (() => {
-        if (!drag || !overlayRef.current) return null;
+    const dockHover: WindowDockSide | null = (() => {
+        if (!drag?.moved || drag.kind !== 'window' || !overlayRef.current) return null;
         const rect = overlayRef.current.getBoundingClientRect();
-        const cx = drag.curLeft + drag.elWidth / 2;
-        const cy = drag.curTop + drag.elHeight / 2;
-        return `${cy < rect.height / 2 ? 'top' : 'bottom'}-${cx < rect.width / 2 ? 'left' : 'right'}`;
+        if (drag.curLeft <= DOCK_SNAP_EDGE_PX) return 'left';
+        if (rect.width - (drag.curLeft + drag.elWidth) <= DOCK_SNAP_EDGE_PX) return 'right';
+        return null;
     })();
 
-    const isFooterLayout = config.window.layout === 'footer';
-    const isSolidHeader = config.window.headerStyle === 'solid';
+    const isSolidHeader = w.headerStyle === 'solid';
     const offsetX = clamp(config.launcher.offsetX, 8, 64);
     const offsetY = clamp(config.launcher.offsetY, 8, 64);
 
     const dockedPositionStyle: CSSProperties = drag
         ? { left: drag.curLeft, top: drag.curTop, right: 'auto', bottom: 'auto' }
-        : isFooterLayout && open
-            ? {
-                bottom: 0,
-                left: config.launcher.horizontal === 'left' ? offsetX : 'auto',
-                right: config.launcher.horizontal === 'right' ? offsetX : 'auto',
-            }
-            : {
-                [config.launcher.horizontal]: offsetX,
-                [config.launcher.vertical]: offsetY,
-            };
+        : { [config.launcher.horizontal]: offsetX, [config.launcher.vertical]: offsetY };
 
     const shapeClass = config.launcher.shape === 'circle'
         ? 'rounded-full'
@@ -270,8 +335,7 @@ export function LiveWidgetPreview({
     const hoverCls = !drag && config.launcher.hoverEffect !== 'none' && config.launcher.hoverEffect !== 'magnetic'
         ? `cw-l-hover-${config.launcher.hoverEffect}`
         : '';
-
-    const launcherPx = Math.max(36, Math.min(72, config.launcher.sizePx || (config.launcher.size === 'sm' ? 40 : config.launcher.size === 'lg' ? 56 : 48)));
+    const launcherPx = clamp(config.launcher.sizePx || 56, 36, 72);
 
     const handleLauncherMagnet = (event: ReactPointerEvent<HTMLDivElement>) => {
         if (drag || config.launcher.hoverEffect !== 'magnetic') return;
@@ -282,19 +346,161 @@ export function LiveWidgetPreview({
         setMag({ x: clamp(dx * strength, -14, 14), y: clamp(dy * strength, -14, 14) });
     };
 
-    const navItems: Array<{ id: WindowTab; label: string; Icon: typeof Icons.Home }> = [
-        { id: 'home', label: 'Home', Icon: Icons.Home },
-        { id: 'chat', label: 'Chat', Icon: Icons.MessageSquare },
-        { id: 'faq', label: 'FAQ', Icon: Icons.HelpCircle },
-        { id: 'form', label: 'Form', Icon: Icons.FileText },
-    ];
+    const windowBody = (
+        <>
+            <div
+                onPointerDown={e => {
+                    if ((e.target as HTMLElement).closest('button')) return;
+                    startDrag('window', e);
+                }}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                className={`flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${
+                    isSolidHeader
+                        ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                        : 'border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                } ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+                title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
+            >
+                <div className="flex min-w-0 items-center gap-sm">
+                    <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                            isSolidHeader
+                                ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
+                                : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                        }`}
+                    >
+                        <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
+                    </div>
+                    <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold">
+                            {config.identity.name || 'Support Assistant'}
+                        </div>
+                        <div className="truncate text-xs">
+                            {handoffActive ? 'Waiting for team member' : config.identity.subtitle || 'Online'}
+                        </div>
+                    </div>
+                </div>
 
-    const cornerGuides = [
-        { id: 'top-left', label: 'Top left', cls: 'left-md top-md' },
-        { id: 'top-right', label: 'Top right', cls: 'right-md top-md' },
-        { id: 'bottom-left', label: 'Bottom left', cls: 'left-md bottom-md' },
-        { id: 'bottom-right', label: 'Bottom right', cls: 'right-md bottom-md' },
-    ];
+                <div className="flex shrink-0 items-center gap-xs">
+                    {w.allowVoiceCall && (
+                        <IconButton size="xs" onClick={() => sendPreviewText('Voice call preview')} aria-label="Voice call" title="Voice call">
+                            <Icons.Phone size={14} aria-hidden="true" />
+                        </IconButton>
+                    )}
+                    <IconButton
+                        size="xs"
+                        onClick={() => onLayoutChange(isSidePanel ? 'floating' : 'sidepanel')}
+                        aria-label={isSidePanel ? 'Pop out to floating popup' : 'Dock as side panel'}
+                        title={isSidePanel ? 'Pop out to floating popup' : 'Dock as full-height side panel'}
+                    >
+                        {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
+                    </IconButton>
+                    <IconButton size="xs" onClick={resetPreview} aria-label="Reset preview chat" title="Reset preview chat">
+                        <Icons.RotateCcw size={14} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton size="xs" onClick={() => onOpenChange(false)} aria-label="Minimize chat window" title="Minimize to launcher">
+                        <Icons.Minus size={14} aria-hidden="true" />
+                    </IconButton>
+                </div>
+            </div>
+
+            {winTab === 'home' && w.showHomePage && (
+                <HomeView
+                    config={config}
+                    onStartChat={() => setWinTab('chat')}
+                    onQuickReply={sendPreviewText}
+                    onOpenFaq={id => {
+                        setExpandedFaq(id);
+                        setWinTab('faq');
+                    }}
+                />
+            )}
+            {winTab === 'chat' && (
+                <ChatView
+                    config={config}
+                    messages={messages}
+                    draft={draft}
+                    typing={typing}
+                    handoffActive={handoffActive}
+                    onDraftChange={setDraft}
+                    onSend={() => sendPreviewText(draft)}
+                    onQuickReply={sendPreviewText}
+                    onRequestHandoff={requestHandoff}
+                />
+            )}
+            {winTab === 'faq' && w.showFaqPage && (
+                <FaqView
+                    config={config}
+                    expandedId={expandedFaq}
+                    search={faqSearch}
+                    onSearchChange={setFaqSearch}
+                    onToggle={id => setExpandedFaq(prev => (prev === id ? null : id))}
+                />
+            )}
+            {winTab === 'form' && w.showFormPage && (
+                <FormView
+                    config={config}
+                    submitted={formSubmitted}
+                    onSubmit={() => setFormSubmitted(true)}
+                    onReset={() => setFormSubmitted(false)}
+                />
+            )}
+
+            {navItems.length > 1 && (
+                <nav
+                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                    style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+                    aria-label="Widget views"
+                >
+                    {navItems.map(({ id, label, Icon }) => {
+                        const active = winTab === id;
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => setWinTab(id)}
+                                className={`state-layer flex flex-col items-center gap-xs py-xs text-xs ${
+                                    active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'
+                                }`}
+                            >
+                                <Icon size={14} aria-hidden="true" />
+                                <span>{label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            )}
+        </>
+    );
+
+    // Chrome Ask-Gemini-style full-height docked side panel (pushes Studio page aside as a flex sibling!)
+    if (open && isSidePanel) {
+        return (
+            <aside
+                ref={widgetRef}
+                style={{ ...themeVars, width: widthPx }}
+                className={`relative flex h-full shrink-0 flex-col bg-[var(--bg-primary)] ${elevationCls} ${
+                    dockSide === 'left' ? 'border-r border-[var(--border-color)]' : 'border-l border-[var(--border-color)]'
+                }`}
+                role="region"
+                aria-label="Docked side panel chat window preview"
+            >
+                <div
+                    onPointerDown={e => {
+                        e.preventDefault();
+                        setResize({ mode: 'side', startX: e.clientX, startY: e.clientY, startW: widthPx, startH: heightPx });
+                    }}
+                    title="Drag to resize side panel width"
+                    className={`absolute inset-y-0 z-10 w-1.5 cursor-ew-resize hover:bg-[var(--accent-color)]/40 ${
+                        dockSide === 'right' ? '-left-0.5' : '-right-0.5'
+                    }`}
+                />
+                {windowBody}
+            </aside>
+        );
+    }
 
     return (
         <div
@@ -302,25 +508,25 @@ export function LiveWidgetPreview({
             className="pointer-events-none absolute inset-0 z-overlay overflow-hidden"
             aria-label="Live floating widget preview"
         >
-            {drag?.moved && (
+            {drag?.moved && drag.kind === 'window' && (
                 <>
-                    {cornerGuides.map(guide => {
-                        const active = snapQuadrant === guide.id;
-                        return (
-                            <div
-                                key={guide.id}
-                                className={`absolute flex h-16 w-32 items-center justify-center rounded-lg border-2 border-dashed text-xs font-medium transition-colors ${guide.cls} ${
-                                    active
-                                        ? 'border-[var(--accent-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                                        : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-muted)] opacity-85'
-                                }`}
-                            >
-                                {guide.label}
-                            </div>
-                        );
-                    })}
-                    <div className="absolute left-1/2 top-md -translate-x-1/2 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-xs text-[var(--text-primary)] shadow-[var(--shadow-md)]">
-                        Drop in any corner to snap
+                    <div
+                        className={`absolute inset-y-sm left-sm flex w-28 items-center justify-center rounded-lg border-2 border-dashed text-xs font-medium transition-colors ${
+                            dockHover === 'left'
+                                ? 'border-[var(--accent-color)] bg-[var(--bg-secondary)]/90 text-[var(--text-primary)]'
+                                : 'border-[var(--border-color)] bg-[var(--bg-primary)]/60 text-[var(--text-muted)]'
+                        }`}
+                    >
+                        Dock left
+                    </div>
+                    <div
+                        className={`absolute inset-y-sm right-sm flex w-28 items-center justify-center rounded-lg border-2 border-dashed text-xs font-medium transition-colors ${
+                            dockHover === 'right'
+                                ? 'border-[var(--accent-color)] bg-[var(--bg-secondary)]/90 text-[var(--text-primary)]'
+                                : 'border-[var(--border-color)] bg-[var(--bg-primary)]/60 text-[var(--text-muted)]'
+                        }`}
+                    >
+                        Dock right
                     </div>
                 </>
             )}
@@ -402,163 +608,27 @@ export function LiveWidgetPreview({
                     style={{
                         ...themeVars,
                         ...dockedPositionStyle,
-                        height: isFooterLayout
-                            ? Math.min(WINDOW_HEIGHT[config.window.size], 420)
-                            : WINDOW_HEIGHT[config.window.size],
-                        width: isFooterLayout ? 'min(26rem, calc(100% - 1.5rem))' : 'min(23rem, calc(100% - 1.5rem))',
-                        maxHeight: 'calc(100% - 4rem)',
+                        width: `min(${widthPx}px, calc(100% - 1.5rem))`,
+                        height: `min(${heightPx}px, calc(100% - 3rem))`,
+                        borderRadius: radiusPx,
                     }}
-                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] ${
-                        isFooterLayout && !drag ? 'rounded-t-lg rounded-b-none border-b-0' : 'rounded-lg'
-                    } ${drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'}`}
+                    className={`pointer-events-auto absolute flex flex-col overflow-hidden border border-[var(--border-color)] bg-[var(--bg-primary)] ${elevationCls} ${
+                        drag?.moved ? '' : 'transition-[top,left,right,bottom] duration-normal ease-standard'
+                    }`}
                     role="region"
                     aria-label="Draggable live chat window preview"
                 >
-                    {isFooterLayout && (
-                        <div
-                            onPointerDown={e => startDrag('window', e)}
-                            onPointerMove={moveDrag}
-                            onPointerUp={endDrag}
-                            onPointerCancel={endDrag}
-                            className={`flex touch-none justify-center py-xs ${
-                                isSolidHeader ? 'bg-[var(--accent-color)]' : 'bg-[var(--bg-secondary)]'
-                            } ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
-                            title="Hold and drag to snap left or right"
-                        >
-                            <span
-                                className={`h-1 w-10 rounded-full opacity-40 ${
-                                    isSolidHeader ? 'bg-[var(--accent-contrast)]' : 'bg-[var(--text-muted)]'
-                                }`}
-                            />
-                        </div>
-                    )}
-
                     <div
                         onPointerDown={e => {
-                            if ((e.target as HTMLElement).closest('button')) return;
-                            startDrag('window', e);
+                            e.preventDefault();
+                            setResize({ mode: 'corner', startX: e.clientX, startY: e.clientY, startW: widthPx, startH: heightPx });
                         }}
-                        onPointerMove={moveDrag}
-                        onPointerUp={endDrag}
-                        onPointerCancel={endDrag}
-                        className={`flex touch-none items-center justify-between gap-sm px-md py-sm ${
-                            isSolidHeader
-                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
-                                : 'border-b border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                        } ${drag ? 'cursor-grabbing' : 'cursor-pointer'}`}
-                        title="Hold and drag header to move chat window"
-                    >
-                        <div className="flex min-w-0 items-center gap-sm">
-                            <div
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                                    isSolidHeader
-                                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)]'
-                                        : 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
-                                }`}
-                            >
-                                <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
-                            </div>
-                            <div className="min-w-0">
-                                <div className="truncate text-sm font-semibold">
-                                    {config.identity.name || 'Support Assistant'}
-                                </div>
-                                <div className="truncate text-xs">
-                                    {handoffActive ? 'Waiting for team member' : config.identity.subtitle || 'Online'}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-xs">
-                            <IconButton
-                                size="xs"
-                                onClick={() => onLayoutChange(isFooterLayout ? 'floating' : 'footer')}
-                                aria-label="Toggle chat layout mode"
-                                title={isFooterLayout ? 'Switch to classic popup' : 'Switch to footer / mobile layout'}
-                            >
-                                {isFooterLayout ? <Icons.Maximize2 size={14} aria-hidden="true" /> : <Icons.Smartphone size={14} aria-hidden="true" />}
-                            </IconButton>
-                            <IconButton
-                                size="xs"
-                                onClick={resetPreview}
-                                aria-label="Reset preview chat"
-                                title="Reset preview chat"
-                            >
-                                <Icons.RotateCcw size={14} aria-hidden="true" />
-                            </IconButton>
-                            <IconButton
-                                size="xs"
-                                onClick={() => onOpenChange(false)}
-                                aria-label="Minimize chat window"
-                                title="Minimize to launcher"
-                            >
-                                <Icons.Minus size={14} aria-hidden="true" />
-                            </IconButton>
-                        </div>
-                    </div>
-
-                    {winTab === 'home' && (
-                        <HomeView
-                            config={config}
-                            onStartChat={() => setWinTab('chat')}
-                            onQuickReply={sendPreviewText}
-                            onOpenFaq={id => {
-                                setExpandedFaq(id);
-                                setWinTab('faq');
-                            }}
-                        />
-                    )}
-                    {winTab === 'chat' && (
-                        <ChatView
-                            config={config}
-                            messages={messages}
-                            draft={draft}
-                            typing={typing}
-                            handoffActive={handoffActive}
-                            onDraftChange={setDraft}
-                            onSend={() => sendPreviewText(draft)}
-                            onQuickReply={sendPreviewText}
-                            onRequestHandoff={requestHandoff}
-                        />
-                    )}
-                    {winTab === 'faq' && (
-                        <FaqView
-                            config={config}
-                            expandedId={expandedFaq}
-                            search={faqSearch}
-                            onSearchChange={setFaqSearch}
-                            onToggle={id => setExpandedFaq(prev => (prev === id ? null : id))}
-                        />
-                    )}
-                    {winTab === 'form' && (
-                        <FormView
-                            config={config}
-                            submitted={formSubmitted}
-                            onSubmit={() => setFormSubmitted(true)}
-                            onReset={() => setFormSubmitted(false)}
-                        />
-                    )}
-
-                    <nav
-                        className={`grid grid-cols-4 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] ${isFooterLayout ? 'py-xs' : ''}`}
-                        aria-label="Widget views"
-                    >
-                        {navItems.map(({ id, label, Icon }) => {
-                            const active = winTab === id;
-                            return (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => setWinTab(id)}
-                                    className={`state-layer flex flex-col items-center gap-xs text-xs ${
-                                        isFooterLayout ? 'py-sm' : 'py-xs'
-                                    } ${active ? 'font-semibold text-[var(--accent-color)]' : 'text-[var(--text-secondary)]'}`}
-                                >
-                                    <Icon size={14} aria-hidden="true" />
-                                    <span>{label}</span>
-                                </button>
-                            );
-                        })}
-                    </nav>
+                        title="Drag corner to resize chat window"
+                        className={`absolute z-10 h-3 w-3 cursor-nwse-resize ${
+                            config.launcher.horizontal === 'right' ? 'left-0' : 'right-0'
+                        } ${config.launcher.vertical === 'bottom' ? 'top-0' : 'bottom-0'}`}
+                    />
+                    {windowBody}
                 </div>
             )}
         </div>

@@ -35,7 +35,9 @@ export type WindowAccentMode = 'theme' | 'custom';
 export type WindowSize = 'compact' | 'standard' | 'tall';
 export type WindowHeaderStyle = 'solid' | 'minimal';
 export type WindowStartView = 'home' | 'chat';
-export type WindowLayout = 'floating' | 'footer';
+export type WindowLayout = 'floating' | 'sidepanel';
+export type WindowDockSide = 'left' | 'right';
+export type WindowElevation = 'flat' | 'subtle' | 'elevated';
 export type WidgetMode = 'ai-and-human' | 'ai-only' | 'human-only';
 export type LeadFieldKey = 'name' | 'email' | 'phone' | 'company';
 
@@ -109,14 +111,23 @@ export interface WidgetStudioConfig {
     };
     window: {
         layout: WindowLayout;
+        dockSide: WindowDockSide;
+        widthPx: number;
+        heightPx: number;
+        radiusPx: number;
+        elevation: WindowElevation;
         theme: WindowTheme;
         accentMode: WindowAccentMode;
         customAccent: string;
         headerStyle: WindowHeaderStyle;
         size: WindowSize;
         startView: WindowStartView;
+        showHomePage: boolean;
+        showFaqPage: boolean;
+        showFormPage: boolean;
         allowAttachments: boolean;
         allowHumanHandoff: boolean;
+        allowVoiceCall: boolean;
     };
     content: {
         quickReplies: string[];
@@ -195,14 +206,23 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
     },
     window: {
         layout: 'floating',
+        dockSide: 'right',
+        widthPx: 380,
+        heightPx: 520,
+        radiusPx: 16,
+        elevation: 'elevated',
         theme: 'auto',
         accentMode: 'theme',
         customAccent: '#2563EB',
         headerStyle: 'solid',
         size: 'standard',
         startView: 'home',
+        showHomePage: true,
+        showFaqPage: true,
+        showFormPage: true,
         allowAttachments: true,
         allowHumanHandoff: true,
+        allowVoiceCall: false,
     },
     content: {
         quickReplies: ['Pricing details', 'How does setup work?', 'Talk to a human'],
@@ -269,7 +289,11 @@ export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
                 ...(obj.launcher?.triggerMessages ?? {}),
             },
         },
-        window: { ...base.window, ...(obj.window ?? {}) },
+        window: {
+            ...base.window,
+            ...(obj.window ?? {}),
+            layout: (obj.window?.layout as string) === 'footer' ? 'sidepanel' : (obj.window?.layout ?? base.window.layout),
+        },
         content: {
             quickReplies: Array.isArray(obj.content?.quickReplies)
                 ? obj.content.quickReplies.filter((item): item is string => typeof item === 'string')

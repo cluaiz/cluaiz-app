@@ -4,6 +4,7 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
+import { CluaizLogo } from '../../components/ui/CluaizLogo';
 import { PageBar } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { ExtensionViewProps } from '../../extensions/registry';
@@ -67,10 +68,14 @@ export function WebsiteWidgetWorkspace({ sdk }: ExtensionViewProps) {
     const org = identity?.orgs.find(item => item.id === identity.working_org);
     if (!identity || !org) {
         return (
-            <section className="p-xl">
-                <h1 className="text-xl font-semibold text-[var(--text-primary)]">Website Chat Widget</h1>
-                <p role="status" className="mt-sm text-base text-[var(--text-secondary)]">
-                    Connect to the Engine to open your widget workspace.
+            <section
+                className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-md bg-[var(--bg-primary)] p-xl"
+                role="status"
+                aria-live="polite"
+            >
+                <CluaizLogo size={56} glow className="animate-pulse" />
+                <p className="animate-pulse text-sm font-medium tracking-wide text-[var(--text-secondary)]">
+                    Loading...
                 </p>
             </section>
         );
@@ -278,8 +283,12 @@ function WidgetWorkspace({
                 )}
             </PageBar>
 
-            <div className="relative flex min-h-0 flex-1 overflow-hidden">
-                <main className="min-h-0 flex-1 overflow-y-auto">
+            <div className={`cw-workspace-split relative flex min-h-0 flex-1 overflow-hidden ${
+                page === 'studio' && previewOpen && activeStudioConfig.window.layout === 'sidepanel' && activeStudioConfig.window.dockSide === 'left'
+                    ? 'flex-row-reverse'
+                    : 'flex-row'
+            }`}>
+                <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
                     <div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
                         {error && (
                             <p role="alert" className="text-sm text-[var(--status-error)]">
@@ -340,6 +349,7 @@ function WidgetWorkspace({
                                     config={activeStudioConfig}
                                     readOnly={readOnly}
                                     saving={studioSaving}
+                                    previewOpen={previewOpen}
                                     notifSim={notifSim}
                                     notifPaused={notifPaused}
                                     onNotifHoverChange={setNotifPaused}
@@ -399,6 +409,20 @@ function WidgetWorkspace({
                         onLayoutChange={layout =>
                             patchStudio(c => {
                                 c.window.layout = layout;
+                                return c;
+                            })
+                        }
+                        onDockSideChange={side =>
+                            patchStudio(c => {
+                                c.window.dockSide = side;
+                                c.launcher.horizontal = side;
+                                return c;
+                            })
+                        }
+                        onResize={size =>
+                            patchStudio(c => {
+                                if (size.widthPx !== undefined) c.window.widthPx = size.widthPx;
+                                if (size.heightPx !== undefined) c.window.heightPx = size.heightPx;
                                 return c;
                             })
                         }
