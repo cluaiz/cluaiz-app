@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronRight, Layers, Loader2, AlertCircle } from '../icon/lucide';
 import { Button } from '../button';
+import { MarkdownRenderer } from '../markdown';
+import { THOUGHT_TEXT } from './ThoughtProcessCard';
 
 /** A compaction: the model's summary replaces the messages before it in later requests. */
 export interface ChatCompaction {
@@ -13,10 +15,12 @@ export interface ChatCompaction {
 
 export interface CompactionCardProps {
     compaction: ChatCompaction;
+    /** Draws the summary, which is Markdown; the App passes its own renderer. */
+    renderMarkdown?: (text: string, className: string) => React.ReactNode;
 }
 
 /** The chat was compacted here: what happened, and the summary the model now works from. */
-export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction }) => {
+export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction, renderMarkdown }) => {
     const [open, setOpen] = useState(false);
     const { status, replacedMessages, auto, summary, error } = compaction;
     const title = status === 'running'
@@ -41,11 +45,11 @@ export const CompactionCard: React.FC<CompactionCardProps> = ({ compaction }) =>
                 <p className="mt-xs text-2xs text-[var(--text-muted)]">{error}. The full conversation is still sent.</p>
             )}
             {open && status === 'done' && (
-                <div className="mt-sm w-full max-w-2xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)] whitespace-pre-wrap">
+                <div className="mt-sm w-full max-w-2xl rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-md text-sm text-[var(--text-secondary)]">
                     <p className="mb-xs text-2xs uppercase tracking-wide text-[var(--text-muted)]">
                         The model continues from this summary; the messages above stay visible but are no longer sent
                     </p>
-                    {summary}
+                    {renderMarkdown ? renderMarkdown(summary, THOUGHT_TEXT) : <MarkdownRenderer content={summary} className={THOUGHT_TEXT} />}
                 </div>
             )}
         </div>

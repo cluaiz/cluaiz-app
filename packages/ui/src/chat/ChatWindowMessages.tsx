@@ -107,7 +107,7 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, Chat
 function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipThinking, onSpeak, speaking = false, onPreviewAttachment, row,
     showAttachments = true, showThinking = true, showTools = true, showSources = true, showTelemetry = true,
     showTime = true, showReactions = true, showSpeaker = true, showModelLoad = true, showApprovals = true, showCompaction = true }: ChatWindowMessageViewProps) {
-    if (m.compaction) return showCompaction ? <CompactionCard compaction={m.compaction} /> : null;
+    if (m.compaction) return showCompaction ? <CompactionCard compaction={m.compaction} renderMarkdown={renderThought} /> : null;
     const failed = Boolean(m.failed || m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:'));
     return <ChatMessageBubble id={m.id} index={index} role={m.role} text={m.text} time={showTime ? m.time : undefined}
         selectable={row?.selectable} selected={row?.selected} onToggleSelect={row?.onToggleSelect} onContextMenu={row?.onContextMenu} onMouseUp={row?.onMouseUp}

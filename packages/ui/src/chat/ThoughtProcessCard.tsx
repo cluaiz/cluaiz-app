@@ -5,8 +5,8 @@ import { formatSecondsOnly } from './formatters';
 import { Button } from '../button';
 
 
-/** The thinking text's look: muted, a little smaller than the answer. */
-const THOUGHT_TEXT = "text-[var(--text-secondary)] text-sm @lg/chat:text-px-13 leading-relaxed [&_p]:text-[var(--text-secondary)] [&_p]:mb-sm [&_p]:text-sm [&_p]:@lg/chat:text-px-13 [&_p]:leading-relaxed [&_li]:text-[var(--text-secondary)] [&_li]:text-sm [&_li]:@lg/chat:text-px-13 [&_li]:leading-relaxed [&_strong]:text-[var(--text-primary)] [&_strong]:font-semibold [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_h4]:text-sm [&_ul]:mb-sm [&_ol]:mb-sm [&_code]:text-[var(--text-primary)]";
+/** The look of thinking text and of a compaction's summary: muted, a little smaller than the answer. */
+export const THOUGHT_TEXT = "text-[var(--text-secondary)] text-sm @lg/chat:text-px-13 leading-relaxed [&_p]:text-[var(--text-secondary)] [&_p]:mb-sm [&_p]:text-sm [&_p]:@lg/chat:text-px-13 [&_p]:leading-relaxed [&_li]:text-[var(--text-secondary)] [&_li]:text-sm [&_li]:@lg/chat:text-px-13 [&_li]:leading-relaxed [&_strong]:text-[var(--text-primary)] [&_strong]:font-semibold [&_h1]:text-base [&_h2]:text-sm [&_h3]:text-sm [&_h4]:text-sm [&_ul]:mb-sm [&_ol]:mb-sm [&_code]:text-[var(--text-primary)]";
 
 export interface ThoughtProcessCardProps {
     /** Draws the thinking text; the App passes its MarkdownRenderer (file chips, workspace code blocks). */
