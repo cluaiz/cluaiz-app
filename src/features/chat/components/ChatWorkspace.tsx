@@ -341,7 +341,8 @@ main().catch(console.error);`);
     const boundChat = useExtensionChat(chatBinding ?? undefined, telemetry,
         () => { setInputValue(''); setReplyingTo(null); }, inputValue, replyingTo?.text);
     // Read from the store for the main chat: the view's own stream flag is lost when another view was opened meanwhile
-    const streamingHere = (isBoundChat ? boundChat.running : true) && streamingSessionId === activeSessionId;
+    // (a new chat has no id yet, and no stream is null as well)
+    const streamingHere = (isBoundChat ? boundChat.running : streamingSessionId !== null) && streamingSessionId === activeSessionId;
     // The stream already updates the live token count. Recount the transcript outside the stream.
     useEffect(() => {
         if (!streamingHere && messages.length > 0) syncSessionTokens(messages);
