@@ -14,7 +14,7 @@ export interface CallState {
 
 export type CallEvent =
     | { type: 'start' } | { type: 'blocked'; note: ChatCallNote } | { type: 'connected'; at: number }
-    | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel' }
+    | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel'; note?: ChatCallNote }
     | { type: 'transcript' } | { type: 'answer' } | { type: 'audio' } | { type: 'listen'; note?: ChatCallNote } | { type: 'stopped' }
     | { type: 'pause' } | { type: 'resume' } | { type: 'lost' } | { type: 'restored'; to: ChatCallPhase }
     | { type: 'end'; at: number; note?: ChatCallNote } | { type: 'close' };
@@ -29,7 +29,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not 
     connected: { from: ['starting'], to: 'ready' },
     talk: { from: ['ready', ...WORKING], to: 'listening' },
     send: { from: ['listening'], to: 'transcribing' },
-    cancel: { from: ['listening'], to: 'ready' },
+    cancel: { from: ['listening', 'transcribing'], to: 'ready' },
     transcript: { from: ['transcribing'], to: 'thinking' },
     answer: { from: ['transcribing', 'thinking'], to: 'voicing' },
     audio: { from: ['thinking', 'voicing'], to: 'speaking' },

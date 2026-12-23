@@ -6,7 +6,10 @@ talk button are `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them with the f
 | File | Owns |
 |---|---|
 | `openCall.ts` | The settings of a call, `voice.start` with its repeat and take-over, and the Engine's refusals in the user's words |
-| `callClient.ts` | One open call without React: the open `voice.events` request, lost connections, the end |
+| `callClient.ts` | One open call without React: the open `voice.events` request, microphone packets, numbered commands, lost connections, the end |
+| `callMicrophone.ts` | The microphone as PCM16 at 16 kHz, and its loudness |
+| `recording.ts` | One press of the talk button, cut into packets |
+| `../hooks/useCallKeys.ts` | The dictation shortcut as a talk button, Escape |
 
 The states of the strip are in `utils/callState.ts`; what is checked before `voice.start` is in `utils/callRefusal.ts`.
 
@@ -20,9 +23,14 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | One `voice.events` request is always open, also while paused | It brings the events and renews the lease (40 s at least; a request waits 15 s) | A timer of its own |
 | A request without an answer is sent again as it was | The Engine recognises repeats, so nothing is done twice. The first repeat is silent, then the strip says the connection is lost | End the call at the first error |
 | After a reload the same window takes its call over; another window asks "Move it here" | A mark in `sessionStorage` (the chat's ID, no lease) tells the two apart. Without the question a second window would cut off the first | Always take over |
+| Packets go out one at a time, while the user talks | They must arrive in order, and the Engine has nearly everything when the button is released | Send the whole recording at the end |
+| The microphone stays open during the call, its samples are dropped unless the user talks | Opening it takes a moment, in which the first word is lost | Open it at each press |
+| Cancel sends `voice.pause` and `voice.resume` when packets were sent | The contract has no "forget this recording"; a new epoch drops it | Send it and stop the answer |
+| `packet_gap` goes back to the packet the Engine names; `stale_epoch` and `not_listening` lose the recording and say so | The Engine keeps the rest of the recording in the first case only | Repeat the whole recording |
 | Another chat, a private switch, leaving the screen and closing the page end the call | A call that nobody sees holds the microphone and the models | Keep it running in the background |
 
 ## Tests
 
-`test/call_open.test.ts` runs the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the
-Engine's contract without models. How to run: `test/README.md`.
+`test/call_open.test.ts` (start, lease, take-over, end) and `test/call_talk.test.ts` (packets, refusals, cancel) run the
+real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
+contract without models. How to run: `test/README.md`.

@@ -1,11 +1,10 @@
 // Bundle with --alias:react=./test/helpers/hookReact (see test/README.md)
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { app, leavePage, newWindow, until } from './helpers/callHarness';
+import { app, leavePage, mic, newWindow, until } from './helpers/callHarness';
 import { FakeVoiceEngine } from './helpers/fakeVoiceEngine';
 import { useChatStore } from '../src/store/chat/useChatStore';
 
-Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en-IN', mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } } });
 let engine: FakeVoiceEngine;
 beforeEach(() => { engine = new FakeVoiceEngine(); newWindow(); });
 
@@ -19,6 +18,7 @@ test('a call opens on the chat with the chosen models, and End frees it at once'
     a.call.onEnd();
     await a.phase('ended');
     await until(() => engine.calls.size === 0);
+    assert.equal(mic.open, 0);
     a.call.onClose();
     await a.phase(null);
 });
@@ -132,5 +132,6 @@ test('a refused start says what to do', async () => {
     await a.phase('blocked');
     assert.equal(a.call.note?.title, 'The text-to-speech model is not installed');
     assert.equal(a.call.note?.action?.label, 'Open models');
+    assert.equal(mic.open, 0);
     a.unmount();
 });

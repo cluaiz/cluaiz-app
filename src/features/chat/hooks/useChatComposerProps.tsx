@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
-import { formatBytes, type ChatSendExtra, type ChatWindowComposerHandle, type ChatWindowComposerProps, type ChatModelInputs } from '@cluaiz/ui/chat';
+import { formatBytes, isCallRunning, type ChatSendExtra, type ChatWindowComposerHandle, type ChatWindowComposerProps, type ChatModelInputs } from '@cluaiz/ui/chat';
 import { chatRequestModel, isProviderModel, providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
@@ -25,6 +25,8 @@ import { attachmentByteLimit, cloudInputs } from '../utils/cloudAttachments';
 import { checkModelVisionSupport, openToolkitSection } from '../components/chatInputHelpers';
 import { useEngineReconnect } from './useEngineReconnect';
 import { useVoiceInput } from './useVoiceInput';
+import { speechTurns } from '../../../services/audio/speechTurns';
+import { useCallKeys } from './useCallKeys';
 import { useVoiceCall } from './useVoiceCall';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
 
@@ -162,11 +164,19 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     // The Context Details panel asks for the options the next send would use
     useChatPreviewOptions(previewOptionsRef, composerRef, chatRequestModel(permissions?.chat_models?.text), thinkMode, effort);
 
+    const call = useVoiceCall({ chatId, setup: {
+        privateChat, chatModel: localModel, cloudChatModel: cloudModel ? modelName : null,
+        sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
+        isCloud: id => isProviderModel(id, providers),
+    } });
+    useCallKeys(call);
+    const calling = call.phase === 'starting' || isCallRunning(call.phase);
+
     // Voice: a turn spoken while an answer is written replaces that answer once it stops
     const pendingTurn = useRef<string | null>(null);
     const voice = useVoiceInput({
         isAnswering: streaming,
-        shortcut: isEngineOnline && !textOnly,
+        shortcut: isEngineOnline && !textOnly && !calling,
         onTurnEnd: heard => {
             const text = [composerRef.current?.getText().trim(), heard.trim()].filter(Boolean).join(' ');
             if (!text) return;
@@ -183,11 +193,12 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         composerRef.current?.send(text);
     }, [streaming]);
 
-    const call = useVoiceCall({ chatId, setup: {
-        privateChat, chatModel: localModel, cloudChatModel: cloudModel ? modelName : null,
-        sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
-        isCloud: id => isProviderModel(id, providers),
-    } });
+    // One use of the microphone and the speaker at a time
+    const startCall = () => {
+        if (voice.voiceActive) voice.onVoiceCancel();
+        speechTurns.stopAll();
+        call.onStart();
+    };
 
     // "Add to chat" from the workspace and file views: text becomes a card, a path a chip
     useEffect(() => {
@@ -243,7 +254,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         onEffortChange: chooseEffort,
         showVoice: !textOnly,
         ...voice,
-        call: textOnly ? undefined : call,
+        call: textOnly ? undefined : { ...call, onStart: startCall },
         pendingApprovals: pendingApprovals.map(a => ({ id: a.requestId, toolName: a.toolName, parameters: a.parameters })),
         onDecideApproval: async (card, approved, reason, remember) => {
             const approval = pendingApprovals.find(a => a.requestId === card.id);

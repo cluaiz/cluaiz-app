@@ -10,6 +10,25 @@ const store = () => { const map = new Map<string, string>(); return { getItem: (
 const page = new EventTarget();
 Object.assign(globalThis, { window: globalThis, localStorage: store(), sessionStorage: store(), location: { pathname: '/', search: '', hash: '', href: 'http://app/' }, history: { pushState() {}, replaceState() {}, state: null },
     addEventListener: page.addEventListener.bind(page), removeEventListener: page.removeEventListener.bind(page) });
+/** The microphone and the speaker: `mic.say(samples)` is heard by the App; sound "plays" on a clock of its own. */
+export const mic = { open: 0, track: null as any, port: null as any, say(samples: number) { for (let left = samples; left > 0; left -= 128) mic.port?.onmessage?.({ data: new Float32Array(Math.min(128, left)).fill(0.2) }); } };
+class FakeAudioContext {
+    sampleRate: number; state = 'running'; destination = {}; audioWorklet = { addModule: async () => {} };
+    constructor(options?: { sampleRate?: number }) { this.sampleRate = options?.sampleRate ?? 48_000; }
+    createMediaStreamSource() { return { connect() {} }; }
+    createAnalyser() { return { fftSize: 0, connect() {}, getByteTimeDomainData(wave: Uint8Array) { wave.fill(160); } }; }
+    async resume() {}
+    async close() { this.state = 'closed'; }
+}
+Object.assign(globalThis, { AudioContext: FakeAudioContext, AudioWorkletNode: class { port = mic.port = { onmessage: null }; } });
+export const devices = { getUserMedia: async () => {
+    mic.open++;
+    let live = true;
+    const track = mic.track = { onended: null, stop() { if (live) { live = false; mic.open--; } } };
+    return { getTracks: () => [track] };
+} };
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { language: 'en-IN', mediaDevices: devices } });
+
 export const newWindow = () => Object.assign(globalThis, { sessionStorage: store() });
 export const leavePage = () => page.dispatchEvent(new Event('pagehide'));
 
