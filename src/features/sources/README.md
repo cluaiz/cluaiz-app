@@ -9,6 +9,8 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `record.ts` | the record of a source (`source.json`, format `cluaiz.source/1`), its check when read, names and folder names |
 | `skillText.ts` | the SKILL.md a chat reads, and the front matter of a page copy |
 | `disk.ts` | lists, reads, writes and removes sources with `fs.*` |
+| `kinds.tsx` | each kind in the Add dialog: its fields, what is wrong with them, the record they make |
+| `SourceDialogs.tsx` | Add, and Edit of name, note and folder |
 
 ## On disk
 
@@ -30,6 +32,7 @@ user's own folder.
 | Website text stays in `pages/`, never in SKILL.md | the Engine heads a matching skill with "Follow them:"; text of a website must not stand there | one skill per page |
 | Page titles are cut to one line of 80 characters and marked as information | they come from the website too | no titles: a chat could not pick a page from an address such as `/p/123` |
 | A change reads the record again and changes run one by one | a refresh takes minutes; a note saved meanwhile must stay | writing the copy the screen holds |
+| A name is checked against every skill of the home when it is saved | the Engine keeps one skill per name; a second one would be hidden without a word | checking only the other sources |
 
 ## Tests
 

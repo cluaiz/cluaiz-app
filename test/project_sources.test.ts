@@ -1,6 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nameProblem, parseSource, slug, FORMAT, type Source } from '../src/features/sources/record';
+import { KINDS, type Kind } from '../src/features/sources/kinds';
 import { pageText, skillText } from '../src/features/sources/skillText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { fakeEngine } from './helpers/fakeSourcesEngine';
@@ -68,4 +69,13 @@ test('an API names its connection and endpoints, never a key', () => {
     const text = skillText(link({ kind: 'api', api: { base: 'https://api.acme.com/v1', sign_in: 'bearer', methods: ['GET'], connection: 'connection:p:acme', endpoints: [{ name: 'List orders', method: 'GET', path: 'orders', note: 'newest first' }] } }));
     assert.match(text, /"connection": "connection:p:acme"/);
     assert.match(text, /- GET https:\/\/api.acme.com\/v1\/orders: List orders. Note: newest first/);
+});
+
+const kind = (id: string) => KINDS.find(item => item.id === id)! as Kind<any>;
+const common = { format: FORMAT, id: 'x', name: 'X', note: '', created: '' } as const;
+test('the Link kind takes only an https address', async () => {
+    assert.match(kind('link').problem({ url: 'http://a.b' }) ?? '', /https/);
+    assert.equal(kind('link').problem({ url: ' https://a.b/x#top ' }), null);
+    const made = await kind('link').make(common, { url: ' https://a.b/x#top ' }, { base: BASE, name: 'Shop' });
+    assert.deepEqual([made.kind, kind('link').where(made)], ['link', 'https://a.b/x']);
 });
