@@ -171,3 +171,20 @@ test('a card saved before covers existed still stands for the messages above it'
     ] as any[];
     assert.deepEqual(texts(buildChatHistory(list)).slice(2), ['after the card']);
 });
+
+test('a compaction asked for while the chat streams an answer does nothing, even from another view', async t => {
+    savingChat(t, 's1', 40);
+    await useChatStore.getState().loadMessages('s1');
+    let calls = 0;
+    t.mock.method(chatApi, 'createCompletion', async () => { calls++; return { choices: [{ message: { content: 'SUMMARY' } }] } as any; });
+    useChatStore.getState().addMessage('s1', { sender: 'user', text: 'question', time: '', date: 1 });
+    useChatStore.getState().addMessage('s1', { sender: 'assistant', text: '', time: '', date: 1 });
+    useChatStore.getState().setStreamingSession('s1');
+    try {
+        await compactSession('s1', true);
+        useChatStore.getState().appendTokenToLastMessage('s1', 'answer');
+        assert.equal(calls, 0);
+        assert.equal(useChatStore.getState().sessions.s1.messages.some(m => m.compaction), false);
+        assert.equal(useChatStore.getState().sessions.s1.messages.at(-1)?.text, 'answer');
+    } finally { useChatStore.getState().setStreamingSession(null); }
+});

@@ -38,7 +38,9 @@ export function messagesSinceCompaction(messages: ChatMessage[]) {
 const COMPACT_TIMEOUT_MS = 5 * 60 * 1000;
 
 export async function compactSession(sessionId: string, auto: boolean): Promise<void> {
-    if (running.has(sessionId)) return;
+    // Never while this chat streams an answer, read from the store: the chat view's own flag is lost when another view
+    // is opened. A compaction already running when an answer starts is safe: its card sits above that answer.
+    if (running.has(sessionId) || useChatStore.getState().streamingSessionId === sessionId) return;
     running.add(sessionId);
     // The card goes in first, before any wait: a message sent while the chat is read comes after it, so the
     // answer that streams into the newest message is never cut off by a card added later
