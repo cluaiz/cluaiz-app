@@ -27,7 +27,7 @@ test('one turn: words, answer and voice in order; every part is reported once an
 });
 
 test('a pause between two parts is not the end: the call goes on speaking until voice.listen', async () => {
-    engine.turns = [{ said: 'A', answer: 'B', parts: [800, 160], gaps: [0, 250] }];
+    engine.turns = [{ said: 'A', answer: 'B', parts: [800, 160], gaps: [0, 1200] }];
     const a = await open();
     await say(a);
     await a.phase('speaking');
@@ -176,7 +176,7 @@ for (const own of [false, true]) test(`an answer in sentences: heard and shown w
 
 test('an answer stopped in its middle keeps what was written, once', async () => {
     typed();
-    engine.turns = [{ ...streamed, gaps: [0, 40, 400] }];
+    engine.turns = [{ ...streamed, gaps: [0, 40, 1500] }];
     const a = await open();
     await say(a);
     await until(() => shown().at(-1)?.[1] === 'One. Two. ');
