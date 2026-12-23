@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../../api/client/errors';
 import { type EditorFlows, type FlowRun, type RunDetail } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
+import { readRunPages } from '../runPages';
 
 /** How often a run still going is read again: often enough to see it move step by step */
 const WATCH_MS = 400;
@@ -18,28 +19,27 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
     const [live, setLive] = useState<string | null>(null);
     /** The cursor of the next older page of this automation's runs; none: every run is in the list */
     const [next, setNext] = useState<string | null>(null);
-    const paged = useRef(false);
-    const list = useCallback(async () => {
+    /** How many pages are shown; every read takes that many again from the top (`readRunPages`) */
+    const pages = useRef(1);
+    /** The newest read; an older answer (another automation, or a read overtaken by a later one) is dropped */
+    const reading = useRef(0);
+    const list = useCallback(async (report = false) => {
         if (!name) return;
+        const ticket = ++reading.current;
         try {
-            const page = await api.runsPage({ name });
-            const fresh = new Set(page.runs.map(item => item.run_id));
-            // Older pages added by hand stay under the newest page
-            setRuns(shown => paged.current ? [...page.runs, ...shown.filter(item => !fresh.has(item.run_id))] : page.runs);
-            if (!paged.current) setNext(page.next);
-        } catch { /* the list stays as it was */ }
+            const page = await readRunPages(after => api.runsPage({ name }, after), pages.current);
+            if (ticket !== reading.current) return;
+            setRuns(page.runs);
+            setNext(page.next);
+        } catch (reason) { if (report && ticket === reading.current) toast.error(errorMessage(reason)); }
     }, [name, api]);
     const more = useCallback(async () => {
         if (!name || !next) return;
-        try {
-            const page = await api.runsPage({ name }, next);
-            paged.current = true;
-            setRuns(shown => { const known = new Set(shown.map(item => item.run_id)); return [...shown, ...page.runs.filter(item => !known.has(item.run_id))]; });
-            setNext(page.next);
-        } catch (reason) { toast.error(errorMessage(reason)); }
-    }, [name, next, api]);
+        pages.current += 1;
+        await list(true);
+    }, [name, next, list]);
 
-    useEffect(() => { setRuns([]); setNext(null); paged.current = false; setShown(null); setDetail(null); void list(); }, [list]);
+    useEffect(() => { reading.current++; setRuns([]); setNext(null); pages.current = 1; setShown(null); setDetail(null); void list(); }, [list]);
 
     useEffect(() => {
         if (!shown) { setDetail(null); return; }

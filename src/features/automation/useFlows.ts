@@ -3,6 +3,7 @@ import { flowsApi, missingPermissions, type FlowRef, type FlowRun, type FlowSumm
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
+import { readRunPages } from './runPages';
 
 export const flowKey = (ref: FlowRef) => ref.name;
 const refOf = (flow: FlowSummary): FlowRef => ({ name: flow.name });
@@ -29,25 +30,26 @@ export function useFlows() {
     /** The cursor of the next older page of runs (`automations.runs` `next`); none: every run is shown */
     const [next, setNext] = useState<string | null>(null);
     const [loadingRuns, setLoadingRuns] = useState(false);
-    /** Older pages were added: a refresh then keeps them under the newest page instead of cutting the list back */
-    const paged = useRef(false);
+    /** How many pages of runs are shown; a refresh reads that many again from the top (`readRunPages`) */
+    const pages = useRef(1);
 
     // The automations are the chosen home's: read them again when the home changes
     const project = useAgentsHome(state => state.home);
     // Another project's list must not stay on screen while this one loads (or fails to)
-    useEffect(() => { setFlows(null); setRuns(null); setNext(null); paged.current = false; }, [project]);
+    useEffect(() => { setFlows(null); setRuns(null); setNext(null); pages.current = 1; }, [project]);
     const refresh = useCallback(async () => {
         reads.current?.abort();
         const controller = new AbortController();
         reads.current = controller;
         setError('');
         try {
-            const [nextFlows, page] = await Promise.all([flowsApi.list(controller.signal), flowsApi.runsPage(undefined, undefined, controller.signal)]);
+            // Read in this hook's home: an answer for another home is dropped (the next read aborts this one)
+            const [nextFlows, page] = await Promise.all([flowsApi.list(controller.signal, project),
+                readRunPages(after => flowsApi.runsPage(undefined, after, controller.signal, project), pages.current)]);
             if (controller.signal.aborted) return;
             setFlows(nextFlows);
-            const fresh = new Set(page.runs.map(item => item.run_id));
-            setRuns(shown => paged.current && shown ? [...page.runs, ...shown.filter(item => !fresh.has(item.run_id))] : page.runs);
-            if (!paged.current) setNext(page.next);
+            setRuns(page.runs);
+            setNext(page.next);
         } catch (reason) {
             if (!controller.signal.aborted) setError(errorMessage(reason));
         }
@@ -102,18 +104,13 @@ export function useFlows() {
         if (flow) void setEnabled(flow, true, true);
     }, [confirmation, flows, setEnabled]);
 
-    /** The next older page of runs, under the ones shown */
+    /** One more page of runs: the list is read again with one page more */
     const loadOlderRuns = useCallback(async () => {
         if (!next) return;
+        pages.current += 1;
         setLoadingRuns(true);
-        try {
-            const page = await flowsApi.runsPage(undefined, next);
-            paged.current = true;
-            setRuns(shown => { const known = new Set((shown ?? []).map(item => item.run_id)); return [...(shown ?? []), ...page.runs.filter(item => !known.has(item.run_id))]; });
-            setNext(page.next);
-        } catch (reason) { toast.error(errorMessage(reason)); }
-        finally { setLoadingRuns(false); }
-    }, [next]);
+        try { await refresh(); } finally { setLoadingRuns(false); }
+    }, [next, refresh]);
 
     return { flows, runs, error, busy, confirmation, refresh, setEnabled, run, remove, rerunFrom, confirm,
         moreRuns: next ? loadOlderRuns : undefined, loadingRuns,

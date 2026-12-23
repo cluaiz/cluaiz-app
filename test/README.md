@@ -509,4 +509,6 @@ on 2026-12-21. Browser checks are listed in `src/features/automation/README.md`.
 
 `automation_editor_home.test.tsx` (bundle with `--jsx=automatic`): the step panels of an automation editor read the editor's home (`useEditorHome`), and a run step's automation is read from that home (Personal sends no project).
 
+`automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, and a cursor whose run was removed.
+
 `node --test test/cep_flows.test.cjs` runs the automation adapter through the CEP harness; it includes older runs read page by page with the Engine's `next` cursor (`after`), in a project and in Personal, and the older-Engine fallback.
