@@ -246,6 +246,44 @@ test('pages added while a whole refresh is stopping are copied, and the pages le
     assert.deepEqual([read, (await saved()).map(item => item.file), useRefresh.getState().byFolder[KEY].total], [['a', 'c'], ['a.md', 'b.md', 'c.md'], 2]);
 });
 
+/** Runs a refresh of `pages`; while `during` is read the first time, `again` is removed and added again with Find more pages, after a Stop when `stopped`. A page with a copy is answered as unchanged */
+async function addedAgain(pages: SavedPage[], during: string, again: string, stopped = false) {
+    const read: string[] = [];
+    let source = await writeSource(BASE, site(pages)) as Site, done = false;
+    for (const item of pages) if (item.file) engine.files.set(`${KEY}/pages/${item.file}`, 'old');
+    web(async input => {
+        const name = input.url.split('/').pop(), known = Boolean(input.refresh.etag);
+        read.push(known ? `${name} changed?` : name);
+        if (name === during && !done) {
+            done = true;
+            if (stopped) stopRefresh(KEY);
+            await removePage(BASE, source, page(again));
+            const more = await changeSource(BASE, source, now => ({ ...now, website: { ...now.website, pages: [...now.website.pages, page(again)] } }));
+            await refreshSite(HOME, more, unread(more));
+        }
+        return known ? { status: 'not_modified' } : { status: 'success', content: 'x', refresh: kept(name) };
+    });
+    await refreshSite(HOME, source);
+    source = await readSource(BASE, source) as Site;
+    const { done: count, total, running } = useRefresh.getState().byFolder[KEY];
+    assert.deepEqual([source.website.pages.filter(item => !item.file || !engine.files.has(`${KEY}/pages/${item.file}`)).map(item => item.title), count === total, running], [[], true, false], `${again} during ${during}`);
+    return read;
+}
+const fresh = () => ['a', 'b', 'c'].map(name => page(name)), copied = () => ['a', 'b', 'c'].map(name => page(name, { file: `${name}.md`, refresh: kept(name) }));
+
+// Each while `b` is read, and `c` still waits. "a changed?": asked with what came back last time, not read whole
+for (const [name, pages, during, again, stopped, reads] of [
+    ['read already', fresh(), 'b', 'a', false, ['a', 'b', 'c', 'a']],
+    ['being read', fresh(), 'b', 'b', false, ['a', 'b', 'c']],
+    ['still waiting', fresh(), 'b', 'c', false, ['a', 'b', 'c']],
+    ['read already, had a copy', copied(), 'b', 'a', false, ['a changed?', 'b changed?', 'c changed?', 'a']],
+    ['being read, had a copy: "unchanged" is of no use without it', copied(), 'b', 'b', false, ['a changed?', 'b changed?', 'b', 'c changed?']],
+    ['still waiting, had a copy', copied(), 'b', 'c', false, ['a changed?', 'b changed?', 'c']],
+    ['read already, after Stop', copied(), 'b', 'a', true, ['a changed?', 'b changed?', 'a']],
+    ['being read, after Stop', copied(), 'b', 'b', true, ['a changed?', 'b changed?', 'b']],
+    ['still waiting, after Stop: `b` stays as it is', copied(), 'a', 'c', true, ['a changed?', 'c']],
+] as const) test(`a page removed and added again during a refresh is copied by it: ${name}`, async () => assert.deepEqual(await addedAgain(pages, during, again, stopped), reads));
+
 test('a path that is no address is named, not thrown', () => {
     for (const path of ['/\\', '/\\[', '/\\a', '//', '/a\\b', '/[ x'])
         for (const field of ['include', 'exclude'] as const) assert.equal(siteProblem(draft({ [field]: path })), `"${path}" is not a path. Write it like /docs`);

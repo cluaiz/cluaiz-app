@@ -31,22 +31,28 @@ export async function refreshSite({ base, work }: Pick<Home, 'base' | 'work'>, s
     const key = sourceFolder(base, source), life = timesRemoved(key), at = () => useRefresh.getState().byFolder[key], gone = () => timesRemoved(key) !== life;
     const running = at();
     if (running?.running && running.life === life) {
-        const without = (list: SavedPage[]) => pages.filter(page => !list.some(item => item.url === page.url));
-        // The same pages asked again do not take a stop back
-        if (!without(running.todo).length) return;
-        const kept = running.stopping ? running.todo.slice(0, running.done + 1) : running.todo, todo = [...kept, ...without(kept)];
+        // The page being read and those after it; one read already is here again only when it was removed and added again
+        const ahead = running.todo.slice(running.done);
+        // The very same pages asked again do not take a stop back
+        if (pages.every(page => ahead.includes(page))) return;
+        // A page removed and added again is taken as it is now: its copy is gone
+        const kept = (running.stopping ? ahead.slice(0, 1) : ahead).map(item => pages.find(page => page.url === item.url) ?? item);
+        const todo = [...running.todo.slice(0, running.done), ...kept, ...pages.filter(page => !kept.includes(page))];
         put(key, { stopping: false, todo, total: todo.length });
         return;
     }
     put(key, { running: true, stopping: false, life, todo: pages, done: 0, total: pages.length, problem: undefined });
     let problem: string | undefined;
     try {
-        for (let done = 0; done < at().todo.length && !at().stopping; done++) {
+        for (let done = 0; done < at().todo.length && !at().stopping;) {
             const page = at().todo[done], copy = await readPage(work, page), checked = new Date().toISOString();
+            let bare = undefined as SavedPage | undefined;
             if (gone()) return;
             await changeSource(base, source, async now => {
                 const own = now.website.pages.find(item => item.url === page.url);
                 if (gone() || !own) return now;
+                // Added again while it was read, so the copy that did not change is gone
+                if ('same' in copy && page.file && !own.file) { bare = own; return now; }
                 const file = own.file || `${slug(own.title, now.website.pages.map(item => item.file.replace(/\.md$/, '')), 'page')}.md`;
                 if ('content' in copy) await writeText(joinPath(key, 'pages', file), pageText(own, copy.content, checked));
                 const part: Partial<SavedPage> = 'error' in copy ? { error: copy.error, ...(copy.forget && { refresh: undefined }) }
@@ -54,7 +60,8 @@ export async function refreshSite({ base, work }: Pick<Home, 'base' | 'work'>, s
                 return { ...now, website: { ...now.website, refreshed: checked, pages: now.website.pages.map(item => item === own ? { ...own, ...part } : item) } };
             });
             if (gone()) return;
-            put(key, { done: done + 1 });
+            if (bare) { put(key, { todo: at().todo.map((item, index) => index === done ? bare! : item) }); continue; }
+            put(key, { done: ++done });
             if ('error' in copy && copy.wait) { problem = copy.error; break; }
         }
     } catch (error) { problem = callProblem(error); }
