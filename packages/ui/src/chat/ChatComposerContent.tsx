@@ -36,6 +36,9 @@ export interface ChatComposerContentProps {
     sendDisabled?: boolean;
     onSend?: () => void;
     onStop?: () => void;
+    /** Starts a voice call: the round button is Call while there is nothing to send. */
+    onCall?: () => void;
+    callDisabled?: boolean;
 }
 
 /** One text line of the prompt field (InlinePromptInput uses a 24px line height). */
@@ -56,7 +59,7 @@ export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
     sparkCanvasRef, staging, notice, input, inputAreaProps,
     showAttach = true, attachButtonRef, attachOpen = false, attachDisabled, attachTitle, onToggleAttach, attachMenu,
     settings, modelSelector, approval, effort, voice,
-    showSend = true, streaming = false, canSend = false, sendDisabled, onSend, onStop,
+    showSend = true, streaming = false, canSend = false, sendDisabled, onSend, onStop, onCall, callDisabled,
 }) => {
     const hasExtras = Boolean(settings || modelSelector || approval || effort);
     const fieldRef = React.useRef<HTMLDivElement>(null);
@@ -86,6 +89,8 @@ export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
         disabled={sendDisabled}
         onSend={onSend ?? (() => {})}
         onStop={onStop}
+        onCall={onCall}
+        callDisabled={callDisabled}
     />;
     // One grid for both layouts: only the template changes, so the prompt field is never remounted (a remount
     // would drop the typed text). Single row: "left field right"; split: the field on top, the toolbar under it.

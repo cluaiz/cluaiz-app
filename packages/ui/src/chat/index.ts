@@ -4,6 +4,7 @@ export * from './MessageTelemetry';
 export * from './WaitingIndicator';
 export * from './UserMessageBubble';
 export * from './AssistantMessage';
+export * from './composerSlot';
 export * from './ComposerToolbar';
 export * from './InlinePromptInput';
 export * from './effort';
