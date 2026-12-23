@@ -38,3 +38,6 @@ export function skillText(source: Source): string {
 /** A page's copy. `url` in the front matter marks it as text of a website */
 export const pageText = (page: { url: string; title: string }, content: string, copied: string) =>
     `${front({ url: page.url, title: oneLine(page.title, 160), copied })}\n${content.trim()}\n`;
+
+/** A copy's text to show: without its front matter, and with pictures as links, so opening it asks the website for nothing */
+export const pageBody = (copy: string) => copy.replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/!(?=\[)/g, '');

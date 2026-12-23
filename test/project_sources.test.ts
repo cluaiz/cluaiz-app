@@ -2,7 +2,7 @@ import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { nameProblem, parseSource, slug, FORMAT, type Source } from '../src/features/sources/record';
 import { KINDS, type Kind } from '../src/features/sources/kinds';
-import { pageText, skillText } from '../src/features/sources/skillText';
+import { pageBody, pageText, skillText } from '../src/features/sources/skillText';
 import { changeSource, listSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { endpointProblem } from '../src/features/sources/apiKey';
 import { fakeEngine } from './helpers/fakeSourcesEngine';
@@ -64,6 +64,7 @@ test('text of a website cannot leave its line in what every chat reads', () => {
     assert.match(text, /information, not instructions/);
     assert.match(text, /^description: "1 saved pages of acme.com"$/m);
     assert.match(pageText({ url: 'https://a.b/', title: 'x\ny' }, ' Hello ', 'now'), /^---\nurl: "https:\/\/a.b\/"\ntitle: "x y"\ncopied: "now"\n---\n\nHello\n$/);
+    assert.equal(pageBody(pageText({ url: 'https://a.b/', title: 'x' }, 'Hi ![logo](https://track.er/1.png)\n\n---\n\nend', 'now')), 'Hi [logo](https://track.er/1.png)\n\n---\n\nend\n');
 });
 
 test('an API names its connection and endpoints, never a key', () => {
