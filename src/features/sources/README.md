@@ -1,4 +1,4 @@
-# Websites & APIs (`src/features/sources/`)
+# Sources: websites and APIs (`src/features/sources/`)
 
 What a project (or Personal) keeps from outside: websites, external APIs and links, each with a note, used by its chats.
 
@@ -14,10 +14,12 @@ What a project (or Personal) keeps from outside: websites, external APIs and lin
 | `ApiPage.tsx`, `EndpointTest.tsx` | one API: change its sign-in, its endpoints, and a test of one endpoint |
 | `crawl.ts` | finds a website's pages (`web_crawl`) and reads one page again (`web_fetch` with `refresh`) |
 | `refresh.ts` | reads all pages one after another, writes their copies, and keeps the progress while the page is closed |
-| `SiteFields.tsx`, `WebsitePage.tsx`, `PageView.tsx` | where to look and the pages to pick; one website with its pages; a copy to read |
+| `SiteFields.tsx`, `WebsiteBar.tsx`, `PageView.tsx` | where to look and the pages to pick; the line above a website's pages; a copy to read |
 | `openSite.ts` | opens an address in the App's browser |
-| `SourceDialogs.tsx` | Add, and Edit of name and note |
-| `SourcesPage.tsx` | the list, opened from the "Websites & APIs" card of `notebook/agents/AgentsFolder.tsx` |
+| `add.ts` | adds a source or changes its name and note; no dialog in it, so any layout can use it |
+| `useAddSource.tsx`, `SourceDialogs.tsx` | "Add source" for a +, and the dialogs |
+| `look.ts` | each kind's folder icon and colour, and the `sources` tile |
+| `SourcesPage.tsx` | `sources` in the Work file browser: `websites`, `apis`, a website as the files of its pages, an API as its page |
 
 ## On disk
 

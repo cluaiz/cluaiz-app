@@ -1,81 +1,110 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackButton, Button, IconButton } from '@cluaiz/ui/button';
-import { EmptyState, PageSkeleton, toast } from '@cluaiz/ui/feedback';
-import { ExternalLink, Globe, Pencil, Plus, Trash2 } from '@cluaiz/ui/icon';
+import { BackButton, Button } from '@cluaiz/ui/button';
+import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
+import { ExternalLink, Pencil, RefreshCw, Trash2 } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { errorMessage } from '../../api/client/errors';
+import { DiskFolder, type DiskLook } from '../notebook/disk/DiskFolder';
+import { joinPath, removePath, type DiskEntry } from '../notebook/disk/diskApi';
+import type { WorkRoute } from '../notebook/workNavigation';
 import { ApiPage } from './ApiPage';
-import { FOLDERS, listSources, removeSource, type Place } from './disk';
+import { changeSource, countInside, countSources, FOLDERS, listSources, removeSource, sourceFolder, sourcesFolder, type Place } from './disk';
 import { kindOf, type Home } from './kinds';
+import { KIND_LOOK } from './look';
 import { openSite } from './openSite';
-import type { Source } from './record';
-import { refreshSite, unread } from './refresh';
-import { AddSource, EditSource } from './SourceDialogs';
-import { WebsitePage } from './WebsitePage';
+import { PageView } from './PageView';
+import type { SavedPage, Source } from './record';
+import { refreshSite, useRefresh } from './refresh';
+import { EditSource } from './SourceDialogs';
+import { openSources, useAddSource } from './useAddSource';
+import { NoteDialog, WebsiteBar } from './WebsiteBar';
 
-type Open = { add: true } | { edit: Source } | { remove: Source } | null;
+type Open = { edit: Source } | { remove: Source } | { note: SavedPage } | null;
+const EMPTY: Record<string, string> = { websites: 'No websites yet. Use + to add one.', apis: 'No APIs yet. Use + to add one.' };
 
-/** "Websites & APIs" of a home: one list of its websites, APIs and links, in the folders the user named */
-export function SourcesPage({ home, openId, onOpen, onBack }: { home: Home; openId?: string; onOpen: (id?: string) => void; onBack: () => void }) {
+/** `sources` of a home as folders: `websites` and `apis`, each source a folder in them. A website opens as the files of its copied pages, an API as its own page */
+export function SourcesPage({ home, route, onBack }: { home: Home; route: WorkRoute; onBack: () => void }) {
     const [state, setState] = useState<{ sources: Source[]; broken: Place[] } | null>(null);
     const [error, setError] = useState('');
     const [open, setOpen] = useState<Open>(null);
     const [busy, setBusy] = useState(false);
+    /** Counts the changes made here, so the folder is read again after each */
+    const [changes, setChanges] = useState(0);
     const load = useCallback(() => listSources(home.base).then(next => { setState(next); setError(''); }, reason => setError(errorMessage(reason))), [home.base]);
     useEffect(() => { void load(); }, [load]);
-    const done = () => { setOpen(null); void load(); };
+    const reload = () => { setOpen(null); setChanges(now => now + 1); void load(); };
+    const add = useAddSource(home, route, reload);
+    const { trail } = route, [folder, id] = trail;
+    const find = (place: string | undefined, name: string | undefined) => state?.sources.find(item => FOLDERS[item.kind] === place && item.id === name);
+    const opened = find(folder, id), site = opened?.kind === 'website' ? opened : undefined;
+    const work = useRefresh(now => site && now.byFolder[sourceFolder(home.base, site)]);
+    const change = (next: Source) => setState(now => now && { ...now, sources: now.sources.map(item => item.kind === next.kind && item.id === next.id ? next : item) });
+    const pageOf = (file: string) => site?.website.pages.find(item => item.file === file);
+
     const remove = async (source: Source) => {
         setBusy(true);
-        try { await kindOf(source).release?.(source, home); await removeSource(home.base, source); toast.success(`${source.name} removed`); done(); }
+        try { await kindOf(source).release?.(source, home); await removeSource(home.base, source); toast.success(`${source.name} removed`); reload(); }
         catch (reason) { toast.error(errorMessage(reason)); }
         finally { setBusy(false); }
     };
-    const sources = state?.sources ?? [];
-    const add = <Button size="sm" disabled={!state} onClick={() => setOpen({ add: true })}><Plus className="h-3.5 w-3.5" />Add</Button>;
-    const opened = sources.find(item => item.id === openId && item.kind !== 'link');
-    const change = (next: Source) => setState(now => now && { ...now, sources: now.sources.map(item => item.id === next.id ? next : item) });
-    if (opened) return <section aria-label={opened.name} className="min-h-0 flex-1 space-y-md overflow-y-auto pb-md">
-        <div className="flex items-center gap-sm">
-            <BackButton onClick={() => onOpen()} label="Back to Websites & APIs" />
-            <div className="min-w-0 flex-1">
-                <h2 className="truncate text-base font-semibold text-[var(--text-primary)]">{opened.name}</h2>
-                {opened.note && <p className="truncate text-sm text-[var(--text-muted)]">{opened.note}</p>}
-            </div>
-        </div>
-        {opened.kind === 'api' && <ApiPage home={home} source={opened} onChange={change} />}
-        {opened.kind === 'website' && <WebsitePage key={opened.id} home={home} source={opened} onChange={change} />}
-    </section>;
-    return <section aria-label="Websites & APIs" className="min-h-0 flex-1 space-y-md overflow-y-auto pb-md">
-        <div className="flex items-center gap-sm">
-            <BackButton onClick={onBack} label={`Back to ${home.name}`} />
-            <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-[var(--text-primary)]">Websites & APIs</h2>
-            {sources.length > 0 && add}
-        </div>
-        {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error} <Button size="sm" variant="ghost" onClick={() => void load()}>Try again</Button></p>}
-        {!state && !error && <PageSkeleton variant="list" label="Loading websites and APIs" />}
-        {state && !sources.length && <EmptyState icon={<Globe />} title="Nothing added yet" description={`Add a website, an API or a link, and chats in ${home.name} can use it.`} action={add} />}
-        {sources.length > 0 && <ul aria-label="Sources" className="divide-y divide-[var(--border-color)] rounded-[var(--radius-md)] border border-[var(--border-color)]">
-                {sources.map(source => <Row key={source.id} source={source} onOpen={() => source.kind === 'link' ? openSite(source.url) : onOpen(source.id)} onEdit={() => setOpen({ edit: source })} onRemove={() => setOpen({ remove: source })} />)}
-            </ul>}
-        {state?.broken.map(({ kind, id }) => <p key={kind + id} role="note" className="text-xs text-[var(--status-warning)]">The record in sources/{FOLDERS[kind]}/{id} cannot be read.</p>)}
-        {open && 'add' in open && state && <AddSource home={home} onAdded={source => { done(); if (source.kind === 'website') void refreshSite(home.base, source, unread(source)); if (source.kind !== 'link') onOpen(source.id); }} onClose={() => setOpen(null)} />}
-        {open && 'edit' in open && <EditSource home={home} source={open.edit} onSaved={done} onClose={() => setOpen(null)} />}
-        {open && 'remove' in open && <Dialog open size="sm" tone="danger" onClose={() => setOpen(null)} title={`Remove ${open.remove.name}?`}
-            description="Its record and saved copies are deleted, and chats can no longer use it. This cannot be undone."
-            actions={[{ label: 'Cancel', onClick: () => setOpen(null) }, { label: 'Remove', danger: true, loading: busy, onClick: () => void remove(open.remove) }]} />}
-    </section>;
-}
+    const changePages = async (next: (now: SavedPage[]) => SavedPage[]) => {
+        if (site) change(await changeSource(home.base, site, now => ({ ...now, website: { ...now.website, pages: next(now.website.pages) } })));
+    };
+    const removePage = async (page: SavedPage) => {
+        try {
+            await changePages(now => now.filter(item => item.url !== page.url));
+            if (site && page.file) await removePath(joinPath(sourceFolder(home.base, site), 'pages', page.file));
+            setChanges(now => now + 1);
+        } catch (reason) { toast.error(errorMessage(reason)); }
+    };
+    const look = (entry: DiskEntry): DiskLook | undefined => {
+        const page = pageOf(entry.name);
+        if (page) return { text: [page.title, page.url, page.note].filter(Boolean).join('\n'), menu: [
+            { value: 'note', label: 'Note', icon: Pencil, onSelect: () => setOpen({ note: page }) },
+            { value: 'site', label: 'Open the website', icon: ExternalLink, onSelect: () => openSite(page.url) },
+            { type: 'separator' }, { value: 'remove', label: 'Remove', icon: Trash2, danger: true, onSelect: () => void removePage(page) }] };
+        if (trail.length !== 1 || !entry.isFolder) return undefined;
+        const source = find(folder, entry.name);
+        const broken = state?.broken.find(item => FOLDERS[item.kind] === folder && item.id === entry.name);
+        if (!source) return broken && { ...KIND_LOOK[broken.kind], text: 'Its record cannot be read. Open it to repair source.json, or delete the folder.' };
+        return { ...KIND_LOOK[source.kind], label: source.name, text: [kindOf(source).where(source), source.note].filter(Boolean).join('\n'),
+            inside: async () => countInside(source), menu: [
+                { value: 'edit', label: 'Edit', icon: Pencil, onSelect: () => setOpen({ edit: source }) },
+                ...(source.kind === 'website' ? [{ value: 'refresh', label: 'Refresh now', icon: RefreshCw, onSelect: () => { void refreshSite(home.base, source); openSources(route, [folder, source.id]); } }] : []),
+                { type: 'separator' as const }, { value: 'remove', label: 'Remove', icon: Trash2, danger: true, onSelect: () => setOpen({ remove: source }) }] };
+    };
 
-function Row({ source, onOpen, onEdit, onRemove }: { source: Source; onOpen: () => void; onEdit: () => void; onRemove: () => void }) {
-    const kind = kindOf(source);
-    return <li className="flex items-center gap-md px-md py-sm">
-        <kind.icon className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
-        <button type="button" onClick={onOpen} className="min-w-0 flex-1 rounded-[var(--radius-sm)] text-left focus-visible:outline focus-visible:outline-2">
-            <span className="block truncate text-base font-medium text-[var(--text-primary)]">{source.name}</span>
-            <span className="block truncate text-sm text-[var(--text-muted)]">{[kind.label, kind.where(source), source.note].filter(Boolean).join(' · ')}</span>
-        </button>
-        {source.kind === 'link' && <IconButton size="sm" aria-label={`Open ${source.name}`} onClick={onOpen}><ExternalLink className="h-4 w-4" /></IconButton>}
-        <IconButton size="sm" aria-label={`Edit ${source.name}`} onClick={onEdit}><Pencil className="h-4 w-4" /></IconButton>
-        <IconButton size="sm" aria-label={`Remove ${source.name}`} onClick={onRemove}><Trash2 className="h-4 w-4" /></IconButton>
-    </li>;
+    const dialogs = <>
+        {add.dialog}
+        {open && 'edit' in open && <EditSource home={home} source={open.edit} onSaved={reload} onClose={() => setOpen(null)} />}
+        {open && 'note' in open && <NoteDialog page={open.note} onClose={() => setOpen(null)} onSave={async note => { await changePages(now => now.map(item => item.url === open.note.url ? { ...item, note } : item)); setOpen(null); }} />}
+        {open && 'remove' in open && <Dialog open size="sm" tone="danger" onClose={() => setOpen(null)} title={`Remove ${open.remove.name}?`}
+            description={`${open.remove.kind === 'website' ? 'Its record and copied pages are' : 'Its record is'} deleted, and chats can no longer use it. This cannot be undone.`}
+            actions={[{ label: 'Cancel', onClick: () => setOpen(null) }, { label: 'Remove', danger: true, loading: busy, onClick: () => void remove(open.remove) }]} />}
+    </>;
+    const title = <header className="mb-lg min-w-0 shrink-0">
+        <h1 className="truncate text-2xl font-bold text-[var(--text-primary)]">{opened?.name ?? home.name}</h1>
+        <p className="truncate text-sm text-[var(--text-muted)]">{opened ? opened.note : 'Websites and APIs the chats here can use'}</p>
+    </header>;
+    const up = () => trail.length ? openSources(route, trail.slice(0, -1)) : onBack();
+    return <section data-work-scroll aria-label={`${home.name} sources`} className="flex min-h-0 flex-1 flex-col overflow-clip pb-md">
+        <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col px-md ${route.file ? '' : 'pt-xl'}`}>
+            {error && <p role="alert" className="mb-md text-sm text-[var(--status-error)]">{error} <Button size="sm" variant="ghost" onClick={() => void load()}>Try again</Button></p>}
+            {!state ? !error && <PageSkeleton variant="cards" label="Reading sources" />
+                : opened?.kind === 'api' ? <div className="min-h-0 flex-1 space-y-md overflow-y-auto">
+                    <div className="flex items-start gap-sm"><BackButton className="mt-sm" onClick={up} label="Up one folder" />{title}</div>
+                    <ApiPage home={home} source={opened} onChange={change} />
+                </div>
+                : <DiskFolder root={sourcesFolder(home.base)} rootName="sources" route={route} emptyWhenMissing onBack={onBack}
+                    header={<>{title}{site && <WebsiteBar home={home} source={site} onChange={change} onRemove={page => void removePage(page)} />}</>}
+                    fixed={[{ name: 'websites', folder: true, text: 'Websites, each with copies of its pages', inside: () => countSources(home.base, 'website'), ...KIND_LOOK.website, icon: KIND_LOOK.website.icon! },
+                        { name: 'apis', folder: true, text: 'External APIs, each with its endpoints', inside: () => countSources(home.base, 'api'), ...KIND_LOOK.api, icon: KIND_LOOK.api.icon! }]}
+                    pathOf={at => { const source = at.length === 2 && find(at[0], at[1]); return source && source.kind === 'website' ? joinPath(sourceFolder(home.base, source), 'pages') : undefined; }}
+                    look={look} tools={trail.length > 0} creators={site ? [] : add.creators(folder)} newPage={false} newFolder={false} canUpload={false}
+                    revision={[changes, work?.done, work?.running].join()}
+                    emptyText={site ? 'No copied pages yet. Use Find more pages or Refresh now.' : EMPTY[folder] ?? 'This folder is empty.'}
+                    openFile={(entry, back) => { const page = pageOf(entry.name); return page && <PageView path={entry.path} page={page} onBack={back} onNote={() => setOpen({ note: page })} />; }} />}
+        </div>
+        {dialogs}
+    </section>;
 }
