@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
+import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { PageBar, Sidebar, type SidebarSection } from '@cluaiz/ui/layout';
 import * as Icons from '@cluaiz/ui/icon';
@@ -49,6 +50,7 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
     const [tab, setTab] = useState<PageId>('dashboard');
     const [section, setSection] = useState<DesignerSection>('identity');
     const [collapsed, setCollapsed] = useState(false);
+    const { floating, islands, panelClass, sidebarCardClass, panelStyle, frameStyle } = usePanelStyle();
     const [settings, setSettings] = useState<Settings>(() =>
         (sdk.storage.get(storageKey) as Record<string, Settings> | null)?.[scope] ?? empty);
     const [error, setError] = useState('');
@@ -113,7 +115,16 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
     const sectionLabel = DESIGNER_SECTIONS.find(item => item.id === section)?.label ?? 'Identity';
     const pageTitle = tab === 'customize' ? `Customize — ${sectionLabel}` : PAGE_TITLES[tab];
 
-    return <div className="flex h-full min-h-0 overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]">
+    const sidebarClass = floating
+        ? `${islands ? sidebarCardClass : 'rounded-[var(--radius-lg)]'} !border-0`
+        : '';
+
+    return <div
+        className={`flex h-full min-h-0 overflow-hidden text-[var(--text-primary)] ${
+            floating ? 'gap-sm bg-[var(--frame-bg)] p-sm' : 'bg-[var(--bg-primary)]'
+        }`}
+        style={frameStyle}
+    >
         <Sidebar
             sections={sidebarSections}
             activeId={activeId}
@@ -124,6 +135,7 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
             minWidth={260}
             storageKey="cluaiz.website-widget.sidebar"
             aria-label="Website widget"
+            className={sidebarClass}
             header={collapsed
                 ? <Icons.MessageSquare size={18} aria-hidden="true" />
                 : <div className="flex min-w-0 items-center gap-sm">
@@ -134,7 +146,12 @@ function WidgetWorkspace({ sdk, scope, orgId, orgName, readOnly }: ExtensionView
                     </div>
                 </div>}
         />
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div
+            className={`flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] ${
+                floating ? panelClass : ''
+            }`}
+            style={panelStyle}
+        >
             <PageBar title={pageTitle} />
             <main className="min-h-0 flex-1 overflow-y-auto">
                 <div className="mx-auto max-w-6xl space-y-lg p-lg">
