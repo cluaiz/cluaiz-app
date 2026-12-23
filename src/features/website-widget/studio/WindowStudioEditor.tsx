@@ -17,6 +17,8 @@ export function WindowStudioEditor({
     config,
     canEdit,
     previewOpen,
+    selectedBlockId = null,
+    onSelectBlock,
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onFocusPage,
@@ -26,6 +28,8 @@ export function WindowStudioEditor({
     config: WidgetStudioConfig;
     canEdit: boolean;
     previewOpen: boolean;
+    selectedBlockId?: string | null;
+    onSelectBlock?: (id: string | null) => void;
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onFocusPage?: (pageId: string) => void;
@@ -44,7 +48,14 @@ export function WindowStudioEditor({
                 />
             )}
             {subTab === 'pages' && (
-                <PagesBuilderTab config={config} canEdit={canEdit} onPatch={onPatch} onFocusPage={onFocusPage} />
+                <PagesBuilderTab
+                    config={config}
+                    canEdit={canEdit}
+                    selectedBlockId={selectedBlockId}
+                    onSelectBlock={onSelectBlock}
+                    onPatch={onPatch}
+                    onFocusPage={onFocusPage}
+                />
             )}
             {subTab === 'chat' && <ChatTab config={config} canEdit={canEdit} onPatch={onPatch} />}
             {subTab === 'advanced' && <AdvancedTab config={config} canEdit={canEdit} onPatch={onPatch} />}

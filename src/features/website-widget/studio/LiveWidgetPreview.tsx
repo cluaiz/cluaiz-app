@@ -69,6 +69,8 @@ export function LiveWidgetPreview({
     onDockSideChange,
     onResize,
     focusPageId = null,
+    selectedBlockId = null,
+    onSelectBlock,
 }: {
     config: WidgetStudioConfig;
     open: boolean;
@@ -83,6 +85,8 @@ export function LiveWidgetPreview({
     onDockSideChange: (side: WindowDockSide) => void;
     onResize: (size: { widthPx?: number; heightPx?: number }) => void;
     focusPageId?: string | null;
+    selectedBlockId?: string | null;
+    onSelectBlock?: (id: string) => void;
 }) {
     const overlayRef = useRef<HTMLDivElement>(null);
     const widgetRef = useRef<HTMLDivElement>(null);
@@ -563,6 +567,8 @@ export function LiveWidgetPreview({
                 <BlocksView
                     config={config}
                     blocks={activePage.blocks ?? DEFAULT_HOME_BLOCKS}
+                    selectedBlockId={selectedBlockId}
+                    onSelectBlock={onSelectBlock}
                     onStartChat={() => openKind('chat')}
                     onQuickReply={sendPreviewText}
                     onOpenFaq={id => {
@@ -571,6 +577,7 @@ export function LiveWidgetPreview({
                     }}
                     onOpenForm={() => openKind('form')}
                     onOpenAbout={() => openKind('about')}
+                    onOpenPage={pid => navigateTo(pid)}
                 />
             )}
             {activePage?.kind === 'chat' && (

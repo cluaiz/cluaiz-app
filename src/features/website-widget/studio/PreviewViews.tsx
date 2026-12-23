@@ -3,8 +3,9 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { LEAD_FIELD_OPTIONS, type LeadFieldKey, type WidgetStudioConfig } from './types';
-import { computeCoverClipPath, getCoverApexRatio } from './window/windowTypes';
+import { computeBlockStyle, computeCoverClipPath, getCoverApexRatio } from './window/windowTypes';
 import { BannerIndicators, BannerSlideLayers } from './window/BannerSlides';
+import { ElementorBlockView } from './window/elementor/ElementorBlocks';
 
 export interface PreviewMessage {
     id: string;
@@ -352,6 +353,9 @@ export function BlocksView({
     onOpenFaq,
     onOpenForm,
     onOpenAbout,
+    onOpenPage,
+    selectedBlockId = null,
+    onSelectBlock,
 }: {
     config: WidgetStudioConfig;
     blocks: import('./window/windowTypes').WindowBlock[];
@@ -360,6 +364,9 @@ export function BlocksView({
     onOpenFaq: (id: string) => void;
     onOpenForm: () => void;
     onOpenAbout: () => void;
+    onOpenPage?: (pageId: string) => void;
+    selectedBlockId?: string | null;
+    onSelectBlock?: (id: string) => void;
 }) {
     const { home, about } = config.window.rich;
     const [magic, setMagic] = useState('');
@@ -401,6 +408,51 @@ export function BlocksView({
                 : { left: '50%', right: 'auto', transform: 'translate(-50%, -50%)' };
     const brandTextAlign = logoAlign === 'left' ? 'text-left' : logoAlign === 'right' ? 'text-right' : 'text-center';
 
+    const runBlockAction = (blk: import('./window/windowTypes').WindowBlock, payload?: Record<string, string>) => {
+        const act = blk.action;
+        if (!act || act.type === 'none') {
+            if (payload?.date) onQuickReply(`I want to book for ${payload.date}`);
+            else onStartChat();
+            return;
+        }
+        if (act.type === 'chat') {
+            const msg = payload?.date ? `${act.value || 'I want to book a call'} (${payload.date})` : act.value || blk.title || 'Hello';
+            onQuickReply(msg);
+        } else if (act.type === 'page' && act.value) {
+            onOpenPage?.(act.value);
+        } else if (act.type === 'url' && act.value) {
+            window.open(act.value, '_blank', 'noopener,noreferrer');
+        }
+    };
+
+    const wrapBlock = (blk: import('./window/windowTypes').WindowBlock, node: React.ReactNode) => {
+        if (!node) return null;
+        const isSel = selectedBlockId === blk.id;
+        return (
+            <div
+                key={blk.id}
+                data-block-id={blk.id}
+                data-block-kind={blk.kind}
+                onClick={onSelectBlock ? e => { e.stopPropagation(); onSelectBlock(blk.id); } : undefined}
+                className={`group/el relative ${onSelectBlock ? 'cursor-pointer' : ''} ${
+                    isSel ? 'outline outline-2 -outline-offset-2 outline-[var(--accent-color)]' : onSelectBlock ? 'hover:outline hover:outline-1 hover:outline-dashed hover:-outline-offset-1 hover:outline-[var(--accent-color)]' : ''
+                }`}
+                style={computeBlockStyle(blk)}
+            >
+                {onSelectBlock && (
+                    <span
+                        className={`pointer-events-none absolute right-1 top-0.5 z-30 rounded bg-[var(--accent-color)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--accent-contrast)] transition-opacity ${
+                            isSel ? 'opacity-100' : 'opacity-0 group-hover/el:opacity-100'
+                        }`}
+                    >
+                        {blk.kind}
+                    </span>
+                )}
+                {node}
+            </div>
+        );
+    };
+
     return (
         <div
             className="flex flex-1 flex-col overflow-y-auto text-[var(--text-primary)]"
@@ -426,8 +478,8 @@ export function BlocksView({
                                 : hdrStyle === 'glass'
                                     ? { background: 'linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 42%, transparent), color-mix(in srgb, var(--bg-secondary) 55%, transparent))', backdropFilter: 'blur(20px)', borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)' }
                                     : { background: 'linear-gradient(135deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #6d28d9))' };
-                    return (
-                        <div key={blk.id} className="relative">
+                    return wrapBlock(blk, (
+                        <div className="relative">
                             <div
                                 className="relative"
                                 style={{ height: 'var(--cw-cover-h, 7.25rem)' }}
@@ -512,11 +564,11 @@ export function BlocksView({
                                 )}
                             </div>
                         </div>
-                    );
+                    ));
                 }
                 if (blk.kind === 'ask') {
-                    return (
-                        <div key={blk.id} style={{ padding: 'var(--cw-gap, 0.65rem) var(--cw-sec-x, 1.15rem)' }}>
+                    return wrapBlock(blk, (
+                        <div style={{ padding: 'var(--cw-gap, 0.65rem) var(--cw-sec-x, 1.15rem)' }}>
                             <form
                                 className="flex items-center gap-xs bg-[var(--bg-secondary)] py-1.5 pl-md pr-1.5"
                                 style={{
@@ -574,11 +626,33 @@ export function BlocksView({
                                 </div>
                             )}
                         </div>
-                    );
+                    ));
                 }
                 if (blk.kind === 'shortcuts') {
-                    return (
-                        <div key={blk.id} style={{ padding: 'var(--cw-gap, 0.5rem) var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.95rem)' }}>
+                    const mode = blk.layout ?? 'bento';
+                    if (mode === 'grid' || mode === 'list') {
+                        return wrapBlock(blk, (
+                            <div style={{ padding: 'var(--cw-gap, 0.5rem) var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.95rem)' }}>
+                                {blk.title && <div className="mb-xs font-bold uppercase tracking-wider text-[var(--text-muted)]" style={{ fontSize: '0.78em' }}>{blk.title}</div>}
+                                <div className={mode === 'grid' ? 'grid grid-cols-3 gap-2' : 'flex flex-col gap-2'}>
+                                    <button type="button" onClick={onOpenAbout} className="flex flex-col items-start gap-0.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-left hover:border-[var(--accent-color)]">
+                                        <Icons.User size={15} className="text-[var(--accent-color)]" aria-hidden="true" />
+                                        <span className="text-xs font-bold text-[var(--text-primary)]">About Us</span>
+                                    </button>
+                                    <button type="button" onClick={() => onOpenFaq(config.content.faqs[0]?.id ?? '')} className="flex flex-col items-start gap-0.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-left hover:border-[var(--accent-color)]">
+                                        <Icons.HelpCircle size={15} className="text-purple-400" aria-hidden="true" />
+                                        <span className="text-xs font-bold text-[var(--text-primary)]">Help Center</span>
+                                    </button>
+                                    <button type="button" onClick={onOpenForm} className="flex flex-col items-start gap-0.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-left hover:border-[var(--accent-color)]">
+                                        <Icons.FileText size={15} className="text-pink-400" aria-hidden="true" />
+                                        <span className="text-xs font-bold text-[var(--text-primary)]">Contact Us</span>
+                                    </button>
+                                </div>
+                            </div>
+                        ));
+                    }
+                    return wrapBlock(blk, (
+                        <div style={{ padding: 'var(--cw-gap, 0.5rem) var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.95rem)' }}>
                             <div className="grid grid-cols-2 grid-rows-2" style={{ gap: 'var(--cw-gap, 0.7rem)' }}>
                                 <button
                                     type="button"
@@ -636,11 +710,11 @@ export function BlocksView({
                                 </button>
                             </div>
                         </div>
-                    );
+                    ));
                 }
                 if (blk.kind === 'highlights' && about.highlights.length > 0) {
-                    return (
-                        <div key={blk.id} style={{ padding: '0 var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.9rem)' }}>
+                    return wrapBlock(blk, (
+                        <div style={{ padding: '0 var(--cw-sec-x, 1.15rem) var(--cw-pad, 0.9rem)' }}>
                             <div className="mb-xs font-bold uppercase tracking-wider text-[var(--text-muted)]" style={{ fontSize: '0.78em' }}>{blk.title || 'Highlights'}</div>
                             <div className="flex flex-col" style={{ gap: 'var(--cw-gap, 0.5rem)' }}>
                                 {about.highlights.map(hl => (
@@ -665,11 +739,11 @@ export function BlocksView({
                                 ))}
                             </div>
                         </div>
-                    );
+                    ));
                 }
                 if (blk.kind === 'faqs' && config.content.faqs.length > 0) {
-                    return (
-                        <div key={blk.id} className="px-lg py-xs">
+                    return wrapBlock(blk, (
+                        <div className="px-lg py-xs">
                             <div className="mb-xs flex items-center justify-between">
                                 <span className="text-xs font-bold text-[var(--text-primary)]">{blk.title || 'Popular Questions'}</span>
                                 <button type="button" onClick={() => onOpenFaq(config.content.faqs[0]?.id ?? '')} className="text-2xs font-semibold text-[var(--accent-color)]">View all</button>
@@ -683,11 +757,11 @@ export function BlocksView({
                                 ))}
                             </div>
                         </div>
-                    );
+                    ));
                 }
                 if (blk.kind === 'rating') {
-                    return (
-                        <div key={blk.id} className="px-lg py-xs">
+                    return wrapBlock(blk, (
+                        <div className="px-lg py-xs">
                             <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md text-center">
                                 <h3 className="text-sm font-bold text-[var(--text-primary)]">{blk.title || 'Rate Your Experience'}</h3>
                                 <p className="mb-sm text-2xs text-[var(--text-secondary)]">We value your feedback!</p>
@@ -708,7 +782,21 @@ export function BlocksView({
                                 )}
                             </div>
                         </div>
-                    );
+                    ));
+                }
+                if (blk.kind === 'banner' || blk.kind === 'text') {
+                    return wrapBlock(blk, (
+                        <div className="px-lg py-xs">
+                            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
+                                {blk.title && <div className="text-xs font-bold text-[var(--text-primary)]">{blk.title}</div>}
+                                {blk.subtitle && <p className="mt-0.5 text-2xs text-[var(--text-secondary)]">{blk.subtitle}</p>}
+                                {blk.body && <p className="mt-xs text-2xs text-[var(--text-secondary)]">{blk.body}</p>}
+                            </div>
+                        </div>
+                    ));
+                }
+                if (blk.kind === 'heading' || blk.kind === 'badge' || blk.kind === 'image' || blk.kind === 'video' || blk.kind === 'button' || blk.kind === 'calendar' || blk.kind === 'sdk_form' || blk.kind === 'divider' || blk.kind === 'spacer') {
+                    return wrapBlock(blk, <ElementorBlockView blk={blk} onRunAction={runBlockAction} />);
                 }
                 return null;
             })}

@@ -30,14 +30,59 @@ export type WindowVoiceMode = 'browser' | 'live';
 export type WindowShortcutAction = 'chat' | 'faq' | 'form' | 'url';
 export type WindowBlockKind =
   | 'hero'
+  | 'heading'
+  | 'text'
+  | 'banner'
+  | 'image'
+  | 'video'
+  | 'badge'
+  | 'button'
   | 'ask'
   | 'shortcuts'
   | 'highlights'
   | 'faqs'
-  | 'banner'
   | 'contact'
   | 'rating'
-  | 'text';
+  | 'calendar'
+  | 'sdk_form'
+  | 'divider'
+  | 'spacer';
+
+export type BlockAlign = 'left' | 'center' | 'right';
+export type BlockActionType = 'none' | 'chat' | 'page' | 'url' | 'webhook';
+export type ShortcutsLayout = 'bento' | 'grid' | 'list';
+export type WindowFormFieldKind = 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'date' | 'checkbox';
+
+export interface WindowBlockStyle {
+  align?: BlockAlign;
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+  borderWidthPx?: number;
+  radiusPx?: number;
+  paddingPx?: number;
+  marginTopPx?: number;
+  marginBottomPx?: number;
+  fontSizePx?: number;
+  shadow?: 'none' | 'sm' | 'md' | 'lg';
+}
+
+export interface WindowBlockAction {
+  type: BlockActionType;
+  value?: string;
+  method?: 'POST' | 'GET';
+  label?: string;
+  openInNewTab?: boolean;
+}
+
+export interface WindowFormField {
+  id: string;
+  kind: WindowFormFieldKind;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  options?: string[];
+}
 
 export interface WindowTypography {
   fontFamily: string;
@@ -81,6 +126,14 @@ export interface WindowBlock {
   showVerified?: boolean;
   showDynamicGreeting?: boolean;
   ctaLabel?: string;
+  mediaUrl?: string;
+  layout?: ShortcutsLayout;
+  fields?: WindowFormField[];
+  style?: WindowBlockStyle;
+  action?: WindowBlockAction;
+  customCss?: string;
+  hideOnMobile?: boolean;
+  heightPx?: number;
 }
 
 export interface WindowPageItem {
@@ -587,6 +640,30 @@ export function buildWindowDesignVars(
     '--cw-shadow-card': shadowCard,
     '--cw-shadow-hero': shadowHero,
   } as CSSProperties;
+}
+
+export function computeBlockStyle(blk: WindowBlock): CSSProperties {
+  const s = blk.style;
+  if (!s) return {};
+  const css: CSSProperties = {};
+  if (s.align) css.textAlign = s.align;
+  if (s.bgColor) css.backgroundColor = s.bgColor;
+  if (s.textColor) css.color = s.textColor;
+  if (s.borderColor) css.borderColor = s.borderColor;
+  if (typeof s.borderWidthPx === 'number') {
+    css.borderStyle = s.borderWidthPx > 0 ? 'solid' : 'none';
+    css.borderWidth = `${s.borderWidthPx}px`;
+  }
+  if (typeof s.radiusPx === 'number') css.borderRadius = `${s.radiusPx}px`;
+  if (typeof s.paddingPx === 'number') css.padding = `${s.paddingPx}px`;
+  if (typeof s.marginTopPx === 'number') css.marginTop = `${s.marginTopPx}px`;
+  if (typeof s.marginBottomPx === 'number') css.marginBottom = `${s.marginBottomPx}px`;
+  if (typeof s.fontSizePx === 'number') css.fontSize = `${s.fontSizePx}px`;
+  if (s.shadow === 'sm') css.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
+  if (s.shadow === 'md') css.boxShadow = '0 8px 20px rgba(0,0,0,0.18)';
+  if (s.shadow === 'lg') css.boxShadow = '0 14px 32px rgba(0,0,0,0.28)';
+  if (s.shadow === 'none') css.boxShadow = 'none';
+  return css;
 }
 
 export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConfig {

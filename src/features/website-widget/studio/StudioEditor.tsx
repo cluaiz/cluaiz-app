@@ -32,6 +32,8 @@ export function StudioEditor({
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onFocusPage,
+    selectedBlockId = null,
+    onSelectBlock,
     onPatch,
 }: {
     tab: StudioTab;
@@ -49,6 +51,8 @@ export function StudioEditor({
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onFocusPage?: (pageId: string) => void;
+    selectedBlockId?: string | null;
+    onSelectBlock?: (id: string | null) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const [newReply, setNewReply] = useState('');
@@ -282,6 +286,8 @@ export function StudioEditor({
                             config={config}
                             canEdit={canEdit}
                             previewOpen={previewOpen}
+                            selectedBlockId={selectedBlockId}
+                            onSelectBlock={onSelectBlock}
                             onPreviewOpenChange={onPreviewOpenChange}
                             onPreviewVisibleChange={onPreviewVisibleChange}
                             onFocusPage={onFocusPage}

@@ -112,6 +112,7 @@ function WidgetWorkspace({
     const [studioSaving] = useState(false);
     const [windowSubTab, setWindowSubTab] = useState<WindowSubTabId>('theme');
     const [focusPageId, setFocusPageId] = useState<string | null>(null);
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
     const [notifSim, setNotifSim] = useState<NotifSimState>(INITIAL_NOTIF_SIM);
@@ -382,6 +383,8 @@ function WidgetWorkspace({
                                         setPreviewVisible(true);
                                         setPreviewOpen(true);
                                     }}
+                                    selectedBlockId={selectedBlockId}
+                                    onSelectBlock={setSelectedBlockId}
                                     onPatch={patchStudio}
                                 />
                             )
@@ -451,6 +454,13 @@ function WidgetWorkspace({
                             })
                         }
                         focusPageId={focusPageId}
+                        selectedBlockId={windowSubTab === 'pages' ? selectedBlockId : null}
+                        onSelectBlock={id => {
+                            setSelectedBlockId(id);
+                            setWindowSubTab('pages');
+                            setPreviewVisible(true);
+                            setPreviewOpen(true);
+                        }}
                     />
                 )}
             </div>
