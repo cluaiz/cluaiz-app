@@ -304,7 +304,7 @@ export function NotificationsCard({
                                 </div>
                                 <IconButton
                                     size="md"
-                                    className="shrink-0 rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)]"
+                                    className="shrink-0 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] hover:bg-[var(--bg-tertiary)]"
                                     disabled={sound === 'none'}
                                     aria-label="Preview popup sound"
                                     title="Preview sound"

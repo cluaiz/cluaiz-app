@@ -246,7 +246,7 @@ function WidgetWorkspace({
 
     return (
         <div
-            className={`relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
+            className={`cw-widget-studio relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
                 floating ? panelClass : ''
             }`}
             style={panelStyle}

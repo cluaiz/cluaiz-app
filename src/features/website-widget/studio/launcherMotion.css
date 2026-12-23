@@ -6,6 +6,15 @@
   background-size: 18px 18px;
 }
 
+/* Match ElasticSlider & Input recessed surface (--bg-primary) for button Dropdowns inside Widget Studio Cards */
+.cw-widget-studio .ui-card .ui-dd-button {
+  background-color: var(--bg-primary);
+}
+
+.cw-widget-studio .ui-card .ui-dd-button:hover:not(:disabled) {
+  background-color: var(--bg-tertiary);
+}
+
 /* Base magnetic transition wrapper */
 .cw-l-mag {
   display: inline-flex;
