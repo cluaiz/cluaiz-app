@@ -154,7 +154,7 @@ test('actual store preserves selected chat and shows an error when deletion fail
   zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
   '../../services/storage/ChatStorageManager':storage,
   // The store's storage sync moved into its own module; load it with the same storage stub.
-  './pendingWrites':pending,'./sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage,'./pendingWrites':pending}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
+  './temporaryRow':load('src/store/chat/temporaryRow.ts',{}),'./pendingWrites':pending,'./sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage,'./pendingWrites':pending}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
   '../../core/router':{pushChatRoute:id=>routes.push(id)},'./deletion':h,
   '@cluaiz/ui/feedback':{toast:{error:message=>notices.push(message)}},'../../api/client/errors':{errorMessage:error=>error.message},
  });
