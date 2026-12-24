@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { ArrowRight, EyeOff, MessageCircle } from 'lucide-react';
+import { ArrowRight, EyeOff, MessageCircle, Minus } from 'lucide-react';
 import type { WidgetStudioConfig } from '../../types';
 import { BannerIndicators, BannerSlideLayers } from '../BannerSlides';
 import {
@@ -47,13 +47,13 @@ export function FixedCoverHeader({
         return () => window.clearInterval(t);
     }, [home.bannerAutoSlide, banners.length, intervalMs, paused]);
 
-    const botName = config.identity.name || 'Cluaiz Assistant';
-    const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
+    const botName = config.identity.name || 'Cluaiz';
     const curveVal = rich.coverCurvePct ?? -40;
     const curvePath = computeCoverClipPath(curveVal);
     const apexRatio = getCoverApexRatio(curveVal);
     const logoAlign = rich.logoAlign || 'center';
     const hdrStyle = rich.headerStyle || 'brand';
+    const logoSrc = about.logoUrl || '/logo/logo.svg';
 
     const avPosStyle =
         logoAlign === 'left'
@@ -93,13 +93,21 @@ export function FixedCoverHeader({
                 <button
                     type="button"
                     onClick={e => { e.stopPropagation(); onHide(); }}
-                    className="absolute right-2 top-2 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover/cov:opacity-100"
+                    className="absolute left-2.5 top-2.5 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover/cov:opacity-100"
                     title="Hide cover header on this page"
                 >
                     <EyeOff size={11} aria-hidden="true" />
                     <span>Hide cover</span>
                 </button>
             )}
+
+            {/* Popup minimize button cue (real floating chat popup look) */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-2.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white/90 backdrop-blur"
+            >
+                <Minus size={12} />
+            </div>
 
             <div className="relative" style={{ height: 'var(--cw-cover-h, 7.25rem)' }}>
                 <div
@@ -121,8 +129,20 @@ export function FixedCoverHeader({
                         />
                     ) : hdrStyle !== 'flat' && (
                         <>
+                            {/* Lightweight pure-CSS/SVG geometric mesh banner (0 KB raster download) */}
+                            <div
+                                className="absolute inset-0 opacity-25"
+                                style={{
+                                    backgroundImage:
+                                        'linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px)',
+                                    backgroundSize: '20px 20px',
+                                    maskImage: 'radial-gradient(ellipse at 70% 25%, black 15%, transparent 80%)',
+                                    WebkitMaskImage: 'radial-gradient(ellipse at 70% 25%, black 15%, transparent 80%)',
+                                }}
+                            />
                             <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
-                            <div className="absolute right-6 top-4 h-20 w-20 rounded-full bg-white/15 blur-xl" />
+                            <div className="absolute right-4 top-2 h-24 w-24 rounded-full bg-white/15 blur-xl" />
+                            <div className="absolute bottom-2 right-12 h-10 w-10 rounded-full border border-white/20" />
                         </>
                     )}
                 </div>
@@ -143,10 +163,14 @@ export function FixedCoverHeader({
                 >
                     <div className="relative rounded-full bg-[var(--bg-primary)] p-1" style={{ boxShadow: 'var(--cw-shadow-card, none)' }}>
                         <div
-                            className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)] font-extrabold text-[var(--accent-color)]"
-                            style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', fontSize: '1.8em' }}
+                            className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[var(--bg-secondary)]"
+                            style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)' }}
                         >
-                            {about.logoUrl ? <img src={about.logoUrl} alt={botName} className="h-full w-full object-cover" /> : initial}
+                            <img
+                                src={logoSrc}
+                                alt={botName}
+                                className={about.logoUrl ? 'h-full w-full object-cover' : 'h-10 w-10 object-contain'}
+                            />
                         </div>
                         <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-[2.5px] border-[var(--bg-primary)] bg-emerald-500" />
                     </div>

@@ -367,8 +367,27 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     letterSpacingEm: 0,
   },
   pages: [
-    { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, blocks: [] },
+    { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, showCover: true, blocks: [
+      { id: 'def-ask', kind: 'ask', enabled: true, subtitle: 'Ask anything about Cluaiz…' },
+      { id: 'def-cards', kind: 'shortcuts', enabled: true, title: 'Explore', layout: 'bento' },
+      { id: 'def-hl', kind: 'highlights', enabled: true, title: 'Why teams pick us' },
+    ] },
     { id: 'chat', kind: 'chat', label: 'Chat', icon: 'message', enabled: true },
+    { id: 'about', kind: 'custom', label: 'About', icon: 'info', enabled: true, showCover: true, blocks: [
+      { id: 'def-ab-badge', kind: 'badge', enabled: true, title: 'ABOUT CLUAIZ', subtitle: 'Models, voice, vision, memory & tools as one' },
+      { id: 'def-ab-h', kind: 'heading', enabled: true, title: 'Built under your control', subtitle: 'One AI engine for your workspace and the apps you build.' },
+      { id: 'def-ab-txt', kind: 'text', enabled: true, title: 'Our mission', body: 'Connect your models, tools, agents, and support workflows in one unified engine with full ownership of your data.' },
+      { id: 'def-ab-btn', kind: 'button', enabled: true, title: 'Chat with our assistant', action: { type: 'page', value: 'chat', label: 'Chat with our assistant' } },
+    ] },
+    { id: 'contact', kind: 'custom', label: 'Contact', icon: 'form', enabled: true, showCover: true, blocks: [
+      { id: 'def-ct-h', kind: 'heading', enabled: true, title: 'Get in touch', subtitle: 'Send a note and our team will reply shortly.' },
+      { id: 'def-ct-info', kind: 'contact', enabled: true, title: 'Direct channels' },
+      { id: 'def-ct-form', kind: 'sdk_form', enabled: true, title: 'Send us a message', subtitle: '', ctaLabel: 'Send message', fields: [
+        { id: 'f-name', kind: 'text', label: 'Full name', placeholder: 'Your name', required: true },
+        { id: 'f-email', kind: 'email', label: 'Email address', placeholder: 'you@company.com', required: true },
+        { id: 'f-msg', kind: 'textarea', label: 'Message', placeholder: 'How can we help?' },
+      ], action: { type: 'chat', value: 'Hi team, I left a contact message.', label: 'Send message' } },
+    ] },
   ],
   home: {
     shortcuts: [

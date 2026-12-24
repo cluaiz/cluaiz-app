@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type DragEvent } from 'react';
-import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, FileText, HelpCircle, Info, Mail, Plus, Sparkles, Trash2, User } from 'lucide-react';
 import type { WidgetStudioConfig } from '../../types';
 import { computeBlockStyle, type WindowBlock, type WindowBlockKind } from '../windowTypes';
 import { isContainerKind } from './blockTree';
@@ -124,21 +124,63 @@ function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; confi
     if (blk.kind === 'shortcuts') {
         const mode = blk.layout ?? 'bento';
         return (
-            <div className={mode === 'list' ? 'flex flex-col gap-1.5 p-xs' : mode === 'grid' ? 'grid grid-cols-3 gap-1.5 p-xs' : 'grid grid-cols-2 grid-rows-2 gap-1.5 p-xs'}>
-                <div className={`${mode === 'bento' ? 'row-span-2 bg-[var(--accent-color)] text-[var(--accent-contrast)]' : 'border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'} rounded-lg p-sm text-xs font-bold`}>About Us</div>
-                <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-xs font-semibold text-[var(--text-primary)]">Help</div>
-                <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-xs font-semibold text-[var(--text-primary)]">Contact</div>
+            <div className={mode === 'list' ? 'flex flex-col gap-1.5 px-1 py-0.5' : mode === 'grid' ? 'grid grid-cols-3 gap-1.5 px-1 py-0.5' : 'grid grid-cols-2 grid-rows-2 gap-2 px-1 py-0.5'}>
+                <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); onRunAction({ ...blk, action: { type: 'page', value: 'about' } }); }}
+                    className={`flex cursor-pointer flex-col items-start justify-between rounded-xl border-0 p-3 text-left transition-transform hover:scale-[1.01] ${
+                        mode === 'bento'
+                            ? 'row-span-2 text-[var(--accent-contrast)]'
+                            : 'border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                    }`}
+                    style={mode === 'bento' ? { background: 'linear-gradient(145deg, var(--accent-color), color-mix(in srgb, var(--accent-color) 62%, #4f46e5))' } : undefined}
+                >
+                    <span className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg ${mode === 'bento' ? 'bg-white/20' : 'bg-[var(--bg-tertiary)] text-[var(--accent-color)]'}`}>
+                        <User size={15} aria-hidden="true" />
+                    </span>
+                    <div>
+                        <div className="text-xs font-bold">About Us</div>
+                        {mode === 'bento' && <div className="mt-0.5 text-[10px] opacity-85">{about.tagline || 'Our story & mission'}</div>}
+                    </div>
+                </button>
+                <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); onRunAction({ ...blk, action: { type: 'page', value: 'chat' } }); }}
+                    className="flex cursor-pointer flex-col items-start gap-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-left transition-colors hover:border-[var(--accent-color)]"
+                >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/15 text-purple-400">
+                        <HelpCircle size={14} aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold text-[var(--text-primary)]">Ask AI</span>
+                    {mode !== 'grid' && <span className="text-[10px] text-[var(--text-muted)]">Instant answers</span>}
+                </button>
+                <button
+                    type="button"
+                    onClick={e => { e.stopPropagation(); onRunAction({ ...blk, action: { type: 'page', value: 'contact' } }); }}
+                    className="flex cursor-pointer flex-col items-start gap-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-left transition-colors hover:border-[var(--accent-color)]"
+                >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pink-500/15 text-pink-400">
+                        <FileText size={14} aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold text-[var(--text-primary)]">Contact Us</span>
+                    {mode !== 'grid' && <span className="text-[10px] text-[var(--text-muted)]">Drop a line</span>}
+                </button>
             </div>
         );
     }
     if (blk.kind === 'highlights') {
         return (
-            <div className="flex flex-col gap-1.5 p-xs">
-                {blk.title && <div className="text-2xs font-bold uppercase tracking-wide text-[var(--text-muted)]">{blk.title}</div>}
+            <div className="flex flex-col gap-1.5 px-1 py-0.5">
+                {blk.title && <div className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{blk.title}</div>}
                 {(about.highlights.length ? about.highlights : [{ id: 'h1', title: 'Fast replies', desc: 'Instant AI + human support' }]).map(hl => (
-                    <div key={hl.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-xs">
-                        <strong className="text-[var(--text-primary)]">{hl.title}</strong>
-                        {hl.desc && <div className="text-2xs text-[var(--text-secondary)]">{hl.desc}</div>}
+                    <div key={hl.id} className="flex items-center gap-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-xs">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--accent-color)]" style={{ background: 'color-mix(in srgb, var(--accent-color) 14%, var(--bg-primary))' }}>
+                            <Sparkles size={14} aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                            <strong className="block truncate text-[var(--text-primary)]">{hl.title}</strong>
+                            {hl.desc && <div className="truncate text-[11px] text-[var(--text-secondary)]">{hl.desc}</div>}
+                        </div>
                     </div>
                 ))}
             </div>
@@ -147,17 +189,17 @@ function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; confi
     if (blk.kind === 'faqs') {
         const list = config.content.faqs.slice(0, 3);
         return (
-            <div className="flex flex-col gap-1 p-xs">
-                <div className="text-2xs font-bold text-[var(--text-primary)]">{blk.title || 'FAQs'}</div>
+            <div className="flex flex-col gap-1 px-1 py-0.5">
+                <div className="px-0.5 text-[11px] font-bold text-[var(--text-primary)]">{blk.title || 'FAQs'}</div>
                 {(list.length ? list : [{ id: 'f0', question: 'Sample FAQ question?', answer: '' }]).map(f => (
-                    <div key={f.id} className="rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] px-sm py-1.5 text-2xs text-[var(--text-primary)]">{f.question}</div>
+                    <div key={f.id} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] px-sm py-1.5 text-2xs text-[var(--text-primary)]">{f.question}</div>
                 ))}
             </div>
         );
     }
     if (blk.kind === 'rating') {
         return (
-            <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-center">
+            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-center">
                 <div className="text-xs font-bold text-[var(--text-primary)]">{blk.title || 'Rate your experience'}</div>
                 <div className="mt-1 text-sm text-amber-400">★ ★ ★ ★ ★</div>
             </div>
@@ -165,9 +207,15 @@ function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; confi
     }
     if (blk.kind === 'contact') {
         return (
-            <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-sm text-xs text-[var(--text-secondary)]">
-                <strong className="block text-[var(--text-primary)]">{blk.title || 'Contact info'}</strong>
-                <span>{about.email || 'hello@example.com'}</span>
+            <div className="grid grid-cols-2 gap-1.5 px-1 py-0.5">
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+                    <Mail size={13} className="shrink-0 text-[var(--accent-color)]" aria-hidden="true" />
+                    <span className="truncate">{about.email || 'hello@cluaiz.com'}</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+                    <Info size={13} className="shrink-0 text-[var(--accent-color)]" aria-hidden="true" />
+                    <span className="truncate">{about.website || 'cluaiz.com'}</span>
+                </div>
             </div>
         );
     }
