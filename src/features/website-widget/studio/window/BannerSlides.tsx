@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { resolveWidgetAssetUrl, subscribeWidgetAssets } from '../widgetAssets';
 import {
   getCoverApexRatio,
   resolveBannerIndicatorPlacement,
@@ -21,6 +22,8 @@ export function BannerSlideLayers({
   effect: BannerTransitionEffect;
   transitionMs: number;
 }) {
+  const [, setAssetTick] = useState(0);
+  useEffect(() => subscribeWidgetAssets(() => setAssetTick(t => t + 1)), []);
   if (banners.length === 0) return null;
   const dur = Math.max(500, Math.min(2500, transitionMs || 1200));
   const safeActive = activeIdx % banners.length;
@@ -60,7 +63,7 @@ export function BannerSlideLayers({
         return (
           <img
             key={`${idx}-${url.slice(0, 28)}`}
-            src={url}
+            src={resolveWidgetAssetUrl(url)}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
             style={style}

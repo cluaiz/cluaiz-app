@@ -1,3 +1,4 @@
+import type { ChatSamplingSettings } from '@cluaiz/ui/chat';
 import { DEFAULT_WINDOW_RICH, mergeWindowRich, type WindowRichConfig } from './window/windowTypes';
 
 export type LauncherShape = 'circle' | 'rounded' | 'square' | 'pill';
@@ -41,6 +42,29 @@ export type WindowLayout = 'floating' | 'sidepanel';
 export type WindowDockSide = 'left' | 'right';
 export type WindowElevation = 'flat' | 'subtle' | 'elevated';
 export type WidgetMode = 'ai-and-human' | 'ai-only' | 'human-only';
+export type WidgetAiTone = 'friendly' | 'professional' | 'concise' | 'sales' | 'custom';
+export type WidgetAiLanguage = 'auto' | 'en' | 'hi' | 'hinglish';
+export type WidgetThinkingEffort = 'off' | 'auto' | 'low' | 'medium' | 'high' | number;
+
+export interface WidgetAiBehaviorSettings extends ChatSamplingSettings {
+    tone: WidgetAiTone;
+    language: WidgetAiLanguage;
+    stayOnTopic: boolean;
+    noGuessing: boolean;
+    thinkingEffort: WidgetThinkingEffort;
+    budgetMessage: string;
+}
+
+export const DEFAULT_WIDGET_AI_SETTINGS: WidgetAiBehaviorSettings = {
+    tone: 'friendly',
+    language: 'auto',
+    stayOnTopic: true,
+    noGuessing: true,
+    systemPrompt: '',
+    thinkingEffort: 'auto',
+    budgetMessage: '',
+};
+
 export type LeadFieldKey = 'name' | 'email' | 'phone' | 'company';
 
 export interface FaqItem {
@@ -142,6 +166,7 @@ export interface WidgetStudioConfig {
         handoffTimeoutSecs: number;
         aiReturnHours: number;
         allowedOrigins: string[];
+        ai: WidgetAiBehaviorSettings;
     };
 }
 
@@ -249,6 +274,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
         handoffTimeoutSecs: 60,
         aiReturnHours: 24,
         allowedOrigins: [],
+        ai: { ...DEFAULT_WIDGET_AI_SETTINGS },
     },
 };
 
@@ -316,6 +342,10 @@ export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
             allowedOrigins: Array.isArray(obj.behavior?.allowedOrigins)
                 ? obj.behavior.allowedOrigins.filter((item): item is string => typeof item === 'string')
                 : base.behavior.allowedOrigins,
+            ai: {
+                ...DEFAULT_WIDGET_AI_SETTINGS,
+                ...(obj.behavior?.ai ?? {}),
+            },
         },
     };
 }

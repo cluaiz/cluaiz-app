@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { ArrowRight, EyeOff, MessageCircle, Minus } from 'lucide-react';
 import type { WidgetStudioConfig } from '../../types';
+import { useResolvedAssetUrl } from '../../widgetAssets';
 import { BannerIndicators, BannerSlideLayers } from '../BannerSlides';
 import {
     computeCoverClipPath,
@@ -53,7 +54,8 @@ export function FixedCoverHeader({
     const apexRatio = getCoverApexRatio(curveVal);
     const logoAlign = rich.logoAlign || 'center';
     const hdrStyle = rich.headerStyle || 'brand';
-    const logoSrc = about.logoUrl || '/logo/logo.svg';
+    const resolvedLogo = useResolvedAssetUrl(about.logoUrl);
+    const logoSrc = resolvedLogo || '/logo/logo.svg';
 
     const avPosStyle =
         logoAlign === 'left'
@@ -180,7 +182,7 @@ export function FixedCoverHeader({
                             <img
                                 src={logoSrc}
                                 alt={botName}
-                                className={about.logoUrl ? 'h-full w-full object-cover' : 'h-10 w-10 object-contain'}
+                                className={resolvedLogo ? 'h-full w-full object-cover' : 'h-10 w-10 object-contain'}
                             />
                         </div>
                         <span

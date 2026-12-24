@@ -21,7 +21,7 @@ import {
     Type,
     Video,
 } from 'lucide-react';
-import { ChatWindow } from '@cluaiz/ui/chat';
+import { ChatWindow, type ChatSendExtra, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { WidgetStudioConfig } from '../../types';
@@ -29,6 +29,7 @@ import {
     MAX_WIDGET_PAGES,
     buildWindowDesignVars,
     isFixedWidgetPage,
+    resolveAttachmentAccept,
     type WindowBlock,
     type WindowBlockKind,
     type WindowPageItem,
@@ -46,13 +47,13 @@ import {
 } from './blockTree';
 import { ELEMENT_CATALOG, ELEMENT_CATEGORIES, PAGE_TEMPLATES, createElementBlock } from './elementCatalog';
 import { ElementInspector } from './ElementInspector';
-import { DRAG_ADD_PREFIX, ElementorCanvasNodeList, type CanvasDropHandlers } from './ElementorCanvasNode';
-import { FixedCoverHeader } from './FixedCoverHeader';
+import { DRAG_ADD_PREFIX, type BlockActionPayload, type CanvasDropHandlers } from './ElementorCanvasNode';
 import { NavigatorTree } from './NavigatorTree';
-import { PageGlyph } from './pageIcon';
 import { buildStarterPages } from './starterPages';
 import { StudioHeaderBar } from './StudioHeaderBar';
 import { StudioPagesBar } from './StudioPagesBar';
+import { WidgetBottomNav, WidgetPageBody, toChatWindowAttachments } from './WidgetPageRenderer';
+import { useResolvedAssetUrl } from '../../widgetAssets';
 
 const ELEMENT_ICONS: Record<WindowBlockKind, typeof Square> = {
     container: Square,
@@ -110,6 +111,9 @@ export function ElementorStudio({
     const [undoStack, setUndoStack] = useState<WindowBlock[][]>([]);
     const [redoStack, setRedoStack] = useState<WindowBlock[][]>([]);
     const [showTemplates, setShowTemplates] = useState(false);
+    const [chatMessages, setChatMessages] = useState<ChatWindowMessage[]>(() => [
+        { id: 'c1', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
+    ]);
 
     useEffect(() => {
         if (!resizing) return;
@@ -144,7 +148,7 @@ export function ElementorStudio({
     const showInnerNav = rich.navMode !== 'chat-only' && pages.length > 1;
     const hideScrollbar = rich.hideScrollbar !== false;
     const showCover = Boolean(activePage && !isChatPage && activePage.showCover !== false);
-    const canvasBlocks = showCover ? blocks.filter(b => b.kind !== 'hero') : blocks;
+    const resolvedLogo = useResolvedAssetUrl(rich.about.logoUrl) || '/logo/logo.svg';
     const designVars = buildWindowDesignVars(rich, rich.themeMode, rich.brandColor) as CSSProperties;
 
     const switchPage = (id: string, isChat: boolean) => {
@@ -227,15 +231,44 @@ export function ElementorStudio({
         if (id) setSidebarTab('inspector');
     };
 
-    const runAction = (blk: WindowBlock) => {
+    const sendChatPayload = (rawText: string, extra?: ChatSendExtra) => {
+        const text = rawText.trim();
+        const attachments = toChatWindowAttachments(extra);
+        if (!text && attachments.length === 0) return;
+        const chat = pages.find(p => p.kind === 'chat');
+        if (chat) switchPage(chat.id, true);
+        const now = Date.now();
+        setChatMessages(prev => [
+            ...prev,
+            {
+                id: `u-${now}`,
+                role: 'user',
+                text,
+                attachments: attachments.length > 0 ? attachments : undefined,
+                time: 'Just now',
+            },
+            {
+                id: `a-${now + 1}`,
+                role: 'assistant',
+                text: `Preview reply: received ${text ? `"${text}"` : ''}${text && attachments.length ? ' with ' : ''}${attachments.length ? `${attachments.length} attachment${attachments.length > 1 ? 's' : ''}` : ''}.`,
+                time: 'Just now',
+            },
+        ]);
+    };
+
+    const runAction = (blk: WindowBlock, payload?: BlockActionPayload) => {
         const act = blk.action;
         if (!act) return;
         if (act.type === 'page' && act.value) {
             const target = pages.find(p => p.id === act.value || p.kind === act.value);
             if (target) switchPage(target.id, target.kind === 'chat');
         } else if (act.type === 'chat') {
-            const chat = pages.find(p => p.kind === 'chat');
-            if (chat) switchPage(chat.id, true);
+            if (payload && (payload.text?.trim() || payload.extra?.attachments?.length)) {
+                sendChatPayload(payload.text ?? '', payload.extra);
+            } else {
+                const chat = pages.find(p => p.kind === 'chat');
+                if (chat) switchPage(chat.id, true);
+            }
         } else if (act.type === 'url' && act.value) {
             window.open(act.value, '_blank', 'noopener,noreferrer');
         }
@@ -529,7 +562,7 @@ export function ElementorStudio({
                                     <div className="flex shrink-0 items-center justify-between bg-[var(--accent-color)] px-md py-sm text-[var(--accent-contrast)]">
                                         <div className="flex items-center gap-sm">
                                             <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-                                                <img src={rich.about.logoUrl || '/logo/logo.svg'} alt="" className="h-5 w-5 object-contain" />
+                                                <img src={resolvedLogo} alt="" className="h-5 w-5 object-contain" />
                                             </span>
                                             <div>
                                                 <div className="text-sm font-semibold leading-tight">{config.identity.name || 'Cluaiz Assistant'}</div>
@@ -545,77 +578,57 @@ export function ElementorStudio({
                                         background="var(--bg-primary)"
                                         showHeader={false}
                                         showMinimap={false}
+                                        showScrollToBottom={rich.chat.showScrollToBottom !== false}
                                         showEmptyState={false}
+                                        showAttachments={config.window.allowAttachments}
+                                        showAudioDeck={rich.chat.showSpeaker}
+                                        showSpeaker={rich.chat.showSpeaker}
+                                        showReactions={rich.chat.showReactions}
+                                        showTime={rich.chat.showTimestamps}
+                                        showThinking={Boolean(rich.chat.showThinking)}
+                                        showTools={Boolean(rich.chat.showTools)}
+                                        showSources={rich.chat.showSources !== false}
+                                        showVoice={false}
+                                        showAttach={config.window.allowAttachments}
+                                        showUpload={config.window.allowAttachments}
+                                        accept={resolveAttachmentAccept('custom', rich.chat.attachmentCustomTypes)}
+                                        attachMode="picker"
                                         modelPlacement="none"
-                                        messages={[
-                                            { id: 'c1', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
-                                        ]}
+                                        messages={chatMessages}
                                         placeholder={config.identity.placeholder || 'Write a message...'}
-                                        onSend={() => {}}
+                                        onSend={(text, extra) => sendChatPayload(text, extra)}
                                     />
                                 </div>
-                            ) : (
-                                <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${hideScrollbar ? 'no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : ''}`}>
-                                    {showCover && activePage && (
-                                        <FixedCoverHeader
-                                            config={config}
-                                            page={activePage}
-                                            onHide={canEdit ? togglePageCover : undefined}
-                                        />
-                                    )}
-                                    <div className="flex flex-1 flex-col gap-xs px-md pb-md pt-xs">
-                                        <ElementorCanvasNodeList
-                                            blocks={canvasBlocks}
-                                            parentId={null}
-                                            config={config}
-                                            selectedId={selectedBlockId}
-                                            onSelect={selectBlock}
-                                            onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
-                                            onDuplicate={id => {
-                                                const res = duplicateBlockInTree(blocks, id);
-                                                commitBlocks(res.next);
-                                                if (res.newId) setSelectedBlockId(res.newId);
-                                            }}
-                                            onDelete={id => {
-                                                commitBlocks(deleteBlockFromTree(blocks, id));
-                                                if (selectedBlockId === id) setSelectedBlockId(null);
-                                            }}
-                                            onRunAction={runAction}
-                                            dropHandlers={dropHandlers}
-                                        />
-                                    </div>
-                                </div>
-                            )}
+                            ) : activePage ? (
+                                <WidgetPageBody
+                                    config={config}
+                                    page={activePage}
+                                    hideScrollbar={hideScrollbar}
+                                    selectedBlockId={selectedBlockId}
+                                    onHideCover={canEdit ? togglePageCover : undefined}
+                                    onSelectBlock={selectBlock}
+                                    onMoveDelta={(id, delta) => commitBlocks(moveBlockByDelta(blocks, id, delta))}
+                                    onDuplicateBlock={id => {
+                                        const res = duplicateBlockInTree(blocks, id);
+                                        commitBlocks(res.next);
+                                        if (res.newId) setSelectedBlockId(res.newId);
+                                    }}
+                                    onDeleteBlock={id => {
+                                        commitBlocks(deleteBlockFromTree(blocks, id));
+                                        if (selectedBlockId === id) setSelectedBlockId(null);
+                                    }}
+                                    onRunAction={runAction}
+                                    dropHandlers={dropHandlers}
+                                />
+                            ) : null}
 
-                            {/* Working Icon-Matched Widget Bottom Navbar */}
+                            {/* Shared active-color-only bottom navigation bar (zero background pill) */}
                             {showInnerNav && (
-                                <nav
-                                    aria-label="Widget bottom navigation preview"
-                                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-xs py-xs"
-                                    style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }}
-                                >
-                                    {pages.map(p => {
-                                        const active = p.id === activePage?.id;
-                                        return (
-                                            <button
-                                                key={p.id}
-                                                type="button"
-                                                onClick={e => {
-                                                    e.stopPropagation();
-                                                    switchPage(p.id, p.kind === 'chat');
-                                                }}
-                                                className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-xs rounded-md px-xs py-xs text-2xs transition-colors ${
-                                                    active
-                                                        ? 'bg-[var(--bg-tertiary)] font-semibold text-[var(--accent-color)]'
-                                                        : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
-                                                }`}
-                                            >
-                                                <PageGlyph page={p} size={14} />
-                                                <span className="max-w-full truncate">{p.label || 'Page'}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </nav>
+                                <WidgetBottomNav
+                                    pages={pages}
+                                    activePageId={activePage?.id}
+                                    onSelectPage={p => switchPage(p.id, p.kind === 'chat')}
+                                />
                             )}
                         </div>
 
@@ -629,7 +642,7 @@ export function ElementorStudio({
                             }}
                             className="flex h-11 w-11 items-center justify-center rounded-full"
                         >
-                            <img src={rich.about.logoUrl || '/logo/logo.svg'} alt="" className="h-6 w-6 object-contain" />
+                            <img src={resolvedLogo} alt="" className="h-6 w-6 object-contain" />
                         </div>
                     </div>
                 </div>

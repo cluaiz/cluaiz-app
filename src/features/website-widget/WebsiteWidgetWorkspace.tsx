@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
+import { fsApi } from '../../api/engine/fs';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { CluaizLogo } from '../../components/ui/CluaizLogo';
+import { Badge } from '@cluaiz/ui/display';
 import { PageBar } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
 import type { ExtensionViewProps } from '../../extensions/registry';
@@ -19,12 +21,25 @@ import {
     type SavedReply,
     type WidgetStudioConfig,
 } from './studio/types';
+import {
+    WIDGET_SCHEMA_VERSION,
+    createDefaultWidgetDoc,
+    parseAndValidateWidgetJson,
+    readWidgetJsonFromDisk,
+    resolveWidgetBaseDir,
+    serializeWidgetJson,
+    widgetJsonPath,
+    writeWidgetJsonToDisk,
+    type WidgetJsonDocument,
+} from './studio/widgetFileStore';
+import { saveImageFileAsAsset } from './studio/widgetAssets';
+import { WidgetRuntimeContext, type WidgetSaveStatus } from './studio/widgetRuntimeContext';
 import { playNotificationSound } from './studio/notifSound';
 import { FIXED_POPUP_STAY_SECS, INITIAL_NOTIF_SIM, type NotifSimState } from './studio/NotifBubble';
 import { StudioEditor } from './studio/StudioEditor';
 import { WINDOW_BUILDER_TABS } from './studio/WindowStudioEditor';
 import { ElementorStudio } from './studio/window/elementor/ElementorStudio';
-import type { WindowSubTabId } from './studio/window/windowTypes';
+import type { InlineCardKey, PreviewHighlight, PreviewHighlightZone, WindowSubTabId } from './studio/window/windowTypes';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/OverviewPage';
 import { InboxPage } from './pages/InboxPage';
@@ -109,27 +124,33 @@ function WidgetWorkspace({
     readOnly: boolean;
 }) {
     const { page, studioTab, crmTab, setStudioTab, setCrmTab, openStudioTab, openCrmTab, setPage } = useWidgetNavStore();
-    const [studioDraft, setStudioDraft] = useState<WidgetStudioConfig | null>(null);
-    const [studioSaving] = useState(false);
     const [windowSubTab, setWindowSubTab] = useState<WindowSubTabId>('theme');
     const [focusPageId, setFocusPageId] = useState<string | null>(null);
     const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [previewVisible, setPreviewVisible] = useState(true);
     const [previewOpen, setPreviewOpen] = useState(false);
+    const [highlight, setHighlight] = useState<PreviewHighlight | null>(null);
+    const highlightTimerRef = useRef<number | null>(null);
     const [notifSim, setNotifSim] = useState<NotifSimState>(INITIAL_NOTIF_SIM);
     const [notifPaused, setNotifPaused] = useState(false);
     const { floating, panelClass, panelStyle } = usePanelStyle();
-    const [settings, setSettings] = useState(() => {
-        const all = sdk.storage.get(STORAGE_KEY) as Record<string, unknown> | null;
-        return readSettings(all?.[scope]);
-    });
-    const activeStudioConfig = studioDraft ?? settings.studioConfig;
+    const [settings, setSettings] = useState<WidgetJsonDocument>(() => createDefaultWidgetDoc());
+    const [workspaceRoot, setWorkspaceRoot] = useState('');
+    const [saveStatus, setSaveStatus] = useState<WidgetSaveStatus>('loading');
+    const [saveError, setSaveError] = useState('');
+    const saveTimerRef = useRef<number | null>(null);
+    const latestDocRef = useRef<WidgetJsonDocument>(settings);
+    const baseDirRef = useRef<string>('');
+    const hydratedKeyRef = useRef<string>('');
+    const activeStudioConfig = settings.studioConfig;
     const syncLiveContext = useWidgetNavStore(state => state.syncLiveContext);
     const [error, setError] = useState('');
     const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
     const notifBudget = isFixedMode
         ? Math.max(1, activeStudioConfig.launcher.notificationBudget || 2)
         : 3;
+
+    latestDocRef.current = settings;
 
     useEffect(() => {
         if (!activeStudioConfig.launcher.showTeaser) {
@@ -187,6 +208,115 @@ function WidgetWorkspace({
     const projects = useProfileQuery(projectsApi.list, revision);
     const projectList = projects.data?.projects ?? [];
     const linkedProject = projectList.find(item => item.id === settings.projectId);
+    const baseDir = workspaceRoot ? resolveWidgetBaseDir(linkedProject, workspaceRoot) : '';
+    const filePath = baseDir ? widgetJsonPath(baseDir) : '';
+    baseDirRef.current = baseDir;
+
+    // Fetch Engine workspace root once.
+    useEffect(() => {
+        let cancelled = false;
+        fsApi.getWorkspace()
+            .then(res => {
+                if (!cancelled) setWorkspaceRoot(res.workspace);
+            })
+            .catch(err => {
+                if (!cancelled) {
+                    const msg = err instanceof Error ? err.message : 'Could not reach Engine filesystem.';
+                    setSaveStatus('error');
+                    setSaveError(msg);
+                    setError(msg);
+                }
+            });
+        return () => { cancelled = true; };
+    }, []);
+
+    // Load widget.json from project folder via Engine fs.read (one-time migration from legacy localStorage).
+    useEffect(() => {
+        if (!baseDir || hydratedKeyRef.current === baseDir) return;
+        let cancelled = false;
+        hydratedKeyRef.current = baseDir;
+        setSaveStatus('loading');
+        setSaveError('');
+
+        (async () => {
+            try {
+                const diskDoc = await readWidgetJsonFromDisk(baseDir);
+                if (cancelled) return;
+                if (diskDoc) {
+                    setSettings(diskDoc);
+                    latestDocRef.current = diskDoc;
+                    setSaveStatus('saved');
+                    setError('');
+                    return;
+                }
+
+                // One-time migration from legacy localStorage if present.
+                const all = sdk.storage.get(STORAGE_KEY) as Record<string, JsonValue> | null;
+                const legacyRaw = all?.[scope];
+                if (legacyRaw && typeof legacyRaw === 'object') {
+                    const legacy = readSettings(legacyRaw);
+                    const migrated: WidgetJsonDocument = {
+                        schemaVersion: WIDGET_SCHEMA_VERSION,
+                        projectId: legacy.projectId,
+                        scriptUrl: legacy.scriptUrl,
+                        studioConfig: legacy.studioConfig,
+                        savedReplies: legacy.savedReplies,
+                        updatedAt: new Date().toISOString(),
+                    };
+                    const written = await writeWidgetJsonToDisk(baseDir, migrated);
+                    if (cancelled) return;
+                    setSettings(written);
+                    latestDocRef.current = written;
+                    // Remove legacy localStorage entry ONLY after confirmed disk write.
+                    const rest = { ...(all ?? {}) };
+                    delete rest[scope];
+                    if (Object.keys(rest).length === 0) sdk.storage.remove(STORAGE_KEY);
+                    else sdk.storage.set(STORAGE_KEY, rest);
+                    setSaveStatus('saved');
+                    setError('');
+                    return;
+                }
+
+                // Fresh empty widget.json: keep clean defaults until first save.
+                setSaveStatus('idle');
+            } catch (err) {
+                if (!cancelled) {
+                    const msg = err instanceof Error ? err.message : 'Failed to load widget.json.';
+                    setSaveStatus('load-error');
+                    setSaveError(msg);
+                    setError(msg);
+                }
+            }
+        })();
+
+        return () => { cancelled = true; };
+    }, [baseDir, sdk, scope]);
+
+    // Auto-open the live Chat preview whenever entering the Chat UI tab.
+    useEffect(() => {
+        if (page === 'studio' && studioTab === 'window' && windowSubTab === 'chat') {
+            const chatPage = activeStudioConfig.window.rich.pages.find(p => p.kind === 'chat');
+            setPreviewVisible(true);
+            setPreviewOpen(true);
+            setFocusPageId(chatPage?.id ?? 'chat');
+        }
+    }, [page, studioTab, windowSubTab]);
+
+    const triggerHighlight = useCallback((zone: PreviewHighlightZone, label: string, cardKey?: InlineCardKey) => {
+        setPreviewVisible(true);
+        setPreviewOpen(true);
+        setHighlight({ zone, label, cardKey });
+        if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+        highlightTimerRef.current = window.setTimeout(() => {
+            highlightTimerRef.current = null;
+            setHighlight(null);
+        }, 2200);
+    }, []);
+
+    useEffect(() => () => {
+        if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
+    }, []);
+
     useEffect(() => {
         syncLiveContext({
             widgetId: 'default-widget',
@@ -195,57 +325,145 @@ function WidgetWorkspace({
         });
     }, [syncLiveContext, linkedProject?.name, activeStudioConfig]);
 
+    const flushSave = useCallback(async (overrideDoc?: WidgetJsonDocument, overrideDir?: string) => {
+        if (readOnly) return;
+        const targetDir = overrideDir || baseDirRef.current;
+        if (!targetDir) return;
+        const toWrite = overrideDoc ?? latestDocRef.current;
+        setSaveStatus('saving');
+        try {
+            const written = await writeWidgetJsonToDisk(targetDir, toWrite);
+            setSaveStatus('saved');
+            setSaveError('');
+            setError('');
+            // Sync back any extracted relative asset paths without losing newer edits.
+            if (written.updatedAt && !overrideDoc) {
+                setSettings(curr => ({
+                    ...curr,
+                    studioConfig: {
+                        ...curr.studioConfig,
+                        window: {
+                            ...curr.studioConfig.window,
+                            rich: {
+                                ...curr.studioConfig.window.rich,
+                                about: {
+                                    ...curr.studioConfig.window.rich.about,
+                                    logoUrl: written.studioConfig.window.rich.about.logoUrl,
+                                },
+                                home: {
+                                    ...curr.studioConfig.window.rich.home,
+                                    banners: written.studioConfig.window.rich.home.banners,
+                                },
+                            },
+                        },
+                    },
+                }));
+            }
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Could not save widget.json.';
+            setSaveStatus('error');
+            setSaveError(msg);
+            setError(msg);
+        }
+    }, [readOnly]);
+
+    const scheduleAutoSave = useCallback((nextDoc: WidgetJsonDocument) => {
+        if (readOnly) return;
+        if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+        setSaveStatus('saving');
+        saveTimerRef.current = window.setTimeout(() => {
+            saveTimerRef.current = null;
+            void flushSave(nextDoc);
+        }, 450);
+    }, [flushSave, readOnly]);
+
+    // Flush pending debounced save on unmount or window close.
+    useEffect(() => {
+        const onUnload = () => {
+            if (saveTimerRef.current !== null) {
+                window.clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = null;
+                void flushSave(latestDocRef.current);
+            }
+        };
+        window.addEventListener('beforeunload', onUnload);
+        return () => {
+            window.removeEventListener('beforeunload', onUnload);
+            onUnload();
+        };
+    }, [flushSave]);
+
     const persist = (patch: Partial<StoredSettings>) => {
         if (readOnly) return;
-        try {
-            const all = sdk.storage.get(STORAGE_KEY) as Record<string, JsonValue> | null;
-            const prev = (all?.[scope] && typeof all[scope] === 'object' ? all[scope] : {}) as Record<string, JsonValue>;
-            const nextStudio = patch.studioConfig ?? settings.studioConfig;
-            const nextReplies = patch.savedReplies ?? settings.savedReplies;
-            const nextProjectId = patch.projectId ?? settings.projectId;
-            const nextScriptUrl = patch.scriptUrl ?? settings.scriptUrl;
-            const storedRecord: JsonValue = JSON.parse(
-                JSON.stringify({
-                    ...prev,
-                    projectId: nextProjectId,
-                    scriptUrl: nextScriptUrl,
-                    studioConfig: nextStudio,
-                    savedReplies: nextReplies,
-                }),
-            );
-            sdk.storage.set(STORAGE_KEY, { ...all, [scope]: storedRecord });
-            setSettings({
-                projectId: nextProjectId,
-                scriptUrl: nextScriptUrl,
-                studioConfig: nextStudio,
-                savedReplies: nextReplies,
-            });
-            setError('');
-        } catch {
-            setError('Could not save widget settings on this device.');
-            throw new Error('Could not save widget settings on this device.');
-        }
+        const curr = latestDocRef.current;
+        const nextDoc: WidgetJsonDocument = {
+            schemaVersion: WIDGET_SCHEMA_VERSION,
+            projectId: patch.projectId ?? curr.projectId,
+            scriptUrl: patch.scriptUrl ?? curr.scriptUrl,
+            studioConfig: patch.studioConfig ?? curr.studioConfig,
+            savedReplies: patch.savedReplies ?? curr.savedReplies,
+            updatedAt: new Date().toISOString(),
+        };
+        latestDocRef.current = nextDoc;
+        setSettings(nextDoc);
+        scheduleAutoSave(nextDoc);
     };
 
     const patchStudio = (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => {
-        if (readOnly || studioSaving) return;
-        setStudioDraft(curr => updater(structuredClone(curr ?? settings.studioConfig)));
+        if (readOnly) return;
+        setSettings(curr => {
+            const nextConfig = updater(structuredClone(curr.studioConfig));
+            const nextDoc: WidgetJsonDocument = {
+                ...curr,
+                schemaVersion: WIDGET_SCHEMA_VERSION,
+                studioConfig: nextConfig,
+                updatedAt: new Date().toISOString(),
+            };
+            latestDocRef.current = nextDoc;
+            scheduleAutoSave(nextDoc);
+            return nextDoc;
+        });
     };
 
     const saveOrigins = (nextOrigins: string[]) => {
-        const nextConfig = structuredClone(activeStudioConfig);
-        nextConfig.behavior.allowedOrigins = nextOrigins;
-        try {
-            persist({ studioConfig: nextConfig });
-            setStudioDraft(curr => {
-                if (!curr) return null;
-                const copy = structuredClone(curr);
-                copy.behavior.allowedOrigins = nextOrigins;
-                return copy;
-            });
-        } catch {
-            /* error shown above */
-        }
+        patchStudio(c => {
+            c.behavior.allowedOrigins = nextOrigins;
+            return c;
+        });
+    };
+
+    const saveAssetFile = async (prefix: string, file: File): Promise<string> => {
+        if (!baseDirRef.current) throw new Error('Engine filesystem is not ready yet.');
+        return saveImageFileAsAsset(baseDirRef.current, prefix, file);
+    };
+
+    const exportJson = () => {
+        const text = serializeWidgetJson(latestDocRef.current);
+        const blob = new Blob([text], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'widget.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    };
+
+    const importJson = async (rawText: string) => {
+        // Throws before mutating state so invalid files NEVER break the existing design.
+        const imported = parseAndValidateWidgetJson(rawText);
+        const nextDoc: WidgetJsonDocument = {
+            ...imported,
+            projectId: imported.projectId || latestDocRef.current.projectId,
+        };
+        latestDocRef.current = nextDoc;
+        setSettings(nextDoc);
+        await flushSave(nextDoc);
+    };
+
+    const resetAll = () => {
+        patchStudio(() => structuredClone(DEFAULT_STUDIO_CONFIG));
     };
 
     const openWork = (area?: 'chats') => {
@@ -256,6 +474,19 @@ function WidgetWorkspace({
     };
 
     return (
+        <WidgetRuntimeContext.Provider
+            value={{
+                doc: settings,
+                filePath,
+                baseDir,
+                saveStatus,
+                saveError,
+                saveAssetFile,
+                exportJson,
+                importJson,
+                resetAll,
+            }}
+        >
         <div
             className={`cw-widget-studio relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] ${
                 floating ? panelClass : ''
@@ -264,6 +495,24 @@ function WidgetWorkspace({
         >
             <PageBar
                 title={page === 'overview' ? 'Overview' : page === 'inbox' ? 'Inbox' : undefined}
+                actions={
+                    saveStatus !== 'idle' ? (
+                        <Badge
+                            tone={saveStatus === 'error' || saveStatus === 'load-error' ? 'danger' : saveStatus === 'saved' ? 'success' : 'neutral'}
+                            size="sm"
+                        >
+                            {saveStatus === 'loading'
+                                ? 'Loading widget.json…'
+                                : saveStatus === 'saving'
+                                    ? 'Saving…'
+                                    : saveStatus === 'load-error'
+                                        ? 'Load failed'
+                                        : saveStatus === 'error'
+                                            ? 'Save failed'
+                                            : 'Saved · widget.json'}
+                        </Badge>
+                    ) : undefined
+                }
             >
                 {page === 'studio' && (
                     <Tabs
@@ -306,7 +555,7 @@ function WidgetWorkspace({
             {page === 'studio' && studioTab === 'window' && windowSubTab === 'pages' ? (
                 <ElementorStudio
                     config={activeStudioConfig}
-                    canEdit={!readOnly && !studioSaving}
+                    canEdit={!readOnly && saveStatus !== 'loading'}
                     onPatch={patchStudio}
                 />
             ) : (
@@ -376,7 +625,7 @@ function WidgetWorkspace({
                                     windowSubTab={windowSubTab}
                                     config={activeStudioConfig}
                                     readOnly={readOnly}
-                                    saving={studioSaving}
+                                    saving={saveStatus === 'loading'}
                                     previewOpen={previewOpen}
                                     notifSim={notifSim}
                                     notifPaused={notifPaused}
@@ -393,6 +642,7 @@ function WidgetWorkspace({
                                     }}
                                     selectedBlockId={selectedBlockId}
                                     onSelectBlock={setSelectedBlockId}
+                                    onHighlight={triggerHighlight}
                                     onPatch={patchStudio}
                                 />
                             )
@@ -462,6 +712,7 @@ function WidgetWorkspace({
                             })
                         }
                         focusPageId={focusPageId}
+                        highlight={highlight}
                         selectedBlockId={windowSubTab === 'pages' ? selectedBlockId : null}
                         onSelectBlock={id => {
                             setSelectedBlockId(id);
@@ -474,5 +725,6 @@ function WidgetWorkspace({
             </div>
             )}
         </div>
+        </WidgetRuntimeContext.Provider>
     );
 }

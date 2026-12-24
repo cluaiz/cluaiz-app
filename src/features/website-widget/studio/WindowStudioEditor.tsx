@@ -3,7 +3,7 @@ import { AdvancedTab } from './window/AdvancedTab';
 import { ChatTab } from './window/ChatTab';
 import { PagesBuilderTab } from './window/PagesBuilderTab';
 import { ThemeTab } from './window/ThemeTab';
-import type { WindowSubTabId } from './window/windowTypes';
+import type { InlineCardKey, PreviewHighlightZone, WindowSubTabId } from './window/windowTypes';
 
 export const WINDOW_BUILDER_TABS: Array<{ id: WindowSubTabId; label: string }> = [
     { id: 'theme', label: 'Theme' },
@@ -22,6 +22,7 @@ export function WindowStudioEditor({
     onPreviewOpenChange,
     onPreviewVisibleChange,
     onFocusPage,
+    onHighlight,
     onPatch,
 }: {
     subTab: WindowSubTabId;
@@ -33,6 +34,7 @@ export function WindowStudioEditor({
     onPreviewOpenChange: (open: boolean) => void;
     onPreviewVisibleChange: (visible: boolean) => void;
     onFocusPage?: (pageId: string) => void;
+    onHighlight?: (zone: PreviewHighlightZone, label: string, cardKey?: InlineCardKey) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     return (
@@ -57,7 +59,15 @@ export function WindowStudioEditor({
                     onFocusPage={onFocusPage}
                 />
             )}
-            {subTab === 'chat' && <ChatTab config={config} canEdit={canEdit} onPatch={onPatch} />}
+            {subTab === 'chat' && (
+                <ChatTab
+                    config={config}
+                    canEdit={canEdit}
+                    onPatch={onPatch}
+                    onHighlight={onHighlight}
+                    onOpenChatPreview={onFocusPage ? () => onFocusPage('chat') : undefined}
+                />
+            )}
             {subTab === 'advanced' && <AdvancedTab config={config} canEdit={canEdit} onPatch={onPatch} />}
         </div>
     );

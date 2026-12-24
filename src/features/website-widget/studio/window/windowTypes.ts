@@ -3,6 +3,38 @@ import { THEMES, contrastColor, deriveRadii, deriveThemeVars } from '@cluaiz/ui/
 
 export type WindowNavMode = 'chat-only' | 'multi-page';
 export type WindowSubTabId = 'theme' | 'pages' | 'chat' | 'advanced';
+export type PreviewHighlightZone = 'header' | 'messages' | 'composer' | 'cards' | 'handover' | 'voice';
+export type AttachmentPolicyMode = 'auto' | 'images' | 'pdf' | 'documents' | 'custom';
+export type AttachmentCustomType = 'images' | 'pdf' | 'documents' | 'audio' | 'video';
+
+export type InlineCardKey = 'leadForm' | 'quickReplies' | 'offer' | 'booking' | 'product' | 'poll';
+
+export interface PreviewHighlight {
+  zone: PreviewHighlightZone;
+  label: string;
+  cardKey?: InlineCardKey;
+}
+
+const CUSTOM_ACCEPT_MAP: Record<AttachmentCustomType, string> = {
+  images: 'image/*',
+  pdf: '.pdf,application/pdf',
+  documents: '.pdf,.doc,.docx,.txt,.md,.csv',
+  audio: 'audio/*',
+  video: 'video/*',
+};
+
+/** Maps widget attachment policy to the real HTML/SDK `accept` attribute. `undefined` = Auto (AI model decides). */
+export function resolveAttachmentAccept(
+  mode?: AttachmentPolicyMode,
+  customTypes?: AttachmentCustomType[],
+): string | undefined {
+  if (!mode || mode === 'auto') return undefined;
+  if (mode === 'images') return CUSTOM_ACCEPT_MAP.images;
+  if (mode === 'pdf') return CUSTOM_ACCEPT_MAP.pdf;
+  if (mode === 'documents') return CUSTOM_ACCEPT_MAP.documents;
+  const parts = (customTypes ?? []).map(k => CUSTOM_ACCEPT_MAP[k]).filter(Boolean);
+  return parts.length > 0 ? parts.join(',') : undefined;
+}
 export type WindowDesignSkin = 'bottom-bar' | 'side-drawer' | 'back-stack' | 'bottom-sheet';
 export type WindowHeaderStyle = 'brand' | 'flat' | 'glass';
 export type WindowLogoAlign = 'left' | 'center' | 'right';
@@ -198,6 +230,24 @@ export interface WindowRichConfig {
     showSearch: boolean;
     showExport: boolean;
     showAvatars: boolean;
+    showThinking?: boolean;
+    showTools?: boolean;
+    showSources?: boolean;
+    showScrollToBottom?: boolean;
+    showMinimap?: boolean;
+    showVoiceInput?: boolean;
+    showDockToggle?: boolean;
+    showSamplePreview?: boolean;
+    showWelcomeMessage?: boolean;
+    welcomeMode?: 'ai' | 'custom';
+    attachmentMode?: AttachmentPolicyMode;
+    attachmentCustomTypes?: AttachmentCustomType[];
+    maxAttachmentMb?: number;
+    allowScreenCapture?: boolean;
+    captureScreenshot?: boolean;
+    captureRecord?: boolean;
+    captureAudio?: boolean;
+    privacyNote?: string;
     cards: {
       leadForm: boolean;
       offer: boolean;
@@ -411,8 +461,26 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
     showReactions: true,
     showSpeaker: true,
     showSearch: true,
-    showExport: true,
+    showExport: false,
     showAvatars: true,
+    showThinking: false,
+    showTools: false,
+    showSources: true,
+    showScrollToBottom: true,
+    showMinimap: false,
+    showVoiceInput: false,
+    showDockToggle: true,
+    showSamplePreview: true,
+    showWelcomeMessage: true,
+    welcomeMode: 'custom',
+    attachmentMode: 'custom',
+    attachmentCustomTypes: ['images', 'pdf', 'documents'],
+    maxAttachmentMb: 10,
+    allowScreenCapture: false,
+    captureScreenshot: true,
+    captureRecord: false,
+    captureAudio: false,
+    privacyNote: '',
     cards: {
       leadForm: true,
       offer: false,

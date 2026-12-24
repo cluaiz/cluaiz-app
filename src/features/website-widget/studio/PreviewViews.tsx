@@ -7,11 +7,14 @@ import { computeBlockStyle, computeCoverClipPath, getCoverApexRatio } from './wi
 import { BannerIndicators, BannerSlideLayers } from './window/BannerSlides';
 import { ElementorBlockView } from './window/elementor/ElementorBlocks';
 
+import type { ChatWindowAttachment } from '@cluaiz/ui/chat';
+
 export interface PreviewMessage {
     id: string;
     role: 'assistant' | 'user' | 'system';
     text: string;
     time?: string;
+    attachments?: ChatWindowAttachment[];
     reactions?: string[];
 }
 

@@ -7,6 +7,7 @@ import { Input, TextArea } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
+import { useWidgetRuntime } from '../../widgetRuntimeContext';
 import type {
     BlockActionType,
     BlockAlign,
@@ -64,6 +65,7 @@ export function ElementInspector({
     const [tab, setTab] = useState<InspectorTab>('content');
     const [newFieldKind, setNewFieldKind] = useState<WindowFormFieldKind>('text');
     const imgInputRef = useRef<HTMLInputElement>(null);
+    const runtime = useWidgetRuntime();
     const meta = ELEMENT_CATALOG.find(e => e.kind === block.kind);
     const s = block.style ?? {};
     const c = block.container ?? {};
@@ -264,11 +266,17 @@ export function ElementInspector({
                                 className="hidden"
                                 onChange={e => {
                                     const file = e.target.files?.[0];
-                                    if (!file) return;
-                                    const reader = new FileReader();
-                                    reader.onload = () => { if (typeof reader.result === 'string') onUpdate({ mediaUrl: reader.result }); };
-                                    reader.readAsDataURL(file);
                                     e.target.value = '';
+                                    if (!file) return;
+                                    if (runtime?.saveAssetFile) {
+                                        void runtime.saveAssetFile('media', file)
+                                            .then(relPath => onUpdate({ mediaUrl: relPath }))
+                                            .catch(() => {});
+                                    } else {
+                                        const reader = new FileReader();
+                                        reader.onload = () => { if (typeof reader.result === 'string') onUpdate({ mediaUrl: reader.result }); };
+                                        reader.readAsDataURL(file);
+                                    }
                                 }}
                             />
                             <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => imgInputRef.current?.click()}><ImagePlus size={14} aria-hidden="true" /> Upload image</Button>

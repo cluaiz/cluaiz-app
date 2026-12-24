@@ -1,17 +1,28 @@
 import { useState, type CSSProperties, type DragEvent } from 'react';
 import { ArrowDown, ArrowUp, Copy, FileText, HelpCircle, Info, Mail, Plus, Sparkles, Trash2, User } from 'lucide-react';
+import { ChatWindowComposer, type ChatSendExtra } from '@cluaiz/ui/chat';
 import type { WidgetStudioConfig } from '../../types';
-import { computeBlockStyle, type WindowBlock, type WindowBlockKind } from '../windowTypes';
+import { computeBlockStyle, resolveAttachmentAccept, type WindowBlock, type WindowBlockKind } from '../windowTypes';
 import { isContainerKind } from './blockTree';
 import { ElementorBlockView } from './ElementorBlocks';
 
 export const DRAG_ADD_PREFIX = 'el-add:';
 export const DRAG_MOVE_PREFIX = 'el-move:';
 
+export interface BlockActionPayload {
+    text?: string;
+    extra?: ChatSendExtra;
+}
+
 export interface CanvasDropHandlers {
     onDropNew: (kind: WindowBlockKind, parentId: string | null, index: number | null) => void;
     onDropMove: (blockId: string, parentId: string | null, index: number | null) => void;
 }
+
+const NOOP_DROPS: CanvasDropHandlers = {
+    onDropNew: () => {},
+    onDropMove: () => {},
+};
 
 function readDragPayload(e: DragEvent): { kind?: WindowBlockKind; moveId?: string } | null {
     const raw = e.dataTransfer.getData('text/plain');
@@ -53,7 +64,7 @@ function DropSlot({
                 onDrop={handleDrop}
                 className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-md border border-dashed px-sm py-md text-center text-2xs transition-colors ${
                     over
-                        ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/10 text-[var(--accent-color)]'
+                        ? 'border-[var(--accent-color)] bg-[var(--bg-tertiary)] text-[var(--accent-color)]'
                         : 'border-[var(--border-color)] text-[var(--text-muted)]'
                 }`}
             >
@@ -79,7 +90,7 @@ function DropSlot({
     );
 }
 
-function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; config: WidgetStudioConfig; onRunAction: (b: WindowBlock) => void }) {
+function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; config: WidgetStudioConfig; onRunAction: (b: WindowBlock, payload?: BlockActionPayload) => void }) {
     const { about, home } = config.window.rich;
     if (blk.kind === 'hero') {
         return (
@@ -98,12 +109,22 @@ function SimpleBlockBody({ blk, config, onRunAction }: { blk: WindowBlock; confi
     if (blk.kind === 'ask') {
         return (
             <div className="flex flex-col gap-xs">
-                <div className="flex h-[var(--control-h-md)] items-center gap-xs rounded-md border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-sm text-xs text-[var(--text-muted)]">
-                    <span className="flex-1 truncate">{blk.subtitle || 'Ask a question...'}</span>
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-[var(--accent-color)] text-xs font-semibold text-[var(--accent-contrast)]">→</span>
+                <div onClick={e => e.stopPropagation()}>
+                    <ChatWindowComposer
+                        placeholder={blk.subtitle || config.identity.placeholder || 'Write a message…'}
+                        showAttach={config.window.allowAttachments}
+                        showUpload={config.window.allowAttachments}
+                        accept={resolveAttachmentAccept('custom', config.window.rich.chat.attachmentCustomTypes)}
+                        attachMode="picker"
+                        showVoice={false}
+                        showEffort={false}
+                        showApproval={false}
+                        showSettings={false}
+                        onSend={(text, extra) => onRunAction({ ...blk, action: { type: 'chat' } }, { text, extra })}
+                    />
                 </div>
                 {home.shortcuts.length > 0 && (
-                    <div className="flex flex-wrap gap-xs">
+                    <div className="flex flex-wrap gap-xs px-xs">
                         {home.shortcuts.slice(0, 3).map(sc => (
                             <span key={sc.id} className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-sm py-xs text-2xs font-medium text-[var(--text-secondary)]">{sc.label}</span>
                         ))}
@@ -231,26 +252,35 @@ export function ElementorCanvasNodeList({
     blocks,
     parentId,
     config,
-    selectedId,
-    onSelect,
-    onMoveDelta,
-    onDuplicate,
-    onDelete,
+    selectedId = null,
+    readOnly = false,
+    onSelect = () => {},
+    onMoveDelta = () => {},
+    onDuplicate = () => {},
+    onDelete = () => {},
     onRunAction,
-    dropHandlers,
+    dropHandlers = NOOP_DROPS,
 }: {
     blocks: WindowBlock[];
     parentId: string | null;
     config: WidgetStudioConfig;
-    selectedId: string | null;
-    onSelect: (id: string) => void;
-    onMoveDelta: (id: string, delta: -1 | 1) => void;
-    onDuplicate: (id: string) => void;
-    onDelete: (id: string) => void;
-    onRunAction: (blk: WindowBlock) => void;
-    dropHandlers: CanvasDropHandlers;
+    selectedId?: string | null;
+    readOnly?: boolean;
+    onSelect?: (id: string) => void;
+    onMoveDelta?: (id: string, delta: -1 | 1) => void;
+    onDuplicate?: (id: string) => void;
+    onDelete?: (id: string) => void;
+    onRunAction: (blk: WindowBlock, payload?: BlockActionPayload) => void;
+    dropHandlers?: CanvasDropHandlers;
 }) {
     if (blocks.length === 0) {
+        if (readOnly) {
+            return (
+                <div className="flex flex-1 flex-col items-center justify-center px-md py-xl text-center text-xs text-[var(--text-muted)]">
+                    No blocks added to this page yet.
+                </div>
+            );
+        }
         return (
             <DropSlot
                 parentId={parentId}
@@ -262,10 +292,12 @@ export function ElementorCanvasNodeList({
         );
     }
 
+    const visibleBlocks = readOnly ? blocks.filter(b => b.enabled !== false) : blocks;
+
     return (
         <>
-            {blocks.map((blk, idx) => {
-                const active = selectedId === blk.id;
+            {visibleBlocks.map((blk, idx) => {
+                const active = !readOnly && selectedId === blk.id;
                 const container = isContainerKind(blk.kind);
                 const c = blk.container ?? {};
                 const kids = blk.children ?? [];
@@ -291,44 +323,53 @@ export function ElementorCanvasNodeList({
 
                 return (
                     <div key={blk.id} className="flex flex-col">
-                        <DropSlot parentId={parentId} index={idx} handlers={dropHandlers} />
+                        {!readOnly && <DropSlot parentId={parentId} index={idx} handlers={dropHandlers} />}
                         <div
-                            draggable
+                            draggable={!readOnly}
                             onDragStart={e => {
+                                if (readOnly) return;
                                 e.stopPropagation();
                                 e.dataTransfer.setData('text/plain', `${DRAG_MOVE_PREFIX}${blk.id}`);
                                 e.dataTransfer.effectAllowed = 'move';
                             }}
-                            onClick={e => { e.stopPropagation(); onSelect(blk.id); }}
+                            onClick={e => {
+                                if (readOnly) return;
+                                e.stopPropagation();
+                                onSelect(blk.id);
+                            }}
                             style={computeBlockStyle(blk)}
-                            className={`group/node relative transition-all ${!blk.enabled ? 'opacity-40' : ''} ${
-                                active
-                                    ? 'outline outline-2 -outline-offset-1 outline-[var(--accent-color)]'
-                                    : 'hover:outline hover:outline-1 hover:outline-dashed hover:-outline-offset-1 hover:outline-[var(--accent-color)]'
+                            className={`group/node relative transition-all ${!blk.enabled && !readOnly ? 'opacity-40' : ''} ${
+                                readOnly
+                                    ? ''
+                                    : active
+                                        ? 'outline outline-2 -outline-offset-1 outline-[var(--accent-color)]'
+                                        : 'hover:outline hover:outline-1 hover:outline-dashed hover:-outline-offset-1 hover:outline-[var(--accent-color)]'
                             } ${container ? 'rounded-md border-[var(--border-color)]' : ''}`}
                         >
-                            {/* Floating Elementor mini bar */}
-                            <div
-                                onClick={e => e.stopPropagation()}
-                                className={`absolute -top-6 right-0 z-sticky flex items-center gap-xs rounded-sm bg-[var(--accent-color)] px-xs py-xs text-2xs font-semibold uppercase text-[var(--accent-contrast)] transition-opacity ${
-                                    active ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover/node:pointer-events-auto group-hover/node:opacity-100'
-                                }`}
-                                style={{ boxShadow: 'var(--shadow-sm)' }}
-                            >
-                                <span className="px-xs">{blk.title && container ? blk.title : blk.kind}</span>
-                                <button type="button" title="Move up" onClick={() => onMoveDelta(blk.id, -1)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowUp size={12} aria-hidden="true" /></button>
-                                <button type="button" title="Move down" onClick={() => onMoveDelta(blk.id, 1)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowDown size={12} aria-hidden="true" /></button>
-                                <button type="button" title="Duplicate" onClick={() => onDuplicate(blk.id)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><Copy size={12} aria-hidden="true" /></button>
-                                <button type="button" title="Delete" onClick={() => onDelete(blk.id)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><Trash2 size={12} aria-hidden="true" /></button>
-                            </div>
+                            {!readOnly && (
+                                <div
+                                    onClick={e => e.stopPropagation()}
+                                    className={`absolute -top-6 right-0 z-sticky flex items-center gap-xs rounded-sm bg-[var(--accent-color)] px-xs py-xs text-2xs font-semibold uppercase text-[var(--accent-contrast)] transition-opacity ${
+                                        active ? 'opacity-100' : 'pointer-events-none opacity-0 group-hover/node:pointer-events-auto group-hover/node:opacity-100'
+                                    }`}
+                                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                                >
+                                    <span className="px-xs">{blk.title && container ? blk.title : blk.kind}</span>
+                                    <button type="button" title="Move up" onClick={() => onMoveDelta(blk.id, -1)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowUp size={12} aria-hidden="true" /></button>
+                                    <button type="button" title="Move down" onClick={() => onMoveDelta(blk.id, 1)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><ArrowDown size={12} aria-hidden="true" /></button>
+                                    <button type="button" title="Duplicate" onClick={() => onDuplicate(blk.id)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><Copy size={12} aria-hidden="true" /></button>
+                                    <button type="button" title="Delete" onClick={() => onDelete(blk.id)} className="cursor-pointer rounded-sm p-xs hover:bg-[var(--state-hover)]"><Trash2 size={12} aria-hidden="true" /></button>
+                                </div>
+                            )}
 
                             {container ? (
-                                <div style={containerStyle} className="min-h-[56px]">
+                                <div style={containerStyle} className={readOnly ? '' : 'min-h-[56px]'}>
                                     <ElementorCanvasNodeList
                                         blocks={kids}
                                         parentId={blk.id}
                                         config={config}
                                         selectedId={selectedId}
+                                        readOnly={readOnly}
                                         onSelect={onSelect}
                                         onMoveDelta={onMoveDelta}
                                         onDuplicate={onDuplicate}
@@ -344,7 +385,7 @@ export function ElementorCanvasNodeList({
                     </div>
                 );
             })}
-            <DropSlot parentId={parentId} index={blocks.length} handlers={dropHandlers} />
+            {!readOnly && <DropSlot parentId={parentId} index={blocks.length} handlers={dropHandlers} />}
         </>
     );
 }

@@ -7,7 +7,8 @@ import { Input, TextArea } from '@cluaiz/ui/input';
 import { INITIAL_NOTIF_SIM, type NotifSimState } from './NotifBubble';
 import { LauncherEditor } from './LauncherEditor';
 import { WindowStudioEditor } from './WindowStudioEditor';
-import type { WindowSubTabId } from './window/windowTypes';
+import { BehaviorTab } from './window/BehaviorTab';
+import type { InlineCardKey, PreviewHighlightZone, WindowSubTabId } from './window/windowTypes';
 import {
     LEAD_FIELD_OPTIONS,
     type LeadFieldKey,
@@ -34,6 +35,7 @@ export function StudioEditor({
     onFocusPage,
     selectedBlockId = null,
     onSelectBlock,
+    onHighlight,
     onPatch,
 }: {
     tab: StudioTab;
@@ -53,6 +55,7 @@ export function StudioEditor({
     onFocusPage?: (pageId: string) => void;
     selectedBlockId?: string | null;
     onSelectBlock?: (id: string | null) => void;
+    onHighlight?: (zone: PreviewHighlightZone, label: string, cardKey?: InlineCardKey) => void;
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const [newReply, setNewReply] = useState('');
@@ -291,57 +294,17 @@ export function StudioEditor({
                             onPreviewOpenChange={onPreviewOpenChange}
                             onPreviewVisibleChange={onPreviewVisibleChange}
                             onFocusPage={onFocusPage}
+                            onHighlight={onHighlight}
                             onPatch={patch}
                         />
                     )}
 
                     {tab === 'behavior' && (
-                        <>
-                            <Card padding="md">
-                                <CardHeader>
-                                    <CardTitle>Operating mode & handover</CardTitle>
-                                    <CardDescription>Control how chats route between AI and your team in the Inbox.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex flex-col gap-md">
-                                    <div className="grid gap-sm sm:grid-cols-3">
-                                        {([
-                                            { id: 'ai-and-human', title: 'AI + Human', desc: 'AI answers first, team takes over anytime.' },
-                                            { id: 'ai-only', title: 'AI only', desc: 'Automated replies from your linked project.' },
-                                            { id: 'human-only', title: 'Human only', desc: 'Every chat enters the Inbox queue.' },
-                                        ] as const).map(opt => (
-                                            <SelectableCard
-                                                key={opt.id}
-                                                selected={config.behavior.mode === opt.id}
-                                                title={opt.title}
-                                                description={opt.desc}
-                                                disabled={!canEdit}
-                                                onClick={() => patch(c => { c.behavior.mode = opt.id; return c; })}
-                                            />
-                                        ))}
-                                    </div>
-                                    <ElasticSlider
-                                        label="Handoff offline timeout"
-                                        min={15}
-                                        max={300}
-                                        step={15}
-                                        value={config.behavior.handoffTimeoutSecs}
-                                        formatValue={v => `${v}s`}
-                                        disabled={!canEdit}
-                                        onChange={v => patch(c => { c.behavior.handoffTimeoutSecs = v; return c; })}
-                                    />
-                                    <ElasticSlider
-                                        label="Return to AI after idle"
-                                        min={1}
-                                        max={72}
-                                        step={1}
-                                        value={config.behavior.aiReturnHours}
-                                        formatValue={v => `${v}h`}
-                                        disabled={!canEdit}
-                                        onChange={v => patch(c => { c.behavior.aiReturnHours = v; return c; })}
-                                    />
-                                </CardContent>
-                            </Card>
-                        </>
+                        <BehaviorTab
+                            config={config}
+                            canEdit={canEdit}
+                            onPatch={patch}
+                        />
                     )}
         </div>
     );

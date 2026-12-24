@@ -1,9 +1,11 @@
-import { useState } from 'react';
-import { Check, Code2, Copy, Globe, RotateCcw } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Check, Code2, Copy, Download, Globe, RotateCcw, Upload } from 'lucide-react';
 import { Button } from '@cluaiz/ui/button';
-import { Card } from '@cluaiz/ui/display';
+import { Badge, Card } from '@cluaiz/ui/display';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import type { WidgetStudioConfig } from '../types';
+import { WIDGET_SCHEMA_VERSION, serializeWidgetJson } from '../widgetFileStore';
+import { useWidgetRuntime } from '../widgetRuntimeContext';
 import { DEFAULT_WINDOW_RICH } from './windowTypes';
 
 export function AdvancedTab({
@@ -16,9 +18,15 @@ export function AdvancedTab({
     onPatch: (updater: (curr: WidgetStudioConfig) => WidgetStudioConfig) => void;
 }) {
     const [copied, setCopied] = useState(false);
+    const [importMsg, setImportMsg] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const runtime = useWidgetRuntime();
     const rich = config.window.rich;
     const adv = rich.advanced;
-    const jsonText = JSON.stringify(rich, null, 2);
+
+    const jsonText = runtime?.doc
+        ? serializeWidgetJson(runtime.doc)
+        : JSON.stringify({ schemaVersion: WIDGET_SCHEMA_VERSION, studioConfig: config }, null, 2);
 
     const copyJson = async () => {
         try {
@@ -26,6 +34,22 @@ export function AdvancedTab({
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1400);
         } catch { /* ignore */ }
+    };
+
+    const handleImportFile = async (file: File) => {
+        setImportMsg(null);
+        try {
+            const raw = await file.text();
+            if (runtime?.importJson) {
+                await runtime.importJson(raw);
+                setImportMsg({ tone: 'success', text: `Imported ${file.name} and saved to widget.json.` });
+            } else {
+                setImportMsg({ tone: 'error', text: 'Storage runtime is not ready yet.' });
+            }
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Invalid widget JSON file.';
+            setImportMsg({ tone: 'error', text: `${msg} Your current design was kept unchanged.` });
+        }
     };
 
     return (
@@ -61,21 +85,58 @@ export function AdvancedTab({
 
             <Card variant="plain" padding="lg" className="gap-lg">
                 <div className="flex flex-wrap items-center justify-between gap-md">
-                    <div>
-                        <h3 className="text-lg font-semibold text-[var(--text-primary)]">Single JSON design config</h3>
-                        <p className="mt-xs text-xs text-[var(--text-secondary)]">Powers your live widget, embed runtime, and AI design customization.</p>
+                    <div className="flex flex-col gap-xs">
+                        <div className="flex items-center gap-sm">
+                            <h3 className="text-lg font-semibold text-[var(--text-primary)]">Single widget.json config</h3>
+                            <Badge tone="neutral" size="sm">v{WIDGET_SCHEMA_VERSION}</Badge>
+                        </div>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                            Saved via Engine fs.read / fs.write. Images live in assets/ and secrets are stripped automatically.
+                        </p>
+                        {runtime?.filePath && (
+                            <p className="font-mono text-2xs text-[var(--text-muted)]">{runtime.filePath}</p>
+                        )}
                     </div>
-                    <div className="flex items-center gap-xs">
+                    <div className="flex flex-wrap items-center gap-xs">
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept=".json,application/json"
+                            className="hidden"
+                            onChange={e => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                if (file) void handleImportFile(file);
+                            }}
+                        />
+                        <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => fileInputRef.current?.click()}>
+                            <Upload style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
+                            Import JSON
+                        </Button>
+                        <Button variant="outline" size="sm" onClick={() => runtime?.exportJson()}>
+                            <Download style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
+                            Export JSON
+                        </Button>
                         <Button variant="outline" size="sm" onClick={() => void copyJson()}>
                             {copied ? <Check style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" /> : <Copy style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />}
-                            {copied ? 'Copied' : 'Copy JSON'}
+                            {copied ? 'Copied' : 'Copy'}
                         </Button>
                         <Button variant="outline" size="sm" disabled={!canEdit} onClick={() => onPatch(c => { c.window.rich = structuredClone(DEFAULT_WINDOW_RICH); return c; })}>
                             <RotateCcw style={{ width: 'var(--icon-xs)', height: 'var(--icon-xs)' }} aria-hidden="true" />
-                            Reset all
+                            Reset
                         </Button>
                     </div>
                 </div>
+
+                {importMsg && (
+                    <p
+                        role={importMsg.tone === 'error' ? 'alert' : 'status'}
+                        className={`text-xs ${importMsg.tone === 'error' ? 'text-[var(--status-error)]' : 'text-[var(--status-success)]'}`}
+                    >
+                        {importMsg.text}
+                    </p>
+                )}
+
                 <pre className="max-h-80 overflow-auto rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] p-md text-2xs text-[var(--text-secondary)]">{jsonText}</pre>
             </Card>
         </div>

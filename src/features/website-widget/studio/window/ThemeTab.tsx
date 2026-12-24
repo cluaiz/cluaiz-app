@@ -25,6 +25,8 @@ import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
+import { useWidgetRuntime } from '../widgetRuntimeContext';
+import { useResolvedAssetUrl } from '../widgetAssets';
 import type { WidgetStudioConfig, WindowDockSide, WindowElevation, WindowLayout } from '../types';
 import {
     BRAND_SWATCHES,
@@ -73,6 +75,12 @@ function readImageFiles(files: FileList | null, maxCount: number, cb: (urls: str
     });
 }
 
+function BannerThumb({ url, idx }: { url: string; idx: number }) {
+    const src = useResolvedAssetUrl(url);
+    if (!src) return null;
+    return <img src={src} alt={`Banner ${idx + 1}`} className="h-full w-full object-cover" />;
+}
+
 export function ThemeTab({
     config,
     canEdit,
@@ -93,6 +101,8 @@ export function ThemeTab({
     const isSidePanel = w.layout === 'sidepanel';
     const widthPx = Math.max(320, Math.min(520, w.widthPx || 380));
     const heightPx = Math.max(400, Math.min(720, w.heightPx || 540));
+    const runtime = useWidgetRuntime();
+    const resolvedLogoUrl = useResolvedAssetUrl(config.window.rich.about.logoUrl);
     const logoInputRef = useRef<HTMLInputElement>(null);
     const bannerInputRef = useRef<HTMLInputElement>(null);
     const [mockBannerState, setMockBannerState] = useState({ idx: 0, prev: -1 });
@@ -449,8 +459,18 @@ export function ThemeTab({
                     accept="image/*"
                     className="hidden"
                     onChange={e => {
-                        readImageFiles(e.target.files, 1, urls => onPatch(c => { c.window.rich.about.logoUrl = urls[0]; return c; }));
+                        const file = e.target.files?.[0];
                         e.target.value = '';
+                        if (!file) return;
+                        if (runtime?.saveAssetFile) {
+                            void runtime.saveAssetFile('logo', file)
+                                .then(relPath => onPatch(c => { c.window.rich.about.logoUrl = relPath; return c; }))
+                                .catch(() => {});
+                        } else {
+                            const list = new DataTransfer();
+                            list.items.add(file);
+                            readImageFiles(list.files, 1, urls => onPatch(c => { c.window.rich.about.logoUrl = urls[0]; return c; }));
+                        }
                     }}
                 />
                 <input
@@ -460,15 +480,30 @@ export function ThemeTab({
                     multiple
                     className="hidden"
                     onChange={e => {
-                        readImageFiles(e.target.files, 6, urls => {
-                            onPatch(c => {
-                                const next = [...(c.window.rich.home.banners ?? []), ...urls].slice(0, 6);
-                                c.window.rich.home.banners = next;
-                                setMockBannerState(s => ({ prev: s.idx, idx: next.length - 1 }));
-                                return c;
-                            });
-                        });
+                        const files = Array.from(e.target.files ?? []).slice(0, 6);
                         e.target.value = '';
+                        if (files.length === 0) return;
+                        if (runtime?.saveAssetFile) {
+                            void Promise.all(files.map(f => runtime.saveAssetFile('banner', f)))
+                                .then(paths => onPatch(c => {
+                                    const next = [...(c.window.rich.home.banners ?? []), ...paths].slice(0, 6);
+                                    c.window.rich.home.banners = next;
+                                    setMockBannerState(s => ({ prev: s.idx, idx: next.length - 1 }));
+                                    return c;
+                                }))
+                                .catch(() => {});
+                        } else {
+                            const list = new DataTransfer();
+                            files.forEach(f => list.items.add(f));
+                            readImageFiles(list.files, 6, urls => {
+                                onPatch(c => {
+                                    const next = [...(c.window.rich.home.banners ?? []), ...urls].slice(0, 6);
+                                    c.window.rich.home.banners = next;
+                                    setMockBannerState(s => ({ prev: s.idx, idx: next.length - 1 }));
+                                    return c;
+                                });
+                            });
+                        }
                     }}
                 />
 
@@ -557,8 +592,8 @@ export function ThemeTab({
                                 onClick={() => logoInputRef.current?.click()}
                                 className="group relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-4 border-[var(--bg-primary)] bg-[var(--bg-secondary)] text-3xl font-extrabold text-[var(--accent-color)] shadow-lg"
                             >
-                                {rich.about.logoUrl ? (
-                                    <img src={rich.about.logoUrl} alt="Widget logo" className="h-full w-full rounded-full object-cover" />
+                                {resolvedLogoUrl ? (
+                                    <img src={resolvedLogoUrl} alt="Widget logo" className="h-full w-full rounded-full object-cover" />
                                 ) : (
                                     <span>{(config.identity.name || 'S').slice(0, 1).toUpperCase()}</span>
                                 )}
@@ -609,7 +644,7 @@ export function ThemeTab({
                                 className={`relative cursor-pointer overflow-hidden rounded-md border bg-[var(--bg-primary)] ${idx === safeMockIdx ? 'border-[var(--accent-color)] ring-1 ring-[var(--accent-color)]' : 'border-[var(--border-color)]'}`}
                                 style={{ aspectRatio: '2.7 / 1' }}
                             >
-                                <img src={url} alt={`Banner ${idx + 1}`} className="h-full w-full object-cover" />
+                                <BannerThumb url={url} idx={idx} />
                                 <span className="absolute left-1.5 top-1.5 rounded-full bg-black/65 px-2 py-0.5 text-2xs font-bold text-white">#{idx + 1}</span>
                                 <div className="absolute bottom-1 right-1 flex items-center gap-1" onClick={e => e.stopPropagation()}>
                                     <button type="button" aria-label="Move banner left" disabled={!canEdit || idx === 0} onClick={() => onPatch(c => { const l = [...(c.window.rich.home.banners ?? [])]; [l[idx - 1], l[idx]] = [l[idx], l[idx - 1]]; c.window.rich.home.banners = l; return c; })} className="flex h-6 w-6 items-center justify-center rounded bg-black/70 text-white disabled:opacity-35"><ArrowLeft size={12} aria-hidden="true" /></button>

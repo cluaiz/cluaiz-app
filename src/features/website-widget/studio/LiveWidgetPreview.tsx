@@ -2,14 +2,23 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { Compass, Menu, Search, X } from 'lucide-react';
 import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
-import { ChatWindow, type ChatWindowMessage } from '@cluaiz/ui/chat';
+import { ChatWindow, ChatWindowComposer, type ChatSendExtra, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
-import { AboutView, BlocksView, FaqView, FormView, UpdatesView, type PreviewMessage } from './PreviewViews';
+import { AboutView, FaqView, FormView, UpdatesView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
 import { PAGE_ICON_MAP } from './window/PagesBuilderTab';
-import { DEFAULT_HOME_BLOCKS, buildWindowDesignVars, resolveGoogleFontUrl } from './window/windowTypes';
+import { PageGlyph } from './window/elementor/pageIcon';
+import { WidgetBottomNav, WidgetPageBody, toChatWindowAttachments } from './window/elementor/WidgetPageRenderer';
+import { SampleInlineCard } from './window/SampleInlineCard';
+import {
+    buildWindowDesignVars,
+    resolveAttachmentAccept,
+    resolveGoogleFontUrl,
+    type PreviewHighlight,
+    type WindowBlock,
+} from './window/windowTypes';
 import './launcherMotion.css';
 
 interface PositionPatch {
@@ -69,6 +78,7 @@ export function LiveWidgetPreview({
     onDockSideChange,
     onResize,
     focusPageId = null,
+    highlight = null,
     selectedBlockId = null,
     onSelectBlock,
 }: {
@@ -85,6 +95,7 @@ export function LiveWidgetPreview({
     onDockSideChange: (side: WindowDockSide) => void;
     onResize: (size: { widthPx?: number; heightPx?: number }) => void;
     focusPageId?: string | null;
+    highlight?: PreviewHighlight | null;
     selectedBlockId?: string | null;
     onSelectBlock?: (id: string) => void;
 }) {
@@ -107,6 +118,18 @@ export function LiveWidgetPreview({
     const [faqSearch, setFaqSearch] = useState('');
     const [formSubmitted, setFormSubmitted] = useState(false);
     const timerRef = useRef<number | null>(null);
+    const chatListRef = useRef<HTMLDivElement | null>(null);
+
+    // Auto-scroll the chat thread into view whenever a message/card/composer setting changes.
+    useEffect(() => {
+        if (!highlight) return;
+        if (highlight.zone === 'messages' || highlight.zone === 'cards' || highlight.zone === 'composer') {
+            const id = window.requestAnimationFrame(() => {
+                chatListRef.current?.scrollTo({ top: chatListRef.current.scrollHeight, behavior: 'smooth' });
+            });
+            return () => window.cancelAnimationFrame(id);
+        }
+    }, [highlight]);
 
     const w = config.window;
     const rich = w.rich;
@@ -122,7 +145,7 @@ export function LiveWidgetPreview({
         const pages = rich.pages ?? [];
         if (isChatOnly) {
             const chatPage = pages.find(p => p.kind === 'chat');
-            return [{ id: chatPage?.id ?? 'chat', kind: 'chat' as const, label: chatPage?.label ?? 'Chat', Icon: PAGE_ICON_MAP.message }];
+            return [{ id: chatPage?.id ?? 'chat', kind: 'chat' as const, label: chatPage?.label ?? 'Chat', page: chatPage, Icon: PAGE_ICON_MAP.message }];
         }
         return pages
             .filter(p => p.kind === 'chat' || p.enabled)
@@ -130,6 +153,7 @@ export function LiveWidgetPreview({
                 id: p.id,
                 kind: p.kind,
                 label: p.label || p.kind,
+                page: p,
                 Icon: PAGE_ICON_MAP[p.icon] ?? PAGE_ICON_MAP.layers,
             }));
     }, [isChatOnly, rich.pages]);
@@ -250,13 +274,23 @@ export function LiveWidgetPreview({
 
     if (!visible) return null;
 
-    const sendPreviewText = (raw: string) => {
+    const sendPreviewText = (raw: string, extra?: ChatSendExtra) => {
         const text = raw.trim();
-        if (!text) return;
+        const attachments = toChatWindowAttachments(extra);
+        if (!text && attachments.length === 0) return;
         onOpenChange(true);
         const chatId = navItems.find(i => i.kind === 'chat')?.id ?? 'chat';
         if (winTab !== chatId) navigateTo(chatId);
-        setMessages(prev => [...prev, { id: `u-${Date.now()}`, role: 'user', text }]);
+        setMessages(prev => [
+            ...prev,
+            {
+                id: `u-${Date.now()}`,
+                role: 'user',
+                text,
+                attachments: attachments.length > 0 ? attachments : undefined,
+                time: 'Just now',
+            },
+        ]);
         if (handoffActive || config.behavior.mode === 'human-only') {
             setMessages(prev => [
                 ...prev,
@@ -268,16 +302,20 @@ export function LiveWidgetPreview({
         if (timerRef.current !== null) window.clearTimeout(timerRef.current);
         timerRef.current = window.setTimeout(() => {
             const lower = text.toLowerCase();
-            const match = config.content.faqs.find(
-                faq =>
-                    faq.question.toLowerCase().includes(lower) ||
-                    lower.includes(faq.question.toLowerCase().slice(0, 14)),
-            );
+            const match = lower
+                ? config.content.faqs.find(
+                    faq =>
+                        faq.question.toLowerCase().includes(lower) ||
+                        lower.includes(faq.question.toLowerCase().slice(0, 14)),
+                )
+                : undefined;
             const replyText = lower.includes('human') || lower.includes('person')
                 ? 'I can connect you with a teammate. Use "Talk to a human" below in this preview.'
                 : match
                     ? match.answer
-                    : `Preview reply: On your live site, ${config.identity.name || 'the assistant'} answers from your linked project.`;
+                    : attachments.length > 0 && !text
+                        ? `Preview reply: received ${attachments.length} attachment${attachments.length > 1 ? 's' : ''}.`
+                        : `Preview reply: On your live site, ${config.identity.name || 'the assistant'} answers from your linked project.`;
             setTyping(false);
             setMessages(prev => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: replyText }]);
         }, 420);
@@ -434,12 +472,45 @@ export function LiveWidgetPreview({
     const isGlassHeader = rich.headerStyle === 'glass';
     const isBrandHdr = (rich.headerStyle || 'brand') === 'brand';
     const showBackBtn = Boolean((isBackStack || rich.showHeaderBack) && (viewHistory.length > 0 || activePage?.id !== startPageId));
-    const hideHeaderOnHome = isHomeActive;
+    const hideHeaderOnHome = (activePage?.kind === 'home' || activePage?.kind === 'custom') && activePage.showCover !== false;
     const sheetQ = sheetQuery.trim().toLowerCase();
     const filteredSheetPages = navItems.filter(p => !sheetQ || p.label.toLowerCase().includes(sheetQ));
     const filteredSheetFaqs = sheetQ
         ? config.content.faqs.filter(f => f.question.toLowerCase().includes(sheetQ)).slice(0, 3)
         : [];
+    const isHeaderLit =
+        highlight?.zone === 'header' ||
+        (highlight?.zone === 'handover' && rich.chat.handoffPlacement === 'header');
+    const isMessagesLit = highlight?.zone === 'messages';
+    const isComposerLit =
+        highlight?.zone === 'composer' ||
+        (highlight?.zone === 'handover' && rich.chat.handoffPlacement === 'composer');
+    const isCardsLit = highlight?.zone === 'cards';
+    const activePreviewCard =
+        highlight?.zone === 'cards' && highlight.cardKey && highlight.cardKey !== 'quickReplies'
+            ? highlight.cardKey
+            : null;
+    const attachmentAccept = resolveAttachmentAccept('custom', rich.chat.attachmentCustomTypes);
+    const showWelcome = rich.chat.showWelcomeMessage !== false;
+    const welcomeText =
+        rich.chat.welcomeMode === 'ai'
+            ? `Hi! I'm ${config.identity.name || 'your AI assistant'}. What can I help you with today?`
+            : (config.identity.greeting || 'Hi! Ask anything about our product, pricing, or setup.');
+    const showCaptureCue =
+        activePage?.kind === 'chat' &&
+        Boolean(rich.chat.allowScreenCapture) &&
+        (rich.chat.captureScreenshot !== false || Boolean(rich.chat.captureRecord));
+    const showQuickRepliesBar =
+        activePage?.kind === 'chat' &&
+        rich.chat.showSamplePreview !== false &&
+        rich.chat.cards.quickReplies &&
+        config.content.quickReplies.length > 0;
+    const litGlowStyle: CSSProperties = {
+        boxShadow: '0 0 0 2px var(--accent-color) inset, 0 0 18px color-mix(in srgb, var(--accent-color) 35%, transparent)',
+    };
+    const badgeCls =
+        'pointer-events-none absolute right-2 top-1.5 z-40 rounded-full bg-[var(--accent-color)] px-sm py-xs text-2xs font-semibold text-[var(--accent-contrast)] shadow-[var(--shadow-sm)]';
+
     const windowBody = (
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             {rich.advanced?.customCss?.trim() && <style>{rich.advanced.customCss}</style>}
@@ -486,10 +557,16 @@ export function LiveWidgetPreview({
                     color: isBrandHdr ? 'var(--cw-hdr-fg, var(--accent-contrast))' : 'var(--text-primary)',
                     borderBottom: 'var(--cw-bw, 1px) solid var(--border-color)',
                     backdropFilter: isGlassHeader ? 'blur(18px)' : undefined,
+                    ...(isHeaderLit ? litGlowStyle : {}),
                 }}
-                className={`relative z-20 flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm ${drag ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`relative z-20 flex shrink-0 touch-none items-center justify-between gap-sm px-md py-sm transition-shadow ${
+                    drag ? 'cursor-grabbing' : 'cursor-grab'
+                }`}
                 title={isSidePanel ? 'Drag outward to pop out into a floating window' : 'Drag to left/right edge to dock full-height'}
             >
+                {isHeaderLit && highlight && (
+                    <span className={badgeCls}>{highlight.label}</span>
+                )}
                 <div className="flex min-w-0 items-center gap-sm">
                     {showBackBtn && (
                         <button
@@ -512,7 +589,11 @@ export function LiveWidgetPreview({
                         }`}
                     >
                         <LauncherIcon id={config.launcher.icon} sizeToken="var(--icon-md)" />
-                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--bg-primary)]" aria-hidden="true" />
+                        <span
+                            className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-primary)]"
+                            style={{ background: 'var(--status-success)' }}
+                            aria-hidden="true"
+                        />
                     </div>
                     <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">
@@ -525,25 +606,27 @@ export function LiveWidgetPreview({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-xs">
+                    {activePage?.kind === 'chat' && rich.chat.showSearch && (
+                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => setMenuOpen(false)} aria-label="Search chat" title="Search inside chat">
+                            <Search size={14} aria-hidden="true" />
+                        </IconButton>
+                    )}
                     {w.allowHumanHandoff && rich.chat.handoffPlacement === 'header' && !handoffActive && (
                         <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => setHandoffActive(true)} aria-label="Talk to a human" title="Talk to a human">
                             <Icons.UserCheck size={14} aria-hidden="true" />
                         </IconButton>
                     )}
-                    {w.allowVoiceCall && rich.chat.voicePlacement === 'header' && (
-                        <IconButton size="xs" style={{ color: 'inherit' }} onClick={() => sendPreviewText('Voice call preview')} aria-label="Voice call" title="Voice call">
-                            <Icons.Phone size={14} aria-hidden="true" />
+                    {rich.chat.showDockToggle !== false && (
+                        <IconButton
+                            size="xs"
+                            style={{ color: 'inherit' }}
+                            onClick={() => onLayoutChange(isSidePanel ? 'floating' : 'sidepanel')}
+                            aria-label={isSidePanel ? 'Pop out to floating popup' : 'Dock as side panel'}
+                            title={isSidePanel ? 'Pop out to floating popup' : 'Dock as full-height side panel'}
+                        >
+                            {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
                         </IconButton>
                     )}
-                    <IconButton
-                        size="xs"
-                        style={{ color: 'inherit' }}
-                        onClick={() => onLayoutChange(isSidePanel ? 'floating' : 'sidepanel')}
-                        aria-label={isSidePanel ? 'Pop out to floating popup' : 'Dock as side panel'}
-                        title={isSidePanel ? 'Pop out to floating popup' : 'Dock as full-height side panel'}
-                    >
-                        {isSidePanel ? <Icons.Minimize2 size={14} aria-hidden="true" /> : <Icons.PanelRight size={14} aria-hidden="true" />}
-                    </IconButton>
                     {isSideDrawer && (
                         <IconButton
                             size="xs"
@@ -563,70 +646,205 @@ export function LiveWidgetPreview({
             </div>
             )}
 
-            {(activePage?.kind === 'home' || activePage?.kind === 'custom') && (
-                <BlocksView
+            {(activePage?.kind === 'home' || activePage?.kind === 'custom') && activePage && (
+                <WidgetPageBody
                     config={config}
-                    blocks={activePage.blocks ?? DEFAULT_HOME_BLOCKS}
+                    page={activePage}
+                    readOnly
                     selectedBlockId={selectedBlockId}
                     onSelectBlock={onSelectBlock}
-                    onStartChat={() => openKind('chat')}
-                    onQuickReply={sendPreviewText}
-                    onOpenFaq={id => {
-                        setExpandedFaq(id || config.content.faqs[0]?.id || null);
-                        openKind('faq');
+                    onRunAction={(blk: WindowBlock, payload) => {
+                        const act = blk.action;
+                        if (!act) return;
+                        if (act.type === 'page' && act.value) {
+                            const target = (rich.pages ?? []).find(p => p.id === act.value || p.kind === act.value);
+                            if (target) navigateTo(target.id);
+                        } else if (act.type === 'chat') {
+                            if (payload && (payload.text?.trim() || payload.extra?.attachments?.length)) {
+                                sendPreviewText(payload.text ?? '', payload.extra);
+                            } else {
+                                openKind('chat');
+                            }
+                        } else if (act.type === 'url' && act.value) {
+                            window.open(act.value, '_blank', 'noopener,noreferrer');
+                        }
                     }}
-                    onOpenForm={() => openKind('form')}
-                    onOpenAbout={() => openKind('about')}
-                    onOpenPage={pid => navigateTo(pid)}
                 />
             )}
             {activePage?.kind === 'chat' && (
-                <ChatWindow
-                    className="min-h-0 flex-1"
-                    background="var(--bg-primary)"
-                    showHeader={rich.chat.showSearch || rich.chat.showExport}
-                    showMinimap={false}
-                    showSearch={rich.chat.showSearch}
-                    showMenu={rich.chat.showExport}
-                    onExport={rich.chat.showExport ? () => {} : undefined}
-                    showAudioDeck={rich.chat.showSpeaker}
-                    showSpeaker={rich.chat.showSpeaker}
-                    showReactions={rich.chat.showReactions}
-                    showTime={rich.chat.showTimestamps}
-                    showSelectMessages={false}
-                    showEmptyState={false}
-                    modelPlacement="none"
-                    showAttach={w.allowAttachments}
-                    showUpload={w.allowAttachments}
-                    attachMode="picker"
-                    listTop={
-                        handoffActive || (w.allowHumanHandoff && rich.chat.handoffPlacement === 'composer') ? (
-                            <div className="flex items-center justify-between gap-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-2xs text-[var(--text-secondary)]">
-                                <span className="truncate">
-                                    {handoffActive ? (rich.chat.handoffWaitText || 'Connecting you with a teammate…') : 'Need a person?'}
-                                </span>
-                                {!handoffActive && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setHandoffActive(true)}
-                                        className="shrink-0 font-semibold text-[var(--accent-color)]"
+                <div
+                    className="relative flex min-h-0 flex-1 flex-col overflow-hidden transition-shadow"
+                    style={isMessagesLit ? litGlowStyle : undefined}
+                >
+                    {isMessagesLit && highlight && <span className={badgeCls}>{highlight.label}</span>}
+                    <ChatWindow
+                        listRef={chatListRef}
+                        className="min-h-0 flex-1"
+                        background="var(--bg-primary)"
+                        showHeader={false}
+                        showMinimap={false}
+                        showScrollToBottom={rich.chat.showScrollToBottom !== false}
+                        showSearch={false}
+                        showMenu={false}
+                        showAudioDeck={rich.chat.showSpeaker}
+                        showSpeaker={rich.chat.showSpeaker}
+                        showReactions={rich.chat.showReactions}
+                        showTime={rich.chat.showTimestamps}
+                        showThinking={Boolean(rich.chat.showThinking)}
+                        showTools={Boolean(rich.chat.showTools)}
+                        showSources={rich.chat.showSources !== false}
+                        showSelectMessages={false}
+                        showEmptyState={false}
+                        showAttachments={w.allowAttachments}
+                        showVoice={false}
+                        modelPlacement="none"
+                        showAttach={w.allowAttachments}
+                        showUpload={w.allowAttachments}
+                        accept={attachmentAccept}
+                        attachMode="picker"
+                        listTop={
+                            handoffActive || (w.allowHumanHandoff && rich.chat.handoffPlacement === 'composer') ? (
+                                <div className="flex items-center justify-between gap-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs text-2xs text-[var(--text-secondary)]">
+                                    <span className="truncate">
+                                        {handoffActive ? (rich.chat.handoffWaitText || 'Connecting you with a teammate…') : 'Need a person?'}
+                                    </span>
+                                    {!handoffActive && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setHandoffActive(true)}
+                                            className="shrink-0 font-semibold text-[var(--accent-color)]"
+                                        >
+                                            Talk to human
+                                        </button>
+                                    )}
+                                </div>
+                            ) : undefined
+                        }
+                        messages={
+                            (rich.chat.showSamplePreview !== false && messages.length === 1
+                                ? [
+                                    ...(showWelcome
+                                        ? [{
+                                            id: messages[0].id,
+                                            role: 'assistant' as const,
+                                            text: welcomeText,
+                                            time: '10:02 AM',
+                                        }]
+                                        : []),
+                                    {
+                                        id: 'sample-u1',
+                                        role: 'user' as const,
+                                        text: 'How do I embed this widget on my website?',
+                                        time: '10:03 AM',
+                                    },
+                                    {
+                                        id: 'sample-a1',
+                                        role: 'assistant' as const,
+                                        text: 'Paste the single script snippet from **Installation** before `</body>` on your site. Your saved `widget.json` settings load automatically.',
+                                        time: '10:03 AM',
+                                        thinking: 'Checked installation guide and confirmed the widget reads its saved config automatically.',
+                                        thinkingDuration: '0.8s',
+                                        toolCalls: [
+                                            {
+                                                id: 'tc-1',
+                                                name: 'docs.search',
+                                                arguments: '{"query":"embed snippet"}',
+                                                result: 'Found: Installation Guide',
+                                                status: 'completed' as const,
+                                            },
+                                        ],
+                                        sources: [
+                                            { title: 'Installation Guide', url: 'https://cluaiz.com/docs/widget', domain: 'cluaiz.com' },
+                                        ],
+                                    },
+                                ]
+                                : (showWelcome ? messages : messages.filter(m => m.id !== 'greet')).map((m): ChatWindowMessage => ({
+                                    id: m.id,
+                                    role: m.role === 'user' ? 'user' : 'assistant',
+                                    text: m.id === 'greet' ? welcomeText : m.text,
+                                    attachments: m.attachments,
+                                    time: m.time ?? 'Just now',
+                                })))
+                        }
+                        placeholder={config.identity.placeholder || 'Write a message…'}
+                        streaming={typing}
+                        onSend={(text, extra) => sendPreviewText(text, extra)}
+                        composer={
+                            <div className="flex flex-col gap-xs">
+                                {activePreviewCard && (
+                                    <div
+                                        className="relative rounded-md p-xs transition-shadow"
+                                        style={litGlowStyle}
                                     >
-                                        Talk to human
-                                    </button>
+                                        {highlight && <span className={badgeCls}>{highlight.label}</span>}
+                                        <SampleInlineCard cardKey={activePreviewCard} />
+                                    </div>
                                 )}
+                                {showQuickRepliesBar && (
+                                    <div
+                                        className="relative flex flex-wrap gap-xs rounded-md px-sm py-xs transition-shadow"
+                                        style={isCardsLit && !activePreviewCard ? litGlowStyle : undefined}
+                                    >
+                                        {isCardsLit && !activePreviewCard && highlight && (
+                                            <span className={badgeCls}>{highlight.label}</span>
+                                        )}
+                                        {config.content.quickReplies.slice(0, 3).map(qr => (
+                                            <button
+                                                key={qr}
+                                                type="button"
+                                                onClick={() => sendPreviewText(qr)}
+                                                className="cursor-pointer rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-sm py-xs text-2xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-color)]"
+                                            >
+                                                {qr}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                <div
+                                    className="relative rounded-md transition-shadow"
+                                    style={isComposerLit ? litGlowStyle : undefined}
+                                >
+                                    {isComposerLit && highlight && (
+                                        <span className={badgeCls}>{highlight.label}</span>
+                                    )}
+                                    {showCaptureCue && (
+                                        <div className="flex items-center gap-xs px-sm pt-xs">
+                                            <div className="inline-flex items-center gap-xs rounded-md border border-[var(--border-color)] bg-[var(--bg-secondary)] px-xs py-xs">
+                                                {rich.chat.captureScreenshot !== false && (
+                                                    <span className="inline-flex items-center gap-xs rounded-sm bg-[var(--bg-tertiary)] px-sm py-xs text-2xs font-medium text-[var(--text-primary)]">
+                                                        <Icons.Camera size={12} aria-hidden="true" />
+                                                        <span>Screenshot</span>
+                                                    </span>
+                                                )}
+                                                {rich.chat.captureRecord && (
+                                                    <span className="inline-flex items-center gap-xs rounded-sm bg-[var(--bg-tertiary)] px-sm py-xs text-2xs font-medium text-[var(--text-primary)]">
+                                                        <span className="h-2 w-2 rounded-full" style={{ background: 'var(--status-error)' }} aria-hidden="true" />
+                                                        <span>Record{rich.chat.captureAudio ? ' + audio' : ''}</span>
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                    <ChatWindowComposer
+                                        placeholder={config.identity.placeholder || 'Write a message…'}
+                                        showAttach={w.allowAttachments}
+                                        showUpload={w.allowAttachments}
+                                        accept={attachmentAccept}
+                                        attachMode="picker"
+                                        showVoice={false}
+                                        streaming={typing}
+                                        onSend={(text, extra) => sendPreviewText(text, extra)}
+                                    />
+                                    {rich.chat.privacyNote?.trim() && (
+                                        <p className="px-sm pb-xs pt-0.5 text-center text-2xs text-[var(--text-muted)]">
+                                            {rich.chat.privacyNote}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                        ) : undefined
-                    }
-                    messages={messages.map((m): ChatWindowMessage => ({
-                        id: m.id,
-                        role: m.role === 'user' ? 'user' : 'assistant',
-                        text: m.text,
-                        time: m.time ?? 'Just now',
-                    }))}
-                    placeholder={config.identity.placeholder || 'Write a message…'}
-                    streaming={typing}
-                    onSend={text => sendPreviewText(text)}
-                />
+                        }
+                    />
+                </div>
             )}
             {activePage?.kind === 'faq' && (
                 <FaqView
@@ -649,32 +867,13 @@ export function LiveWidgetPreview({
             {activePage?.kind === 'about' && <AboutView config={config} />}
             {activePage?.kind === 'updates' && <UpdatesView config={config} />}
 
-            {/* 1. Bottom Dock — Flat full-width bottom bar (NEVER floats or overlaps composer!) */}
+            {/* 1. Bottom Dock — Shared single renderer, active colour only (zero background pill) */}
             {isBottomBar && (
-                <nav
-                    aria-label="Bottom navigation"
-                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)]"
-                    style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
-                >
-                    {navItems.map(({ id, label, Icon }) => {
-                        const active = winTab === id;
-                        return (
-                            <button
-                                key={id}
-                                type="button"
-                                onClick={() => navigateTo(id)}
-                                className={`flex min-w-0 flex-col items-center gap-0.5 overflow-hidden px-1 py-2 text-2xs transition-colors ${
-                                    active
-                                        ? 'font-semibold text-[var(--accent-color)]'
-                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                                }`}
-                            >
-                                <Icon size={15} aria-hidden="true" />
-                                <span className="max-w-full truncate">{label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                <WidgetBottomNav
+                    pages={(rich.pages ?? []).filter(p => p.kind === 'chat' || p.enabled)}
+                    activePageId={winTab}
+                    onSelectPage={p => navigateTo(p.id)}
+                />
             )}
 
             {isBottomSheet && !menuOpen && (
@@ -707,7 +906,7 @@ export function LiveWidgetPreview({
                         </div>
                         <div className="flex flex-1 flex-col gap-1 overflow-y-auto p-sm">
                             <span className="px-sm pb-1 text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Pages</span>
-                            {navItems.map(({ id, label, Icon }) => {
+                            {navItems.map(({ id, label, page: p }) => {
                                 const active = winTab === id;
                                 return (
                                     <button
@@ -716,11 +915,11 @@ export function LiveWidgetPreview({
                                         onClick={() => navigateTo(id)}
                                         className={`flex items-center gap-sm rounded-lg px-sm py-2 text-left text-xs font-medium ${
                                             active
-                                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                                ? 'font-semibold text-[var(--accent-color)]'
                                                 : 'text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
                                         }`}
                                     >
-                                        <Icon size={15} aria-hidden="true" />
+                                        <PageGlyph page={p} size={15} />
                                         <span className="flex-1 truncate">{label}</span>
                                         {active && <Icons.Check size={14} aria-hidden="true" />}
                                     </button>
@@ -766,7 +965,7 @@ export function LiveWidgetPreview({
                             </IconButton>
                         </div>
                         <div className="grid grid-cols-2 gap-xs">
-                            {filteredSheetPages.map(({ id, label, Icon }) => {
+                            {filteredSheetPages.map(({ id, label, page: p }) => {
                                 const active = winTab === id;
                                 return (
                                     <button
@@ -775,11 +974,11 @@ export function LiveWidgetPreview({
                                         onClick={() => navigateTo(id)}
                                         className={`flex flex-col items-center justify-center gap-1 rounded-xl border p-md text-xs font-semibold ${
                                             active
-                                                ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/12 text-[var(--accent-color)]'
+                                                ? 'border-[var(--accent-color)] bg-transparent text-[var(--accent-color)]'
                                                 : 'border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
                                         }`}
                                     >
-                                        <Icon size={18} aria-hidden="true" />
+                                        <PageGlyph page={p} size={18} />
                                         <span>{label}</span>
                                     </button>
                                 );

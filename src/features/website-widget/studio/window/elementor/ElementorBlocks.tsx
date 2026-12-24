@@ -4,6 +4,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Checkbox } from '@cluaiz/ui/choice';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { Calendar, Dropdown } from '@cluaiz/ui/select';
+import { useResolvedAssetUrl } from '../../widgetAssets';
 import type { WindowBlock } from '../windowTypes';
 import { extractYouTubeId } from './elementCatalog';
 
@@ -18,6 +19,7 @@ export function ElementorBlockView({
     const [formValues, setFormValues] = useState<Record<string, string>>({});
     const [formChecks, setFormChecks] = useState<Record<string, boolean>>({});
     const [formNotice, setFormNotice] = useState<string | null>(null);
+    const resolvedMediaUrl = useResolvedAssetUrl(blk.mediaUrl);
 
     if (blk.kind === 'heading') {
         return (
@@ -45,8 +47,8 @@ export function ElementorBlockView({
         return (
             <div style={{ padding: '0.4rem var(--cw-sec-x, 1.15rem)' }}>
                 <div className="overflow-hidden bg-[var(--bg-secondary)]" style={{ border: 'var(--cw-bw, 1px) solid var(--border-color)', borderRadius: 'var(--cw-card-r, 12px)' }}>
-                    {blk.mediaUrl ? (
-                        <img src={blk.mediaUrl} alt={blk.title || 'Image'} className="block max-h-40 w-full object-cover" />
+                    {resolvedMediaUrl ? (
+                        <img src={resolvedMediaUrl} alt={blk.title || 'Image'} className="block max-h-40 w-full object-cover" />
                     ) : (
                         <div className="flex flex-col items-center justify-center gap-xs bg-[var(--bg-tertiary)] p-lg text-xs text-[var(--text-muted)]">
                             <ImageIcon size={20} aria-hidden="true" />
