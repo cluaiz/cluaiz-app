@@ -142,6 +142,7 @@ export function ElementorStudio({
     const widgetWidthPx = Math.max(320, Math.min(520, config.window.widthPx || DEFAULT_WIDTH_PX));
     const widgetHeightPx = Math.max(440, Math.min(720, config.window.heightPx || DEFAULT_HEIGHT_PX));
     const showInnerNav = rich.navMode !== 'chat-only' && pages.length > 1;
+    const hideScrollbar = rich.hideScrollbar !== false;
     const showCover = Boolean(activePage && !isChatPage && activePage.showCover !== false);
     const canvasBlocks = showCover ? blocks.filter(b => b.kind !== 'hero') : blocks;
     const designVars = buildWindowDesignVars(rich, rich.themeMode, rich.brandColor) as CSSProperties;
@@ -191,6 +192,15 @@ export function ElementorStudio({
         const nextVal = activePage.showCover === false ? true : false;
         onPatch(c => {
             c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, showCover: nextVal } : p));
+            return c;
+        });
+    };
+
+    const toggleScrollbar = () => {
+        if (!canEdit) return;
+        const nextVal = !hideScrollbar;
+        onPatch(c => {
+            c.window.rich.hideScrollbar = nextVal;
             return c;
         });
     };
@@ -472,6 +482,7 @@ export function ElementorStudio({
                     isChatPage={isChatPage}
                     canEdit={canEdit}
                     showCover={showCover}
+                    hideScrollbar={hideScrollbar}
                     canUndo={undoStack.length > 0}
                     canRedo={redoStack.length > 0}
                     hasBlocks={totalCount > 0}
@@ -479,6 +490,7 @@ export function ElementorStudio({
                     widgetHeightPx={widgetHeightPx}
                     onUpdatePage={patch => activePage && updatePageMeta(activePage.id, patch)}
                     onToggleCover={togglePageCover}
+                    onToggleScrollbar={toggleScrollbar}
                     onChangeSize={updateWidgetSize}
                     onUndo={handleUndo}
                     onRedo={handleRedo}
@@ -543,7 +555,7 @@ export function ElementorStudio({
                                     />
                                 </div>
                             ) : (
-                                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+                                <div className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${hideScrollbar ? 'no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : ''}`}>
                                     {showCover && activePage && (
                                         <FixedCoverHeader
                                             config={config}

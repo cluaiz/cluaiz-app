@@ -10,7 +10,7 @@ import {
     Sparkles,
     Star,
 } from 'lucide-react';
-import { PickedIcon, type IconEmojiChoice } from '@cluaiz/ui/picker';
+import { PickedIcon } from '@cluaiz/ui/picker';
 import type { WindowPageIcon, WindowPageItem } from '../windowTypes';
 
 const LEGACY_COMPONENTS: Record<WindowPageIcon, typeof Home> = {
@@ -66,32 +66,13 @@ export const PAGE_ICON_SUGGESTED = [
     'Compass',
 ];
 
-export function getPageIconChoice(page?: WindowPageItem | null): IconEmojiChoice {
-    if (!page) return { type: 'icon', value: 'Layers' };
-    if (page.iconEmoji) return { type: 'emoji', value: page.iconEmoji };
-    if (page.iconName) return { type: 'icon', value: page.iconName };
-    return { type: 'icon', value: LEGACY_ICON_NAMES[page.icon] ?? 'Layers' };
-}
-
-export function patchFromIconChoice(choice: IconEmojiChoice): Partial<WindowPageItem> {
-    if (choice.type === 'emoji') {
-        return { iconEmoji: choice.value, iconName: undefined };
-    }
-    return { iconName: choice.value, iconEmoji: undefined };
+export function getPageIconName(page?: WindowPageItem | null): string {
+    if (!page) return 'Layers';
+    if (page.iconName) return page.iconName;
+    return LEGACY_ICON_NAMES[page.icon] ?? 'Layers';
 }
 
 export function PageGlyph({ page, size = 14 }: { page?: WindowPageItem | null; size?: number }) {
-    if (page?.iconEmoji) {
-        return (
-            <span
-                aria-hidden="true"
-                className="inline-flex shrink-0 items-center justify-center leading-none"
-                style={{ fontSize: `${size}px`, width: `${size}px`, height: `${size}px` }}
-            >
-                {page.iconEmoji}
-            </span>
-        );
-    }
     const Legacy = LEGACY_COMPONENTS[page?.icon ?? 'layers'] ?? Layers;
     const fallback = <Legacy size={size} aria-hidden="true" />;
     if (page?.iconName) {

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import {
     AppWindow,
     ArrowLeft,
+    ArrowUpDown,
     ArrowRight,
     Camera,
     Check,
@@ -796,7 +797,7 @@ export function ThemeTab({
                     </div>
                 </div>
 
-                <div className="grid gap-md md:grid-cols-2">
+                <div className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
                     <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
                         <div className="flex items-center gap-sm">
                             <ArrowLeft style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
@@ -810,6 +811,13 @@ export function ThemeTab({
                             <span className="text-xs font-medium text-[var(--text-primary)]">Show “Powered by Cluaiz”</span>
                         </div>
                         <ToggleSwitch size="sm" active={rich.showPoweredBy} disabled={!canEdit} aria-label="Toggle Powered by Cluaiz" onToggle={() => onPatch(c => { c.window.rich.showPoweredBy = !c.window.rich.showPoweredBy; return c; })} />
+                    </div>
+                    <div className="flex h-[var(--control-h-md)] items-center justify-between rounded-md bg-[var(--bg-primary)] px-md">
+                        <div className="flex items-center gap-sm">
+                            <ArrowUpDown style={{ width: 'var(--icon-sm)', height: 'var(--icon-sm)' }} className="text-[var(--text-secondary)]" aria-hidden="true" />
+                            <span className="text-xs font-medium text-[var(--text-primary)]">Hide scrollbar</span>
+                        </div>
+                        <ToggleSwitch size="sm" active={rich.hideScrollbar !== false} disabled={!canEdit} aria-label="Toggle hide scrollbar" onToggle={() => onPatch(c => { c.window.rich.hideScrollbar = c.window.rich.hideScrollbar === false; return c; })} />
                     </div>
                 </div>
             </Card>

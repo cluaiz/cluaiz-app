@@ -156,7 +156,6 @@ export interface WindowPageItem {
   label: string;
   icon: WindowPageIcon;
   iconName?: string;
-  iconEmoji?: string;
   enabled: boolean;
   showCover?: boolean;
   blocks?: WindowBlock[];
@@ -178,6 +177,7 @@ export interface WindowRichConfig {
   showHeaderBack: boolean;
   navMode: WindowNavMode;
   showPoweredBy: boolean;
+  hideScrollbar?: boolean;
   previewViewport: 'desktop' | 'mobile';
   typography: WindowTypography;
   pages: WindowPageItem[];
@@ -359,6 +359,7 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   showHeaderBack: true,
   navMode: 'multi-page',
   showPoweredBy: true,
+  hideScrollbar: true,
   previewViewport: 'desktop',
   typography: {
     fontFamily: 'Inter',

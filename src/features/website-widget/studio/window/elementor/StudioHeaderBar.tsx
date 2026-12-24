@@ -1,12 +1,12 @@
-import { Eye, EyeOff, Lock, MonitorSmartphone, Redo2, RotateCcw, Sparkles, Trash2, Undo2 } from 'lucide-react';
+import { ArrowUpDown, Eye, EyeOff, Lock, MonitorSmartphone, Redo2, RotateCcw, Sparkles, Trash2, Undo2 } from 'lucide-react';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { PageBar } from '@cluaiz/ui/layout';
-import { IconEmojiPicker } from '@cluaiz/ui/picker';
+import { IconPickerButton } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
 import type { WindowPageItem } from '../windowTypes';
-import { PAGE_ICON_SUGGESTED, PageGlyph, getPageIconChoice, patchFromIconChoice } from './pageIcon';
+import { PAGE_ICON_SUGGESTED, PageGlyph, getPageIconName } from './pageIcon';
 
 export const WIDGET_SIZE_PRESETS = [
     { value: '340x480', label: 'Compact (340 × 480)', widthPx: 340, heightPx: 480 },
@@ -20,6 +20,7 @@ export function StudioHeaderBar({
     isChatPage,
     canEdit,
     showCover,
+    hideScrollbar,
     canUndo,
     canRedo,
     hasBlocks,
@@ -27,6 +28,7 @@ export function StudioHeaderBar({
     widgetHeightPx,
     onUpdatePage,
     onToggleCover,
+    onToggleScrollbar,
     onChangeSize,
     onUndo,
     onRedo,
@@ -39,6 +41,7 @@ export function StudioHeaderBar({
     isChatPage: boolean;
     canEdit: boolean;
     showCover: boolean;
+    hideScrollbar: boolean;
     canUndo: boolean;
     canRedo: boolean;
     hasBlocks: boolean;
@@ -46,6 +49,7 @@ export function StudioHeaderBar({
     widgetHeightPx: number;
     onUpdatePage: (patch: Partial<WindowPageItem>) => void;
     onToggleCover: () => void;
+    onToggleScrollbar: () => void;
     onChangeSize: (widthPx: number, heightPx: number) => void;
     onUndo: () => void;
     onRedo: () => void;
@@ -81,6 +85,17 @@ export function StudioHeaderBar({
                             <span>{showCover ? 'Cover on' : 'Cover off'}</span>
                         </Button>
                     )}
+
+                    <IconButton
+                        size="sm"
+                        active={hideScrollbar}
+                        disabled={!canEdit}
+                        aria-label={hideScrollbar ? 'Show widget scrollbar' : 'Hide widget scrollbar'}
+                        title={hideScrollbar ? 'Scrollbar hidden (scroll still works) — click to show' : 'Scrollbar visible — click to hide'}
+                        onClick={onToggleScrollbar}
+                    >
+                        <ArrowUpDown size={14} aria-hidden="true" />
+                    </IconButton>
 
                     <Dropdown
                         trigger="button"
@@ -152,36 +167,18 @@ export function StudioHeaderBar({
             }
         >
             <div className="flex min-w-0 items-center gap-sm">
-                <Dropdown
-                    trigger={
-                        <button
-                            type="button"
-                            disabled={!canEdit || !activePage}
-                            aria-label="Choose page icon or emoji"
-                            title="Change page icon or emoji"
-                            className="inline-flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-tertiary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <PageGlyph page={activePage} size={15} />
-                        </button>
-                    }
-                    popupRole="dialog"
-                    align="start"
-                    disabled={!canEdit || !activePage}
-                    panelClassName="w-[312px] p-0"
-                >
-                    {({ close }) => (
-                        <div className="h-[340px] w-full">
-                            <IconEmojiPicker
-                                value={getPageIconChoice(activePage)}
-                                suggested={PAGE_ICON_SUGGESTED}
-                                onSelect={choice => {
-                                    onUpdatePage(patchFromIconChoice(choice));
-                                    close();
-                                }}
-                            />
-                        </div>
-                    )}
-                </Dropdown>
+                {canEdit && activePage ? (
+                    <IconPickerButton
+                        size="sm"
+                        value={getPageIconName(activePage)}
+                        suggested={PAGE_ICON_SUGGESTED}
+                        onChange={name => onUpdatePage({ iconName: name })}
+                    />
+                ) : (
+                    <span className="inline-flex h-[var(--control-h-sm)] w-[var(--control-h-sm)] shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-muted)] opacity-50">
+                        <PageGlyph page={activePage} size={15} />
+                    </span>
+                )}
 
                 <Input
                     sizeVariant="sm"

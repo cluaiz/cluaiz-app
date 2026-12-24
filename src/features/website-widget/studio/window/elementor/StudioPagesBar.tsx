@@ -1,9 +1,9 @@
 import { Lock, Plus, X } from 'lucide-react';
 import { Button } from '@cluaiz/ui/button';
-import { IconEmojiPicker } from '@cluaiz/ui/picker';
+import { IconPicker } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
 import { MAX_WIDGET_PAGES, isFixedWidgetPage, type WindowPageItem } from '../windowTypes';
-import { PAGE_ICON_SUGGESTED, PageGlyph, getPageIconChoice, patchFromIconChoice } from './pageIcon';
+import { PAGE_ICON_SUGGESTED, PageGlyph, getPageIconName } from './pageIcon';
 
 export function StudioPagesBar({
     pages,
@@ -66,7 +66,7 @@ export function StudioPagesBar({
                                         <button
                                             type="button"
                                             aria-label={`Change icon for ${p.label}`}
-                                            title="Click to change icon or emoji"
+                                            title="Click to change icon"
                                             className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-sm text-[var(--text-primary)] transition-colors hover:bg-[var(--state-hover)]"
                                         >
                                             <PageGlyph page={p} size={14} />
@@ -78,12 +78,13 @@ export function StudioPagesBar({
                                     panelClassName="w-[312px] p-0"
                                 >
                                     {({ close }) => (
-                                        <div className="h-[340px] w-full">
-                                            <IconEmojiPicker
-                                                value={getPageIconChoice(p)}
+                                        <div className="flex h-[340px] w-full flex-col">
+                                            <IconPicker
+                                                autoFocus
+                                                value={getPageIconName(p)}
                                                 suggested={PAGE_ICON_SUGGESTED}
-                                                onSelect={choice => {
-                                                    onUpdatePage(p.id, patchFromIconChoice(choice));
+                                                onSelect={name => {
+                                                    onUpdatePage(p.id, { iconName: name });
                                                     close();
                                                 }}
                                             />
