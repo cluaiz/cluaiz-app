@@ -93,18 +93,20 @@ export function FixedCoverHeader({
                 <button
                     type="button"
                     onClick={e => { e.stopPropagation(); onHide(); }}
-                    className="absolute left-2.5 top-2.5 z-30 inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-white opacity-0 backdrop-blur transition-opacity group-hover/cov:opacity-100"
+                    className="absolute left-2.5 top-2.5 z-sticky inline-flex cursor-pointer items-center gap-xs rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] px-sm py-xs text-2xs font-semibold text-[var(--text-primary)] opacity-0 transition-opacity group-hover/cov:opacity-100"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                     title="Hide cover header on this page"
                 >
-                    <EyeOff size={11} aria-hidden="true" />
+                    <EyeOff size={12} aria-hidden="true" />
                     <span>Hide cover</span>
                 </button>
             )}
 
-            {/* Popup minimize button cue (real floating chat popup look) */}
+            {/* Popup minimize button cue */}
             <div
                 aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-2.5 z-30 flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white/90 backdrop-blur"
+                className="pointer-events-none absolute right-2.5 top-2.5 z-sticky flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+                style={{ boxShadow: 'var(--shadow-sm)' }}
             >
                 <Minus size={12} />
             </div>
@@ -131,18 +133,27 @@ export function FixedCoverHeader({
                         <>
                             {/* Lightweight pure-CSS/SVG geometric mesh banner (0 KB raster download) */}
                             <div
-                                className="absolute inset-0 opacity-25"
+                                className="absolute inset-0 opacity-20"
                                 style={{
                                     backgroundImage:
-                                        'linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px)',
+                                        'linear-gradient(var(--accent-contrast) 1px, transparent 1px), linear-gradient(90deg, var(--accent-contrast) 1px, transparent 1px)',
                                     backgroundSize: '20px 20px',
                                     maskImage: 'radial-gradient(ellipse at 70% 25%, black 15%, transparent 80%)',
                                     WebkitMaskImage: 'radial-gradient(ellipse at 70% 25%, black 15%, transparent 80%)',
                                 }}
                             />
-                            <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-white/20 blur-2xl" />
-                            <div className="absolute right-4 top-2 h-24 w-24 rounded-full bg-white/15 blur-xl" />
-                            <div className="absolute bottom-2 right-12 h-10 w-10 rounded-full border border-white/20" />
+                            <div
+                                className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full opacity-20 blur-2xl"
+                                style={{ background: 'var(--accent-contrast)' }}
+                            />
+                            <div
+                                className="absolute right-4 top-2 h-24 w-24 rounded-full opacity-15 blur-xl"
+                                style={{ background: 'var(--accent-contrast)' }}
+                            />
+                            <div
+                                className="absolute bottom-2 right-12 h-10 w-10 rounded-full border opacity-20"
+                                style={{ borderColor: 'var(--accent-contrast)' }}
+                            />
                         </>
                     )}
                 </div>
@@ -172,23 +183,25 @@ export function FixedCoverHeader({
                                 className={about.logoUrl ? 'h-full w-full object-cover' : 'h-10 w-10 object-contain'}
                             />
                         </div>
-                        <span className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-[2.5px] border-[var(--bg-primary)] bg-emerald-500" />
+                        <span
+                            className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--bg-primary)]"
+                            style={{ background: 'var(--status-success)' }}
+                        />
                     </div>
                 </div>
             </div>
 
             {logoAlign !== 'center' && (
                 <div
-                    className={`flex min-h-[2.3rem] items-center gap-sm pt-2 ${logoAlign === 'right' ? 'justify-start' : 'justify-end'}`}
+                    className={`flex min-h-9 items-center gap-sm pt-sm ${logoAlign === 'right' ? 'justify-start' : 'justify-end'}`}
                     style={{ paddingLeft: 'var(--cw-sec-x, 1.15rem)', paddingRight: 'var(--cw-sec-x, 1.15rem)' }}
                 >
                     <span
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-color)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]"
-                        style={{ boxShadow: 'var(--cw-shadow-card, none)' }}
+                        className="inline-flex items-center gap-xs rounded-full bg-[var(--accent-color)] px-sm py-xs text-xs font-semibold text-[var(--accent-contrast)]"
                     >
-                        <MessageCircle size={11} aria-hidden="true" />
+                        <MessageCircle size={12} aria-hidden="true" />
                         <span>{heroBlock.ctaLabel?.trim() || 'Start chat'}</span>
-                        <ArrowRight size={11} aria-hidden="true" />
+                        <ArrowRight size={12} aria-hidden="true" />
                     </span>
                 </div>
             )}

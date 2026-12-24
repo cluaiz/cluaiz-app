@@ -15,6 +15,7 @@ export function buildStarterPages(): WindowPageItem[] {
             kind: 'home',
             label: 'Home',
             icon: 'home',
+            iconName: 'Home',
             enabled: true,
             showCover: true,
             blocks: [
@@ -41,6 +42,7 @@ export function buildStarterPages(): WindowPageItem[] {
             kind: 'chat',
             label: 'Chat',
             icon: 'message',
+            iconName: 'MessageSquare',
             enabled: true,
         },
         {
@@ -48,6 +50,7 @@ export function buildStarterPages(): WindowPageItem[] {
             kind: 'custom',
             label: 'About',
             icon: 'info',
+            iconName: 'Info',
             enabled: true,
             showCover: true,
             blocks: [
@@ -87,6 +90,7 @@ export function buildStarterPages(): WindowPageItem[] {
             kind: 'custom',
             label: 'Contact',
             icon: 'form',
+            iconName: 'Mail',
             enabled: true,
             showCover: true,
             blocks: [

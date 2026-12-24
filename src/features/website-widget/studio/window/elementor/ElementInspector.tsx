@@ -91,13 +91,13 @@ export function ElementInspector({
 
     return (
         <div className="flex flex-col gap-md">
-            <div className="flex items-center justify-between gap-sm rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-sm py-2">
+            <div className="flex min-h-[var(--control-h-md)] items-center justify-between gap-sm rounded-md bg-[var(--bg-primary)] px-sm py-xs">
                 <div className="flex min-w-0 items-center gap-xs">
-                    <IconButton size="xs" aria-label="Back to elements" onClick={onBack}><ArrowLeft size={13} aria-hidden="true" /></IconButton>
+                    <IconButton size="xs" aria-label="Back to elements" onClick={onBack}><ArrowLeft size={14} aria-hidden="true" /></IconButton>
                     <Badge tone="accent" size="sm">{meta?.label ?? block.kind}</Badge>
-                    <span className="truncate text-xs font-medium text-[var(--text-primary)]">{block.title || meta?.label}</span>
+                    <span className="truncate text-sm font-semibold text-[var(--text-primary)]">{block.title || meta?.label}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-0.5">
+                <div className="flex shrink-0 items-center gap-xs">
                     <IconButton size="xs" disabled={!canEdit || index <= 0} aria-label="Move up" onClick={() => onMove(-1)}><ArrowUp size={12} aria-hidden="true" /></IconButton>
                     <IconButton size="xs" disabled={!canEdit || index >= total - 1} aria-label="Move down" onClick={() => onMove(1)}><ArrowDown size={12} aria-hidden="true" /></IconButton>
                     <IconButton size="xs" disabled={!canEdit} aria-label="Duplicate element" onClick={onDuplicate}><Copy size={12} aria-hidden="true" /></IconButton>

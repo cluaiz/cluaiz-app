@@ -155,6 +155,8 @@ export interface WindowPageItem {
   kind: WindowPageKind;
   label: string;
   icon: WindowPageIcon;
+  iconName?: string;
+  iconEmoji?: string;
   enabled: boolean;
   showCover?: boolean;
   blocks?: WindowBlock[];

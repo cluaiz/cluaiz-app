@@ -3,44 +3,27 @@ import {
     CalendarDays,
     ChevronRight,
     Columns2,
-    Eye,
-    EyeOff,
-    FileText,
     FormInput,
     GripHorizontal,
     Heading,
     HelpCircle,
-    Home,
     Image as ImageIcon,
     Info,
-    Layers,
     LayoutGrid,
     LayoutTemplate,
-    Lock,
-    MessageSquare,
     Minus,
     MousePointerClick,
-    Newspaper,
-    Plus,
-    Redo2,
-    Rocket,
     Search,
     Sparkles,
     Square,
     Star,
     Tag,
-    Trash2,
     Type,
-    Undo2,
     Video,
-    X,
 } from 'lucide-react';
-import { Button, IconButton } from '@cluaiz/ui/button';
 import { ChatWindow } from '@cluaiz/ui/chat';
-import { Badge } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
-import { Dropdown } from '@cluaiz/ui/select';
 import type { WidgetStudioConfig } from '../../types';
 import {
     MAX_WIDGET_PAGES,
@@ -48,7 +31,6 @@ import {
     isFixedWidgetPage,
     type WindowBlock,
     type WindowBlockKind,
-    type WindowPageIcon,
     type WindowPageItem,
 } from '../windowTypes';
 import {
@@ -67,22 +49,12 @@ import { ElementInspector } from './ElementInspector';
 import { DRAG_ADD_PREFIX, ElementorCanvasNodeList, type CanvasDropHandlers } from './ElementorCanvasNode';
 import { FixedCoverHeader } from './FixedCoverHeader';
 import { NavigatorTree } from './NavigatorTree';
+import { PageGlyph } from './pageIcon';
 import { buildStarterPages } from './starterPages';
+import { StudioHeaderBar } from './StudioHeaderBar';
+import { StudioPagesBar } from './StudioPagesBar';
 
-const PAGE_ICONS: Record<WindowPageIcon, typeof Home> = {
-    home: Home,
-    message: MessageSquare,
-    help: HelpCircle,
-    form: FileText,
-    info: Info,
-    news: Newspaper,
-    sparkles: Sparkles,
-    layers: Layers,
-    star: Star,
-    rocket: Rocket,
-};
-
-const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
+const ELEMENT_ICONS: Record<WindowBlockKind, typeof Square> = {
     container: Square,
     columns: Columns2,
     grid: LayoutGrid,
@@ -106,21 +78,17 @@ const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
     contact: Info,
 };
 
-const ICON_OPTIONS: Array<{ value: WindowPageIcon; label: string }> = [
-    { value: 'layers', label: 'Layers' },
-    { value: 'info', label: 'Info' },
-    { value: 'form', label: 'Form' },
-    { value: 'help', label: 'Help' },
-    { value: 'sparkles', label: 'Sparkles' },
-    { value: 'star', label: 'Star' },
-    { value: 'news', label: 'News' },
-    { value: 'rocket', label: 'Rocket' },
-];
-
 type SidebarTab = 'elements' | 'inspector' | 'layers';
 
-const MIN_SIDEBAR_PX = 240;
-const MAX_SIDEBAR_PX = 440;
+const MIN_SIDEBAR_PX = 260;
+const DEFAULT_SIDEBAR_PX = 300;
+const DEFAULT_WIDTH_PX = 380;
+const DEFAULT_HEIGHT_PX = 540;
+
+function maxSidebarPx(): number {
+    if (typeof window === 'undefined') return 420;
+    return Math.max(320, Math.round(window.innerWidth * 0.3));
+}
 
 export function ElementorStudio({
     config,
@@ -135,7 +103,7 @@ export function ElementorStudio({
     const pages = rich.pages;
     const [activePageId, setActivePageId] = useState<string>(pages[0]?.id ?? 'home');
     const [sidebarTab, setSidebarTab] = useState<SidebarTab>('elements');
-    const [sidebarW, setSidebarW] = useState(292);
+    const [sidebarW, setSidebarW] = useState(DEFAULT_SIDEBAR_PX);
     const [resizing, setResizing] = useState(false);
     const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [search, setSearch] = useState('');
@@ -146,7 +114,7 @@ export function ElementorStudio({
     useEffect(() => {
         if (!resizing) return;
         const onMove = (e: PointerEvent) => {
-            setSidebarW(prev => Math.max(MIN_SIDEBAR_PX, Math.min(MAX_SIDEBAR_PX, prev + e.movementX)));
+            setSidebarW(prev => Math.max(MIN_SIDEBAR_PX, Math.min(maxSidebarPx(), prev + e.movementX)));
         };
         const onUp = () => setResizing(false);
         window.addEventListener('pointermove', onMove);
@@ -171,8 +139,8 @@ export function ElementorStudio({
     const atLimit = pages.length >= MAX_WIDGET_PAGES;
     const totalCount = countBlocks(blocks);
 
-    const widgetWidthPx = Math.max(320, Math.min(520, config.window.widthPx || 380));
-    const widgetHeightPx = Math.max(460, Math.min(720, config.window.heightPx || 540));
+    const widgetWidthPx = Math.max(320, Math.min(520, config.window.widthPx || DEFAULT_WIDTH_PX));
+    const widgetHeightPx = Math.max(440, Math.min(720, config.window.heightPx || DEFAULT_HEIGHT_PX));
     const showInnerNav = rich.navMode !== 'chat-only' && pages.length > 1;
     const showCover = Boolean(activePage && !isChatPage && activePage.showCover !== false);
     const canvasBlocks = showCover ? blocks.filter(b => b.kind !== 'hero') : blocks;
@@ -227,6 +195,23 @@ export function ElementorStudio({
         });
     };
 
+    const updatePageMeta = (id: string, patch: Partial<WindowPageItem>) => {
+        if (!canEdit) return;
+        onPatch(c => {
+            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === id ? { ...p, ...patch } : p));
+            return c;
+        });
+    };
+
+    const updateWidgetSize = (widthPx: number, heightPx: number) => {
+        if (!canEdit) return;
+        onPatch(c => {
+            c.window.widthPx = widthPx;
+            c.window.heightPx = heightPx;
+            return c;
+        });
+    };
+
     const selectBlock = (id: string | null) => {
         setSelectedBlockId(id);
         if (id) setSidebarTab('inspector');
@@ -268,6 +253,7 @@ export function ElementorStudio({
             kind: 'custom',
             label: `Page ${pages.length + 1}`,
             icon: 'layers',
+            iconName: 'Layers',
             enabled: true,
             showCover: true,
             blocks: [],
@@ -299,14 +285,6 @@ export function ElementorStudio({
         if (activePageId === id) switchPage('home', false);
     };
 
-    const updateActivePageMeta = (patch: Partial<WindowPageItem>) => {
-        if (!activePage || isFixedWidgetPage(activePage)) return;
-        onPatch(c => {
-            c.window.rich.pages = c.window.rich.pages.map(p => (p.id === activePage.id ? { ...p, ...patch } : p));
-            return c;
-        });
-    };
-
     const q = search.trim().toLowerCase();
     const visibleCatalog = q
         ? ELEMENT_CATALOG.filter(e => e.label.toLowerCase().includes(q) || e.desc.toLowerCase().includes(q))
@@ -314,15 +292,12 @@ export function ElementorStudio({
 
     return (
         <div className={`flex min-h-0 flex-1 overflow-hidden bg-[var(--bg-primary)] ${resizing ? 'select-none cursor-col-resize' : ''}`}>
-            {/* THEME-MATCHED RESIZABLE LEFT SIDEBAR */}
+            {/* FOUNDATION-MATCHED RESIZABLE LEFT SIDEBAR (min 260px, max 30%) */}
             <aside
-                style={{
-                    width: `${sidebarW}px`,
-                    background: 'color-mix(in srgb, var(--bg-secondary) 88%, var(--bg-tertiary))',
-                }}
-                className="relative flex shrink-0 flex-col border-r border-[var(--border-color)]"
+                style={{ width: `${sidebarW}px` }}
+                className="relative flex shrink-0 flex-col border-r border-[var(--border-color)] bg-[var(--bg-secondary)]"
             >
-                <div className="shrink-0 border-b border-[var(--border-color)] px-sm py-sm">
+                <div className="shrink-0 border-b border-[var(--border-color)] px-md py-sm">
                     <Tabs
                         variant="segment"
                         size="sm"
@@ -337,12 +312,12 @@ export function ElementorStudio({
                     />
                 </div>
 
-                <div className="min-h-0 flex-1 overflow-y-auto px-sm py-md">
+                <div className="min-h-0 flex-1 overflow-y-auto p-md">
                     {sidebarTab === 'elements' && (
-                        <div className="flex flex-col gap-md">
+                        <div className="flex flex-col gap-lg">
                             <Input
                                 sizeVariant="sm"
-                                placeholder="Search elements…"
+                                placeholder="Search elements..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                             />
@@ -351,11 +326,11 @@ export function ElementorStudio({
                                 const items = visibleCatalog.filter(e => e.category === cat.id);
                                 if (items.length === 0) return null;
                                 return (
-                                    <div key={cat.id} className="flex flex-col gap-xs">
-                                        <span className="px-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                    <div key={cat.id} className="flex flex-col gap-sm">
+                                        <span className="text-2xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                                             {cat.label}
                                         </span>
-                                        <div className="grid grid-cols-2 gap-1.5">
+                                        <div className="grid grid-cols-2 gap-sm">
                                             {items.map(item => {
                                                 const Icon = ELEMENT_ICONS[item.kind] ?? Square;
                                                 return (
@@ -369,16 +344,13 @@ export function ElementorStudio({
                                                             e.dataTransfer.effectAllowed = 'copy';
                                                         }}
                                                         onClick={() => dropHandlers.onDropNew(item.kind, null, null)}
-                                                        className="group/t flex cursor-grab flex-col items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]/70 px-xs py-2.5 text-center transition-all hover:-translate-y-[1px] hover:border-[var(--accent-color)] hover:bg-[var(--bg-primary)] active:cursor-grabbing disabled:opacity-45"
+                                                        className="group/t flex cursor-grab flex-col items-center gap-xs rounded-md bg-[var(--bg-primary)] px-sm py-md text-center transition-colors hover:bg-[var(--bg-tertiary)] active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
                                                         title={item.desc}
                                                     >
-                                                        <span
-                                                            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--accent-color)] transition-colors"
-                                                            style={{ background: 'color-mix(in srgb, var(--accent-color) 14%, var(--bg-secondary))' }}
-                                                        >
+                                                        <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors group-hover/t:text-[var(--text-primary)]">
                                                             <Icon size={14} aria-hidden="true" />
                                                         </span>
-                                                        <span className="text-[11px] font-medium text-[var(--text-primary)]">{item.label}</span>
+                                                        <span className="text-xs font-medium text-[var(--text-primary)]">{item.label}</span>
                                                     </button>
                                                 );
                                             })}
@@ -387,17 +359,17 @@ export function ElementorStudio({
                                 );
                             })}
 
-                            <div className="border-t border-[var(--border-color)] pt-sm">
+                            <div className="border-t border-[var(--border-color)] pt-md">
                                 <button
                                     type="button"
                                     onClick={() => setShowTemplates(v => !v)}
-                                    className="flex w-full cursor-pointer items-center justify-between px-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                    className="flex w-full cursor-pointer items-center justify-between text-2xs font-semibold uppercase tracking-wide text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                                 >
                                     <span>Page templates</span>
-                                    <ChevronRight size={13} className={`transition-transform ${showTemplates ? 'rotate-90' : ''}`} aria-hidden="true" />
+                                    <ChevronRight size={14} className={`transition-transform ${showTemplates ? 'rotate-90' : ''}`} aria-hidden="true" />
                                 </button>
                                 {showTemplates && (
-                                    <div className="mt-xs flex flex-col gap-1.5">
+                                    <div className="mt-sm flex flex-col gap-sm">
                                         {PAGE_TEMPLATES.map(tpl => (
                                             <button
                                                 key={tpl.id}
@@ -408,10 +380,10 @@ export function ElementorStudio({
                                                     commitBlocks(next);
                                                     setSelectedBlockId(null);
                                                 }}
-                                                className="flex cursor-pointer flex-col gap-0.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)]/75 p-sm text-left transition-colors hover:border-[var(--accent-color)] hover:bg-[var(--bg-primary)]"
+                                                className="flex cursor-pointer flex-col gap-xs rounded-md bg-[var(--bg-primary)] p-sm text-left transition-colors hover:bg-[var(--bg-tertiary)] disabled:cursor-not-allowed disabled:opacity-50"
                                             >
-                                                <strong className="text-xs font-semibold text-[var(--text-primary)]">{tpl.label}</strong>
-                                                <span className="text-[10px] text-[var(--text-muted)]">{tpl.desc}</span>
+                                                <strong className="text-sm font-semibold text-[var(--text-primary)]">{tpl.label}</strong>
+                                                <span className="text-xs text-[var(--text-muted)]">{tpl.desc}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -443,9 +415,9 @@ export function ElementorStudio({
                                 }}
                             />
                         ) : (
-                            <div className="flex flex-col items-center justify-center gap-xs rounded-lg border border-dashed border-[var(--border-color)] bg-[var(--bg-primary)]/50 px-md py-xl text-center text-xs text-[var(--text-muted)]">
-                                <strong className="text-sm text-[var(--text-primary)]">No element selected</strong>
-                                <span>Click any element inside the popup preview to edit Content, Style &amp; Advanced.</span>
+                            <div className="flex flex-col items-center justify-center gap-xs rounded-md border border-dashed border-[var(--border-color)] bg-[var(--bg-primary)] px-md py-xl text-center">
+                                <strong className="text-sm font-semibold text-[var(--text-primary)]">No element selected</strong>
+                                <span className="text-xs text-[var(--text-muted)]">Click any block inside the widget preview to edit Content, Style &amp; Advanced.</span>
                             </div>
                         )
                     )}
@@ -474,94 +446,69 @@ export function ElementorStudio({
                     )}
                 </div>
 
-                {/* Smooth Resize Handle on Sidebar Right Edge */}
+                {/* 8px resize handle with crisp accent hairline on hover/drag (FOUNDATION.md §4) */}
                 <div
                     role="separator"
                     aria-orientation="vertical"
                     aria-label="Resize elements sidebar"
                     onPointerDown={startResize}
                     title="Drag to resize sidebar"
-                    className={`absolute -right-1 top-0 z-30 h-full w-2 cursor-col-resize transition-colors ${
-                        resizing ? 'bg-[var(--accent-color)]/60' : 'hover:bg-[var(--accent-color)]/35'
-                    }`}
-                />
+                    className="group/rs absolute -right-1 top-0 z-sticky flex h-full w-2 cursor-col-resize items-center justify-center"
+                >
+                    <span
+                        className={`h-full transition-opacity ${
+                            resizing ? 'opacity-100' : 'opacity-0 group-hover/rs:opacity-100'
+                        }`}
+                        style={{ width: 'var(--divider-line-w, 2px)', background: 'var(--accent-color)' }}
+                    />
+                </div>
             </aside>
 
             {/* RIGHT POPUP PREVIEW STAGE + BOTTOM PAGES STRIP */}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                {/* Compact toolbar */}
-                <div className="flex shrink-0 flex-wrap items-center justify-between gap-sm border-b border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-xs">
-                    <div className="flex min-w-0 items-center gap-sm">
-                        {isFixed ? (
-                            <div className="flex items-center gap-xs">
-                                <strong className="text-sm font-semibold text-[var(--text-primary)]">{activePage?.label}</strong>
-                                <Badge tone="accent" size="sm"><Lock size={10} aria-hidden="true" /> Fixed</Badge>
-                            </div>
-                        ) : (
-                            <div className="flex items-center gap-xs">
-                                <Input
-                                    sizeVariant="sm"
-                                    value={activePage?.label ?? ''}
-                                    disabled={!canEdit}
-                                    aria-label="Page name"
-                                    onChange={e => updateActivePageMeta({ label: e.target.value })}
-                                    className="w-36"
-                                />
-                                <Dropdown
-                                    trigger="button"
-                                    size="sm"
-                                    select="single"
-                                    aria-label="Page icon"
-                                    disabled={!canEdit}
-                                    value={activePage?.icon ?? 'layers'}
-                                    options={ICON_OPTIONS}
-                                    onChange={v => updateActivePageMeta({ icon: v as WindowPageIcon })}
-                                />
-                            </div>
-                        )}
-                    </div>
+                <StudioHeaderBar
+                    activePage={activePage}
+                    isFixed={isFixed}
+                    isChatPage={isChatPage}
+                    canEdit={canEdit}
+                    showCover={showCover}
+                    canUndo={undoStack.length > 0}
+                    canRedo={redoStack.length > 0}
+                    hasBlocks={totalCount > 0}
+                    widgetWidthPx={widgetWidthPx}
+                    widgetHeightPx={widgetHeightPx}
+                    onUpdatePage={patch => activePage && updatePageMeta(activePage.id, patch)}
+                    onToggleCover={togglePageCover}
+                    onChangeSize={updateWidgetSize}
+                    onUndo={handleUndo}
+                    onRedo={handleRedo}
+                    onClearPage={() => {
+                        commitBlocks([]);
+                        setSelectedBlockId(null);
+                    }}
+                    onLoadStarter={loadStarterKit}
+                    onResetSize={() => updateWidgetSize(DEFAULT_WIDTH_PX, DEFAULT_HEIGHT_PX)}
+                />
 
-                    <div className="flex items-center gap-xs">
-                        <Button variant="ghost" size="sm" disabled={!canEdit} onClick={loadStarterKit} title="Load built-in Home, Chat, About & Contact starter">
-                            <Sparkles size={12} aria-hidden="true" /> Load starter
-                        </Button>
-                        {!isChatPage && activePage && (
-                            <Button variant={showCover ? 'outline' : 'ghost'} size="sm" disabled={!canEdit} onClick={togglePageCover}>
-                                {showCover ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />}
-                                <span>{showCover ? 'Cover on' : 'Cover off'}</span>
-                            </Button>
-                        )}
-                        <Badge tone="neutral" size="sm">{widgetWidthPx} × {widgetHeightPx}</Badge>
-                        <div className="mx-0.5 h-4 w-px bg-[var(--border-color)]" />
-                        <IconButton size="xs" disabled={undoStack.length === 0 || isChatPage} aria-label="Undo" onClick={handleUndo}><Undo2 size={13} aria-hidden="true" /></IconButton>
-                        <IconButton size="xs" disabled={redoStack.length === 0 || isChatPage} aria-label="Redo" onClick={handleRedo}><Redo2 size={13} aria-hidden="true" /></IconButton>
-                        {!isChatPage && totalCount > 0 && (
-                            <Button variant="ghost" size="sm" disabled={!canEdit} onClick={() => { commitBlocks([]); setSelectedBlockId(null); }}>
-                                <Trash2 size={12} aria-hidden="true" /> Clear
-                            </Button>
-                        )}
-                    </div>
-                </div>
-
-                {/* Live Floating Popup Preview Stage */}
+                {/* Live Floating Chat Widget Preview Stage */}
                 <div
                     className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto p-lg"
                     style={{
                         background:
-                            'radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--accent-color) 10%, transparent), transparent 62%), radial-gradient(circle, color-mix(in srgb, var(--border-color) 85%, transparent) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg-primary)',
+                            'radial-gradient(circle, var(--border-subtle) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg-primary)',
                     }}
                     onClick={() => setSelectedBlockId(null)}
                 >
-                    <div className="flex flex-col items-end gap-3">
-                        {/* Real Floating Chat Widget Popup */}
+                    <div className="flex flex-col items-end gap-md">
                         <div
                             style={{
                                 ...designVars,
                                 width: `${widgetWidthPx}px`,
                                 height: `${widgetHeightPx}px`,
-                                maxHeight: 'calc(100vh - 210px)',
-                                borderRadius: 'var(--cw-win-r, 18px)',
-                                boxShadow: '0 24px 64px rgba(0,0,0,0.45), 0 0 0 1px color-mix(in srgb, var(--border-color) 90%, white 8%)',
+                                maxHeight: 'calc(100vh - 220px)',
+                                borderRadius: 'var(--cw-win-r, var(--radius-lg))',
+                                boxShadow: 'var(--shadow-lg)',
+                                border: '1px solid var(--border-color)',
                             }}
                             className="flex flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]"
                         >
@@ -569,15 +516,15 @@ export function ElementorStudio({
                                 <div className="flex min-h-0 flex-1 flex-col">
                                     <div className="flex shrink-0 items-center justify-between bg-[var(--accent-color)] px-md py-sm text-[var(--accent-contrast)]">
                                         <div className="flex items-center gap-sm">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
                                                 <img src={rich.about.logoUrl || '/logo/logo.svg'} alt="" className="h-5 w-5 object-contain" />
                                             </span>
                                             <div>
-                                                <div className="text-sm font-bold leading-tight">{config.identity.name || 'Cluaiz Assistant'}</div>
-                                                <div className="text-[10px] opacity-85">{config.identity.subtitle || 'Typically replies in seconds'}</div>
+                                                <div className="text-sm font-semibold leading-tight">{config.identity.name || 'Cluaiz Assistant'}</div>
+                                                <div className="text-2xs opacity-90">{config.identity.subtitle || 'Typically replies in seconds'}</div>
                                             </div>
                                         </div>
-                                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
+                                        <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                                             <Minus size={12} aria-hidden="true" />
                                         </span>
                                     </div>
@@ -591,7 +538,7 @@ export function ElementorStudio({
                                         messages={[
                                             { id: 'c1', role: 'assistant', text: config.identity.greeting || 'Hi! How can I help you?' },
                                         ]}
-                                        placeholder={config.identity.placeholder || 'Write a message…'}
+                                        placeholder={config.identity.placeholder || 'Write a message...'}
                                         onSend={() => {}}
                                     />
                                 </div>
@@ -604,7 +551,7 @@ export function ElementorStudio({
                                             onHide={canEdit ? togglePageCover : undefined}
                                         />
                                     )}
-                                    <div className="flex flex-1 flex-col gap-1 px-sm pb-sm pt-1">
+                                    <div className="flex flex-1 flex-col gap-xs px-md pb-md pt-xs">
                                         <ElementorCanvasNodeList
                                             blocks={canvasBlocks}
                                             parentId={null}
@@ -632,26 +579,27 @@ export function ElementorStudio({
                             {showInnerNav && (
                                 <nav
                                     aria-label="Widget bottom navigation preview"
-                                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-1 py-1"
+                                    className="grid shrink-0 border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-xs py-xs"
                                     style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }}
                                 >
                                     {pages.map(p => {
-                                        const Icon = PAGE_ICONS[p.icon] ?? Layers;
                                         const active = p.id === activePage?.id;
                                         return (
                                             <button
                                                 key={p.id}
                                                 type="button"
-                                                onClick={e => { e.stopPropagation(); switchPage(p.id, p.kind === 'chat'); }}
-                                                className={`flex min-w-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg border-0 px-1 py-1.5 text-[10px] transition-colors ${
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    switchPage(p.id, p.kind === 'chat');
+                                                }}
+                                                className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-xs rounded-md px-xs py-xs text-2xs transition-colors ${
                                                     active
-                                                        ? 'font-semibold text-[var(--accent-color)]'
-                                                        : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                                        ? 'bg-[var(--bg-tertiary)] font-semibold text-[var(--accent-color)]'
+                                                        : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)]'
                                                 }`}
-                                                style={active ? { background: 'color-mix(in srgb, var(--accent-color) 14%, transparent)' } : undefined}
                                             >
-                                                <Icon size={14} aria-hidden="true" />
-                                                <span className="max-w-full truncate">{p.label}</span>
+                                                <PageGlyph page={p} size={14} />
+                                                <span className="max-w-full truncate">{p.label || 'Page'}</span>
                                             </button>
                                         );
                                     })}
@@ -664,56 +612,25 @@ export function ElementorStudio({
                             aria-hidden="true"
                             style={{
                                 background: rich.brandColor || 'var(--accent-color)',
-                                boxShadow: '0 10px 28px rgba(0,0,0,0.4)',
+                                color: 'var(--accent-contrast)',
+                                boxShadow: 'var(--shadow-md)',
                             }}
-                            className="flex h-11 w-11 items-center justify-center rounded-full text-white"
+                            className="flex h-11 w-11 items-center justify-center rounded-full"
                         >
                             <img src={rich.about.logoUrl || '/logo/logo.svg'} alt="" className="h-6 w-6 object-contain" />
                         </div>
                     </div>
                 </div>
 
-                {/* BOTTOM PAGES STRIP */}
-                <footer className="flex shrink-0 items-center gap-xs overflow-x-auto border-t border-[var(--border-color)] bg-[var(--bg-secondary)] px-md py-sm">
-                    <span className="shrink-0 pr-xs text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        Pages ({pages.length}/{MAX_WIDGET_PAGES})
-                    </span>
-                    {pages.map(p => {
-                        const Icon = PAGE_ICONS[p.icon] ?? Layers;
-                        const fixed = isFixedWidgetPage(p);
-                        const active = p.id === activePage?.id;
-                        return (
-                            <div
-                                key={p.id}
-                                onClick={() => switchPage(p.id, p.kind === 'chat')}
-                                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-md py-1.5 text-xs font-medium transition-colors ${
-                                    active
-                                        ? 'border-[var(--accent-color)] bg-[var(--accent-color)]/15 text-[var(--text-primary)]'
-                                        : 'border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-color)]'
-                                }`}
-                            >
-                                <Icon size={13} aria-hidden="true" />
-                                <span>{p.label}</span>
-                                {fixed ? (
-                                    <Lock size={10} className="opacity-60" aria-hidden="true" />
-                                ) : (
-                                    <button
-                                        type="button"
-                                        aria-label={`Remove ${p.label}`}
-                                        onClick={e => { e.stopPropagation(); deletePage(p.id); }}
-                                        className="ml-0.5 cursor-pointer rounded p-0.5 opacity-60 hover:bg-black/20 hover:opacity-100"
-                                    >
-                                        <X size={11} aria-hidden="true" />
-                                    </button>
-                                )}
-                            </div>
-                        );
-                    })}
-                    <Button variant="outline" size="sm" disabled={!canEdit || atLimit} onClick={addBlankPage} className="shrink-0">
-                        <Plus size={13} aria-hidden="true" />
-                        {atLimit ? `Max ${MAX_WIDGET_PAGES}` : 'Add page'}
-                    </Button>
-                </footer>
+                <StudioPagesBar
+                    pages={pages}
+                    activePageId={activePage?.id}
+                    canEdit={canEdit}
+                    onSelectPage={switchPage}
+                    onUpdatePage={updatePageMeta}
+                    onDeletePage={deletePage}
+                    onAddPage={addBlankPage}
+                />
             </div>
         </div>
     );
