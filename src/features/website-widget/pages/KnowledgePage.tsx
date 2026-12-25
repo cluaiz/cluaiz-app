@@ -160,8 +160,8 @@ export function KnowledgePage({
                 </CardHeader>
                 <CardContent>
                     {linkedProject ? (
-                        <div className="flex items-center justify-between gap-md rounded-lg bg-[var(--bg-primary)] p-md">
-                            <div className="flex min-w-0 flex-1 items-center gap-md">
+                        <div className="flex flex-wrap items-center justify-between gap-md rounded-lg bg-[var(--bg-primary)] p-md">
+                            <div className="flex min-w-[12rem] flex-1 items-center gap-md">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-tertiary)] text-[var(--accent-color)]">
                                     <Icons.Folder size={18} aria-hidden="true" />
                                 </div>
@@ -184,8 +184,8 @@ export function KnowledgePage({
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-between gap-md rounded-lg bg-[var(--bg-primary)] p-md">
-                            <div className="flex min-w-0 flex-1 items-center gap-md">
+                        <div className="flex flex-wrap items-center justify-between gap-md rounded-lg bg-[var(--bg-primary)] p-md">
+                            <div className="flex min-w-[12rem] flex-1 items-center gap-md">
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-secondary)]">
                                     <Icons.Folder size={18} aria-hidden="true" />
                                 </div>

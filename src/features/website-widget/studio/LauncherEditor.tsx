@@ -402,7 +402,7 @@ export function LauncherEditor({
                                         disabled={!canEdit}
                                         aria-pressed={selected}
                                         onClick={() => onPatch(c => { c.launcher.shape = shape.id; return c; })}
-                                        className={`state-layer flex h-[var(--control-h-md)] cursor-pointer items-center justify-center gap-xs rounded-md px-sm text-xs font-medium transition-colors ${
+                                        className={`state-layer flex h-[var(--control-h-md)] cursor-pointer items-center justify-center gap-xs rounded-md px-xs sm:px-sm text-xs font-medium transition-colors ${
                                             selected
                                                 ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)] ring-1 ring-[var(--accent-color)]'
                                                 : 'bg-[var(--bg-primary)] text-[var(--text-secondary)]'
