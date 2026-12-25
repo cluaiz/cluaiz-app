@@ -39,6 +39,8 @@ export interface MentionItem {
 
 export interface InlinePromptInputProps {
     placeholder?: string;
+    /** The placeholder stays until something is typed, for one that says what the field can do. Default: it goes with the focus. */
+    placeholderOnFocus?: boolean;
     /** Typing "@" opens this list at the caret; picking a row removes the typed "@text" and calls onMentionPick */
     mentionItems?: MentionItem[];
     onMentionPick?: (item: MentionItem) => void;
@@ -66,6 +68,7 @@ export interface InlinePromptInputProps {
 
 export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromptInputProps>(({
     placeholder = 'Ask AI...',
+    placeholderOnFocus = false,
     renderChip,
     disabled = false,
     onTextChange,
@@ -675,8 +678,8 @@ export const InlinePromptInput = forwardRef<InlinePromptInputHandle, InlinePromp
 
     return (
         <div ref={rootRef} className={`relative flex-1 min-w-0 w-full flex items-center ${className}`}>
-            {/* Shown when unfocused with no text and no chip. Spaces and breaks do not count: a browser leaves a <br> in a cleared field */}
-            {isEmpty && !isFocused && (
+            {/* Shown when unfocused (or with placeholderOnFocus) with no text and no chip. Spaces and breaks do not count: a browser leaves a <br> in a cleared field */}
+            {isEmpty && (!isFocused || placeholderOnFocus) && (
                 <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none select-none text-base font-medium leading-[24px] text-[var(--text-muted)] truncate max-w-full">
                     {placeholder}
                 </div>
