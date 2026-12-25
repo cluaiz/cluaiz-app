@@ -6,7 +6,7 @@ import type { LeadView } from '../src/features/website-widget/data/leadRecords.t
 import type { PageRequest } from '../src/features/website-widget/data/page.ts';
 import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
 import { NotSupported } from '../src/features/website-widget/data/source.ts';
-import { previewAsked } from '../src/features/website-widget/data/widgetSource.ts';
+import { previewAsked, sampleShown } from '../src/features/website-widget/data/widgetSource.ts';
 
 const request = <View extends string = ChatView>(more: Partial<PageRequest<View>> = {}): PageRequest<View> => ({ view: 'all' as View, filters: [], search: '', sort: null, cursor: null, limit: 100, ...more });
 const leads = (more: Partial<PageRequest<LeadView>> = {}) => request<LeadView>(more);
@@ -57,6 +57,13 @@ test('sample records need a development build and the word in the address', () =
     assert.equal(previewAsked('?widget-sample=0', true), false);
     assert.equal(previewAsked('', true), false);
     assert.equal(createCepSource(answer({})).sample, false);
+});
+
+test('the sample button tells every open page and starts switched off', () => {
+    let told = 0; const stop = sampleShown.subscribe(() => { told += 1; });
+    assert.equal(sampleShown.get(), false);
+    sampleShown.set(true); assert.equal(sampleShown.get(), true);
+    stop(); sampleShown.set(false); assert.equal(told, 1);
 });
 
 const sample = createSampleSource();

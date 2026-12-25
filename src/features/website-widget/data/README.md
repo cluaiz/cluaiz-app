@@ -41,7 +41,7 @@ list.row(index);                                                   // undefined:
 | New rows only raise a number (`fresh`) | A list that moves under the pointer opens the wrong chat |
 | `NotSupported` is a state of its own | An older server that refuses a parameter must not look like "no chats". An answer without `next_cursor` or `version` counts as an older server |
 | Only chosen parameters are sent | The server refuses unknown fields, so a server without search can still show the plain list |
-| Sample records need `?widget-sample=1` and a development build | An error of the server never leads to them, and `source.sample` lets the page say so |
+| Sample records need a development build and `?widget-sample=1` or the button "Show sample data", which holds until the App is loaded again | An error of the server never leads to them, and `source.sample` lets the page say so |
 | A stage or a kind that is not known is shown, never turned into another | Changing it would show a lead in a stage it is not in |
 | Two histories of one person are joined by `PersonLink` | Moving messages cannot be undone. The visitor sees the other chat only when the address was verified on both sides, because typing an address proves nothing |
 

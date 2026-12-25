@@ -72,7 +72,7 @@ components (`Button`, `IconButton`, `Input`, `TextArea`, `ColorField`,
 surface separation instead of nested borders inside bordered cards. Chat
 replies inside the preview match configured FAQs or show an honest local
 preview message. Inbox and Leads show sample records only in a development build
-with `?widget-sample=1`, and the bar says so.
+with `?widget-sample=1` or after "Show sample data" on the page without a server, and the bar says so.
 
 `studio/types.ts` defines `WidgetStudioConfig`, `SavedReply`, defaults, safe merge, origin normalization and the embed snippet. Saved replies are kept in
 `widget.json` and are edited from the Inbox. Default texts name no product and no company, because a visitor sees them until they are changed.

@@ -39,7 +39,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | A viewer gets no menu buttons on rows | Every entry changes something |
 | "Choose a chat" stands only beside a list with chats | An empty list has its own words |
 | The sidebar's Inbox opens the first chat | The chat of a lead is only opened from that lead |
-| Without a server method the page says so | Sample chats are only in a development build with `?widget-sample=1`, and the bar says "Sample data" |
+| Without a server method the page says so | Sample chats are only in a development build with `?widget-sample=1` or the button "Show sample data", and the bar says "Sample data" |
 
 ## Tested
 

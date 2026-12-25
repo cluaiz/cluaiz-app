@@ -4,19 +4,20 @@ import type { ChatRow, ChatView } from '../../data/chatRecords.ts';
 import type { ListQuery } from '../../data/page.ts';
 import { PagedList } from '../../data/pagedList.ts';
 import { NotSupported, type Counts, type WidgetEvent, type WidgetSource } from '../../data/source.ts';
-import { openWidgetSource, previewAsked } from '../../data/widgetSource.ts';
+import { openWidgetSource, previewAsked, sampleShown } from '../../data/widgetSource.ts';
 import { inboxKey, type InboxKey } from './inboxKeys.ts';
 
 export type ChatList = PagedList<ChatRow, ListQuery<ChatView>>;
 
-/** The server of the widget. It is the same for the life of the page. */
+/** The server of the widget. A change to sample records closes the page first, because its lists belong to one source. */
 export function useSource(): WidgetSource | null {
-    const [source, setSource] = useState<WidgetSource | null>(null);
+    const [source, setSource] = useState<WidgetSource | null>(null), sample = useSyncExternalStore(sampleShown.subscribe, sampleShown.get);
     useEffect(() => {
         let gone = false;
-        void openWidgetSource(previewAsked(window.location.search, import.meta.env.DEV)).then(opened => { if (!gone) setSource(opened); });
+        setSource(null);
+        void openWidgetSource(import.meta.env.DEV && sample || previewAsked(window.location.search, import.meta.env.DEV)).then(opened => { if (!gone) setSource(opened); });
         return () => { gone = true; };
-    }, []);
+    }, [sample]);
     return source;
 }
 
