@@ -48,6 +48,23 @@ independent author runner to write all nine displayed SDK examples into a new
 project outside the App, install actual local tarballs offline, typecheck, build
 and pack. It does not publish packages or certify a downloaded installer.
 
+## Screen capture
+
+`screen_capture.test.ts` runs the real rules, menu rows, packet reader and serializer with the native commands replaced
+at the Tauri boundary (`helpers/fakeCapture.ts`): the form for each kind of model, the longest time, a model change,
+every mode of the bar, several attachments, sound (as sound, as words, missing, failed, silent), the microphone as it was left, cancel and errors, another chat or none meanwhile, a private chat. `screen_capture_support.test.ts` checks the row for
+each system; what the system can do is asked once per start, so each `CASE` is a run of its own.
+
+```bash
+for t in screen_capture screen_capture_support; do node_modules/.bin/esbuild test/$t.test.ts --bundle --platform=node --format=esm --jsx=automatic --alias:@cluaiz/ui=./packages/ui/src --alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact --external:yaml --loader:.css=empty --loader:.svg=text --loader:.png=empty --outfile=node_modules/.cache/cluaiz-tests/$t.test.mjs; done
+node node_modules/.cache/cluaiz-tests/screen_capture.test.mjs
+for c in web none failed pictures; do CASE=$c node node_modules/.cache/cluaiz-tests/screen_capture_support.test.mjs; done
+```
+
+`capture_send.test.ts` (the `chat_waiting_send` command below) sends a recording from the real `ChatWorkspace`: Enter twice
+while speech becomes text, another chat opened meanwhile, the note for a slow send, and a chat with sound that goes on with an
+installed model or a connection without sound, by a send and by compaction.
+
 ## Native transport checks
 
 `native_transport.test.ts` exercises the actual fetch-compatible native adapter with an injected Tauri command boundary: request encoding, real Response streams, bounded reads, abort/start/header/body races, origin refusal, status/errors and no TCP fallback. It also checks that Developer Hub native mode returns the actual response status/body and refuses the old browser simulation. Bundle with the same esbuild/Node workflow below.
@@ -168,7 +185,7 @@ missing model/attachments/tools/busy admission and scoped Stop/late tokens.
 from the repo root with `--config app/vite.config.ts --host 127.0.0.1 --port 1438`,
 then open that HTML URL. It uses real host/UI/SDK/store under React StrictMode,
 with only model/server/storage boundaries replaced. The fixture's visible counters
-show main selection/messages, subscription/global-stop calls and owned aborts.
+show main selection/messages, global-stop calls and owned aborts.
 Create/bind, copied-main-handle refusal, Send, Stop, late tokens, main new-chat
 events, binding changes and workspace close can be checked without loading a
 model or writing user chat files. This does not certify native Tauri, model
@@ -518,7 +535,69 @@ node node_modules/esbuild/bin/esbuild test/call_turn.test.ts --bundle --platform
 node node_modules/.cache/cluaiz-tests/call_turn.test.mjs
 ```
 
-`chat_waiting_send.test.ts` runs the real `ChatWorkspace` on that runtime and reads Send and Retry from the elements it would draw, while the words of a stopped spoken turn are on the way. It bundles all packages:
+`call_joined.test.ts`, `chat_question.test.ts`, `call_hands_free.test.ts`, `call_echo.test.ts`, `call_says.test.ts`, `call_words.test.ts`, `call_detector.test.ts` and `speech_mark.test.ts` run with the same command: several turns that the Engine asks as one question, which of several waiting agents asks, turns without a button, the App's own sounds in the microphone, a voice that speaks first, the marked word of a call, the turn detector alone on made-up signals, and the painted marks on a page in memory (`test/helpers/fakePage.ts`). In `call_echo` and most of `call_hands_free` the microphone gets its samples faster than their own time, while the App's sound follows the clock. The "hmm" test holds the clock of `callHarness.ts` (`clock`): only the samples of the microphone move the time, for the loudspeaker too, so a busy computer changes nothing.
+
+`chat_jobs.test.ts` (agents beside a chat) and `automation_permissions.test.ts` (permission questions of automations) use the `chat_waiting_send` command below.
+
+`speech_browser.mjs` opens `test/fixtures/speech-page.html` in a real Chromium, without Engine, models or network: Read aloud changes nothing on the page of a finished answer, and a spoken answer that grows in a chat of 200 rows stays smooth, keeps its row and is followed by the list. With a folder it also takes pictures in a dark and a light theme:
+
+```bash
+CHROME=<path of a Chromium> node test/speech_browser.mjs [picture folder]
+```
+
+`chat_visual.test.ts` reads charts, number cards and diagrams in every form models wrote, finds pages and documents, and checks the rule of the closed frame. `visual_browser.mjs` opens `test/fixtures/visual-page.html` in a real Chromium, without Engine, models or network: every kind grows as a model writes it without a jump up, and a page of a model tries twelve ways to reach an address and none arrives, nor does one of nine diagrams. A line `OPEN` lists what no rule in a document stops, and the closed address of the App stops those too (`packages/ui/src/chat/visual/README.md`, "The closed address"); its document is read from `app/src-tauri/src/features/page_frame/page.html` (or `PAGE_HTML`), and the list of host names of `chat_visual.test.ts` from `hosts.json` beside it (or `PAGE_HOSTS`). It also prints the longest frame:
+
+```bash
+node node_modules/esbuild/bin/esbuild test/chat_visual.test.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/cluaiz-tests/chat_visual.test.mjs
+node node_modules/.cache/cluaiz-tests/chat_visual.test.mjs
+CHROME=<path of a Chromium> node test/visual_browser.mjs
+```
+
+`call_speech.test.ts` (same command, about 70 s) runs hands-free calls with the speech check: the App's real network and weights behind a worker in memory (`test/helpers/fakeSpeechWorker.ts`), worked-out noises (`test/helpers/roomSounds.ts`) and Hindi and English words of synthetic voices (`test/fixtures/speech`, made with Kokoro). Noises are not sent, and do not stop, lower or lose an answer; words, also quiet ones, are heard from their first sound; without the check the call listens by loudness. The other call tests have no `Worker`, so they run a call by loudness.
+
+`speech_check_browser.mjs` runs the same microphone code, worker and turn detector in a real Chromium that plays sound files as its microphone, and prints how long the check takes. It needs about 60 s:
+
+```bash
+CHROME=<path of a Chromium> node test/speech_check_browser.mjs
+```
+
+`wav_stream_stop.test.ts` (same command) stops Read aloud while a part is decoded. `call_sounds.test.ts` (same command) plays the call sounds into the real `turnDetector.ts` and checks which moment gives which sound.
+
+`agent_view.test.tsx` draws the agents and the call with the real React: step words, approval sentences, pictures, and which call states are words. Bundle it without the React aliases:
+
+```bash
+node node_modules/esbuild/bin/esbuild test/agent_view.test.tsx --bundle --platform=node --format=esm --jsx=automatic \
+  --alias:@cluaiz/ui=./packages/ui/src --loader:.css=empty --banner:js="import{createRequire as __c}from'module';const require=__c(import.meta.url);" \
+  --outfile=node_modules/.cache/cluaiz-tests/agent_view.test.mjs
+node node_modules/.cache/cluaiz-tests/agent_view.test.mjs
+```
+
+`voice_drawing.test.ts` checks the voice of a call without a graphics card: silence is flat, each state of the call has its own movement, no height leaves 0 to 1, the light follows the loudness, and a picture with an earlier time than the one before changes nothing. A quiet voice moves nearly as much as a loud one, the noise of a room goes flat, and the first sound shows within 100 ms. `voice_mascot.test.ts` checks the shape of the logo: what is inside and outside, and its heights. `listed_chats.test.ts` checks that the list of chats stays the same object while words come, and changes for a finished message, a new, a renamed and a removed chat; that the page is not drawn for words of a typed answer or its thinking; and that an update without a change makes no new state. `text_parts.test.ts` checks where a growing Markdown text is cut: the parts are the whole text, closed parts stay the same at every cut position (also when `---`, `<!DOCTYPE`, `<script`, `<!--`, a link target or a footnote comes later), a fence closes as CommonMark says, and 400 random documents drawn in parts give the same page as drawn whole. Bundle them with the same command.
+
+`chat_delete_writing.test.ts` (same command as `chat_streaming_save.test.ts` below, about 20 s) deletes a turn while its answer is written: in its words, its thinking, a running tool, a question for a yes and before the request went out. The request stops, the answer before it stays as it was, and the turn is still gone when the chat is read again. With two answers in one chat it checks that a delete stops only its own request and that Stop ends both. It also checks Stop while the Engine still starts, regenerate, an edited question, the next question, a private chat, another open chat and a spoken row behind the answer.
+
+`chat_two_answers.test.ts` (the `chat_waiting_send` command below) runs the real send hook with the real numbers of an answer: with two answers in one chat each keeps its own numbers, waiting label, question for a yes and read-aloud state. It also checks that Stop ends a turn whose saved chat is still being read, that a private chat can be deleted right after Stop, that reading the list of chats again loses nothing of an answer, and that no request stays open after an end, an error, a stop, a delete or a chat switch.
+
+`chat_streaming_save.test.ts` runs the real send hook, stream reader and chat store and checks when a half-written answer is saved: at once before a tool call, at most 2 s after the last unsaved word, once in 2 s while words flow, when the page closes, never late after an end, a break or a stop, and never for a private chat. It also checks that read aloud follows an answer that is still written. It uses the installed React and takes about 20 s:
+
+```bash
+node node_modules/esbuild/bin/esbuild test/chat_streaming_save.test.ts --bundle --platform=node --format=esm --jsx=automatic --packages=external --alias:@cluaiz/ui=./packages/ui/src --loader:.css=empty --loader:.svg=text --outfile=node_modules/.cache/cluaiz-tests/chat_streaming_save.test.mjs
+node node_modules/.cache/cluaiz-tests/chat_streaming_save.test.mjs
+```
+
+`call_browser.mjs` opens `test/fixtures/call-page.html` in a real Chromium, without Engine, microphone or network: after a call that began in an empty chat in the large form the messages go down to the message box again, the greeting of an empty chat stands over the voice, a note does not change the height of the box, and with several waiting agents a click on the box or in the list of agents answers only the question that was read. Places are measured once nothing moves any more, so a busy computer gives the same numbers. It needs about 80 s:
+
+```bash
+CHROME=<path of a Chromium> node test/call_browser.mjs
+```
+
+`long_call_browser.mjs [minutes] [speed] [sound | no-draw | no-check]` opens `test/fixtures/long-call-page.html` in a real Chromium and holds a call of 60 minutes, 20 times as fast: the App's own call, chat store and chat window, with all samples of the microphone (a recorded sentence every 12 s) and of the answers. The Engine is `helpers/fakeVoiceEngine.ts` in the process of the test. Twelve times in the call it collects the garbage and prints the JavaScript heap, the elements and listeners of the page and the memory of its process, then the same after the call, after the browser was told that memory is short, and for the chat alone. `measures` counts the entries that React for development leaves in the browser for each drawn part; the page runs React for production as the released App does, and `REACT=development` shows the other. A last word leaves a part out: `sound` (only the sound, no call), `no-draw` (no chat window) or `no-check` (no speech check). It only measures; it does not fail by itself. The numbers are in `src/features/chat/call/README.md`.
+
+```bash
+CHROME=<path of a Chromium> node test/long_call_browser.mjs 60 20
+```
+
+`chat_waiting_send.test.ts` runs the real `ChatWorkspace` on that runtime and reads Send and Retry from the elements it would draw, while the words of a stopped spoken turn are on the way. It also checks that an answer with a row behind it is still shown as written, that with a date filter each action changes the message on the screen, and that the message box stays while the App asks a second time who the user is: Send, Retry, a yes to a tool, the settings of the Engine and a message to an agent wait for the answer and do nothing for a viewer, Enter twice sends one message, and "Try again" of a call opens none until then. It bundles all packages:
 
 ```bash
 node node_modules/esbuild/bin/esbuild test/chat_waiting_send.test.ts --bundle --platform=node --format=esm --jsx=automatic \
@@ -527,6 +606,8 @@ node node_modules/esbuild/bin/esbuild test/chat_waiting_send.test.ts --bundle --
   --outfile=node_modules/.cache/cluaiz-tests/chat_waiting_send.test.mjs
 node node_modules/.cache/cluaiz-tests/chat_waiting_send.test.mjs
 ```
+
+`chat_first_question.test.ts` and `engine_off.test.ts` take the same command. The first runs the real send hook, store and storage against an Engine in memory that logs the question itself: a new chat has its question once when the first save is slow, fails, or meets another window or a closing page; the first typed question after a call is there once, and its request does not wait, whatever the save takes; no row of the call goes away or comes twice when the window holds no page of it or 50 of 60 rows, when the first save fails until Retry, when a second question or a delete comes before it, when the chat is read again and opened or scrolled up meanwhile, and when the page closes; the same words spoken without an answer and then typed, an empty chat after a reload, a saved chat that cannot be read, and one that needs 12 s to be read (on a clock that runs 20 times as fast) while another chat opens; a private chat is deleted without the Engine; Stop at an open approval ends the tool and withdraws the question. The second ends the Engine while the App is open: the offline line comes, nothing is started without a press, a failed start says why, an Engine at another address is never started, and Resume Generating starts it once, also in the moment before the App has seen that it ended.
 
 ### A voice call with real models
 
@@ -541,9 +622,8 @@ a speech-to-text and a text-to-speech model.
    `localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port: 8011 }))`, then reload.
 4. Without a microphone: Chromium with `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream
    --use-file-for-fake-audio-capture=<speech.wav>` plays a WAV file as the microphone.
-5. Check: hold the button and ask; the words, the growing answer and the voice; hold it again over the answer; Stop, Pause
-   and Resume; a typed message and a spoken one after it; a reload in the call; End. Reload at last: every message is there
-   once, in order. Measure the time from the release to the first sound, and listen for gaps between the parts.
+5. Check: ask; the words, the growing answer and the voice; talk over the answer; Escape; microphone off and on; a typed message and a spoken one after it; a reload in the call; End. Reload at last: every message is there
+   once, in order. Measure the time from the end of the question to the first sound, and listen for gaps between the parts.
 
 `automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, a cursor whose run was removed (also with a new run on top), an empty page with a `next` from an older Engine, one call per refresh for 200 runs, and a failed click.
 

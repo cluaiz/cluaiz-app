@@ -7,19 +7,28 @@ import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../../store/ui/useThemeStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { useShownChats, writtenRow } from '../../../store/chat/listedChats';
 import type { ChatMessage } from '../../../store/chat/types';
+import { isStartRow, isTemporaryRow } from '../../../store/chat/temporaryRow';
 import type { PrivateChatMode } from '../utils/chatRequest';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { toast } from '@cluaiz/ui/feedback';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { ChatSplitSidePane } from './ChatSplitSidePane';
-import { isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
+import { accessAnswered, isProfileViewer, useProfileAccess } from '../../profile/ProfileAccessState';
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { readProjectPreview } from '../../../components/connected/RichHoverCard';
-import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
+import { MessageText, ThoughtText } from './GrowingMarkdown';
+import { ArtifactHome } from '../../../components/connected/Artifact';
+import { useArtifactStore } from '../../../store/chat/useArtifactStore';
+import { useViewport } from '../../../core/viewport';
+import { JobDrawer } from '../jobs/JobDrawer';
+import { useCallSounds } from '../sounds/useCallSounds';
+import { savedPictures, savePictures } from '../jobs/agentPictures';
 import { StorageRulePanel } from '../../settings/ChatStorageSettings';
 import { downloadFile } from '../../workspace/utils/zipExport';
+import { deleteChatMessages } from '../utils/deleteChatMessages';
 import { editedIndex, type MessageEdit } from '../utils/messageEdit';
 import { chatFileName, chatToJson, chatToMarkdown } from '../utils/chatExport';
 import { extractBaseName, getFileExtension } from '../../../utils/filePath';
@@ -27,9 +36,9 @@ import { toWindowMessage } from '../utils/toWindowMessage';
 import { useChatComposerProps } from '../hooks/useChatComposerProps';
 import { useChatPanels } from '../hooks/useChatPanels';
 import { useChatHeaderProps } from '../hooks/useChatHeaderProps';
-import { useEngineSpeech } from '../hooks/useEngineSpeech';
+import { useChatSpeech } from '../hooks/useChatSpeech';
 import { useVoiceSessionStore } from '../../../store/chat/useVoiceSessionStore';
-import type { ChatWindowComposerHandle, ChatWindowMenuItem, MentionItem } from '@cluaiz/ui/chat';
+import type { ChatWindowComposerHandle, ChatWindowMenuItem, ChatWindowMessage, MentionItem } from '@cluaiz/ui/chat';
 import type { DateRange } from '@cluaiz/ui/select';
 import { AUTO_COMPACT_PERCENT, MIN_AUTO_COMPACT, MIN_MANUAL_COMPACT, compactSession, messagesSinceCompaction } from '../utils/compactChat';
 import { chatRequestModel, isProviderModel, useProvidersStore } from '../../../store/cloud/useProvidersStore';
@@ -42,7 +51,7 @@ import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useBrowserStore } from '../../browser';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
-import { ChatWindow } from '@cluaiz/ui/chat';
+import { ChatAgentPictures, ChatWindow } from '@cluaiz/ui/chat';
 
 /** The user message's Markdown: inherits the bubble's colour, compact paragraphs and lists. */
 const USER_MARKDOWN = 'user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md';
@@ -53,11 +62,6 @@ const insertBeforeDelete = (rows: ChatWindowMenuItem[], row: ChatWindowMenuItem)
     const at = rows.findIndex(r => !('separator' in r) && r.id === 'delete');
     return at < 0 ? [...rows, row] : [...rows.slice(0, at), row, ...rows.slice(at)];
 };
-
-/** The Engine read-aloud for the SDK sound bar; the store keeps which message is read. */
-const useChatSpeech = (target: { messageId: string; text: string; streaming?: boolean }) =>
-    useEngineSpeech({ messageId: target.messageId, text: target.text, isStreamingAi: target.streaming, autoStart: true,
-        onClose: () => useSpeechHighlightStore.getState().closeDeck() });
 
 /** The chat side of a split never gets narrower than this; its contents switch to their compact form below 384px */
 const CHAT_MIN_PX = 300;
@@ -97,19 +101,18 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const ideRoot = useProjectStore(state => state.projects[state.activeProjectId || '']?.rootPath);
     const memoryWorkspace = projectChat ? projectRoot : ideRoot;
 
+    const mainSessionId = useChatStore(state => state.activeSessionId);
+    const sessions = useShownChats();
+    const saveErrors = useChatStore(state => state.saveErrors);
     const {
-        activeSessionId: mainSessionId,
-        sessions,
-        saveErrors,
         switchSession,
         deleteSession,
         updateSession,
         updateMessage,
-        deleteMessage,
         deleteMessages,
         retrySaveMessages,
         clearSaveError
-    } = useChatStore();
+    } = useChatStore.getState();
 
     // The active session's messages
     const requestedSessionId = isBoundChat ? chatBinding?.handle.id ?? null : mainSessionId;
@@ -119,9 +122,10 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const activeSessionId = isBoundChat ? activeSession?.id ?? null : mainSessionId;
     const messages = activeSession?.messages ?? EMPTY_MESSAGES;
     const draftOrg = useChatStore(state => state.draftOrgId);
-    const accessPending = useProfileAccess(state => state.identityPending);
-    const readOnly = useProfileAccess(state => state.identityPending || isProfileViewer(state.identity, activeSession?.orgId ?? draftOrg));
-    const accessLabel = accessPending ? 'Checking chat access…' : 'Viewer access · Read only';
+    const org = activeSession?.orgId ?? draftOrg;
+    const viewer = useProfileAccess(state => isProfileViewer(state.identity, org));
+    // While the App asks who the user is, nothing in the chat changes. The message box stays, with its text and the cursor: Send waits for the answer
+    const readOnly = useProfileAccess(state => state.identityPending) || viewer;
 
     // Chat Project Workspace resolution (Left Chat + Right Project Workspace, or Full-Screen on Create / Empty Project)
     const privateNow = activeSession ? Boolean(activeSession.isIncognito) : isIncognito;
@@ -151,11 +155,14 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     // chat is the chat alone, whatever split width was last used
     const ideOpen = useProjectStore(state => state.isWorkspaceOpen);
     const ownsSplit = hasProjectFiles || workspace !== undefined;
+    // A page of an answer opens in the same pane; where that has another use, and on a phone, it opens in a dialog
+    const artifactHome = useViewport() !== 'phone' && !ownsSplit && !projectChat ? activeSessionId : null;
+    const artifactOpen = useArtifactStore(state => Boolean(artifactHome) && state.open?.chatId === artifactHome);
     const visibleSplitPaneWidth = hasProjectFiles
         ? projectFilesOpen && canSplitProject
             ? Math.min(100 - WORKSPACE_MIN_PX / projectSplitWidth * 100, Math.max(CHAT_MIN_PX / projectSplitWidth * 100, ownSplit))
             : 100
-        : ownsSplit ? ownSplit : ((CODE_WORKSPACE_ENABLED && ideOpen) || standaloneBrowserOpen) && !projectChat ? (standaloneBrowserOpen && splitPaneWidth >= 100 ? 50 : splitPaneWidth) : 100;
+        : ownsSplit ? ownSplit : artifactOpen ? (splitPaneWidth >= 100 ? 50 : splitPaneWidth) : ((CODE_WORKSPACE_ENABLED && ideOpen) || standaloneBrowserOpen) && !projectChat ? (standaloneBrowserOpen && splitPaneWidth >= 100 ? 50 : splitPaneWidth) : 100;
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
     const isSidePaneMaximized = workspaceMaximized && !ownsSplit && !projectChat && visibleSplitPaneWidth < 100;
 
@@ -200,7 +207,6 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
         liveStats,
         fetchContextTelemetry,
         syncSessionTokens,
-        endStreaming,
     } = telemetry;
 
     useEffect(() => {
@@ -263,13 +269,22 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     }, [isBoundChat, activeSessionId]);
 
 
+    /** Deletes messages by their place in the list on the screen; an answer that is being written is stopped first */
+    const deleteShown = (indices: number[]) => {
+        if (activeSessionId && !readOnly) deleteChatMessages(activeSessionId, indices.flatMap(index => filteredMessages[index]?.id ?? []), isBoundChat ? boundChat.stop : answer => cluaizEngine.stop(answer));
+    };
+
+    /** The place in the whole chat of a message on the screen: a date filter leaves messages out */
+    const placeOf = (shown: number) => messages.findIndex(message => message.id === filteredMessages[shown]?.id);
+
     // Copy and Select are done by the SDK ChatWindow itself; the store changes stay here
-    const handleMessageAction = (action: string, index: number) => {
+    const handleMessageAction = (action: string, shown: number) => {
         if (readOnly && action !== 'copy' && action !== 'select') return;
-        if (!activeSessionId) return;
+        const index = placeOf(shown);
+        if (!activeSessionId || index < 0) return;
 
         if (action === 'delete') {
-            deleteMessage(activeSessionId, index);
+            deleteShown([shown]);
         } else if (action === 'pin') {
             const msg = messages[index];
             if (!msg.pinned && messages.filter(m => m.pinned).length >= 10) {
@@ -288,8 +303,9 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
         }
     };
 
-    const handleMessageReact = (emoji: string, index: number) => {
-        if (!activeSessionId || readOnly) return;
+    const handleMessageReact = (emoji: string, shown: number) => {
+        const index = placeOf(shown);
+        if (!activeSessionId || readOnly || index < 0) return;
         updateMessage(activeSessionId, index, (m) => {
             const currentReactions = m.reactions || [];
             // Single reaction rule: Clicking same emoji toggles off, clicking different emoji replaces it
@@ -341,16 +357,21 @@ main().catch(console.error);`);
     useLegacyChatEvents(!isBoundChat, launchOnStartup);
 
     // The engine may be answering another chat in the background: streaming UI only for its own chat
-    const streamingSessionId = useChatStore(s => s.streamingSessionId);
+    const streamingSessionId = useChatStore(s => s.streamingSessionId), streamingMessageId = useChatStore(s => s.streamingMessageId);
     const boundChat = useExtensionChat(chatBinding ?? undefined, telemetry,
         () => { setInputValue(''); setReplyingTo(null); }, inputValue, replyingTo?.text);
     // Read from the store for the main chat: the view's own stream flag is lost when another view was opened meanwhile
     // (a new chat has no id yet, and no stream is null as well)
     const streamingHere = (isBoundChat ? boundChat.running : streamingSessionId !== null) && streamingSessionId === activeSessionId;
-    // The stream already updates the live token count. Recount the transcript outside the stream.
+    // Not always the last message: a call can put a row behind it
+    const writtenId = streamingHere ? writtenRow(activeSession ?? undefined, streamingSessionId, streamingMessageId)?.id : undefined;
+    // The stream already updates the live token count. Recount the transcript outside the stream. Words of a call that
+    // are still being said count when their row is saved: a recount draws the whole chat once more
+    const lastRow = messages[messages.length - 1];
+    const growing = Boolean(lastRow && isTemporaryRow(lastRow) && !isStartRow(lastRow));
     useEffect(() => {
-        if (!streamingHere && messages.length > 0) syncSessionTokens(messages);
-    }, [messages, streamingHere, syncSessionTokens]);
+        if (!streamingHere && !growing && messages.length > 0) syncSessionTokens(messages);
+    }, [messages, streamingHere, growing, syncSessionTokens]);
 
     // Like Claude Code: once an answer leaves the context AUTO_COMPACT_PERCENT full, the chat is
     // compacted on its own; the card shows it in the chat
@@ -393,13 +414,12 @@ main().catch(console.error);`);
         } catch (e) {
             console.warn('[ChatWorkspace] Error stopping engine stream:', e);
         }
-        endStreaming();
     };
 
-    const handleSkipThinking = useCallback(async () => {
+    const handleSkipThinking = useCallback(async (message: { id: string }) => {
         try {
             const { cluaizEngine } = await import('../../../core/engine');
-            await cluaizEngine.skipThinking();
+            await cluaizEngine.skipThinking(message.id);
         } catch (e) {
             console.warn('[ChatWorkspace] Error skipping reasoning:', e);
         }
@@ -422,17 +442,18 @@ main().catch(console.error);`);
     }, [messages, dateRange]);
     // ChatWindow draws every message from these (toWindowMessage keeps unchanged messages as the same object)
     const installedModels = useEngineStore(state => state.installedModelsMap);
-    const retryRef = useRef(handleRetryMessage);
+    const retryRef = useRef<(failed: string) => unknown>(() => {});
     const windowMessages = useMemo(() => filteredMessages.map((msg, i) => {
-        const last = i === messages.length - 1;
+        const last = msg === messages[messages.length - 1];
         const loadModel = msg.modelLoad?.plan?.model_id ?? msg.modelLoad?.model ?? msg.modelLoad?.steps.find(step => step.model)?.model;
         return toWindowMessage(msg, i, {
-            streaming: (streamingHere || Boolean(msg.live)) && msg.id === messages[messages.length - 1]?.id,
-            waitingLabel: last ? activeProcessingLabel : undefined,
-            onRetry: readOnly || isBoundChat || !last || msg.sender === 'user' ? undefined : () => retryRef.current(i),
+            // An earlier question of this chat can still be answered. Its end changes its message, so this is read again then
+            streaming: msg.id === writtenId || Boolean(msg.live) || (streamingHere && cluaizEngine.isAnswering(msg.id)),
+            waitingLabel: msg.id === writtenId ? activeProcessingLabel : undefined,
+            onRetry: readOnly || isBoundChat || !last || msg.sender === 'user' ? undefined : () => retryRef.current(msg.id),
             installed: loadModel ? installedModels[loadModel] : undefined,
         });
-    }), [filteredMessages, messages, streamingHere, activeProcessingLabel, readOnly, isBoundChat, installedModels]);
+    }), [filteredMessages, messages, writtenId, streamingHere, activeProcessingLabel, readOnly, isBoundChat, installedModels]);
 
     // A project path in a message opens the file preview
     const previewReference = useCallback((path: string, isFolder: boolean) => {
@@ -448,20 +469,24 @@ main().catch(console.error);`);
     // Voice mode: the answer being written now opens its sound bar and speaks as it is written (once per answer)
     const voiceMode = useVoiceSessionStore(s => s.active);
     const autoSpoken = useRef<string | null>(null);
+    // The words of an extension's chat are only here; for the others `useChatSpeech` has newer ones
+    const readAloud = activeAudioDeck ? windowMessages.find(message => message.id === activeAudioDeck.messageId) : undefined;
     useEffect(() => {
-        const last = windowMessages[windowMessages.length - 1];
         // (the call speaks its own answers)
-        if (isBoundChat || !voiceMode || !last?.streaming || messages[messages.length - 1]?.live || last.role !== 'assistant' || autoSpoken.current === last.id) return;
-        autoSpoken.current = last.id;
-        openAudioDeck({ messageId: last.id, text: last.text, isStreaming: true });
-    }, [windowMessages, voiceMode, isBoundChat, openAudioDeck]);
+        const answer = isBoundChat || !voiceMode || !writtenId || autoSpoken.current === writtenId ? undefined : windowMessages.find(message => message.id === writtenId);
+        if (!answer) return;
+        autoSpoken.current = answer.id;
+        openAudioDeck({ messageId: answer.id, text: answer.text, isStreaming: true });
+    }, [windowMessages, writtenId, voiceMode, isBoundChat, openAudioDeck]);
 
-    const { composerProps, freeToType } = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
-        send: handleSendMessage, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
+    const { composerProps, engineReady, freeToType, allowed, agentView } = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
+        send: handleSendMessage, mayWrite: async () => { await accessAnswered(); return !isProfileViewer(useProfileAccess.getState().identity, org); }, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
+    useCallSounds(activeSessionId, composerProps.call, composerProps.jobs);
     // The failed message is found again after the wait: spoken words may have come behind it
-    retryRef.current = async index => {
-        const failed = messages[index]?.id;
-        if (!activeSessionId || !failed || !await freeToType()) return;
+    retryRef.current = async failed => {
+        // The press starts an Engine that is off, as Retry in the message box does; the user may open another chat meanwhile
+        if (!activeSessionId || !await engineReady() || useChatStore.getState().activeSessionId !== activeSessionId || !await freeToType()
+            || !await allowed() || useChatStore.getState().activeSessionId !== activeSessionId) return;
         const now = useChatStore.getState().sessions[activeSessionId]?.messages.findIndex(message => message.id === failed) ?? -1;
         if (now >= 0) await handleRetryMessage(now);
     };
@@ -500,8 +525,9 @@ main().catch(console.error);`);
     }, [isDragging, splitReversed, setSplit]);
 
     return (
-        <>
-        <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'}`}>
+        <ChatAgentPictures id={activeSessionId ?? ''} saved={savedPictures} onSave={savePictures}>
+        <ArtifactHome.Provider value={artifactHome}>
+        <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'} ${isDragging ? '[&_iframe]:pointer-events-none' : ''}`}>
 
             {/* The chat pane is @cluaiz/ui ChatWindow. The App passes data and callbacks only: the stores' messages,
                 the composer's and header's data (useChatComposerProps, useChatHeaderProps), the context numbers and
@@ -566,22 +592,20 @@ main().catch(console.error);`);
                 emptyState={isBoundChat && !activeSession
                     ? <div className="flex-1 flex items-center justify-center text-[var(--text-secondary)]" role="status">Open a extension chat to begin.</div>
                     : undefined}
-                renderMarkdown={(text, message) => <MarkdownRenderer content={text} allowWorkspaceOpen={true} onPreviewReference={previewReference}
-                    messageId={message?.role === 'assistant' ? message.id : undefined}
-                    className={message?.role === 'user' ? USER_MARKDOWN : undefined} />}
-                renderThought={(text, className) => <MarkdownRenderer content={text} allowWorkspaceOpen={false} className={className} />}
+                renderMarkdown={(text, message) => <MessageText chatId={activeSessionId} message={message} text={text} userClass={USER_MARKDOWN} onPreviewReference={previewReference} />}
+                renderThought={(text, className, message) => <ThoughtText chatId={activeSessionId} message={message} text={text} className={className} />}
                 onSkipThinking={isBoundChat ? undefined : handleSkipThinking}
                 onPreviewAttachment={asset => useLayoutStore.getState().setPreviewModalAsset(asset)}
                 onSpeak={m => activeAudioDeck?.messageId === m.id ? closeAudioDeck() : openAudioDeck({ messageId: m.id, text: m.text, isStreaming: Boolean(m.streaming) })}
-                speech={activeAudioDeck && (!isBoundChat || windowMessages.some(m => m.id === activeAudioDeck.messageId))
-                    ? { messageId: activeAudioDeck.messageId, text: activeAudioDeck.text, streaming: activeAudioDeck.isStreaming } : null}
+                speech={activeAudioDeck && (!isBoundChat || readAloud)
+                    ? { messageId: activeAudioDeck.messageId, text: readAloud?.text ?? activeAudioDeck.text, streaming: readAloud ? Boolean(readAloud.streaming) : activeAudioDeck.isStreaming } : null}
                 useSpeechEngine={useChatSpeech}
                 selecting={isSelectionMode} onSelectingChange={setIsSelectionMode}
                 selectedIndices={selectedMessageIndices} onSelectedIndicesChange={setSelectedMessageIndices}
-                onDeleteMessages={indices => { if (activeSessionId) deleteMessages(activeSessionId, indices); }}
-                readOnly={readOnly}
-                readOnlyLabel={accessLabel}
-                canEditMessage={(_, i) => !streamingHere && messages[i]?.sender === 'user' && !messages.slice(i + 1).some(m => m.sender === 'user')}
+                onDeleteMessages={deleteShown}
+                readOnly={viewer}
+                readOnlyLabel="Viewer access · Read only"
+                canEditMessage={(_, i) => !streamingHere && filteredMessages[i]?.sender === 'user' && !messages.slice(placeOf(i) + 1).some(m => m.sender === 'user')}
                 onMessageAction={(action, _, i) => handleMessageAction(action, i)}
                 onMessageReact={(emoji, _, i) => handleMessageReact(emoji, i)}
                 showChatMenu={!isBoundChat && Boolean(activeSessionId) && messages.length > 0}
@@ -623,6 +647,8 @@ main().catch(console.error);`);
                 </>}
             />
             </div>
+            {/* Directly after the chat: it stands beside it when there is room */}
+            {agentView && <JobDrawer {...agentView} call={composerProps.call} />}
 
             <ChatSplitSidePane
                 visibleSplitPaneWidth={visibleSplitPaneWidth}
@@ -632,6 +658,7 @@ main().catch(console.error);`);
                 overlayProjectFiles={overlayProjectFiles}
                 projectFiles={projectFiles}
                 resolvedWorkspace={resolvedWorkspace}
+                artifactOpen={artifactOpen}
                 splitReversed={splitReversed}
                 onStartDrag={() => setIsDragging(true)}
                 onToggleSwap={() => hasProjectFiles ? setProjectFilesOnLeft(left => !left) : toggleSplitReversed()}
@@ -639,6 +666,7 @@ main().catch(console.error);`);
             />
 
         </div>
-        </>
+        </ArtifactHome.Provider>
+        </ChatAgentPictures>
     );
 }

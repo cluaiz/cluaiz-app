@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 import { MarkdownRenderer as SdkMarkdownRenderer, type MarkdownReference } from '@cluaiz/ui/markdown';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
+import { rowOf } from '../../store/chat/temporaryRow';
 import { ContextChip } from './ContextChip';
-import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './MarkdownCodeBlock';
 
 export { parseMarkdownWithFrontmatter } from '@cluaiz/ui/markdown';
@@ -14,18 +14,23 @@ export interface MarkdownRendererProps {
     allowWorkspaceOpen?: boolean;
     onPreviewReference?: (path: string, isFolder: boolean) => void;
     messageId?: string;
+    /** Lines of the message before `content`, when it is one part of it */
+    linesBefore?: number;
 }
 
-const renderMermaid = (content: string) => <MermaidDiagram content={content} />;
+const renderMermaid = (content: string) => <CodeBlock language="mermaid" value={content} />;
 const isKnownFile = (path: string) => {
     const project = useProjectStore.getState().getActiveProject();
     return Boolean(project?.files && project.files[path]);
 };
 
 /** App wrapper: file chips, workspace code blocks and theme-aware diagrams for the SDK renderer. */
-const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({ content, className, allowWorkspaceOpen = false, onPreviewReference }) => {
-    const renderCodeBlock = useCallback((block: { language: string; value: string }) =>
-        <CodeBlock {...block} allowWorkspaceOpen={allowWorkspaceOpen} />, [allowWorkspaceOpen]);
+const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({ content, className, allowWorkspaceOpen = false, onPreviewReference, messageId, linesBefore = 0 }) => {
+    // A spoken answer gets another id when it is logged; its row stays, and so does the page that was opened from it
+    const row = messageId && (rowOf(messageId) ?? messageId);
+    const renderCodeBlock = useCallback(({ line, ...block }: { language: string; value: string; line?: number }) =>
+        <CodeBlock {...block} place={row && line ? `${row}:${linesBefore + line}` : undefined} allowWorkspaceOpen={allowWorkspaceOpen} />,
+    [allowWorkspaceOpen, row, linesBefore]);
     const renderReference = useCallback((ref: MarkdownReference) => ref.kind === 'mention'
         ? <ContextChip id={ref.path} rawPath={ref.path} type={ref.isFolder ? 'folder' : 'file'} lineRange={ref.lineRange}
             onPreview={onPreviewReference ? () => onPreviewReference(ref.path, ref.isFolder) : undefined} />
@@ -41,6 +46,7 @@ export const MarkdownRenderer = React.memo(MarkdownRendererComponent, (prev, nex
         prev.className === next.className &&
         prev.allowWorkspaceOpen === next.allowWorkspaceOpen &&
         prev.onPreviewReference === next.onPreviewReference &&
-        prev.messageId === next.messageId
+        prev.messageId === next.messageId &&
+        prev.linesBefore === next.linesBefore
     );
 });

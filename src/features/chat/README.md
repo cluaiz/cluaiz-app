@@ -53,6 +53,8 @@ The Send icon animates on activation, including keyboard activation.
 - **Platform:** web and desktop use the same React UI and shared API client.
   Packaged desktop acceptance is separate from browser/adapter evidence.
 
+Screenshots and screen recordings for a message: [capture/README.md](capture/README.md).
+
 ## Architectural flow
 
 ```mermaid
@@ -86,6 +88,52 @@ flowchart LR
   (`withOlderSaved`), so a streamed answer no longer reads the whole chat on every token. The read is kept with its
   chat id, so after a switch the dialog never shows the earlier chat's count or read error. Covered by
   `test/chat_compact.test.ts` and `test/chat_panels_whole.test.ts`.
+- **A typed answer while it is written:** `hooks/useChatSend.ts` collects the tokens and gives them to the store every
+  80 ms (`DRAW_MS`), and at once before a tool call, an error or the end; the half-written answer is saved at
+  most 2 s after a word that is not saved yet (`SAVE_MS`, one timer, so a steady answer is saved once in 2 s), at once
+  before a tool call, and when the page closes (`pagehide`, beside the queue of saves). The request owns the timer: it
+  ends with `[DONE]`, a stop or an error, and an answer goes on being saved when another view is opened. A private chat
+  is never saved. The live numbers change twice a second (`NUMBERS_MS` in `hooks/useChatTelemetry.ts`). Only the growing row
+  is drawn (`useRowText`, see `src/store/chat/README.md`), and in it only the end: `utils/textParts.ts` cuts grown
+  Markdown into parts of at least 400 characters at places where a part looks the same alone (never inside a fence, list,
+  table, quotation or open HTML). A part that is closed never changes, whatever comes later: a head of data (`---`) counts
+  only at the start of the text, and code fences close as CommonMark says. A link target (`[a]: address`) is copied to
+  the parts that use it (`drawnParts`), so only those are drawn once more. From the first footnote mark on nothing more
+  is cut, because all notes stand together at the end. The alternative, drawing the whole text once a target or note
+  comes, mounts every chart and code block again. The parts are drawn by `components/GrowingMarkdown.tsx`,
+  which draws the last part again. The alternative, cutting only the drawing rate, leaves a long answer slow: the whole text
+  is read again each time. Measured in a development build in headless Chromium, 120 messages, 40 tokens a second, main
+  thread per second and the longest time without a picture: short answer 993 to 420 ms, 90 to 42 ms; an answer of 12,000
+  characters with 60 code blocks 1032 to 447 ms, 577 to 35 ms; thinking 758 to 466 ms. Before, 161 of 320 tokens came
+  through in 8 s, now all do. One list, table or code block that is long by itself is still drawn whole. Covered by
+  `test/text_parts.test.ts`, `test/chat_streaming_save.test.ts` and `test/chat_send.test.ts`.
+- **Deleting while an answer is written:** `utils/deleteChatMessages.ts` finds the messages by id. When an answer that is
+  being written is one of them, its own request ends first (`cluaizEngine.stop(id)`, or the job of an extension's chat), a
+  question of it for a yes or no expires, and the messages leave the screen at once; the Engine is told meanwhile, and the
+  delete is written behind the saves that are already in the queue. A turn that is deleted before its request went out is
+  not asked. `cluaizEngine` keeps every request with the id of its answer (`begin`, from before the request goes out), because
+  one chat can have two: deleting one leaves the other, while Stop ends all, also a turn that still waits for the Engine
+  to start or for the saved chat to be read. Deleting only the question, or another message, lets the answer go on. The alternative, waiting for the
+  Engine's reply before the messages go, would keep them on the screen while the Engine is busy.
+  `test/chat_delete_writing.test.ts`.
+- **Two answers in one chat:** what one request does stays with its answer. `hooks/useChatTelemetry.ts` counts each
+  answer by its message id; the numbers on the screen are those of the newest one that is still written, and when it ends
+  those of the other go on. A question for a yes or no expires with its own answer, and what the chat waits for ("Waiting
+  for engine") is set only by its newest answer. The alternative, one count for the page, gave the second answer the tokens
+  of the first and set its speed back when the first ended. Both are drawn as still written until each has ended:
+  `ChatWorkspace` asks the request list of `src/core/engine.ts` (`isAnswering`), because the store names only the newest
+  one. The end of an answer always writes into its message, which draws it anew. "Skip thinking" goes to the answer it
+  stands on. Covered by `test/chat_two_answers.test.ts` and `test/chat_waiting_send.test.ts`.
+- **The list goes down with your own new message** (`packages/ui/src/chat/useChatScroll.ts`), typed or spoken, also when it
+  was moved up. Read aloud moves the list to the word that is heard, so after it a new question and its answer stayed
+  below the list, and the answer was not followed. An answer or an agent's report alone, and older messages that are
+  loaded, leave the list where it is. What is new is found by `rowKey` or `id`, not by the last row: that one can be gone,
+  e.g. the card of an agent whose result has come, and then every old question counted as new and the list went down.
+  Covered by `test/chat_scroll.test.cjs` and `test/speech_browser.mjs`.
+- **Read aloud of an answer that is still written:** `hooks/useChatSpeech.ts` takes the words and the "still written"
+  mark from the chat store by message id, so the voice follows the answer to its end, also while another chat is open. A
+  copy of the text taken at the click held only the first words. `test/chat_streaming_save.test.ts` (`spokenNow`) and
+  `test/persistent_audio_player.test.cjs` (the last sentence is spoken once).
 - **`ChatMemoryDialog` (`@cluaiz/ui/chat`, was components/AiMemoryPanel.tsx):** theme-aware existing Dialog, Button, Input,
   Badge, toasts (useToastWhen) and dropdown primitives; no notebook state or parallel store.
   Add in chat/workspace/global scope; list/search/filter; proposed confirmation;
@@ -124,9 +172,23 @@ flowchart LR
   SSD only when the plan uses disk streaming.
   Run `node --test test/cep_model_load_ui.test.cjs` to check the label against Engine event sequences.
 - **approvals.ts, hooks/usePendingApprovals.ts, `ChatApprovalCards` and `PermissionApprovalCard` (`@cluaiz/ui/chat`):**
-  a waiting call is a card above the input (Approve, Allow in chat, Reject); the chat notes
+  a waiting call is a card above the input (Approve, Allow in this chat, Reject), or, when an agent waits with it, that
+  agent's question on the box and in the list of agents; the chat notes
   each call of an answer and its outcome in order (`messageApprovals`), and a call still
-  waiting when its turn ends is marked expired.
+  waiting when its turn ends is marked expired. When the user stopped the answer, the Engine is told as well
+  (`withdrawApproval`, `approvals.reject`); before, it kept the question for 5 minutes. A tool that had no result when
+  its answer ended is shown as failed (`utils/endedTools.ts`), also in chats that were saved with "Running" before.
+- **jobs/agentPictures.ts:** the pictures of the agents of the last 200 chats (`localStorage`, `cluaiz_agent_faces`), so an agent
+  keeps its face after a reload. They are only a look, so they stay in this browser and not in the Engine.
+- **The spoken word** (`components/ui/speechHighlight.ts`, `speechWords.ts`, `speechDim.ts`): the word that is heard is marked with the CSS Custom Highlight
+  API, so the page of the answer is not changed. In a call, what is not spoken yet is a little lighter; an answer that is read aloud was there before
+  and keeps its look. The lighter colour is worked out from the colour on the page and never has less contrast than 4.5; where a theme leaves no room for
+  that, the text stays normal. In a real browser Read aloud changed 0 of 124 nodes. `test/speech_mark.test.ts`, `test/speech_browser.mjs`.
+- **sounds/ (`callSounds.ts`, `useCallSounds.ts`):** short sounds for: call starts, call ends, microphone off and on, an agent starts, is
+  done, asks, and something failed. They are made in code (`services/sound/synthSounds.ts`), 94 to 215 ms long. Listening, thinking and speaking have none.
+  Moments within 150 ms give one sound, for the most important one. While somebody talks a sound waits; good news older than
+  8 s is dropped, a question or a failure is not. Settings, Notifications, "Voice calls and agents" turns them off; the volume is that of all sounds. A
+  sound at full volume that comes back through the microphone is too short for `turnDetector.ts` to be taken for the user (`test/call_sounds.test.ts`).
 - **`ComposerAttachment`, `ChatComposerTabs` (`@cluaiz/ui/chat`):** every card on top of the
   input (a waiting call, the message being edited, the reply target, a queued prompt) is one
   `ComposerAttachment`. It was `AttachedTab` in `@cluaiz/ui/display`; it has no selected state, so it
@@ -231,14 +293,14 @@ dark and light themes.
 
 The chat pane is `ChatWindow` from `@cluaiz/ui/chat` (`ChatWorkspace.tsx`), the same component the SDK ships and
 the showcase's Chat window page draws. ChatWindow draws the pane, the header (`ChatWindowHeader`), the
-scroll-to-bottom button (`ChatScrollToBottomButton`), the composer area and the context line
-(`ChatContextMeter`), and every message (`ChatWindowMessageView`). Since 2026-12-14 the App passes data and
+scroll-to-bottom button (`ChatScrollToBottomButton`), the composer area with the context ring
+(`ChatContextRing`), and every message (`ChatWindowMessageView`). Since 2026-12-14 the App passes data and
 callbacks only, no chat UI of its own (owner: the App and the SDK chat must be the same, A to Z):
 
 - `hooks/useChatComposerProps.tsx`: the composer's data. Tools with their package logo as `icon_url` (the
   SDK `ToolIcon` draws them), the model's inputs
   (`modelInputs`), effort, thinking mode, approval mode, chat settings and the budget text from the stores,
-  the offline Retry (`useEngineReconnect`), the Engine microphone (`useVoiceInput`: dictation, voice turns,
+  the offline line with Retry (`useEngineReconnect`: one press starts the Engine that the App's launcher gave; Resume Generating and Retry Request on a failed answer use the same start through its `ready`, and leave the answer as it is when the Engine does not start), the Engine microphone (`useVoiceInput`: dictation, voice turns,
   the shortcut), waiting approvals, "Add to chat" from other screens, and `onSend`, which serialises the staged
   files into the request. A message that `onSend` refuses comes back into the box with its chips and files (the SDK
   composer's `restore`); when its box is gone, `store/chat/useUnsentMessages.ts` hands it to the next one.
@@ -252,6 +314,8 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
 - `utils/messageEdit.ts`: whether the message in the box still is an edit. Sending an edit deletes the old message and
   what follows it, so it counts only in its own chat, by message id, and while no newer message of yours is behind it.
   A queued prompt (`queuedFor` in `onSend`'s extra) is always a new message.
+- `store/ui/useVoiceLookStore.ts`: the look of the voice (style and colours), one for all chats, in this browser
+  (`cluaiz_voice_look`). `useChatComposerProps` gives it to the call as `look` and `onLookChange`.
 - `hooks/useVoiceCall.ts`: the composer's `call`. The round button is Call while the field is empty (text, or an
   attachment, makes it Send; an answer being written makes it Stop). A click checks what a call needs and the strip says
   the first thing that is missing (`utils/callRefusal.ts`), in this order: private chat, an Engine with `voice.*`
@@ -259,6 +323,7 @@ callbacks only, no chat UI of its own (owner: the App and the SDK chat must be t
   What no setting can change comes first, and the microphone opens last, so nobody is asked for it in vain. A running
   call is shown only on the Engine's answer; the states are in `utils/callState.ts`, where an event that comes too late changes nothing.
   The open call, its recording, sound and texts are in `call/` ([README](call/README.md)).
+  The agents that work beside a chat are in `jobs/` ([README](jobs/README.md)).
   Another chat or a private switch closes the strip. Offline, Call is off and the field shows the offline line. An
   extension chat has no Call. Dictation (the plain microphone) is unchanged and separate.
   Tests: `composer_slot.test.tsx`, `call_state.test.ts`, `call_refusal.test.ts` (17 cases; bundle as `chat_send.test.ts`, with
@@ -327,6 +392,15 @@ the key stops recording and sends the transcript to the draft.
 For an organization viewer, the shared chat remains searchable and exportable.
 The App hides the composer, Edit and Retry actions based on the saved session's
 organization role. The Engine enforces read-only access.
+While the App asks who the user is (at the start, a second time when the Engine was not ready for the first question, after
+another key), the message box stays with its text and the cursor. These wait for the answer, and do nothing for a viewer: Send,
+Retry and Resume Generating, a yes or no to a tool, a message to an agent in its profile, and effort, thinking mode and
+budget text, which are settings of the Engine for all its chats. A failed first question counts as answered only when no second
+one follows (`accessAnswered`). Send asks again after the words of a call or a recording, and a second Enter during a wait is
+refused (`utils/sendOnce.ts`), or the message would go out twice. Edit, Delete and a new call, also by "Try again" of its note,
+are not possible until then: a browser lets a page play sound only from the press itself, so a call cannot start later.
+Approval mode and the chat's own settings change at once: they stay in the App until a message takes them along. Before, the box was taken out meanwhile, and what was
+typed in it was lost. Alternative not taken: no pending state for the second question, because a viewer could send until it is answered.
 Search opens in the top bar (ChatWindow's `ChatSearchField`), styled like the sidebar's "Search chats" field, with the filter
 button inside it. Typing marks every match in the shown messages at once with the CSS Custom Highlight API
 (`::highlight(chat-search)`), so message rendering is not changed. The filter menu (the shared `Dropdown`,

@@ -8,9 +8,11 @@ import { ChatWindow } from '../packages/ui/src/chat/ChatWindow';
 import { ChatWindowComposer } from '../packages/ui/src/chat/ChatWindowComposer';
 import { useChatSession } from '../packages/ui/src/chat/useChatSession';
 import { ChatWorkspace } from '../src/features/chat/components/ChatWorkspace';
+import { cluaizEngine } from '../src/core/engine';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { useConnectionStore } from '../src/store/engine/useConnectionStore';
 import { useEngineStore } from '../src/store/engine/useEngineStore';
+import { useProfileAccess } from '../src/features/profile/ProfileAccessState';
 
 /**
  * The real ChatWorkspace and its real message box, with Send and the Retry of its messages, while the words of a stopped
@@ -24,7 +26,7 @@ const find = (node: any, has: (props: any) => boolean): any => {
     if (!node?.props) return null;
     return has(node.props) ? node.props : find(Object.values(node.props).filter(value => value && typeof value === 'object'), has);
 };
-Object.assign(globalThis, { requestAnimationFrame: (run: () => void) => setTimeout(run), cancelAnimationFrame: clearTimeout, CSS: { supports: () => false, escape: (text: string) => text }, document: Object.assign(new EventTarget(), { body: { style: {} }, querySelector: () => null }) });
+Object.assign(globalThis, { requestAnimationFrame: (run: () => void) => setTimeout(run), cancelAnimationFrame: clearTimeout, CSS: { supports: () => false, escape: (text: string) => text }, document: Object.assign(new EventTarget(), { body: { style: {} }, documentElement: { classList: { contains: () => false } }, querySelector: () => null }) });
 const nap = (ms: number) => new Promise(done => setTimeout(done, ms));
 const message = (id: string, sender: string, text: string, more = {}) => ({ id, sender, text, date: 1, time: '', ...more }) as any;
 const A = () => [message('a1', 'user', 'A question'), message('a2', 'assistant', 'Request failed: x', { finishReason: 'error' })];
@@ -72,17 +74,26 @@ beforeEach(() => {
     useChatStore.setState({ activeSessionId: 'chat-a', streamingSessionId: null, sessions: { 'chat-a': session('chat-a', A()), 'chat-b': session('chat-b', B()) } } as any);
     show();
 });
-afterEach(() => { chat().call.onEnd(); hide(); });
+afterEach(() => {
+    chat().call.onEnd();
+    hide();
+    // An answer ends sometime. While one is written, a spoken turn waits with its last words, and the process would never end
+    useChatStore.setState({ streamingSessionId: null });
+});
 const chat = () => find(view.out, props => 'onSend' in props && 'messages' in props);
 const phase = (wanted: string) => until(() => chat().call.phase === wanted);
+/** The call has no button: it hears when the user begins, and that the user has finished. */
+const MS = 16, talk = async () => { mic.say(500 * MS, 0); mic.say(800 * MS); await phase('listening'); }, finish = () => mic.say(800 * MS, 0);
+/** Retry of the failed message. It is offered on the last message only, so it is pressed as the words of the call come in. */
+let again: () => Promise<void>;
 /** A spoken turn that was stopped while the chat model loads: its words come into the chat `loads` ms later. */
 const stopped = async (loads: number) => {
     engine.turns = [{ said: 'Spoken', answer: 'Aloud', loads }];
+    again = chat().messages.at(-1).onRetry;
     chat().call.onStart();
     await phase('ready');
-    chat().call.onTalk('start');
-    mic.say(2048);
-    chat().call.onTalk('send');
+    await talk();
+    finish();
     await phase('thinking');
     chat().call.onStopTurn();
     await phase('ready');
@@ -91,7 +102,7 @@ const type = (text: string) => { field.clear(); field.insertText(text); };
 const press = () => find(box.out, props => 'onSubmit' in props).onSubmit();
 /** Send as the box does it, with the result that the box gets. */
 const sent = () => { press(); return last; };
-const go = { send: () => { type('Typed in A'); return sent(); }, retry: () => chat().messages.at(-1).onRetry() };
+const go = { send: () => { type('Typed in A'); return sent(); }, retry: () => again() };
 
 for (const what of ['send', 'retry'] as const) test(`${what} waits in chat A and the user opens chat B: B stays as it is, and nothing is lost`, async () => {
     await stopped(2500);
@@ -132,15 +143,14 @@ test('the user talks again while a message waits: it is not sent into the turn, 
     await stopped(1200);
     const going = go.send();
     await nap(200);
-    chat().call.onTalk('start');
-    await phase('listening');
+    await talk();
     assert.equal(await going, false);
     assert.equal(written(), 'Typed in A');
     assert.ok(!texts('chat-a').includes('Typed in A'));
-    chat().call.onTalk('cancel');
 });
 
 test('Retry while another chat is answering deletes nothing', async () => {
+    again = chat().messages.at(-1).onRetry;
     useChatStore.setState({ streamingSessionId: 'chat-b' });
     await nap(20);
     await go.retry();
@@ -185,6 +195,163 @@ test('what was written after New chat stays above the message that came back, al
     assert.equal(await going, false);
     await nap(50);
     assert.equal(written(), 'book\nok');
+});
+
+/** What the window draws at the place of the message box: the box or the line for a viewer. */
+const boxShown = () => { const drawn = (runtime as any).mount(() => (ChatWindow as any)(find(view.out, props => 'readOnlyLabel' in props))); try { return Boolean(find(drawn.out, props => 'composerRef' in props && 'onSend' in props)); } finally { drawn.unmount(); } };
+const member = (role: string) => ({ user: { id: 'me' }, working_org: 'org', orgs: [{ id: 'org', role }] }) as any;
+
+for (const role of ['member', 'viewer', 'no answer']) test(`the App asks a second time who the user is: the box stays, and Send waits for the answer (${role})`, async t => {
+    t.after(() => useProfileAccess.setState({ identity: undefined, identityPending: false }));
+    assert.equal(boxShown(), true);
+    useProfileAccess.setState({ identity: undefined, identityPending: true });
+    await nap(20);
+    assert.equal(boxShown(), true, 'taken out, the box loses its text and the cursor');
+    const before = texts('chat-a'), going = go.send();
+    await nap(200);
+    assert.deepEqual([texts('chat-a'), written()], [before, 'Typed in A'], 'nothing goes out before the answer');
+    useProfileAccess.setState({ identity: role === 'no answer' ? undefined : member(role), identityPending: false });
+    const result = await going;
+    await nap(300);
+    assert.equal(result !== false, role !== 'viewer');
+    assert.equal(texts('chat-a').includes('Typed in A'), role !== 'viewer');
+    assert.equal(boxShown(), role !== 'viewer');
+    if (role === 'viewer') assert.equal(written(), 'Typed in A');
+});
+
+/** `identityPending`, as the App sets it. */
+const asking = (on: boolean, role?: string) => useProfileAccess.setState({ identity: role ? member(role) : undefined, identityPending: on });
+
+for (const role of ['member', 'viewer']) test(`Retry is pressed and the App asks who the user is: nothing changes before the answer (${role})`, async t => {
+    t.after(() => asking(false));
+    again = chat().messages.at(-1).onRetry;
+    const before = texts('chat-a'), going = again();
+    asking(true);
+    await nap(300);
+    assert.deepEqual(texts('chat-a'), before);
+    asking(false, role);
+    await going;
+    await nap(300);
+    // A retry takes the failed turn away and asks once more
+    assert.equal(useChatStore.getState().sessions['chat-a'].messages[0].id === 'a1', role === 'viewer');
+    if (role === 'viewer') assert.deepEqual(texts('chat-a'), before);
+});
+
+for (const answer of ['at the start', 'behind the words of a call']) test(`Enter twice while the App asks who the user is, ${answer}: the message goes out once`, async t => {
+    t.after(() => asking(false));
+    if (answer !== 'at the start') await stopped(600);
+    asking(answer === 'at the start');
+    await nap(20);
+    const first = go.send();
+    await nap(100);
+    asking(true);
+    await nap(answer === 'at the start' ? 100 : 1500);
+    const second = go.send();
+    await nap(100);
+    asking(false, 'member');
+    assert.deepEqual(await Promise.all([first, second]), [true, false]);
+    await nap(300);
+    assert.equal(texts('chat-a').filter(text => text === 'Typed in A').length, 1);
+});
+
+test('the first question who the user is fails and the second is asked at once: a message does not go out in between', async t => {
+    t.after(() => asking(false));
+    asking(true);
+    await nap(20);
+    const before = texts('chat-a'), going = go.send();
+    await nap(100);
+    asking(false);
+    asking(true);
+    await nap(100);
+    assert.deepEqual(texts('chat-a'), before);
+    asking(false, 'viewer');
+    assert.equal(await going, false);
+    assert.deepEqual([texts('chat-a'), written()], [before, 'Typed in A']);
+});
+
+test('the App asks who the user is while a message waits for spoken words: it goes out after the answer only', async t => {
+    t.after(() => asking(false));
+    await stopped(600);
+    const going = go.send();
+    await nap(100);
+    asking(true);
+    await nap(1500);
+    assert.equal(texts('chat-a').includes('Typed in A'), false);
+    asking(false, 'viewer');
+    assert.equal(await going, false);
+    assert.equal(texts('chat-a').includes('Typed in A'), false);
+});
+
+test('"Try again" of a refused call opens none while the App asks who the user is, and opens one after it', async t => {
+    t.after(() => asking(false));
+    const reply = engine.reply.bind(engine);
+    let fails = true;
+    engine.reply = async (body: any) => { if (fails && body.method === 'voice.start') throw new TypeError('Failed to fetch'); return reply(body); };
+    chat().call.onStart();
+    await phase('blocked');
+    fails = false;
+    const before = engine.count('voice.start');
+    asking(true);
+    await nap(20);
+    chat().call.note.action.onSelect();
+    await nap(300);
+    assert.deepEqual([engine.count('voice.start'), chat().call.phase], [before, 'blocked']);
+    asking(false, 'member');
+    await nap(20);
+    chat().call.note.action.onSelect();
+    await phase('ready');
+    assert.equal(engine.count('voice.start'), before + 1);
+});
+
+for (const role of ['member', 'viewer']) test(`settings of the Engine and a yes to a tool wait while the App asks who the user is (${role})`, async t => {
+    t.after(() => { asking(false); useEngineStore.setState({ booster: null } as any); });
+    const asked: string[] = [], real = globalThis.fetch;
+    globalThis.fetch = (async (url: unknown, options: any) => {
+        const { id, method, params } = JSON.parse(options?.body ?? '{}');
+        if (method === 'config.set') { asked.push(Object.keys(params.patch)[0]); return Response.json({ jsonrpc: '2.0', id, result: { [params.section]: params.patch } }); }
+        if (method === 'approvals.approve') { asked.push(params.approval_id); return Response.json({ jsonrpc: '2.0', id, result: { approval: { id: params.approval_id, principal: 'agent', method: 'plugin:math', target: '{}', status: 'approved', created_at: '2026-12-24T10:00:00Z', expires_at: '2026-12-24T10:05:00Z' } } }); }
+        return real(url as string, options);
+    }) as typeof fetch;
+    useEngineStore.setState({ booster: { reasoning_effort: 'auto', think_mode: 'auto' } } as any);
+    useChatStore.getState().updateMessage('chat-a', 1, row => ({ ...row, permissionRequest: { requestId: 'ap_1', toolName: 'math', status: 'pending' } } as any));
+    await nap(20);
+    asking(true);
+    await nap(20);
+    chat().onEffortChange('high');
+    chat().onThinkModeChange('on');
+    chat().onBudgetMessageChange('Enough');
+    const decided = chat().onDecideApproval({ id: 'ap_1' }, true);
+    await nap(200);
+    assert.deepEqual([asked, chat().effort, chat().thinkMode], [[], 'auto', 'auto']);
+    asking(false, role);
+    await decided;
+    await nap(300);
+    assert.deepEqual(asked.sort(), role === 'viewer' ? [] : ['ap_1', 'reasoning_budget_message', 'reasoning_effort', 'think_mode']);
+    assert.deepEqual([chat().effort, chat().thinkMode], role === 'viewer' ? ['auto', 'auto'] : ['high', 'on']);
+});
+
+test('a message to an agent in its profile waits while the App asks who the user is, and a viewer\'s is refused', async t => {
+    t.after(() => asking(false));
+    engine.agents = true;
+    const job = engine.startJob('chat-a', 'Report');
+    hide();
+    show();
+    await until(() => chat().jobs?.length === 1);
+    engine.endJob(job, 'completed', 'Done');
+    chat().onOpenJob(job.task_id);
+    await nap(20);
+    const profile = () => find(view.out, props => 'job' in props && 'jobs' in props), started = () => engine.count('work.start');
+    asking(true);
+    await nap(20);
+    const going = profile().jobs.goOn(profile().job, 'More').then(() => 'sent', (error: Error) => error.message);
+    await nap(200);
+    assert.equal(started(), 0);
+    asking(false, 'viewer');
+    assert.deepEqual([await going, started()], ['Viewer access · Read only', 0]);
+    asking(false, 'member');
+    await nap(20);
+    await profile().jobs.goOn(profile().job, 'More');
+    assert.equal(started(), 1);
 });
 
 test('files without a text come back too', async () => {
@@ -558,4 +725,93 @@ test('the pencil on a queued card brings back its text, chips and files, below w
     cards().onEditQueued(cards().pendingQueue[0]);
     await nap(20);
     assert.deepEqual([written(), kinds(), staged().sort(), waiting()], [`My draft\n${FILLED} "a quoted line"`, [...CHIPS, ['quote', 1]], FILES, []]);
+});
+
+test('a row behind an answer does not end it: the answer is still written, and the row is not', async () => {
+    useChatStore.setState({ streamingSessionId: 'chat-a', streamingMessageId: 'a2' });
+    await nap(20);
+    const writing = () => chat().messages.map((item: any) => Boolean(item.streaming));
+    assert.deepEqual(writing(), [false, true]);
+    useChatStore.setState(({ sessions }) => ({ sessions: { ...sessions, 'chat-a': { ...sessions['chat-a'], messages: [...A(), message('voice-1', 'assistant', 'Spoken')] } } }));
+    await nap(20);
+    assert.deepEqual([writing(), chat().streaming], [[false, true, false], true]);
+    useChatStore.setState({ streamingSessionId: null, streamingMessageId: null });
+    await nap(20);
+    assert.deepEqual(writing(), [false, false, false]);
+});
+
+test('two answers in one chat: both are shown as written, and each until it has ended', async () => {
+    const rows = [...A(), message('a3', 'user', 'And?'), message('a4', 'assistant', 'Two')];
+    useChatStore.setState(state => ({ sessions: { ...state.sessions, 'chat-a': { ...state.sessions['chat-a'], messages: rows } } }));
+    const first = cluaizEngine.begin('a2'), second = cluaizEngine.begin('a4');
+    useChatStore.setState({ streamingSessionId: 'chat-a', streamingMessageId: 'a4' });
+    await nap(20);
+    const writing = () => chat().messages.filter((item: any) => item.streaming).map((item: any) => item.id);
+    try {
+        assert.deepEqual(writing(), ['a2', 'a4']);
+        const skipped: unknown[] = [], { skipThinking } = cluaizEngine;
+        cluaizEngine.skipThinking = async answer => { skipped.push(answer); };
+        try { await chat().onSkipThinking({ id: 'a2' }); } finally { cluaizEngine.skipThinking = skipThinking; }
+        assert.deepEqual(skipped, ['a2'], 'Skip thinking is for the answer it stands on');
+        // The end of an answer is written into it
+        first.end();
+        useChatStore.getState().updateMessage('chat-a', 1, row => ({ ...row, time: '10:00:00' }));
+        await nap(20);
+        assert.deepEqual(writing(), ['a4']);
+    } finally { first.end(); second.end(); useChatStore.setState({ streamingSessionId: null, streamingMessageId: null }); }
+});
+
+test('with a date filter every action changes the message on the screen, not the one at the same place of the whole chat', async () => {
+    const DAY = 86_400_000, rows = [message('d1', 'user', 'Old question'), message('d2', 'assistant', 'Old answer'), message('d3', 'user', 'New question', { date: 9 * DAY }), message('d4', 'assistant', 'Request failed: x', { date: 9 * DAY, finishReason: 'error' })];
+    useChatStore.setState(({ sessions }) => ({ sessions: { ...sessions, 'chat-a': { ...sessions['chat-a'], messages: rows } } }));
+    await nap(20);
+    // Nothing on the page sets this state today. It stands right behind the name of the filter
+    view.h[view.h.findIndex((state: any) => state.v === 'All') + 1].set({ from: new Date(9 * DAY), to: new Date(9 * DAY) });
+    await nap(20);
+    assert.deepEqual(chat().messages.map((item: any) => item.id), ['d3', 'd4']);
+    const now = () => useChatStore.getState().sessions['chat-a'].messages, act = (action: string, at: number) => chat().onMessageAction(action, chat().messages[at], at);
+    act('pin', 1); await nap(20);
+    act('bookmark', 1); await nap(20);
+    chat().onMessageReact('👍', chat().messages[1], 1); await nap(20);
+    assert.deepEqual(now().map(item => [Boolean(item.pinned), Boolean(item.isBookmarked), item.reactions ?? []]), [[false, false, []], [false, false, []], [false, false, []], [true, true, ['👍']]]);
+    act('reply', 1); await nap(20);
+    assert.deepEqual([chat().replyingTo.text, chat().replyingTo.messageIndex], ['Request failed: x', 3]);
+    assert.deepEqual([0, 1].map(at => chat().canEditMessage(chat().messages[at], at)), [true, false]);
+    act('edit', 0); await nap(20);
+    assert.deepEqual([chat().editing.text, chat().editing.messageIndex], ['New question', 2]);
+    // A place that is not on the screen changes nothing
+    chat().onMessageAction('pin', undefined, 7); await nap(20);
+    assert.equal(now().filter(item => item.pinned).length, 1);
+    assert.ok(chat().messages[1].onRetry, 'the last message of the chat can be asked again');
+    act('delete', 0); await nap(20);
+    assert.deepEqual(now().map(item => item.id), ['d1', 'd2', 'd4']);
+});
+
+test('Resume Generating starts an Engine that is off and goes on with the answer; when it does not start the answer stays as it is', async () => {
+    const half = 'Half an answer\n\nRequest failed: Engine connection failed';
+    let launches = 0, starts = false;
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (url: unknown, options: any) => {
+        if (!String(url).endsWith('/__cluaiz/engine')) return real(url as string, options);
+        launches++;
+        if (!starts) return Response.json({ error: 'Engine exited before readiness.' }, { status: 500 });
+        engine.down = false;
+        return Response.json({ state: 'ready', port: 8011 });
+    }) as typeof fetch;
+    engine.down = true;
+    useConnectionStore.setState({ launcherPort: 8011 });
+    useEngineStore.setState({ fetchStatus: 'error', initEngineSettings: async () => { useEngineStore.setState({ fetchStatus: engine.down ? 'error' : 'success' }); } } as any);
+    try {
+        useChatStore.setState(({ sessions }) => ({ sessions: { ...sessions, 'chat-a': { ...sessions['chat-a'], messages: [A()[0], message('a2', 'assistant', half, { finishReason: 'error' })] } } }));
+        await nap(20);
+        assert.equal(launches, 0, 'nothing is started without a press');
+        await chat().messages.at(-1).onRetry();
+        assert.deepEqual([launches, texts('chat-a')], [1, ['A question', half]]);
+        starts = true;
+        await nap(20);
+        await chat().messages.at(-1).onRetry();
+        assert.equal(launches, 2);
+        assert.equal(texts('chat-a')[1], 'Half an answer');
+        assert.match(texts('chat-a')[2], /continue your response/);
+    } finally { useConnectionStore.setState({ launcherPort: undefined }); useEngineStore.setState({ fetchStatus: 'idle' }); }
 });

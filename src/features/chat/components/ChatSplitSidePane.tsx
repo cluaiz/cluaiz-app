@@ -5,6 +5,7 @@ import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon'
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { StandaloneBrowserPane, useBrowserStore } from '../../browser';
 import { WorkspaceEditorPane } from '../../workspace';
+import { ArtifactPane } from '../../../components/connected/Artifact';
 const ArrowLeftRight = Lucide.ArrowLeftRight;
 
 const WORKSPACE_MIN_PX = 320;
@@ -17,6 +18,8 @@ interface ChatSplitSidePaneProps {
     overlayProjectFiles: boolean;
     projectFiles?: React.ReactNode;
     resolvedWorkspace?: React.ReactNode;
+    /** A page or document of this chat's answers is open */
+    artifactOpen?: boolean;
     splitReversed: boolean;
     onStartDrag: () => void;
     onToggleSwap: () => void;
@@ -32,6 +35,7 @@ export const ChatSplitSidePane: React.FC<ChatSplitSidePaneProps> = ({
     overlayProjectFiles,
     projectFiles,
     resolvedWorkspace,
+    artifactOpen = false,
     splitReversed,
     onStartDrag,
     onToggleSwap,
@@ -76,7 +80,7 @@ export const ChatSplitSidePane: React.FC<ChatSplitSidePaneProps> = ({
                     style={{ minWidth: WORKSPACE_MIN_PX }}
                     className="flex-1 min-w-0 h-full flex flex-col bg-[var(--bg-secondary)] overflow-hidden"
                 >
-                    {resolvedWorkspace ?? (standaloneBrowserOpen ? <StandaloneBrowserPane /> : <WorkspaceEditorPane />)}
+                    {resolvedWorkspace ?? (artifactOpen ? <ArtifactPane /> : standaloneBrowserOpen ? <StandaloneBrowserPane /> : <WorkspaceEditorPane />)}
                 </div>
             )}
         </>

@@ -6,6 +6,9 @@ import type { ChatMessage } from '../../../store/chat/types';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { errorMessage } from '../../../api/client/errors';
 import { buildChatHistory, contextPreviewRequest } from '../utils/chatRequest';
+import { soundOptions } from '../utils/modelSound';
+import { chatRequestModel } from '../../../store/cloud/useProvidersStore';
+import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useAiMemory } from './useAiMemory';
 import { useConversationMemory } from './useConversationMemory';
 import { useContextDetails } from './useContextDetails';
@@ -71,7 +74,9 @@ export function useChatPanels({ enabled, chatId, privateChat, workspacePath, mes
                 let list: ChatMessage[];
                 try { list = await wholeChat(); } catch (reason) { setWhole({ chatId: id, messages: null, error: errorMessage(reason) }); return; }
                 setWhole({ chatId: id, messages: list, error: null });
-                await context.runPreview(contextPreviewRequest(list, nextMessage, getRequestOptions()) as ChatCompletionRequest);
+                const options = getRequestOptions();
+                const sound = await soundOptions(list, options?.model ?? chatRequestModel(useEngineStore.getState().permissions?.chat_models?.text));
+                await context.runPreview(contextPreviewRequest(list, nextMessage, options, undefined, sound) as ChatCompletionRequest);
             },
         },
     } : undefined;
