@@ -21,7 +21,7 @@ export interface SerializedAttachmentsResult {
     parts: ChatMessagePart[];
     hasMultimodal: boolean;
     summary: string;
-    attachmentsMeta: Array<{ name: string; size?: number; type?: string; previewUrl?: string }>;
+    attachmentsMeta: Array<{ name: string; size?: number; type?: string; previewUrl?: string; seconds?: number; note?: string }>;
 }
 
 /**

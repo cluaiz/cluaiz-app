@@ -7,6 +7,7 @@ import { PortConfirmModal } from '../../components/ui/modal/PortConfirmModal';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
 import { DesktopBackgroundSetting } from './DesktopBackgroundSetting';
+import { ClipLengthSetting } from '../chat/capture/ClipLengthSetting';
 
 export function GeneralSettings() {
     // Dynamic Connection State from Store (Zero Hardcoding)
@@ -318,6 +319,8 @@ export function GeneralSettings() {
                     customInputPlaceholder="Type custom host..."
                 />
             </SettingSection>
+
+            <ClipLengthSetting />
 
             {/* Temp Media & Storage */}
             <SettingSection title="Temp Media & Storage">
