@@ -73,7 +73,7 @@ export function buildWidgetStudioSkillPrompt(snapshot: WidgetStudioSnapshot): st
     const cfg = snapshot.configJson as Record<string, unknown> | null;
     const sectionKey = snapshot.activeStudioTab === 'install'
         ? 'status'
-        : snapshot.activeStudioTab === 'content'
+        : snapshot.activeStudioTab === 'knowledge'
             ? 'identity'
             : snapshot.activeStudioTab === 'launcher'
                 ? 'launcher'

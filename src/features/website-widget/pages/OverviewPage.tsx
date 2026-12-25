@@ -6,8 +6,9 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Dropdown } from '@cluaiz/ui/select';
 import type { WidgetStudioConfig } from '../studio/types';
 import type { StudioTab } from '../studio/StudioEditor';
+import type { WidgetPageId } from '../widgetNavStore';
 
-export type WorkspacePage = 'overview' | 'studio' | 'inbox' | 'crm';
+export type WorkspacePage = WidgetPageId;
 
 interface ProjectOption {
     id: string;
@@ -62,12 +63,12 @@ export function OverviewPage({
             onAction: () => onNavigate('studio', 'launcher'),
         },
         {
-            id: 'content',
-            title: 'Add quick replies & FAQs',
-            desc: `${config.content.quickReplies.length} quick replies and ${config.content.faqs.length} FAQs ready.`,
-            done: config.content.faqs.length > 0 && config.content.quickReplies.length > 0,
-            actionLabel: 'Edit content',
-            onAction: () => onNavigate('studio', 'content'),
+            id: 'knowledge',
+            title: 'Connect a knowledge project',
+            desc: linkedProject ? `Linked to ${linkedProject.name} in Work.` : 'Pick a project whose sources and notes power AI answers.',
+            done: Boolean(linkedProject),
+            actionLabel: 'Open Knowledge',
+            onAction: () => onNavigate('studio', 'knowledge'),
         },
         {
             id: 'install',

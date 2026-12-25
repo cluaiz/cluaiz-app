@@ -41,28 +41,24 @@ import { Badge, Card } from '@cluaiz/ui/display';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
-import type { WidgetStudioConfig, WindowStartView } from '../types';
-import { AboutTab, FaqTab, FormTab } from './FaqFormAboutTabs';
-import { ElementInspector } from './elementor/ElementInspector';
-import { NavigatorTree } from './elementor/NavigatorTree';
 import {
     ELEMENT_CATALOG,
     ELEMENT_CATEGORIES,
+    ElementInspector,
+    NavigatorTree,
     PAGE_TEMPLATES,
     createElementBlock,
-} from './elementor/elementCatalog';
-import {
-    MAX_WIDGET_PAGES,
-    isFixedWidgetPage,
-    type WindowBlock,
-    type WindowBlockKind,
-    type WindowNavMode,
-    type WindowPageIcon,
-    type WindowPageItem,
-    type WindowShortcutAction,
-} from './windowTypes';
+    isFixedPage,
+    type BuilderPage,
+    type BuilderPageIcon,
+    type PageBlock,
+    type PageBlockKind,
+} from '@cluaiz/page-builder';
+import type { WidgetStudioConfig, WindowStartView } from '../types';
+import { AboutTab, FaqTab, FormTab } from './FaqFormAboutTabs';
+import { MAX_WIDGET_PAGES, type WindowNavMode, type WindowShortcutAction } from './windowTypes';
 
-export const PAGE_ICON_MAP: Record<WindowPageIcon, typeof Home> = {
+export const PAGE_ICON_MAP: Record<BuilderPageIcon, typeof Home> = {
     home: Home,
     message: MessageSquare,
     help: HelpCircle,
@@ -75,7 +71,7 @@ export const PAGE_ICON_MAP: Record<WindowPageIcon, typeof Home> = {
     rocket: Rocket,
 };
 
-const ICON_OPTIONS: Array<{ value: WindowPageIcon; label: string }> = [
+const ICON_OPTIONS: Array<{ value: BuilderPageIcon; label: string }> = [
     { value: 'home', label: 'Home' },
     { value: 'message', label: 'Message' },
     { value: 'help', label: 'Help' },
@@ -95,7 +91,7 @@ const ACTION_OPTS: Array<{ value: WindowShortcutAction; label: string }> = [
     { value: 'url', label: 'Open link' },
 ];
 
-const ELEMENT_ICONS: Record<WindowBlockKind, typeof Home> = {
+const ELEMENT_ICONS: Record<PageBlockKind, typeof Home> = {
     container: Square,
     columns: Columns2,
     grid: LayoutGrid,
@@ -138,15 +134,15 @@ export function PagesBuilderTab({
 }) {
     const rich = config.window.rich;
     const pages = rich.pages;
-    const fixedPages = pages.filter(p => isFixedWidgetPage(p));
-    const customPages = pages.filter(p => !isFixedWidgetPage(p));
+    const fixedPages = pages.filter(p => isFixedPage(p));
+    const customPages = pages.filter(p => !isFixedPage(p));
 
     const [selectedId, setSelectedId] = useState<string>(fixedPages[0]?.id ?? 'home');
     const [openAccordionId, setOpenAccordionId] = useState<string | null>(null);
     const [panelMode, setPanelMode] = useState<StudioPanelMode>('elements');
     const [query, setQuery] = useState('');
-    const [undoStack, setUndoStack] = useState<WindowBlock[][]>([]);
-    const [redoStack, setRedoStack] = useState<WindowBlock[][]>([]);
+    const [undoStack, setUndoStack] = useState<PageBlock[][]>([]);
+    const [redoStack, setRedoStack] = useState<PageBlock[][]>([]);
 
     const selected = pages.find(p => p.id === selectedId) ?? pages[0];
     const isBlockPage = selected?.kind === 'home' || selected?.kind === 'custom';
@@ -172,17 +168,17 @@ export function PagesBuilderTab({
         onFocusPage?.(id);
     };
 
-    const updatePage = (id: string, patch: Partial<WindowPageItem>) =>
+    const updatePage = (id: string, patch: Partial<BuilderPage>) =>
         onPatch(c => {
             c.window.rich.pages = c.window.rich.pages.map(p => {
                 if (p.id !== id) return p;
-                if (isFixedWidgetPage(p)) return { ...p, blocks: patch.blocks ?? p.blocks };
+                if (isFixedPage(p)) return { ...p, blocks: patch.blocks ?? p.blocks };
                 return { ...p, ...patch };
             });
             return c;
         });
 
-    const commitBlocks = (nextBlocks: WindowBlock[]) => {
+    const commitBlocks = (nextBlocks: PageBlock[]) => {
         if (!selected) return;
         setUndoStack(s => [...s.slice(-24), blocks]);
         setRedoStack([]);
@@ -208,7 +204,7 @@ export function PagesBuilderTab({
     const movePage = (pageId: string, delta: -1 | 1) => {
         const idx = pages.findIndex(p => p.id === pageId);
         const item = pages[idx];
-        if (!item || isFixedWidgetPage(item)) return;
+        if (!item || isFixedPage(item)) return;
         const nextIdx = idx + delta;
         if (nextIdx < 2 || nextIdx >= pages.length) return;
         onPatch(c => {
@@ -223,7 +219,7 @@ export function PagesBuilderTab({
     const addCustomPage = () => {
         if (pages.length >= MAX_WIDGET_PAGES) return;
         const id = `page-${Date.now()}`;
-        const nextPage: WindowPageItem = {
+        const nextPage: BuilderPage = {
             id,
             kind: 'custom',
             label: `Page ${pages.length + 1}`,
@@ -251,7 +247,7 @@ export function PagesBuilderTab({
         if (openAccordionId === id) setOpenAccordionId(null);
     };
 
-    const addElement = (kind: WindowBlockKind) => {
+    const addElement = (kind: PageBlockKind) => {
         if (!isBlockPage || !selected) return;
         const created = createElementBlock(kind);
         const next = [...blocks];
@@ -274,7 +270,7 @@ export function PagesBuilderTab({
     const duplicateBlock = (id: string) => {
         const idx = blocks.findIndex(b => b.id === id);
         if (idx < 0) return;
-        const copy: WindowBlock = { ...structuredClone(blocks[idx]), id: `blk-${Date.now()}-c` };
+        const copy: PageBlock = { ...structuredClone(blocks[idx]), id: `blk-${Date.now()}-c` };
         const list = [...blocks];
         list.splice(idx + 1, 0, copy);
         commitBlocks(list);
@@ -556,7 +552,7 @@ export function PagesBuilderTab({
                                             <Input label="Page name" labelPosition="stacked" value={p.label} disabled={!canEdit} onChange={e => updatePage(p.id, { label: e.target.value })} />
                                             <div className="flex flex-col gap-xs">
                                                 <span className="text-xs font-medium text-[var(--text-secondary)]">Icon</span>
-                                                <Dropdown trigger="button" size="md" select="single" aria-label="Page icon" disabled={!canEdit} value={p.icon} options={ICON_OPTIONS} onChange={val => updatePage(p.id, { icon: val as WindowPageIcon })} />
+                                                <Dropdown trigger="button" size="md" select="single" aria-label="Page icon" disabled={!canEdit} value={p.icon} options={ICON_OPTIONS} onChange={val => updatePage(p.id, { icon: val as BuilderPageIcon })} />
                                             </div>
                                             <div className="flex items-center gap-0.5">
                                                 <IconButton size="xs" disabled={!canEdit || pIdx <= 2} aria-label="Move page earlier" onClick={() => movePage(p.id, -1)}><ArrowUp size={13} aria-hidden="true" /></IconButton>

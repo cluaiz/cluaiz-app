@@ -25,30 +25,22 @@ import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ColorField } from '@cluaiz/ui/picker';
 import { Dropdown } from '@cluaiz/ui/select';
+import {
+    BannerDots,
+    BannerSlides,
+    coverApex,
+    coverPath,
+    indicatorPlace,
+    type BannerEffect,
+    type BannerIndicatorPos,
+    type BannerIndicatorStyle,
+    type CoverAlign,
+    type CoverStyle,
+} from '@cluaiz/page-builder';
 import { useWidgetRuntime } from '../widgetRuntimeContext';
 import { useResolvedAssetUrl } from '../widgetAssets';
 import type { WidgetStudioConfig, WindowDockSide, WindowElevation, WindowLayout } from '../types';
-import {
-    BRAND_SWATCHES,
-    DARK_BG_PRESETS,
-    DESIGN_SKINS,
-    FONT_OPTIONS,
-    LIGHT_BG_PRESETS,
-    buildThemeSurfaceVars,
-    computeCoverClipPath,
-    getCoverApexRatio,
-    getHomeHeroBlock,
-    patchHomeHeroBlock,
-    resolveBannerIndicatorPlacement,
-    type BannerIndicatorPos,
-    type BannerIndicatorStyle,
-    type BannerTransitionEffect,
-    type WindowDensity,
-    type WindowDesignSkin,
-    type WindowHeaderStyle,
-    type WindowLogoAlign,
-} from './windowTypes';
-import { BannerIndicators, BannerSlideLayers } from './BannerSlides';
+import { BRAND_SWATCHES, DARK_BG_PRESETS, DESIGN_SKINS, FONT_OPTIONS, LIGHT_BG_PRESETS, buildThemeSurfaceVars, getHomeHeroBlock, patchHomeHeroBlock, type WindowDensity, type WindowDesignSkin } from './windowTypes';
 
 const indPosLabel = (pos: 'top-left' | 'bottom-left' | 'bottom-right') =>
     pos === 'top-left' ? 'Top left' : pos === 'bottom-right' ? 'Bottom right' : 'Bottom left';
@@ -110,10 +102,10 @@ export function ThemeTab({
     const banners = rich.home.banners ?? [];
     const safeMockIdx = banners.length > 0 ? mockBannerState.idx % banners.length : 0;
     const curveVal = rich.coverCurvePct ?? -40;
-    const mockCurvePath = computeCoverClipPath(curveVal);
-    const mockApexRatio = getCoverApexRatio(curveVal);
-    const logoAlign: WindowLogoAlign = rich.logoAlign || 'center';
-    const resolvedIndPos = resolveBannerIndicatorPlacement(rich.home.bannerIndicatorPos || 'auto', curveVal, logoAlign);
+    const mockCurvePath = coverPath(curveVal);
+    const mockApexRatio = coverApex(curveVal);
+    const logoAlign: CoverAlign = rich.logoAlign || 'center';
+    const resolvedIndPos = indicatorPlace(rich.home.bannerIndicatorPos || 'auto', curveVal, logoAlign);
     const intervalSec = Math.max(2, Math.min(15, rich.home.bannerIntervalSec || 6));
     const heroBlock = getHomeHeroBlock(rich);
     const heroTitle = heroBlock.title ?? 'Hi there';
@@ -540,7 +532,7 @@ export function ThemeTab({
                             }}
                         >
                             {banners.length > 0 && (
-                                <BannerSlideLayers
+                                <BannerSlides
                                     banners={banners}
                                     activeIdx={safeMockIdx}
                                     prevIdx={mockBannerState.prev}
@@ -556,7 +548,7 @@ export function ThemeTab({
                             )}
                         </div>
 
-                        <BannerIndicators
+                        <BannerDots
                             count={banners.length}
                             activeIdx={safeMockIdx}
                             indicatorPos={rich.home.bannerIndicatorPos || 'auto'}
@@ -664,7 +656,7 @@ export function ThemeTab({
                         </div>
                         <div className="flex flex-col gap-xs">
                             <span className="text-xs font-medium text-[var(--text-secondary)]">Logo position</span>
-                            <Tabs variant="segment" size="md" fullWidth value={logoAlign} onChange={val => onPatch(c => { c.window.rich.logoAlign = val as WindowLogoAlign; return c; })} items={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Center' }, { id: 'right', label: 'Right' }]} />
+                            <Tabs variant="segment" size="md" fullWidth value={logoAlign} onChange={val => onPatch(c => { c.window.rich.logoAlign = val as CoverAlign; return c; })} items={[{ id: 'left', label: 'Left' }, { id: 'center', label: 'Center' }, { id: 'right', label: 'Right' }]} />
                         </div>
                     </div>
 
@@ -704,7 +696,7 @@ export function ThemeTab({
                             <div className="grid gap-lg md:grid-cols-2">
                                 <div className="flex flex-col gap-xs">
                                     <span className="text-xs font-medium text-[var(--text-secondary)]">Transition effect</span>
-                                    <Tabs variant="segment" size="md" fullWidth value={rich.home.bannerEffect || 'fade'} onChange={val => onPatch(c => { c.window.rich.home.bannerEffect = val as BannerTransitionEffect; return c; })} items={[{ id: 'fade', label: 'Fade' }, { id: 'slide', label: 'Slide' }, { id: 'zoom', label: 'Zoom' }]} />
+                                    <Tabs variant="segment" size="md" fullWidth value={rich.home.bannerEffect || 'fade'} onChange={val => onPatch(c => { c.window.rich.home.bannerEffect = val as BannerEffect; return c; })} items={[{ id: 'fade', label: 'Fade' }, { id: 'slide', label: 'Slide' }, { id: 'zoom', label: 'Zoom' }]} />
                                 </div>
                                 <div className="flex flex-col gap-xs">
                                     <span className="text-xs font-medium text-[var(--text-secondary)]">Indicator style</span>
@@ -824,7 +816,7 @@ export function ThemeTab({
                     </div>
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Page header style (Chat, FAQ & Form)</span>
-                        <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as WindowHeaderStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
+                        <Tabs variant="segment" size="md" fullWidth value={rich.headerStyle} onChange={val => onPatch(c => { c.window.rich.headerStyle = val as CoverStyle; return c; })} items={[{ id: 'brand', label: 'Brand' }, { id: 'flat', label: 'Clean' }, { id: 'glass', label: 'Frosted' }]} />
                     </div>
                     <div className="flex flex-col gap-xs">
                         <span className="text-xs font-medium text-[var(--text-secondary)]">Shadow & depth</span>

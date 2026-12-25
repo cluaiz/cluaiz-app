@@ -1,0 +1,33 @@
+import type { ChatView } from '../../data/chatRecords.ts';
+import type { Filter, ListQuery } from '../../data/page.ts';
+
+export type Since = 'any' | 'today' | 'week' | 'month';
+export interface InboxChoice { view: ChatView; search: string; tags: string[]; unknown: boolean; since: Since }
+export const EVERYTHING: InboxChoice = { view: 'all', search: '', tags: [], unknown: false, since: 'any' };
+
+export const VIEWS: readonly { id: ChatView; label: string }[] = [
+    { id: 'all', label: 'All' }, { id: 'needs_person', label: 'Waiting' }, { id: 'unread', label: 'Unread' }, { id: 'mine', label: 'Mine' },
+    { id: 'ai', label: 'AI' },
+];
+/** Looked at now and then: they are in the menu beside the search, so that the daily views are all seen */
+export const MORE_VIEWS: readonly { id: ChatView; label: string }[] = [
+    { id: 'favourites', label: 'Favourites' }, { id: 'archived', label: 'Archived' }, { id: 'blocked', label: 'Blocked' },
+];
+/** The tabs over the list. A view from the menu stands there as long as it is chosen. */
+export const shownViews = (view: ChatView) => [...VIEWS, ...MORE_VIEWS.filter(one => one.id === view)];
+export const SINCE: readonly { id: Since; label: string; days: number }[] = [
+    { id: 'any', label: 'Any time', days: 0 }, { id: 'today', label: 'Today', days: 1 }, { id: 'week', label: 'Last 7 days', days: 7 }, { id: 'month', label: 'Last 30 days', days: 30 },
+];
+
+export const filterCount = (choice: InboxChoice): number => choice.tags.length + Number(choice.unknown) + Number(choice.since !== 'any');
+/** Anything beside the view was chosen */
+export const isNarrowed = (choice: InboxChoice): boolean => filterCount(choice) > 0 || choice.search.trim() !== '';
+
+/** The question for the server. The days begin at midnight where the user is, so it stays the same question all day. */
+export function chatQuery(choice: InboxChoice, now: number): ListQuery<ChatView> {
+    const filters: Filter[] = [], days = SINCE.find(one => one.id === choice.since)!.days;
+    if (choice.tags.length) filters.push({ field: 'tags', op: 'in', values: choice.tags });
+    if (choice.unknown) for (const field of ['visitor_name', 'visitor_phone', 'visitor_email']) filters.push({ field, op: 'filled', value: false });
+    if (days) { const from = new Date(now); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - days + 1); filters.push({ field: 'last_activity_at', op: 'range', from: from.getTime() }); }
+    return { view: choice.view, filters, search: choice.search, sort: null };
+}

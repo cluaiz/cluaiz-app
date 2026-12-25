@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { ChatMessage } from '../src/features/website-widget/data/chatRecords.ts';
+import { chatAt } from '../src/features/website-widget/data/sampleRows.ts';
+import { EVERYTHING, chatQuery, filterCount, isNarrowed, shownViews } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
+import { draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
+import { WRITING_AREA, inboxKey, type KeyPress } from '../src/features/website-widget/pages/inbox/inboxKeys.ts';
+import { NotSupported } from '../src/features/website-widget/data/source.ts';
+import { problemText } from '../src/features/website-widget/shared/problemText.ts';
+import { ago, agoWords, dayName, dayText, lasted, rowView, toWindowMessage, whoAnswers, windowMessages } from '../src/features/website-widget/pages/inbox/inboxText.ts';
+
+const NOW = new Date(2026, 11, 25, 15, 0).getTime(), MIN = 60_000, HOUR = 60 * MIN;
+const message = (more: Partial<ChatMessage>): ChatMessage => ({ id: 'm', sender: 'visitor', kind: 'text', text: 'hello', created_at: NOW, ...more });
+const row = { ...chatAt(0), visitor_name: 'Riya', match: undefined };
+
+test('times are short, and yesterday is a day of the calendar', () => {
+    assert.equal(ago(NOW - 20_000, NOW), 'now');
+    assert.equal(ago(NOW + 5000, NOW), 'now', 'a clock that is ahead');
+    assert.equal(ago(NOW - 5 * MIN, NOW), '5 min');
+    assert.equal(ago(NOW - 16 * HOUR, NOW), 'Yesterday');
+    assert.deepEqual([dayName(NOW, NOW), dayName(NOW - 16 * HOUR, NOW)], ['Today', 'Yesterday']);
+    assert.deepEqual([agoWords(NOW - 5 * MIN, NOW), agoWords(NOW - 16 * HOUR, NOW)], ['5 min ago', 'yesterday']);
+    assert.match(ago(new Date(2025, 0, 3).getTime(), NOW), /2025/);
+    assert.deepEqual([lasted(NOW - 1000, NOW), lasted(NOW - 13 * MIN, NOW), lasted(NOW - 5 * HOUR, NOW), lasted(NOW - 50 * HOUR, NOW)], ['1 min', '13 min', '5 h', '2 d']);
+});
+
+test('what could not be sent is a draft again, before what was typed since, and a note never becomes a reply', () => {
+    const drafts = new Map([[draftPlace('a', 'reply'), 'and thanks']]);
+    keepUnsent(drafts, 'a', [{ text: 'Hello', note: false }, { text: 'calls back', note: true }]);
+    assert.deepEqual([...drafts], [[draftPlace('a', 'reply'), 'Hello\nand thanks'], [draftPlace('a', 'note'), 'calls back']]);
+    assert.equal(hasDraft(drafts, 'b'), false, 'another chat');
+});
+
+test('a day of a form does not move with the time zone, and other text stays', () => {
+    assert.match(dayText('2027-01-23'), /23/);
+    assert.equal(dayText('next week'), 'next week');
+    assert.equal(dayText(''), '');
+});
+
+test('the visitor is on the left; the AI and the team are on the right with their names', () => {
+    assert.deepEqual([toWindowMessage(message({})).role, toWindowMessage(message({})).from?.kind], ['assistant', 'visitor']);
+    const team = toWindowMessage(message({ sender: 'operator', sender_name: 'Asha', delivery: 'read' }));
+    assert.deepEqual([team.role, team.from, team.delivery], ['user', { kind: 'team', name: 'Asha' }, 'read']);
+    assert.equal(toWindowMessage(message({ sender: 'ai' })).from?.kind, 'ai');
+});
+
+test('a note is marked as private and has no ticks; a deleted message shows neither text nor files', () => {
+    const note = toWindowMessage(message({ sender: 'operator', kind: 'note', delivery: 'sent' }));
+    assert.deepEqual([note.privateNote, note.delivery], [true, undefined]);
+    const gone = toWindowMessage(message({ text: 'secret', deleted: true, attachments: [{ id: 'a', name: 'a', type: '', size: 1, url: 'u' }] }));
+    assert.deepEqual([gone.text, gone.attachments], ['This message was deleted.', undefined]);
+});
+
+test('forms and events are told in words', () => {
+    const form = toWindowMessage(message({ kind: 'form', form: { form_id: 'f', title: 'Visit', answers: [{ field_id: 'l', label: 'Loan', kind: 'checkbox', value: true }, { field_id: 'x', label: 'Area', kind: 'text', value: null }] } }));
+    assert.deepEqual(form.form, { title: 'Visit', rows: [{ label: 'Loan', value: 'Yes' }, { label: 'Area', value: '' }] });
+    const joined = toWindowMessage(message({ sender: 'system', kind: 'system', event: 'claimed', sender_name: 'Asha' }));
+    assert.deepEqual([joined.system, joined.text], [true, 'Asha joined. The AI is paused.']);
+});
+
+test('a line stands where a day begins, and own messages that failed can be sent again', () => {
+    const tried: string[] = [], one = message({ id: 'a', created_at: NOW - 24 * HOUR });
+    const list = windowMessages([one, message({ id: 'b' })], [{ id: 'o', text: 'x', note: false, at: NOW, state: 'failed' }], 'Asha', NOW, id => tried.push(id));
+    assert.deepEqual(list.map(item => (item.system ? item.text : item.id)), ['Yesterday', 'a', 'Today', 'b', 'o']);
+    assert.equal(list[4].failed, true);
+    list[4].onRetry!();
+    assert.deepEqual(tried, ['o']);
+    assert.equal(windowMessages([one], [], 'Asha', NOW, () => {})[1], list[1], 'the same object, so it is not drawn again');
+});
+
+test('a row says who wrote last, how long somebody waits, and shows the place of a hit', () => {
+    const waiting = rowView({ ...row, mode: 'handoff', waiting_since: NOW - 13 * MIN, last_message: message({ sender: 'operator', sender_user_id: 'me', delivery: 'sent' }) }, 'me', NOW);
+    assert.deepEqual([waiting.title, waiting.by, waiting.delivery, waiting.waiting], ['Riya', 'You', 'sent', '13 min']);
+    const visitor = rowView({ ...row, last_message: message({ kind: 'file', text: '' }) }, 'me', NOW);
+    assert.deepEqual([visitor.by, visitor.delivery, visitor.text], [undefined, undefined, 'Sent a file']);
+    assert.deepEqual(rowView({ ...row, match: { field: 'text', text: 'the plan', ranges: [[4, 8]] } }, 'me', NOW).hits, [[4, 8]]);
+    assert.equal(rowView({ ...row, match: { field: 'name', text: 'Riya', ranges: [[0, 4]] } }, 'me', NOW).hits, undefined);
+});
+
+test('only the person who took over may write', () => {
+    const human = { ...row, mode: 'human' as const, assignee_name: 'Dev' };
+    assert.equal(whoAnswers({ ...human, assignee_user_id: 'me' }, 'me', NOW).mine, true);
+    const other = whoAnswers({ ...human, assignee_user_id: 'dev' }, 'me', NOW);
+    assert.deepEqual([other.mine, other.other, other.text], [false, true, 'Dev answers this chat.']);
+    assert.equal(whoAnswers({ ...row, mode: 'ai', assignee_user_id: 'me' }, 'me', NOW).mine, false);
+});
+
+test('the choice becomes a question that stays the same all day', () => {
+    assert.deepEqual(chatQuery(EVERYTHING, NOW), { view: 'all', filters: [], search: '', sort: null });
+    const choice = { ...EVERYTHING, unknown: true, tags: ['VIP'], since: 'week' as const };
+    assert.deepEqual(chatQuery(choice, NOW), chatQuery(choice, NOW + 5 * HOUR));
+    assert.equal(chatQuery(choice, NOW).filters.length, 5);
+    assert.deepEqual([filterCount(choice), isNarrowed(choice), isNarrowed({ ...EVERYTHING, view: 'mine' }), isNarrowed({ ...EVERYTHING, search: ' ' })], [3, true, false, false]);
+});
+
+test('the daily views are tabs; one from the menu stands beside them only while it is chosen', () => {
+    assert.deepEqual(shownViews('all').map(one => one.label), ['All', 'Waiting', 'Unread', 'Mine', 'AI']);
+    assert.deepEqual(shownViews('archived').map(one => one.label).slice(-2), ['AI', 'Archived']);
+});
+
+test('no connection is said without an address, what a server says stays', () => {
+    const text = problemText(Object.assign(Error('CEP failed (http://127.0.0.1:1/v1/cep)'), { status: 0 }));
+    assert.ok(text && !/http|CEP/.test(text));
+    assert.doesNotMatch(problemText(new NotSupported('widgets.conversations', 'filters')), /widgets|filters/);
+    assert.deepEqual([problemText(Error('No right.')), problemText('odd'), problemText(undefined)], ['No right.', 'odd', '']);
+});
+
+/** A stand-in for the element with the focus: it lies inside elements that fit one of these selectors */
+const focusIn = (...inside: string[]) => ({ closest: (selector: string) => (selector.split(', ').some(one => inside.includes(one)) ? {} : null) });
+const press = (key: string, more: Partial<KeyPress> = {}) => inboxKey({ key, taken: false, target: focusIn(), dialogOpen: false, unsentText: false, ...more });
+
+test('letters typed after a click on "Private note" are never keys: R would send the note to the visitor, E would archive the chat', () => {
+    const onTheTab = focusIn('[role="tab"]', `[${WRITING_AREA}]`);
+    for (const key of ['r', 'R', 'e', 'n', 'j', 'k', '/', '?']) assert.equal(press(key, { target: onTheTab }), null, key);
+    for (const key of ['r', 'e', 'j']) assert.equal(press(key, { target: focusIn('[contenteditable="true"]') }), null, `${key} in the box`);
+    // The focus was lost to the page, and the note is still there
+    for (const key of ['r', 'e', 'n', 'j']) assert.equal(press(key, { unsentText: true }), null, `${key} with unsent text`);
+    assert.deepEqual([hasDraft(new Map([['c1:note', 'call him']]), 'c1'), hasDraft(new Map([['c1:note', ' ']]), 'c1'), hasDraft(new Map([['c2:reply', 'x']]), 'c1')], [true, false, false]);
+});
+
+test('elsewhere the keys do their work, and not with Ctrl or under a dialog', () => {
+    assert.deepEqual(['j', 'k', 'R', 'n', 'e', '/', '?', 'x'].map(key => press(key)), ['next', 'before', 'reply', 'note', 'archive', 'search', 'help', null]);
+    assert.deepEqual([press('r', { taken: true }), press('r', { dialogOpen: true })], [null, null]);
+});

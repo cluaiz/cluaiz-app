@@ -3,11 +3,9 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { LEAD_FIELD_OPTIONS, type LeadFieldKey, type WidgetStudioConfig } from './types';
-import { computeBlockStyle, computeCoverClipPath, getCoverApexRatio } from './window/windowTypes';
-import { BannerIndicators, BannerSlideLayers } from './window/BannerSlides';
-import { ElementorBlockView } from './window/elementor/ElementorBlocks';
 
 import type { ChatWindowAttachment } from '@cluaiz/ui/chat';
+import { BannerDots, BannerSlides, BlockView, blockStyle, coverApex, coverPath, type PageBlock } from '@cluaiz/page-builder';
 
 export interface PreviewMessage {
     id: string;
@@ -242,7 +240,7 @@ export function FormView({
                     {richForm.thankYouTitle || 'Preview lead captured'}
                 </p>
                 <p className="text-xs text-[var(--text-secondary)]">
-                    {richForm.thankYouMessage || 'On your live website, this creates a CRM lead in the Cluaiz App.'}
+                    {richForm.thankYouMessage || 'On your live website, this creates a lead on your Leads page.'}
                 </p>
                 <Button size="sm" variant="outline" onClick={onReset}>Reset form</Button>
             </div>
@@ -361,7 +359,7 @@ export function BlocksView({
     onSelectBlock,
 }: {
     config: WidgetStudioConfig;
-    blocks: import('./window/windowTypes').WindowBlock[];
+    blocks: PageBlock[];
     onStartChat: () => void;
     onQuickReply: (text: string) => void;
     onOpenFaq: (id: string) => void;
@@ -396,12 +394,12 @@ export function BlocksView({
         return () => window.clearInterval(t);
     }, [home.bannerAutoSlide, banners.length, intervalMs, bannerPaused]);
 
-    const botName = config.identity.name || 'Cluaiz Assistant';
+    const botName = config.identity.name || 'Assistant';
     const botTagline = config.identity.subtitle || 'Online • Typically replies in seconds';
-    const initial = botName.trim().slice(0, 1).toUpperCase() || 'C';
+    const initial = botName.trim().slice(0, 1).toUpperCase() || 'A';
     const curveVal = config.window.rich.coverCurvePct ?? -40;
-    const curvePath = computeCoverClipPath(curveVal);
-    const apexRatio = getCoverApexRatio(curveVal);
+    const curvePath = coverPath(curveVal);
+    const apexRatio = coverApex(curveVal);
     const logoAlign = config.window.rich.logoAlign || 'center';
     const avPosStyle =
         logoAlign === 'left'
@@ -411,7 +409,7 @@ export function BlocksView({
                 : { left: '50%', right: 'auto', transform: 'translate(-50%, -50%)' };
     const brandTextAlign = logoAlign === 'left' ? 'text-left' : logoAlign === 'right' ? 'text-right' : 'text-center';
 
-    const runBlockAction = (blk: import('./window/windowTypes').WindowBlock, payload?: Record<string, string>) => {
+    const runBlockAction = (blk: PageBlock, payload?: Record<string, string>) => {
         const act = blk.action;
         if (!act || act.type === 'none') {
             if (payload?.date) onQuickReply(`I want to book for ${payload.date}`);
@@ -428,7 +426,7 @@ export function BlocksView({
         }
     };
 
-    const wrapBlock = (blk: import('./window/windowTypes').WindowBlock, node: React.ReactNode) => {
+    const wrapBlock = (blk: PageBlock, node: React.ReactNode) => {
         if (!node) return null;
         const isSel = selectedBlockId === blk.id;
         return (
@@ -440,7 +438,7 @@ export function BlocksView({
                 className={`group/el relative ${onSelectBlock ? 'cursor-pointer' : ''} ${
                     isSel ? 'outline outline-2 -outline-offset-2 outline-[var(--accent-color)]' : onSelectBlock ? 'hover:outline hover:outline-1 hover:outline-dashed hover:-outline-offset-1 hover:outline-[var(--accent-color)]' : ''
                 }`}
-                style={computeBlockStyle(blk)}
+                style={blockStyle(blk)}
             >
                 {onSelectBlock && (
                     <span
@@ -499,7 +497,7 @@ export function BlocksView({
                                     }}
                                 >
                                     {slideList.length > 0 ? (
-                                        <BannerSlideLayers
+                                        <BannerSlides
                                             banners={slideList}
                                             activeIdx={bannerState.idx}
                                             prevIdx={bannerState.prev}
@@ -513,7 +511,7 @@ export function BlocksView({
                                         </>
                                     )}
                                 </div>
-                                <BannerIndicators
+                                <BannerDots
                                     count={banners.length}
                                     activeIdx={bannerState.idx}
                                     indicatorPos={home.bannerIndicatorPos || 'auto'}
@@ -799,7 +797,7 @@ export function BlocksView({
                     ));
                 }
                 if (blk.kind === 'heading' || blk.kind === 'badge' || blk.kind === 'image' || blk.kind === 'video' || blk.kind === 'button' || blk.kind === 'calendar' || blk.kind === 'sdk_form' || blk.kind === 'divider' || blk.kind === 'spacer') {
-                    return wrapBlock(blk, <ElementorBlockView blk={blk} onRunAction={runBlockAction} />);
+                    return wrapBlock(blk, <BlockView blk={blk} onRunAction={runBlockAction} />);
                 }
                 return null;
             })}

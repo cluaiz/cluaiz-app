@@ -327,7 +327,7 @@ export function InstallPage({
             return;
         }
         setCheckStatus('ok');
-        setCheckNote('Trusted domain and custom script URL are saved locally. Live heartbeat activates once the widget Engine extension connects.');
+        setCheckNote('Your website and the script address are saved. Open your website to see the widget there.');
     };
 
     return (
@@ -629,7 +629,7 @@ export function InstallPage({
                                 1. Copy the {activeMeta.label} snippet
                             </span>
                             <span className="text-xs text-[var(--text-secondary)]">
-                                {snippetCopied ? 'Copied to clipboard — paste it into your site.' : 'Click to copy the active install snippet.'}
+                                {snippetCopied ? 'Copied. Paste it into your site.' : 'Click to copy the active install snippet.'}
                             </span>
                         </span>
                         <Badge tone={snippetCopied ? 'success' : 'neutral'} size="sm">
@@ -654,7 +654,7 @@ export function InstallPage({
                             <span className="text-xs text-[var(--text-secondary)]">
                                 {domains.length > 0
                                     ? `${domains.length} trusted origin${domains.length === 1 ? '' : 's'} configured.`
-                                    : 'Add at least one origin so CORS allows the widget.'}
+                                    : 'Add your website, so that the widget may open on it.'}
                             </span>
                         </span>
                         <Badge tone={domains.length > 0 ? 'success' : 'neutral'} size="sm">

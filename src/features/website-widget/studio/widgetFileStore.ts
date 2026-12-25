@@ -2,7 +2,7 @@ import { fsApi } from '../../../api/engine/fs';
 import type { EngineProject } from '../../../api/engine/projects/projects.api';
 import { joinPath } from '../../notebook/disk/diskApi';
 import { DEFAULT_STUDIO_CONFIG, mergeStudioConfig, type SavedReply, type WidgetStudioConfig } from './types';
-import type { WindowBlock } from './window/windowTypes';
+import type { PageBlock } from '@cluaiz/page-builder';
 import {
     isDataImageUrl,
     isRelativeAssetPath,
@@ -102,7 +102,7 @@ export function parseAndValidateWidgetJson(rawText: string): WidgetJsonDocument 
     };
 }
 
-async function extractBlockImages(baseDir: string, blocks?: WindowBlock[]): Promise<boolean> {
+async function extractBlockImages(baseDir: string, blocks?: PageBlock[]): Promise<boolean> {
     if (!blocks || blocks.length === 0) return false;
     let changed = false;
     for (const blk of blocks) {
@@ -150,7 +150,7 @@ function collectRelativeAssets(doc: WidgetJsonDocument): string[] {
     for (const b of rich.home.banners ?? []) {
         if (isRelativeAssetPath(b)) found.add(b);
     }
-    const walk = (blocks?: WindowBlock[]) => {
+    const walk = (blocks?: PageBlock[]) => {
         for (const blk of blocks ?? []) {
             if (isRelativeAssetPath(blk.mediaUrl)) found.add(blk.mediaUrl);
             if (isRelativeAssetPath(blk.imageUrl)) found.add(blk.imageUrl);

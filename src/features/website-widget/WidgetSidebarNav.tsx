@@ -1,5 +1,6 @@
 import { showPage } from '../../store/ui/useLayoutStore';
-import { Inbox, LayoutDashboard, Palette, Users } from '@cluaiz/ui/icon';
+import { Activity, Inbox, LayoutDashboard, Palette, Settings, Users } from '@cluaiz/ui/icon';
+import { SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { WidgetSidebarChat } from './WidgetSidebarChat';
 import {
@@ -10,11 +11,15 @@ import {
 } from './widgetNavStore';
 
 const PAGE_ICONS: Record<WidgetPageId, typeof Palette> = {
-    studio: Palette,
     overview: LayoutDashboard,
     inbox: Inbox,
-    crm: Users,
+    leads: Users,
+    reports: Activity,
+    studio: Palette,
+    settings: Settings,
 };
+
+const SECTIONS: SidebarSection[] = [{ id: 'pages', items: WIDGET_PAGES.map(({ id, label }) => ({ id, label, icon: PAGE_ICONS[id] })) }];
 
 export function WidgetSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     const page = useWidgetNavStore(state => state.page);
@@ -48,23 +53,7 @@ export function WidgetSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             {sidebarMode === 'chat' ? (
                 <WidgetSidebarChat />
             ) : (
-                <nav aria-label="Website Widget" className="space-y-xs px-sm">
-                    {WIDGET_PAGES.map(({ id, label }) => {
-                        const Icon = PAGE_ICONS[id];
-                        return (
-                            <button
-                                key={id}
-                                type="button"
-                                aria-current={page === id ? 'page' : undefined}
-                                className="state-layer flex w-full cursor-pointer items-center gap-sm rounded-md px-md py-sm text-left text-base text-[var(--text-secondary)] aria-[current=page]:bg-[var(--state-selected)] aria-[current=page]:text-[var(--text-primary)]"
-                                onClick={() => select(id)}
-                            >
-                                <Icon size={14} aria-hidden="true" />
-                                <span className="min-w-0 truncate">{label}</span>
-                            </button>
-                        );
-                    })}
-                </nav>
+                <SidebarNav aria-label="Website Widget" sections={SECTIONS} activeId={page} onSelect={id => select(id as WidgetPageId)} />
             )}
         </div>
     );

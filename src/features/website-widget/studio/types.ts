@@ -1,5 +1,9 @@
 import type { ChatSamplingSettings } from '@cluaiz/ui/chat';
 import { DEFAULT_WINDOW_RICH, mergeWindowRich, type WindowRichConfig } from './window/windowTypes';
+import { DEFAULT_WIDGET_AI_POLICY, mergeWidgetAiPolicy, type WidgetAiPolicy } from './aiPolicy';
+
+export type { WidgetAiPolicy };
+export { DEFAULT_WIDGET_AI_POLICY, mergeWidgetAiPolicy };
 
 export type LauncherShape = 'circle' | 'rounded' | 'square' | 'pill';
 export type LauncherSize = 'sm' | 'md' | 'lg';
@@ -53,6 +57,7 @@ export interface WidgetAiBehaviorSettings extends ChatSamplingSettings {
     noGuessing: boolean;
     thinkingEffort: WidgetThinkingEffort;
     budgetMessage: string;
+    policy: WidgetAiPolicy;
 }
 
 export const DEFAULT_WIDGET_AI_SETTINGS: WidgetAiBehaviorSettings = {
@@ -63,6 +68,7 @@ export const DEFAULT_WIDGET_AI_SETTINGS: WidgetAiBehaviorSettings = {
     systemPrompt: '',
     thinkingEffort: 'auto',
     budgetMessage: '',
+    policy: { ...DEFAULT_WIDGET_AI_POLICY },
 };
 
 export type LeadFieldKey = 'name' | 'email' | 'phone' | 'company';
@@ -264,7 +270,7 @@ export const DEFAULT_STUDIO_CONFIG: WidgetStudioConfig = {
             {
                 id: 'faq-handoff',
                 question: 'Can a person take over from AI?',
-                answer: 'Yes. Click Talk to a human to route the chat to your team in the Cluaiz App.',
+                answer: 'Yes. Click Talk to a human to bring your team into the chat.',
             },
         ],
         leadFields: ['name', 'email', 'company'],
@@ -285,14 +291,7 @@ export const LEAD_FIELD_OPTIONS: Array<{ key: LeadFieldKey; label: string; place
     { key: 'company', label: 'Company', placeholder: 'Company name' },
 ];
 
-export const CRM_STAGES = [
-    { id: 'new', label: 'New' },
-    { id: 'contacted', label: 'Contacted' },
-    { id: 'discussion', label: 'In discussion' },
-    { id: 'converted', label: 'Converted' },
-    { id: 'lost', label: 'Lost' },
-    { id: 'on_hold', label: 'On hold' },
-] as const;
+export { CRM_STAGES, type LeadStageId } from './stages';
 
 export const ACCENT_SWATCHES = [
     '#2563EB',
@@ -345,6 +344,7 @@ export function mergeStudioConfig(raw: unknown): WidgetStudioConfig {
             ai: {
                 ...DEFAULT_WIDGET_AI_SETTINGS,
                 ...(obj.behavior?.ai ?? {}),
+                policy: mergeWidgetAiPolicy(obj.behavior?.ai?.policy),
             },
         },
     };

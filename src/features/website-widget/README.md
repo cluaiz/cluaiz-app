@@ -1,17 +1,19 @@
 <!-- name: src/features/website-widget
-description: Shows how the App's bundled Website Chat Widget controls appearance, installation and the linked Work project. -->
+description: Shows how the App's bundled Website Widget controls appearance, installation and the linked Work project. -->
 
-# Website Chat Widget
+# Website Widget
 
-Open Apps → App Store → Website Chat Widget. The workspace was redesigned
+Open Apps → App Store → Website Widget. The workspace was redesigned
 from scratch on `@cluaiz/ui` (`FOUNDATION.md` tokens and `usePanelStyle()`
 rounded card frame). There is **no second sidebar**: `WidgetSidebarNav.tsx`
 plugs directly into the App's own `AppsSidebarBody`
 (`src/components/layout/AppsDirectory.tsx`) with flat destinations synced
 via `widgetNavStore.ts`:
 
-- `Widget Studio` (default): fixed `PageBar` header holds the underline `Tabs`
-  starting with **`Installation`** (flat SDK-showcase rhythm matching
+- `Overview` is the page that opens first.
+- `Widget Studio`: a fixed `PageBar` holds the `Tabs` `Launcher`, `Chat window`, `Knowledge`, `Behavior` and `Installation`, in this order
+  (`WIDGET_STUDIO_TABS` in `widgetNavStore.ts`). Old addresses with `?wpage=knowledge` or `?wpage=ai-behavior` open the tab.
+  **`Installation`** (`pages/InstallPage.tsx`, flat SDK-showcase rhythm matching
   `packages/sdk-showcase/src/Showcase.tsx`: rounded `Tabs variant="track"` with
   colorful `MaterialIcon` brand icons switching `HTML` / `React` / `Next.js` /
   `Vue` / `Angular` / `WordPress` snippets including a StrictMode-safe typed
@@ -20,7 +22,8 @@ via `widgetNavStore.ts`:
   and expandable `Script endpoint` override drawer, a `Trusted domains` card
   with dev quick-add chips and HTTPS/Local origin rows, and an interactive
   3-step `Setup checklist` with progress bar and copyable DevTools console
-  probe — zero nested borders or JSON dump), followed by `Content`,
+  probe, with zero nested borders or JSON dump) stands above `pages/setup/WidgetSetup.tsx`.
+  `Knowledge` is `pages/KnowledgePage.tsx`, `Behavior` is `pages/AiBehaviourPage.tsx`.
   **`Launcher`** (`studio/LauncherEditor.tsx` + `studio/launcherMotion.css`:
   strict `var(--control-h-md)` `40px` alignment across every row, dot-grid live
   stage, uniform `lucide-react` 6-icon strip sized via `--icon-md`/`--icon-lg`,
@@ -31,14 +34,25 @@ via `widgetNavStore.ts`:
   AI vs Fixed timing, Trigger situation Dropdown, budget/cooldown sliders, and
   live `Trigger now` fold-to-unread-count simulation, `Motion & interactions`
   icon-equipped Dropdowns, and interactive 4-corner viewport picker mirrored
-  live onto `studio/LiveWidgetPreview.tsx`), `Chat window`, and `Behavior`
-  (`studio/StudioEditor.tsx` + `studio/LiveWidgetPreview.tsx` +
-  `pages/InstallPage.tsx`). Header `Discard` /
-  `Save changes` buttons were removed from `PageBar` while their placement is
-  decided; `Trusted domains` and custom script URL save immediately.
-- `Overview` (`pages/OverviewPage.tsx`)
-- `Inbox` (`pages/InboxPage.tsx`)
-- `Leads & replies` (`pages/LeadsRepliesPage.tsx`, tabs inside `PageBar`)
+  live onto `studio/LiveWidgetPreview.tsx`) and `Chat window` are drawn by
+  `studio/StudioEditor.tsx`. Every change saves by itself to `widget.json`; there
+  is no Save button.
+- `Overview` (`pages/overview/OverviewPage.tsx`) and `Reports` (`pages/reports/ReportsPage.tsx`), see `pages/reports/README.md`. What the former
+  Overview held for setup (on or paused, project, team, checklist) is `pages/setup/WidgetSetup.tsx` on `Installation`.
+- `Inbox` (`pages/inbox/InboxPage.tsx`, see `pages/inbox/README.md`): the chats of the website, on the App's own chat window. It reads from `data/`
+  (see `data/README.md`). Overview, Inbox, Leads and Reports have their own bar and scroll inside; the Studio and Settings are a readable column. `Settings` says that there is nothing to set yet.
+- `Leads` (`pages/leads/LeadsPage.tsx`, see `pages/leads/README.md`): people who left a contact or sent a form, as a table or a board. It reads from `data/`.
+
+Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,ReportsPage,LeadsRepliesPage,SettingsPage}.tsx` with `inboxLogic.ts`, `leadsLogic.ts` and
+`settingsLogic.ts`. `test/website_widget_board.test.ts` still reads several of them, so they go together with those tests. `pages/LeadsPage.tsx` is live: it passes on
+`pages/leads/LeadsPage.tsx`.
+
+`Chat window > Pages` is `PageBuilder` of `@cluaiz/page-builder` (`packages/page-builder`), read from its source through an alias in
+`app/vite.config.ts`. `studio/window/pageBuilderHost.tsx` turns the widget's settings into its props and is the only place that knows both.
+`LiveWidgetPreview` and `PreviewViews` draw pages with the same package. Its pictures come from `studio/widgetAssets.ts` through
+`PageAssetsProvider` in `WebsiteWidgetWorkspace.tsx`. The saved pages in `widget.json` are the package's `BuilderPage[]`.
+`shared/` holds what the pages use together: `problemText.ts`, `NotConnected.tsx`, `room.ts` (from which width a page has two panes). `virtualRows.ts` is no
+longer used by the App; the rows come from `useVirtualRows` of `@cluaiz/ui/table`.
 
 `studio/LiveWidgetPreview.tsx` floats directly over the Widget Studio content
 viewport below `PageBar` (never trapped inside a narrow side card). Drag the
@@ -57,15 +71,11 @@ components (`Button`, `IconButton`, `Input`, `TextArea`, `ColorField`,
 `ElasticSlider`, `SelectableCard`) and `state-layer` / `z-overlay` tokens with
 surface separation instead of nested borders inside bordered cards. Chat
 replies inside the preview match configured FAQs or show an honest local
-preview message; no fake visitor conversations or leads are shown in Inbox or
-Leads CRM.
+preview message. Inbox and Leads show sample records only in a development build
+with `?widget-sample=1`, and the bar says so.
 
-`pages/LeadsRepliesPage.tsx` provides a 6-stage CRM pipeline layout (honestly
-showing `0` until the closed `widgets.*` Engine extension is connected) and
-working local CRUD for Saved Replies stored per Engine connection, user, and
-organization in `sdk.storage`. `studio/types.ts` defines `WidgetStudioConfig`,
-`SavedReply`, defaults, safe merge, origin normalization, and embed snippet
-generation.
+`studio/types.ts` defines `WidgetStudioConfig`, `SavedReply`, defaults, safe merge, origin normalization and the embed snippet. Saved replies are kept in
+`widget.json` and are edited from the Inbox. Default texts name no product and no company, because a visitor sees them until they are changed.
 
 Legacy files (`design.ts`, `WidgetDesigner.tsx`, `WidgetInstall.tsx`, and the
 per-section designers) remain only because

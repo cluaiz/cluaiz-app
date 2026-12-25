@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { BannerEffect, BannerIndicatorPos, BannerIndicatorStyle, BuilderPage, CoverAlign, CoverStyle, PageBlock } from '@cluaiz/page-builder';
 import { THEMES, contrastColor, deriveRadii, deriveThemeVars } from '@cluaiz/ui/theme';
 
 export type WindowNavMode = 'chat-only' | 'multi-page';
@@ -36,98 +37,12 @@ export function resolveAttachmentAccept(
   return parts.length > 0 ? parts.join(',') : undefined;
 }
 export type WindowDesignSkin = 'bottom-bar' | 'side-drawer' | 'back-stack' | 'bottom-sheet';
-export type WindowHeaderStyle = 'brand' | 'flat' | 'glass';
-export type WindowLogoAlign = 'left' | 'center' | 'right';
-export type BannerIndicatorPos = 'auto' | 'top-left' | 'bottom';
-export type BannerIndicatorStyle = 'dots' | 'line';
-export type BannerTransitionEffect = 'fade' | 'slide' | 'zoom';
-export type ResolvedIndicatorPos = 'top-left' | 'bottom-left' | 'bottom-right';
-export type WindowPageKind = 'home' | 'chat' | 'faq' | 'form' | 'about' | 'updates' | 'custom';
-export type WindowPageIcon =
-  | 'home'
-  | 'message'
-  | 'help'
-  | 'form'
-  | 'info'
-  | 'news'
-  | 'sparkles'
-  | 'layers'
-  | 'star'
-  | 'rocket';
 export type WindowDensity = 'compact' | 'balanced' | 'spacious';
 export type WindowHandoffPlacement = 'header' | 'composer' | 'on-request';
 export type WindowOfflineAction = 'form' | 'message';
 export type WindowVoicePlacement = 'header' | 'composer';
 export type WindowVoiceMode = 'browser' | 'live';
 export type WindowShortcutAction = 'chat' | 'faq' | 'form' | 'url';
-export type WindowBlockKind =
-  | 'container'
-  | 'columns'
-  | 'grid'
-  | 'hero'
-  | 'heading'
-  | 'text'
-  | 'banner'
-  | 'image'
-  | 'video'
-  | 'badge'
-  | 'button'
-  | 'ask'
-  | 'shortcuts'
-  | 'highlights'
-  | 'faqs'
-  | 'contact'
-  | 'rating'
-  | 'calendar'
-  | 'sdk_form'
-  | 'divider'
-  | 'spacer';
-
-export interface WindowContainerConfig {
-  direction?: 'row' | 'column';
-  columns?: number;
-  gapPx?: number;
-  alignItems?: 'start' | 'center' | 'end' | 'stretch';
-  justifyContent?: 'start' | 'center' | 'end' | 'between';
-  wrap?: boolean;
-}
-
-export type BlockAlign = 'left' | 'center' | 'right';
-export type BlockActionType = 'none' | 'chat' | 'page' | 'url' | 'webhook';
-export type ShortcutsLayout = 'bento' | 'grid' | 'list';
-export type WindowFormFieldKind = 'text' | 'email' | 'phone' | 'textarea' | 'select' | 'date' | 'checkbox';
-
-export interface WindowBlockStyle {
-  align?: BlockAlign;
-  bgColor?: string;
-  textColor?: string;
-  borderColor?: string;
-  borderWidthPx?: number;
-  radiusPx?: number;
-  paddingPx?: number;
-  marginTopPx?: number;
-  marginBottomPx?: number;
-  fontSizePx?: number;
-  shadow?: 'none' | 'sm' | 'md' | 'lg';
-}
-
-export interface WindowBlockAction {
-  type: BlockActionType;
-  value?: string;
-  method?: 'POST' | 'GET';
-  label?: string;
-  openInNewTab?: boolean;
-}
-
-export interface WindowFormField {
-  id: string;
-  kind: WindowFormFieldKind;
-  label: string;
-  placeholder?: string;
-  required?: boolean;
-  options?: string[];
-}
-
 export interface WindowTypography {
   fontFamily: string;
   customGoogleFont: string;
@@ -158,44 +73,9 @@ export interface WindowUpdateItem {
   body: string;
 }
 
-export interface WindowBlock {
-  id: string;
-  kind: WindowBlockKind;
-  enabled: boolean;
-  title?: string;
-  subtitle?: string;
-  body?: string;
-  bgMode?: 'solid' | 'gradient' | 'image';
-  imageUrl?: string;
-  showVerified?: boolean;
-  showDynamicGreeting?: boolean;
-  ctaLabel?: string;
-  mediaUrl?: string;
-  layout?: ShortcutsLayout;
-  fields?: WindowFormField[];
-  style?: WindowBlockStyle;
-  action?: WindowBlockAction;
-  customCss?: string;
-  hideOnMobile?: boolean;
-  heightPx?: number;
-  container?: WindowContainerConfig;
-  children?: WindowBlock[];
-}
-
-export interface WindowPageItem {
-  id: string;
-  kind: WindowPageKind;
-  label: string;
-  icon: WindowPageIcon;
-  iconName?: string;
-  enabled: boolean;
-  showCover?: boolean;
-  blocks?: WindowBlock[];
-}
-
 export interface WindowRichConfig {
   skin: WindowDesignSkin;
-  headerStyle: WindowHeaderStyle;
+  headerStyle: CoverStyle;
   themeMode: 'light' | 'dark';
   darkBgColor: string;
   lightBgColor: string;
@@ -204,7 +84,7 @@ export interface WindowRichConfig {
   borderStrength: number;
   radiusPx: number;
   coverCurvePct: number;
-  logoAlign: WindowLogoAlign;
+  logoAlign: CoverAlign;
   density: WindowDensity;
   showHeaderBack: boolean;
   navMode: WindowNavMode;
@@ -212,14 +92,14 @@ export interface WindowRichConfig {
   hideScrollbar?: boolean;
   previewViewport: 'desktop' | 'mobile';
   typography: WindowTypography;
-  pages: WindowPageItem[];
+  pages: BuilderPage[];
   home: {
     shortcuts: WindowShortcutItem[];
     banners: string[];
     bannerAutoSlide: boolean;
     bannerIntervalSec: number;
     bannerTransitionMs: number;
-    bannerEffect: BannerTransitionEffect;
+    bannerEffect: BannerEffect;
     bannerIndicatorPos: BannerIndicatorPos;
     bannerIndicatorStyle: BannerIndicatorStyle;
   };
@@ -308,7 +188,7 @@ export const DESIGN_SKINS: Array<{
   id: WindowDesignSkin;
   label: string;
   desc: string;
-  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity; headerStyle: WindowHeaderStyle };
+  defaults: { borderStrength: number; radiusPx: number; density: WindowDensity; headerStyle: CoverStyle };
 }> = [
   {
     id: 'bottom-bar',
@@ -368,7 +248,7 @@ export const FONT_OPTIONS: Array<{ value: string; label: string; stack: string }
   { value: 'custom', label: 'Custom Google Font', stack: 'system-ui, sans-serif' },
 ];
 
-export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
+export const DEFAULT_HOME_BLOCKS: PageBlock[] = [
   {
     id: 'blk-hero',
     kind: 'hero',
@@ -388,10 +268,6 @@ export const DEFAULT_HOME_BLOCKS: WindowBlock[] = [
 ];
 
 export const MAX_WIDGET_PAGES = 7;
-
-export function isFixedWidgetPage(page: Pick<WindowPageItem, 'kind'>): boolean {
-  return page.kind === 'home' || page.kind === 'chat';
-}
 
 export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   skin: 'bottom-bar',
@@ -421,15 +297,15 @@ export const DEFAULT_WINDOW_RICH: WindowRichConfig = {
   },
   pages: [
     { id: 'home', kind: 'home', label: 'Home', icon: 'home', enabled: true, showCover: true, blocks: [
-      { id: 'def-ask', kind: 'ask', enabled: true, subtitle: 'Ask anything about Cluaiz…' },
+      { id: 'def-ask', kind: 'ask', enabled: true, subtitle: 'Ask us anything…' },
       { id: 'def-cards', kind: 'shortcuts', enabled: true, title: 'Explore', layout: 'bento' },
       { id: 'def-hl', kind: 'highlights', enabled: true, title: 'Why teams pick us' },
     ] },
     { id: 'chat', kind: 'chat', label: 'Chat', icon: 'message', enabled: true },
     { id: 'about', kind: 'custom', label: 'About', icon: 'info', enabled: true, showCover: true, blocks: [
-      { id: 'def-ab-badge', kind: 'badge', enabled: true, title: 'ABOUT CLUAIZ', subtitle: 'Models, voice, vision, memory & tools as one' },
-      { id: 'def-ab-h', kind: 'heading', enabled: true, title: 'Built under your control', subtitle: 'One AI engine for your workspace and the apps you build.' },
-      { id: 'def-ab-txt', kind: 'text', enabled: true, title: 'Our mission', body: 'Connect your models, tools, agents, and support workflows in one unified engine with full ownership of your data.' },
+      { id: 'def-ab-badge', kind: 'badge', enabled: true, title: 'ABOUT US', subtitle: 'Who we are and what we do' },
+      { id: 'def-ab-h', kind: 'heading', enabled: true, title: 'Here to help you', subtitle: 'A short line about what you offer.' },
+      { id: 'def-ab-txt', kind: 'text', enabled: true, title: 'Our mission', body: 'Write what you do, for whom, and what your visitors can expect from you.' },
       { id: 'def-ab-btn', kind: 'button', enabled: true, title: 'Chat with our assistant', action: { type: 'page', value: 'chat', label: 'Chat with our assistant' } },
     ] },
     { id: 'contact', kind: 'custom', label: 'Contact', icon: 'form', enabled: true, showCover: true, blocks: [
@@ -569,30 +445,14 @@ function mixHexColor(a: string, b: string, amount: number): string {
   return `#${ca.map((c, i) => Math.round(c + (cb[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`;
 }
 
-export function getCoverApexRatio(curvePct: number): number {
-  const c = Math.max(-100, Math.min(100, curvePct || 0));
-  if (c >= 0) return 1;
-  return 1 - (Math.abs(c) / 100) * 0.24;
-}
-
-export function resolveBannerIndicatorPlacement(
-  setting: BannerIndicatorPos,
-  coverCurvePct: number,
-  logoAlign: WindowLogoAlign,
-): ResolvedIndicatorPos {
-  if (setting === 'top-left') return 'top-left';
-  if (setting === 'auto' && Math.abs(coverCurvePct || 0) >= 50) return 'top-left';
-  return logoAlign === 'left' ? 'bottom-right' : 'bottom-left';
-}
-
-export function getHomeHeroBlock(rich: WindowRichConfig): WindowBlock {
+export function getHomeHeroBlock(rich: WindowRichConfig): PageBlock {
   const homePage = rich.pages.find((p) => p.kind === 'home');
   const hero = homePage?.blocks?.find((b) => b.kind === 'hero');
   if (hero) return hero;
   return DEFAULT_HOME_BLOCKS[0];
 }
 
-export function patchHomeHeroBlock(rich: WindowRichConfig, patch: Partial<WindowBlock>): WindowRichConfig {
+export function patchHomeHeroBlock(rich: WindowRichConfig, patch: Partial<PageBlock>): WindowRichConfig {
   return {
     ...rich,
     pages: rich.pages.map((p) => {
@@ -605,24 +465,6 @@ export function patchHomeHeroBlock(rich: WindowRichConfig, patch: Partial<Window
       return { ...p, blocks: nextBlocks };
     }),
   };
-}
-
-export function computeCoverClipPath(curvePct: number): string {
-  const c = Math.max(-100, Math.min(100, curvePct || 0));
-  if (Math.abs(c) < 1) return 'M0,0 L1,0 L1,1 L0,1 Z';
-  const t = Math.abs(c) / 100;
-  const dy = t * 0.24;
-  const dx = t * 0.08;
-  if (c > 0) {
-    const sideY = (1 - dy).toFixed(4);
-    const leftX = dx.toFixed(4);
-    const rightX = (1 - dx).toFixed(4);
-    return `M0,0 L1,0 L1,${sideY} Q1,1 ${rightX},1 L${leftX},1 Q0,1 0,${sideY} Z`;
-  }
-  const midY = (1 - dy).toFixed(4);
-  const leftX = dx.toFixed(4);
-  const rightX = (1 - dx).toFixed(4);
-  return `M0,0 L1,0 L1,1 Q1,${midY} ${rightX},${midY} L${leftX},${midY} Q0,${midY} 0,1 Z`;
 }
 
 export function buildThemeSurfaceVars(
@@ -652,7 +494,8 @@ export function buildThemeSurfaceVars(
     '--border-color': borderHex,
     '--text-primary': text,
     '--text-secondary': mixHexColor(bg, text, 0.74),
-    '--text-muted': mixHexColor(bg, text, 0.52),
+    // 4.5:1 on all three surfaces with the usual colours; a light background needs the bigger share
+    '--text-muted': mixHexColor(bg, text, isDark ? 0.62 : 0.7),
     '--accent-color': accent,
     '--accent-contrast': contrastColor(accent),
   };
@@ -743,30 +586,6 @@ export function buildWindowDesignVars(
   } as CSSProperties;
 }
 
-export function computeBlockStyle(blk: WindowBlock): CSSProperties {
-  const s = blk.style;
-  if (!s) return {};
-  const css: CSSProperties = {};
-  if (s.align) css.textAlign = s.align;
-  if (s.bgColor) css.backgroundColor = s.bgColor;
-  if (s.textColor) css.color = s.textColor;
-  if (s.borderColor) css.borderColor = s.borderColor;
-  if (typeof s.borderWidthPx === 'number') {
-    css.borderStyle = s.borderWidthPx > 0 ? 'solid' : 'none';
-    css.borderWidth = `${s.borderWidthPx}px`;
-  }
-  if (typeof s.radiusPx === 'number') css.borderRadius = `${s.radiusPx}px`;
-  if (typeof s.paddingPx === 'number') css.padding = `${s.paddingPx}px`;
-  if (typeof s.marginTopPx === 'number') css.marginTop = `${s.marginTopPx}px`;
-  if (typeof s.marginBottomPx === 'number') css.marginBottom = `${s.marginBottomPx}px`;
-  if (typeof s.fontSizePx === 'number') css.fontSize = `${s.fontSizePx}px`;
-  if (s.shadow === 'sm') css.boxShadow = '0 2px 8px rgba(0,0,0,0.12)';
-  if (s.shadow === 'md') css.boxShadow = '0 8px 20px rgba(0,0,0,0.18)';
-  if (s.shadow === 'lg') css.boxShadow = '0 14px 32px rgba(0,0,0,0.28)';
-  if (s.shadow === 'none') css.boxShadow = 'none';
-  return css;
-}
-
 export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConfig {
   const base = structuredClone(DEFAULT_WINDOW_RICH);
   if (!raw || typeof raw !== 'object') return base;
@@ -774,7 +593,7 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
     raw.skin === 'bottom-bar' || raw.skin === 'side-drawer' || raw.skin === 'back-stack' || raw.skin === 'bottom-sheet'
       ? raw.skin
       : 'bottom-bar';
-  const validHeaderStyle: WindowHeaderStyle =
+  const validHeaderStyle: CoverStyle =
     raw.headerStyle === 'flat' || raw.headerStyle === 'glass' ? raw.headerStyle : 'brand';
   return {
     ...base,
@@ -797,7 +616,7 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
       const incoming = Array.isArray(raw.pages) && raw.pages.length > 0 ? raw.pages : base.pages;
       const rawHome = incoming.find((p) => p.kind === 'home');
       const rawChat = incoming.find((p) => p.kind === 'chat');
-      const fixedHome: WindowPageItem = {
+      const fixedHome: BuilderPage = {
         ...base.pages[0],
         ...(rawHome ?? {}),
         id: rawHome?.id || 'home',
@@ -806,7 +625,7 @@ export function mergeWindowRich(raw?: Partial<WindowRichConfig>): WindowRichConf
         icon: 'home',
         enabled: true,
       };
-      const fixedChat: WindowPageItem = {
+      const fixedChat: BuilderPage = {
         ...base.pages[1],
         ...(rawChat ?? {}),
         id: rawChat?.id || 'chat',

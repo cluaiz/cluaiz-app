@@ -1,30 +1,64 @@
 import { create } from 'zustand';
 import type { WidgetStudioConfig } from './studio/types';
 
-export type WidgetPageId = 'studio' | 'overview' | 'inbox' | 'crm';
-export type StudioTabId = 'install' | 'content' | 'launcher' | 'window' | 'behavior';
+export type WidgetPageId =
+    | 'overview'
+    | 'inbox'
+    | 'leads'
+    | 'reports'
+    | 'studio'
+    | 'settings';
+export type StudioTabId = 'install' | 'knowledge' | 'launcher' | 'window' | 'behavior';
 export type CrmTabId = 'leads' | 'replies';
 export type WidgetSidebarMode = 'menu' | 'chat';
 
+/** Daily work, and one row for the Studio. What the Studio holds (knowledge, behaviour, installation) has no row of its own. */
 export const WIDGET_PAGES: ReadonlyArray<{ id: WidgetPageId; label: string; summary: string }> = [
-    { id: 'studio', label: 'Widget Studio', summary: 'Configure installation, content, launcher, chat window, and behavior.' },
     { id: 'overview', label: 'Overview', summary: 'Widget status, linked project, and launch readiness.' },
-    { id: 'inbox', label: 'Inbox', summary: 'Live conversations and human handoff queue.' },
-    { id: 'crm', label: 'Leads & replies', summary: 'Captured visitor leads pipeline and saved replies.' },
+    { id: 'inbox', label: 'Inbox', summary: 'Live conversations, human handoff queue, and saved replies.' },
+    { id: 'leads', label: 'Leads', summary: 'Captured visitor leads, pipeline filters, search, and CSV export.' },
+    { id: 'reports', label: 'Reports', summary: 'Chats, leads, handovers, and unanswered questions.' },
+    { id: 'studio', label: 'Widget Studio', summary: 'Launcher, chat window, knowledge, behavior, and installation.' },
+    { id: 'settings', label: 'Settings', summary: 'Settings of the whole workspace.' },
 ];
 
 export const WIDGET_STUDIO_TABS: ReadonlyArray<{ id: StudioTabId; label: string; summary: string }> = [
-    { id: 'install', label: 'Installation', summary: 'Embed snippet, framework tabs, script endpoint, trusted domains, and checklist.' },
-    { id: 'content', label: 'Content', summary: 'Assistant identity, greeting, quick replies, FAQs, and lead form fields.' },
     { id: 'launcher', label: 'Launcher', summary: 'Bubble icon, shape, size, brand color, notifications, per-behavior SMS pools, and motion.' },
-    { id: 'window', label: 'Chat window', summary: 'Layout mode (floating/footer), theme, header style, size, and start view.' },
-    { id: 'behavior', label: 'Behavior', summary: 'AI/human mode, handoff timeout, and AI return window.' },
+    { id: 'window', label: 'Chat window', summary: 'Layout mode (floating/sidepanel), theme, header style, size, and start view.' },
+    { id: 'knowledge', label: 'Knowledge', summary: 'Connect one project whose sources, agent files, and notes power AI answers.' },
+    { id: 'behavior', label: 'Behavior', summary: 'What the AI asks and avoids, AI/human mode, handover, and AI return window.' },
+    { id: 'install', label: 'Installation', summary: 'Embed snippet, framework tabs, script endpoint, trusted domains, and checklist.' },
 ];
 
 export const WIDGET_CRM_TABS: ReadonlyArray<{ id: CrmTabId; label: string }> = [
     { id: 'leads', label: 'Leads pipeline' },
     { id: 'replies', label: 'Saved replies' },
 ];
+
+const PAGE_PARAM = 'wpage';
+/** Addresses of pages that are Studio tabs. */
+const STUDIO_ADDRESSES: Partial<Record<string, StudioTabId>> = { knowledge: 'knowledge', 'ai-behavior': 'behavior' };
+
+function readInitialPage(): { page: WidgetPageId; studioTab?: StudioTabId } {
+    if (typeof window === 'undefined') return { page: 'overview' };
+    const raw = new URLSearchParams(window.location.search).get(PAGE_PARAM);
+    if (raw && WIDGET_PAGES.some(p => p.id === raw)) return { page: raw as WidgetPageId };
+    const studioTab = raw === 'knowledge' || raw === 'ai-behavior' ? STUDIO_ADDRESSES[raw] : undefined;
+    if (studioTab) return { page: 'studio', studioTab };
+    return { page: 'overview' };
+}
+
+function writePageToUrl(page: WidgetPageId): void {
+    if (typeof window === 'undefined') return;
+    try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.get(PAGE_PARAM) === page) return;
+        url.searchParams.set(PAGE_PARAM, page);
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch {
+        /* ignore restricted history contexts */
+    }
+}
 
 interface WidgetNavState {
     page: WidgetPageId;
@@ -48,18 +82,34 @@ interface WidgetNavState {
 }
 
 export const useWidgetNavStore = create<WidgetNavState>(set => ({
-    page: 'studio',
-    studioTab: 'install',
+    studioTab: 'launcher',
+    ...readInitialPage(),
     crmTab: 'leads',
     sidebarMode: 'menu',
     widgetId: 'default-widget',
     linkedProjectName: null,
     liveConfig: null,
-    setPage: page => set({ page }),
+    setPage: page => {
+        writePageToUrl(page);
+        set({ page });
+    },
     setStudioTab: studioTab => set({ studioTab }),
     setCrmTab: crmTab => set({ crmTab }),
     setSidebarMode: sidebarMode => set({ sidebarMode }),
-    openStudioTab: studioTab => set({ page: 'studio', studioTab }),
-    openCrmTab: crmTab => set({ page: 'crm', crmTab }),
+    openStudioTab: studioTab => {
+        writePageToUrl('studio');
+        set({ page: 'studio', studioTab });
+    },
+    openCrmTab: crmTab => {
+        const page: WidgetPageId = crmTab === 'replies' ? 'inbox' : 'leads';
+        writePageToUrl(page);
+        set({ page, crmTab });
+    },
     syncLiveContext: patch => set(patch),
 }));
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', () => {
+        useWidgetNavStore.setState(readInitialPage());
+    });
+}

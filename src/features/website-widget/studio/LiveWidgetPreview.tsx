@@ -4,21 +4,15 @@ import * as Icons from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
 import { ChatWindow, ChatWindowComposer, type ChatSendExtra, type ChatWindowMessage } from '@cluaiz/ui/chat';
 import { THEMES, contrastColor } from '@cluaiz/ui/theme';
+import { PageBody, PageGlyph, PageNav, toChatAttachments, type PageBlock } from '@cluaiz/page-builder';
 import { AboutView, FaqView, FormView, UpdatesView, type PreviewMessage } from './PreviewViews';
 import { INITIAL_NOTIF_SIM, NotifBubble, type NotifSimState } from './NotifBubble';
 import { LauncherIcon } from './WidgetIcons';
 import type { WidgetStudioConfig, WindowDockSide, WindowLayout } from './types';
 import { PAGE_ICON_MAP } from './window/PagesBuilderTab';
-import { PageGlyph } from './window/elementor/pageIcon';
-import { WidgetBottomNav, WidgetPageBody, toChatWindowAttachments } from './window/elementor/WidgetPageRenderer';
+import { pageContent, pageCover } from './window/pageBuilderHost';
 import { SampleInlineCard } from './window/SampleInlineCard';
-import {
-    buildWindowDesignVars,
-    resolveAttachmentAccept,
-    resolveGoogleFontUrl,
-    type PreviewHighlight,
-    type WindowBlock,
-} from './window/windowTypes';
+import { buildWindowDesignVars, resolveAttachmentAccept, resolveGoogleFontUrl, type PreviewHighlight } from './window/windowTypes';
 import './launcherMotion.css';
 
 interface PositionPatch {
@@ -276,7 +270,7 @@ export function LiveWidgetPreview({
 
     const sendPreviewText = (raw: string, extra?: ChatSendExtra) => {
         const text = raw.trim();
-        const attachments = toChatWindowAttachments(extra);
+        const attachments = toChatAttachments(extra);
         if (!text && attachments.length === 0) return;
         onOpenChange(true);
         const chatId = navItems.find(i => i.kind === 'chat')?.id ?? 'chat';
@@ -647,13 +641,15 @@ export function LiveWidgetPreview({
             )}
 
             {(activePage?.kind === 'home' || activePage?.kind === 'custom') && activePage && (
-                <WidgetPageBody
-                    config={config}
+                <PageBody
+                    content={pageContent(config)}
+                    cover={pageCover(config)}
+                    hideScrollbar={rich.hideScrollbar !== false}
                     page={activePage}
                     readOnly
                     selectedBlockId={selectedBlockId}
                     onSelectBlock={onSelectBlock}
-                    onRunAction={(blk: WindowBlock, payload) => {
+                    onRunAction={(blk: PageBlock, payload) => {
                         const act = blk.action;
                         if (!act) return;
                         if (act.type === 'page' && act.value) {
@@ -754,7 +750,7 @@ export function LiveWidgetPreview({
                                             },
                                         ],
                                         sources: [
-                                            { title: 'Installation Guide', url: 'https://cluaiz.com/docs/widget', domain: 'cluaiz.com' },
+                                            { title: 'Installation Guide', url: 'https://example.com/docs/widget', domain: 'example.com' },
                                         ],
                                     },
                                 ]
@@ -869,7 +865,7 @@ export function LiveWidgetPreview({
 
             {/* 1. Bottom Dock — Shared single renderer, active colour only (zero background pill) */}
             {isBottomBar && (
-                <WidgetBottomNav
+                <PageNav
                     pages={(rich.pages ?? []).filter(p => p.kind === 'chat' || p.enabled)}
                     activePageId={winTab}
                     onSelectPage={p => navigateTo(p.id)}
