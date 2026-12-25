@@ -35,6 +35,8 @@ function setup(initialStatus = 'error') {
   const { useEngineReconnect } = load('src/features/chat/hooks/useEngineReconnect.ts', {
     react, '@cluaiz/ui/chat': { ChatOfflineNotice },
     '../../../store/engine/useEngineStore': { useEngineStore },
+    '../../../store/engine/useConnectionStore': { useConnectionStore: { getState: () => ({ useLauncherPort() {} }) } },
+    '../../../core/engineLaunch': { isLaunchedEngine: () => false },
   });
   const render = () => {
     cursor = 0;

@@ -1,22 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ipc, isTauri } from '../../../api/client/ipc';
 import { AppShell } from '../../../components/layout/AppShell';
+import { launchEngine, launchesEngine, type LauncherStatus } from '../../../core/engineLaunch';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
-
-type LauncherStatus = { state: 'ready'; port: number } | { state: 'missing'; command: string };
-const desktop = isTauri();
-const launchesEngine = import.meta.env.PROD;
-
-async function engineStatus(install = false): Promise<LauncherStatus | null> {
-    if (desktop) return ipc.invoke(install ? 'app_install_engine' : 'app_launch_engine');
-    const response = await fetch('/__cluaiz/engine', install ? {
-        method: 'POST', headers: { 'X-Cluaiz-Install': 'confirmed' },
-    } : undefined);
-    if (!install && !response.headers.get('content-type')?.includes('application/json')) return null;
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || 'Unable to start the Engine.');
-    return body.state === 'ready' || body.state === 'missing' ? body : null;
-}
 
 let startup: Promise<LauncherStatus | null> | undefined;
 
@@ -37,7 +22,7 @@ export function EngineLaunchGate({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (!launchesEngine) return;
         let mounted = true;
-        startup ??= engineStatus();
+        startup ??= launchEngine();
         startup.then(result => { if (mounted) apply(result); })
             .catch(reason => { if (mounted) setError(String(reason)); })
             .finally(() => { if (mounted) setBusy(false); });
@@ -47,7 +32,7 @@ export function EngineLaunchGate({ children }: { children: ReactNode }) {
     async function retry(install: boolean) {
         setBusy(true);
         setError('');
-        try { apply(await engineStatus(install)); }
+        try { apply(await launchEngine(install)); }
         catch (reason) { setError(String(reason)); }
         finally { setBusy(false); }
     }

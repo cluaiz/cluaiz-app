@@ -32,6 +32,7 @@ import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
 import { useEngineStore } from './store/engine/useEngineStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
+import { watchEngine } from './store/engine/engineWatch';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { ToastContainer, toast } from '@cluaiz/ui/feedback';
 import { ZoomPopup } from './components/ui/ZoomControl';
@@ -44,6 +45,24 @@ function MainAppContent() {
     const engineProtocol = useConnectionStore(state => state.protocol);
     // The launch splash waits for this: the first Engine check answered (connected, offline or asks for a token)
     const engineAnswered = useEngineStore(state => state.fetchStatus !== 'idle' && state.fetchStatus !== 'loading');
+    // The Engine is started here, so every page gets it and not only the chat
+    const fetchStatus = useEngineStore(state => state.fetchStatus);
+    useEffect(() => {
+        const engine = useEngineStore.getState();
+        if (engine.fetchStatus === 'idle') void engine.initEngineSettings();
+    }, [fetchStatus]);
+    // It may be ready after the first question who the user is, which then failed: ask once more
+    const identityMissing = useProfileAccess(state => !state.identity && !state.identityPending);
+    const askedAgain = useRef(false);
+    const [identityRequest, setIdentityRequest] = useState(0);
+    useEffect(() => {
+        if (fetchStatus !== 'success') { askedAgain.current = false; return; }
+        if (!identityMissing || askedAgain.current) return;
+        askedAgain.current = true;
+        // Pending from here on: what waits for the answer does not go out between the two questions
+        useProfileAccess.setState({ identityPending: true });
+        setIdentityRequest(count => count + 1);
+    }, [fetchStatus, identityMissing]);
     useLayoutEffect(() => {
         let request: AbortController | undefined;
         const refreshIdentity = () => {
@@ -62,9 +81,10 @@ function MainAppContent() {
         refreshIdentity();
         window.addEventListener('engine-credential-changed', refreshIdentity);
         return () => { request?.abort(); window.removeEventListener('engine-credential-changed', refreshIdentity); };
-    }, [engineEndpoint, engineProtocol]);
+    }, [engineEndpoint, engineProtocol, identityRequest]);
     // Settings sync can fail independently of Chat and system.events on the same Engine.
     useEffect(() => useSystemEventsStore.getState().startWatching(), [engineEndpoint, engineProtocol]);
+    useEffect(() => watchEngine(), []);
     useEffect(() => useSystemEventsStore.subscribe((state, previous) => {
         const alert = state.securityAlert;
         const identity = useProfileAccess.getState().identity;

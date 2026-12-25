@@ -31,7 +31,7 @@ flowchart TD
 | --- | --- |
 | router.ts | Top-level route mapping and view-specific URL cleanup, including Work deep links and the Profile page |
 | ThemeProvider.tsx | Existing App variables/theme owner; not duplicated by tray |
-| engine.ts, tauri-api.ts | Existing connection/window helpers; title-bar close reaches native CloseRequested |
+| engine.ts, tauri-api.ts | Existing connection/window helpers; engine.ts holds each running chat request with the id of its answer, so one or all can be stopped; `stop` resolves when their turns are over too (1 s at most), so a chat can be deleted right after it; `skipThinking` takes the id of one answer, or skips in the newest; title-bar close reaches native CloseRequested |
 | desktopLifecycle.ts | Four native operation adapters, observable effective state, existing preference synchronization, native acknowledgement and persistence rollback |
 | DesktopLifecycleBootstrap.tsx | Once-per-mounted-root initialization and visible startup failure toast |
 | viewport.ts | Screen class (phone / tablet / desktop) for the responsive layout; mobile device check |
@@ -96,6 +96,21 @@ General Settings uses DesktopBackgroundSetting, the existing SettingItem,
 toasts and Button. There is no separate persisted native preference database.
 Native defaults to ordinary close until initial synchronization succeeds. Browser
 initialization performs no native call and the desktop-only switch is disabled.
+
+## An Engine that ends while the App is open
+
+`engineLaunch.ts` asks the launcher for the Engine (`app_launch_engine` in the desktop App, `/__cluaiz/engine` in the web
+launcher). `EngineLaunchGate` uses it at the start of the App, and Retry in the message box and Resume Generating on a failed answer while the App is open (`isEngineThere` tells them that one ended a moment ago).
+`store/engine/engineWatch.ts` notices the end: when the reader of `system.events` gets no answer twice in a row, the App shows
+"Cluaiz Engine is off. Press to start it."; when an Engine answers again, whoever started it, the settings are read again.
+
+| Decision | Why | Alternative not taken |
+|---|---|---|
+| The Engine is started by a press only | The App cannot tell an Engine that the user stopped from one that crashed, and one that ends at its start would be started again and again | Start it by itself |
+| Two missed answers, not one | One lost request is no reason to close the message box | The first miss |
+| Only the Engine on the launcher's own address and port is started (`isLaunchedEngine`) | One at another address is not the App's | Start the local one for any connection |
+
+In development nothing is started; Retry only connects again. Tests: `test/engine_off.test.ts`.
 
 ## Preference and failure contract
 

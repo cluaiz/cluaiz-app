@@ -18,10 +18,18 @@ interface SystemEventsState {
   lastSeq: number;
   securityAlert: SystemEventRecord | null;
   running: boolean;
+  /** Two reads in a row got no answer: the Engine is off, or away. */
+  lost: boolean;
   dismissLoad: () => void;
   applyEvents: (events: SystemEventRecord[]) => void;
   startWatching: () => () => void;
 }
+
+/** The request reached no Engine. Its own refusals are answers. */
+const unanswered = (error: unknown) => {
+  const status = (error as { status?: number } | null)?.status;
+  return !(error instanceof CepError) && (status === 0 || (status !== undefined && status >= 500));
+};
 
 /** Events read on the first look for a load already running (a load sends about 110) */
 const RECENT_EVENTS = 50;
@@ -93,6 +101,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
     lastSeq: 0,
     securityAlert: null,
     running: false,
+    lost: false,
 
     dismissLoad: () => {
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
@@ -134,6 +143,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
         let cursor = 0;
         let initialized = false;
         let backoffMs = 1000;
+        let missed = 0;
         while (!controller.signal.aborted) {
           try {
             // Pages come oldest first: the first look reads the newest events, not the oldest ones held
@@ -146,6 +156,8 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
             );
             if (controller.signal.aborted) break;
             backoffMs = 1000;
+            missed = 0;
+            if (get().lost) set({ lost: false });
             // An Engine that restarted counts its events from 1 again: look again from the start
             if (initialized && page.latest_seq < cursor) {
               initialized = false;
@@ -179,6 +191,12 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
           } catch (error) {
             if (controller.signal.aborted) break;
             if (error instanceof CepError && error.code === -32601) break;
+            missed = unanswered(error) ? missed + 1 : 0;
+            if (missed === 2) {
+              // The next Engine is asked without a wait for new events, so its return is seen at once
+              initialized = false;
+              set({ lost: true });
+            }
             await new Promise(resolve => setTimeout(resolve, backoffMs));
             backoffMs = Math.min(10_000, backoffMs * 2);
           }
