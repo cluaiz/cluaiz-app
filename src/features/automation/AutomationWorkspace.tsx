@@ -21,7 +21,8 @@ import { ConnectionsPage } from './connections/ConnectionsPage';
 import { RunList } from './RunList';
 import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
-import { describePermissions, flowKey, homeOfFlow, useFlows } from './useFlows';
+import { PermissionsText } from './PermissionsText';
+import { flowKey, homeOfFlow, useFlows } from './useFlows';
 import { readPlace, writePlace } from './automationRoute';
 import { useAgentsProjects } from './projects/useAgentsProjects';
 import { useAgentsPaths } from './files/useAgentsPaths';
@@ -222,7 +223,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         {newAgent && <NewAgentDialog onClose={() => setNewAgent(false)} onCreated={flow => { setNewAgent(false); toast.success(`${flow.name} created. Turn on Use in chat to offer it to chats.`); setSection('agents'); void refresh(); }} />}
         <Dialog open={Boolean(confirmation)} size="sm"
             title={`Enable ${confirmation?.flow.name ?? 'automation'}?`}
-            description={confirmation ? describePermissions(confirmation.missing) : ''}
+            description={confirmation ? <PermissionsText asked={confirmation} /> : ''}
             onClose={cancelConfirmation}
             actions={[
                 { label: 'Cancel', onClick: cancelConfirmation },

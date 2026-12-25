@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Document } from 'yaml';
 import { errorMessage } from '../../../api/client/errors';
-import { missingPermissions, type EditorFlows, type FlowFormat, type FlowProblem, type FlowSummary,
-    type MissingPermissions } from '../../../api/engine/automation';
+import { agreed, permissionsAsked, yesTo, type EditorFlows, type FlowFormat, type FlowProblem, type FlowSummary,
+    type PermissionsAsked, type PermissionsYes } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
 import { editFlow, readFlow } from '../model/flowDoc';
 
@@ -30,7 +30,7 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
     const [checking, setChecking] = useState(false);
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
-    const [confirming, setConfirming] = useState<MissingPermissions | null>(null);
+    const [confirming, setConfirming] = useState<PermissionsAsked | null>(null);
     /** What the permissions asked for go on to: the save, or turning the automation on */
     const after = useRef<'save' | 'enable'>('save');
     const [turning, setTurning] = useState(false);
@@ -90,12 +90,12 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
         put(value);
     }, [put]);
 
-    const save = useCallback(async (permissionsConfirmed = false) => {
+    const save = useCallback(async (yes: PermissionsYes = false) => {
         if (text === null) return null;
         setSaving(true);
         try {
             const result = await api.save({ text, format, overwrite: Boolean(saved !== null), ...(summary && { enable: summary.enabled }),
-                ...(permissionsConfirmed && { permissions_confirmed: true }) });
+                ...agreed(yes) });
             // The Engine writes the confirmed permissions into the file: the canvas goes on with the file as it is now, or
             // it would keep asking for them. Text typed during the save stays, and the next save merges them again.
             const written = await api.get({ name: result.name }).then(file => file.text).catch(() => text);
@@ -104,24 +104,24 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
             toast.success(`${result.name} saved`);
             return result;
         } catch (reason) {
-            const missing = permissionsConfirmed ? null : missingPermissions(reason);
-            if (missing) { after.current = 'save'; setConfirming(missing); } else toast.error(errorMessage(reason));
+            const asked = permissionsAsked(reason, yes);
+            if (asked) { after.current = 'save'; setConfirming(asked); } else toast.error(errorMessage(reason));
             return null;
         } finally { setSaving(false); }
     }, [text, format, saved, summary, put, api]);
 
     /** On or off from the editor, as the list's switch: the Engine turns on the saved file, and a later save keeps it so */
-    const turn = useCallback(async (on: boolean, permissionsConfirmed = false) => {
+    const turn = useCallback(async (on: boolean, yes: PermissionsYes = false) => {
         if (!summary) return null;
         setTurning(true);
         try {
-            const result = on ? await api.enable(summary, permissionsConfirmed) : await api.disable(summary);
+            const result = on ? await api.enable(summary, yes) : await api.disable(summary);
             setSummary(result);
             toast.success(`${result.name} ${on ? 'enabled' : 'disabled'}`);
             return result;
         } catch (reason) {
-            const missing = on && !permissionsConfirmed ? missingPermissions(reason) : null;
-            if (missing) { after.current = 'enable'; setConfirming(missing); } else toast.error(errorMessage(reason));
+            const asked = on ? permissionsAsked(reason, yes) : null;
+            if (asked) { after.current = 'enable'; setConfirming(asked); } else toast.error(errorMessage(reason));
             return null;
         } finally { setTurning(false); }
     }, [summary, api]);
@@ -133,7 +133,7 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
         replace, change, undo: () => step('past'), redo: () => step('future'), save, turn, turning,
         /** The confirm dialog's button: what it goes on to */
         confirmLabel: after.current === 'enable' ? 'Confirm and turn on' : 'Confirm and save',
-        confirm: () => { setConfirming(null); void (after.current === 'enable' ? turn(true, true) : save(true)); }, cancelConfirm: () => setConfirming(null),
+        confirm: () => { const yes = confirming ? yesTo(confirming) : true; setConfirming(null); void (after.current === 'enable' ? turn(true, yes) : save(yes)); }, cancelConfirm: () => setConfirming(null),
     };
 }
 

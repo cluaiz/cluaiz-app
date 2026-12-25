@@ -5,7 +5,8 @@ import { Checkbox, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
-import { ago, errorsOf } from './homeText';
+import { ago, errorsOf, nextRun } from './homeText';
+import { TriggerNotes } from './TriggerNotes';
 
 export interface WorkflowActions {
     busy: string | null;
@@ -42,7 +43,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
     const trigger = useRef<HTMLButtonElement>(null);
     const errors = errorsOf(flow);
     const starts = [...new Set((flow.triggers ?? []).map(item => item.kind))];
-    const nextAt = flow.triggers?.map(item => item.next_at).filter(Boolean).sort()[0];
+    const nextAt = nextRun(flow);
     const locked = Boolean(busy);
     const last = flow.last_run;
     const look = last ? LAST[last.status] : undefined;
@@ -98,5 +99,6 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
                 <DropdownItem danger icon={<Trash2 size={14} />} onClick={() => { setMenu(false); onRemove(flow); }}>Remove</DropdownItem>
             </Dropdown>
         </div>
+        <TriggerNotes flow={flow} busy={locked} onAllow={() => onToggle(flow, true)} className="col-start-2 -col-end-1 mt-sm" />
     </div>;
 }

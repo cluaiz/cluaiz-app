@@ -4,6 +4,7 @@ import { ToggleSwitch } from '@cluaiz/ui/choice';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { flowKey } from '../useFlows';
 import { ago, errorsOf } from '../home/homeText';
+import { TriggerNotes } from '../home/TriggerNotes';
 
 /**
  * Agents: workflows with a `tool` trigger. When one is on (valid, permissions confirmed), every chat can call it as
@@ -40,6 +41,7 @@ export function AgentsPage({ agents, busy, onNew, onOpen, onToggle }: {
                             </button>
                         </div>
                         {errors.length > 0 && <p role="alert" className="text-sm text-[var(--status-error)]">{errors[0].message}</p>}
+                        <TriggerNotes flow={agent} busy={Boolean(busy)} onAllow={() => onToggle(agent, true)} />
                         <div className="mt-auto flex items-center justify-between gap-sm border-t border-[var(--border-color)]/60 pt-md">
                             <span className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)]">
                                 <MessageSquare className="h-3.5 w-3.5" /> flow_{agent.name.replace(/-/g, '_')}

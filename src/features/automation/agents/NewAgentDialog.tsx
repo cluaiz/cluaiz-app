@@ -4,10 +4,10 @@ import { Button } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../../api/client/errors';
-import { flowsApi, type FlowSummary } from '../../../api/engine/automation';
+import { agreed, flowsApi, permissionsAsked, yesTo, type FlowSummary, type PermissionsAsked, type PermissionsYes } from '../../../api/engine/automation';
 import { useFlowCatalog } from '../studio/useFlowCatalog';
 import { agentFlowText, agentName, type AgentDraft } from './agentFlow';
-import { describePermissions } from '../useFlows';
+import { PermissionsText } from '../PermissionsText';
 
 const CONFIRM = [
     { value: 'auto', label: 'As in Settings', description: 'Follow the global approval mode' },
@@ -27,7 +27,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
     const [busy, setBusy] = useState(false);
     const [problem, setProblem] = useState('');
     /** What the Engine says this agent may touch; shown once, and the next click saves with the person's yes */
-    const [asks, setAsks] = useState('');
+    const [asks, setAsks] = useState<PermissionsAsked | null>(null);
     const toolOptions = useMemo(() => (catalog?.nodes.nodes ?? []).filter(node => node.step === 'tool')
         .map(node => ({ value: node.ref, label: node.title || node.ref, description: node.description })), [catalog]);
     const name = agentName(title);
@@ -35,16 +35,20 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
 
     const create = async () => {
         setBusy(true); setProblem('');
+        let yes: PermissionsYes = asks ? yesTo(asks) : false;
         try {
             const text = agentFlowText({ name, title: title.trim(), description: description.trim(), instructions: instructions.trim(), tools, confirm });
             const check = await flowsApi.validate({ text, format: 'yaml' });
             const errors = check.problems.filter(item => item.severity === 'error');
             if (errors.length) { setProblem(errors.map(item => item.message).join(' ')); return; }
-            const needed = check.permissions_needed && Object.keys(check.permissions_needed).length ? describePermissions(check.permissions_needed) : '';
-            if (needed && !asks) { setAsks(needed); return; }
-            onCreated(await flowsApi.save({ text, format: 'yaml', permissions_confirmed: Boolean(needed) }));
+            const needed = check.permissions_needed && Object.keys(check.permissions_needed).length ? check.permissions_needed : null;
+            if (needed && !asks) { setAsks({ missing: needed }); return; }
+            if (!needed && yes === true) yes = false;
+            onCreated(await flowsApi.save({ text, format: 'yaml', permissions_confirmed: Boolean(yes), ...agreed(yes) }));
         } catch (reason) {
-            setProblem(errorMessage(reason));
+            // Where the folders lead is only in the answer to the save
+            const asked = permissionsAsked(reason, yes);
+            if (asked) setAsks({ ...asked, missing: asks?.missing ?? asked.missing }); else setProblem(errorMessage(reason));
         } finally {
             setBusy(false);
         }
@@ -59,7 +63,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
         ]}>
         <div className="space-y-lg">
             <label className="block space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">Name</span>
-                <Input autoFocus value={title} onChange={event => { setTitle(event.target.value); setAsks(''); }} placeholder="Release notes writer" />
+                <Input autoFocus value={title} onChange={event => { setTitle(event.target.value); setAsks(null); }} placeholder="Release notes writer" />
                 {name && <span className="text-xs text-[var(--text-muted)]">In chats: flow_{name.replace(/-/g, '_')}</span>}
             </label>
             <label className="block space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">What it does (the chat model reads this to decide when to call it)</span>
@@ -74,7 +78,7 @@ export function NewAgentDialog({ onClose, onCreated }: { onClose: () => void; on
             <div className="space-y-xs"><span className="text-sm font-medium text-[var(--text-secondary)]">When a chat calls it</span>
                 <Dropdown options={CONFIRM} value={confirm} onChange={value => setConfirm(value as AgentDraft['confirm'])} />
             </div>
-            {asks && <p className="rounded-[var(--radius-lg)] border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]">{asks} Press Confirm to allow it and create the agent.</p>}
+            {asks && <div className="rounded-[var(--radius-lg)] border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 px-md py-sm text-sm text-[var(--text-secondary)]"><PermissionsText asked={asks} /> Press Confirm to allow it and create the agent.</div>}
             {problem && <p role="alert" className="text-sm text-[var(--status-error)]">{problem}</p>}
         </div>
     </Dialog>;

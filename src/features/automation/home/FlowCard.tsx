@@ -6,6 +6,7 @@ import { readFlow } from '../model/flowDoc';
 import { flowGraph } from '../model/flowGraph';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { ago, errorsOf } from './homeText';
+import { TriggerNotes } from './TriggerNotes';
 import { isAgent } from './WorkflowRow';
 
 /** Previews already read, by name and file hash: a card reads its file once per change */
@@ -52,6 +53,7 @@ export function FlowCard({ flow, busy, onOpen, onToggle }: {
             <CardDescription className="line-clamp-2">
                 {errors.length ? <span className="text-[var(--status-error)]">{errors[0].message}</span> : flow.description || 'No description'}
             </CardDescription>
+            <TriggerNotes flow={flow} busy={Boolean(busy)} onAllow={() => onToggle(flow, true)} className="mt-xs" />
         </div>
         <CardFooter className="flex items-center gap-sm border-t border-[var(--border-color)] px-lg py-sm text-xs text-[var(--text-muted)]">
             <span className="rounded-[var(--radius-full)] border border-[var(--border-color)] px-sm py-0.5 text-[var(--text-secondary)]">{start}</span>

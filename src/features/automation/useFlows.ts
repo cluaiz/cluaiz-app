@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { flowsApi, missingPermissions, type FlowRef, type Home, type FlowRun, type FlowSummary, type MissingPermissions } from '../../api/engine/automation';
+import { flowsApi, permissionsAsked, yesTo, type FlowRef, type Home, type FlowRun, type FlowSummary, type FolderPlaces, type MissingPermissions,
+    type PermissionsAsked, type PermissionsYes } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
 import { toast } from '@cluaiz/ui/feedback';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
@@ -13,6 +14,9 @@ export const describePermissions = (missing: MissingPermissions) => {
     return lines.length ? `This automation asks for: ${lines.join('; ')}.` : 'This automation asks for permissions that are not confirmed yet.';
 };
 
+/** One line for each folder that is a link */
+export const placeLines = (places?: FolderPlaces) => Object.entries(places ?? {}).map(([folder, place]) => `${folder} leads to ${place}`);
+
 /** Runs that are still moving; a waiting run can wait for days, so it is not watched. */
 const active = (runs: FlowRun[] | null) => Boolean(runs?.some(run => run.status === 'queued' || run.status === 'running'));
 const WATCH_MS = 2_000;
@@ -23,7 +27,7 @@ const listedIn = new WeakMap<FlowSummary, Home>();
 /** The home `flow` was listed in; `fallback` for an automation that did not come from a list */
 export const homeOfFlow = (flow: FlowSummary, fallback: Home): Home => listedIn.has(flow) ? listedIn.get(flow)! : fallback;
 
-export interface PendingConfirmation { flow: FlowRef; missing: MissingPermissions; summary: FlowSummary }
+export interface PendingConfirmation extends PermissionsAsked { flow: FlowRef; summary: FlowSummary }
 
 /** Flows and their runs, read from Automation; every change re-reads the Engine's answer. */
 export function useFlows() {
@@ -80,26 +84,28 @@ export function useFlows() {
         return () => clearTimeout(timer);
     }, [runs, refresh]);
 
-    const act = useCallback(async (key: string, action: () => Promise<unknown>, done: string, onRefused?: (missing: MissingPermissions) => void) => {
+    const act = useCallback(async (key: string, action: () => Promise<unknown>, done: string, ask?: (reason: unknown) => boolean) => {
         setBusy(key);
         try {
             await action();
             toast.success(done);
             await refresh();
         } catch (reason) {
-            const missing = onRefused ? missingPermissions(reason) : null;
-            if (missing) onRefused!(missing);
-            else toast.error(errorMessage(reason));
+            if (!ask?.(reason)) toast.error(errorMessage(reason));
         } finally {
             setBusy(null);
         }
     }, [refresh]);
 
-    const setEnabled = useCallback((flow: FlowSummary, enabled: boolean, permissionsConfirmed = false) => {
+    const setEnabled = useCallback((flow: FlowSummary, enabled: boolean, yes: PermissionsYes = false) => {
         const ref = refOf(flow);
         const home = homeOfFlow(flow, project);
-        const ask = enabled && !permissionsConfirmed ? (missing: MissingPermissions) => setConfirmation({ flow: ref, missing, summary: flow }) : undefined;
-        return act(flowKey(ref), () => enabled ? flowsApi.enable(ref, permissionsConfirmed, undefined, home) : flowsApi.disable(ref, undefined, home),
+        const ask = (reason: unknown) => {
+            const asked = enabled ? permissionsAsked(reason, yes) : null;
+            if (asked) setConfirmation({ flow: ref, summary: flow, ...asked });
+            return Boolean(asked);
+        };
+        return act(flowKey(ref), () => enabled ? flowsApi.enable(ref, yes, undefined, home) : flowsApi.disable(ref, undefined, home),
             `${flow.name} ${enabled ? 'enabled' : 'disabled'}`, ask);
     }, [act, project]);
 
@@ -116,7 +122,7 @@ export function useFlows() {
         const pending = confirmation;
         setConfirmation(null);
         // The automation the question was asked for, in its own home (not a same-named one in the home chosen now)
-        if (pending) void setEnabled(pending.summary, true, true);
+        if (pending) void setEnabled(pending.summary, true, yesTo(pending));
     }, [confirmation, setEnabled]);
 
     /** One more page of runs: the list is read again with one page more */

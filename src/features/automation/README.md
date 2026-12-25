@@ -453,6 +453,14 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   the second.
 - **Folders typed by hand** (`nodes/pickers.tsx`) are granted when the field is left, not while typing: half of
   `C:/Users/...` granted the whole drive.
+- **Permissions are asked in one way** (`permissionsAsked`, `yesTo`, `agreed`, `sendAsking` in `api/engine/automation/flows.api.ts`): turning on, saving in
+  the editor and as text, saving picked steps, a new agent, and running a copy that is not saved. A folder that is a link is shown with the place it leads
+  to (`PermissionsText.tsx`), and the yes sends that place back (`folders_lead_to`). When the Engine then names another place, it is asked again: a link can
+  change between the question and the yes. Sending the yes without the places was not chosen, because it would count for a place nobody has seen. The field
+  is sent only when the Engine named places, so an older Engine gets the call it knows.
+- **An automation that waits for a permission says so** (`home/TriggerNotes.tsx`, `triggerNotes` in `home/homeText.ts`): "Waiting for your permission" with the
+  Engine's reason and "Review and allow", on its row, its card and its agent. It opens the same question as turning on. A trigger in that state has no next
+  run, so no time is shown for it. A state this App does not know is shown in its own word.
 - **After a save the file is read back** (`useFlowDocument.ts`): the Engine writes the confirmed permissions into it, and
   the canvas went on showing them as a problem. Text typed during the save stays.
 - **Menus in n8n's look**: no header, no icons, shortcuts as key caps (SDK `ActionListMenu` `keys`). N opens the nodes
@@ -547,7 +555,8 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
 ## Tests
 
 `node --test test/cep_flows.test.cjs` (calls name the chosen home), `node --test test/cep_project_agent.test.cjs`
-(agent files of a project folder). `node --test test/front_matter.test.cjs` (front matter fields).
+(agent files of a project folder). `test/automation_permissions.test.ts` (9 cases on 2026-12-23: each way a permission is asked, link places, a changed place, a no,
+and the notes of a waiting trigger; run as in `test/README.md`). `node --test test/front_matter.test.cjs` (front matter fields).
 `node --test test/automation_*.test.cjs` (88 tests on 2026-12-21: lines, flow model, inputs of a step, references, notes,
 pins, run up to here, the condition rows and schedule form (`automation_node_forms`), the lines of every kind
 (`automation_ports`)); 96 tests on 2026-12-22 with `automation_web_nodes` (the YAML of each web and data node, body and

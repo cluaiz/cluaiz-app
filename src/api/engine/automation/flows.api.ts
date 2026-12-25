@@ -5,7 +5,7 @@ import { useAgentsHome } from '../../../store/workspace/useAgentsHome';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import type { AutomationDraftRequest, AutomationDraftResult, AutomationExplainRequest, AutomationExplanation,
     AutomationFixRequest, AutomationFixResult, FlowFile, FlowNodes, FlowRef, FlowRun, FlowSave, FlowSchema,
-    FlowSource, FlowSummary, FlowValidation, MissingPermissions, RunDetail, RunPage, RunStatus } from './flows.types';
+    FlowSource, FlowSummary, FlowValidation, FolderPlaces, MissingPermissions, PermissionsAsked, PermissionsYes, RunDetail, RunPage, RunStatus } from './flows.types';
 
 const object = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -103,6 +103,40 @@ export function missingPermissions(error: unknown): MissingPermissions | null {
         .map(([kind, names]) => [kind, (names as unknown[]).map(String)]));
 }
 
+/** The places as one text, whatever their order */
+const placesKey = (places?: FolderPlaces) => JSON.stringify(Object.entries(places ?? {}).sort());
+
+/**
+ * What the user must be asked before the call is sent again; null: the error is something else. After a `yes` it is
+ * asked again only when a folder leads to a place that the user has not seen: a link can change in between, and a yes
+ * never counts for another place.
+ */
+export function permissionsAsked(error: unknown, yes: PermissionsYes = false): PermissionsAsked | null {
+    const missing = missingPermissions(error);
+    if (!missing) return null;
+    const { folders_lead_to: places } = (error as CepError).data as { folders_lead_to?: FolderPlaces };
+    if (yes && (!places || placesKey(places) === placesKey(yes === true ? undefined : yes))) return null;
+    return places ? { missing, places } : { missing };
+}
+
+/** The yes to what was asked, for the next call */
+export const yesTo = (asked: PermissionsAsked): PermissionsYes => asked.places ?? true;
+
+/** The yes as a call sends it. The places go back as the Engine wrote them, and only when it named some: an older Engine refuses the field. */
+export const agreed = (yes: PermissionsYes): { permissions_confirmed?: true; folders_lead_to?: FolderPlaces } =>
+    yes ? { permissions_confirmed: true, ...(yes !== true && { folders_lead_to: yes }) } : {};
+
+/** Sends until it is done or refused for good; `ask` shows the question and gives the user's yes or no. */
+export async function sendAsking<T>(send: (yes: PermissionsYes) => Promise<T>, ask: (asked: PermissionsAsked) => boolean): Promise<T> {
+    for (let yes: PermissionsYes = false; ;) {
+        try { return await send(yes); } catch (reason) {
+            const asked = permissionsAsked(reason, yes);
+            if (!asked || !ask(asked)) throw reason;
+            yes = yesTo(asked);
+        }
+    }
+}
+
 /** Automation's `automations.*` methods; served at /v1/cep beside the Engine's own methods. */
 export const flowsApi = {
     /** `project`: another registered project's automations (a run step's picker); else the chosen home's */
@@ -111,8 +145,8 @@ export const flowsApi = {
         if (!object(result) || !Array.isArray(result.automations)) throw invalid('automations.list');
         return result.automations.map(value => flow(value, 'automations.list'));
     },
-    enable: async (ref: FlowRef, permissionsConfirmed = false, signal?: AbortSignal, project?: Home): Promise<FlowSummary> =>
-        changed(await callCep('automations.enable', inProject({ name: ref.name, ...(permissionsConfirmed && { permissions_confirmed: true }) }, project), { signal }),
+    enable: async (ref: FlowRef, yes: PermissionsYes = false, signal?: AbortSignal, project?: Home): Promise<FlowSummary> =>
+        changed(await callCep('automations.enable', inProject({ name: ref.name, ...agreed(yes) }, project), { signal }),
             ref, 'automations.enable'),
     disable: async (ref: FlowRef, signal?: AbortSignal, project?: Home): Promise<FlowSummary> =>
         changed(await callCep('automations.disable', inProject({ name: ref.name }, project), { signal }), ref, 'automations.disable'),
@@ -160,6 +194,7 @@ export const flowsApi = {
             format: params.format,
             ...(params.overwrite !== undefined ? { overwrite: params.overwrite } : {}),
             ...(params.permissions_confirmed !== undefined ? { permissions_confirmed: params.permissions_confirmed } : {}),
+            ...(params.folders_lead_to ? { folders_lead_to: params.folders_lead_to } : {}),
             ...(params.enable !== undefined ? { enable: params.enable } : {}),
         };
         const result = await callCep<unknown>('automations.save', inProject(payload, project), { signal });
@@ -174,9 +209,10 @@ export const flowsApi = {
      * instead of running those steps: the editor's pinned outputs. */
     run: async (ref: FlowRef & { mocks?: Record<string, unknown> }, signal?: AbortSignal, project?: Home): Promise<string> =>
         runId(await callCep<unknown>('automations.run', inProject({ name: ref.name, ...(ref.mocks && { mocks: ref.mocks }) }, project), { signal }), 'automations.run'),
-    /** Runs a copy of the automation that is not saved (the editor's part of it), with the owner's yes to its permissions */
-    runCopy: async (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal, project?: Home): Promise<string> =>
-        runId(await callCep<unknown>('automations.run', inProject({ automation, permissions_confirmed: true, ...(mocks && { mocks }) }, project), { signal }), 'automations.run'),
+    /** Runs a copy of the automation that is not saved (the editor's part of it), with the owner's yes to its permissions, and to the
+     *  places of its folders when the Engine asked for that (`permissionsAsked`) */
+    runCopy: async (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal, project?: Home, yes: PermissionsYes = true): Promise<string> =>
+        runId(await callCep<unknown>('automations.run', inProject({ automation, ...agreed(yes), ...(mocks && { mocks }) }, project), { signal }), 'automations.run'),
     /** Stops a run still going: its Engine task is cancelled, and the steps not finished end as cancelled */
     stop: async (taskId: string, signal?: AbortSignal): Promise<void> => { await cancelCepTask('automations.run', taskId, signal); },
     /** A new run that reuses the earlier run's outputs before `from` and runs from that step. */
@@ -228,10 +264,10 @@ export function flowsIn(project: Home) {
         get: (ref: FlowRef, signal?: AbortSignal) => flowsApi.get(ref, signal, project),
         validate: (source: FlowSource, signal?: AbortSignal) => flowsApi.validate(source, signal, project),
         save: (params: FlowSave, signal?: AbortSignal) => flowsApi.save(params, signal, project),
-        enable: (ref: FlowRef, permissionsConfirmed = false, signal?: AbortSignal) => flowsApi.enable(ref, permissionsConfirmed, signal, project),
+        enable: (ref: FlowRef, yes: PermissionsYes = false, signal?: AbortSignal) => flowsApi.enable(ref, yes, signal, project),
         disable: (ref: FlowRef, signal?: AbortSignal) => flowsApi.disable(ref, signal, project),
         run: (ref: FlowRef & { mocks?: Record<string, unknown> }, signal?: AbortSignal) => flowsApi.run(ref, signal, project),
-        runCopy: (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal) => flowsApi.runCopy(automation, mocks, signal, project),
+        runCopy: (automation: Record<string, unknown>, mocks?: Record<string, unknown>, signal?: AbortSignal, yes?: PermissionsYes) => flowsApi.runCopy(automation, mocks, signal, project, yes),
         runs: (ref?: FlowRef, signal?: AbortSignal) => flowsApi.runs(ref, signal, project),
         runsPage: (ref?: FlowRef, after?: string, signal?: AbortSignal, limit?: number) => flowsApi.runsPage(ref, after, signal, project, limit),
         schemaVersion: flowsApi.schemaVersion, rerunFrom: flowsApi.rerunFrom, runGet: flowsApi.runGet, stop: flowsApi.stop,

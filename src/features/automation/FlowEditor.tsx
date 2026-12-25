@@ -5,9 +5,9 @@ import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
-import { flowsApi, missingPermissions, type FlowFormat, type FlowProblem, type FlowSummary,
-    type MissingPermissions } from '../../api/engine/automation';
-import { describePermissions } from './useFlows';
+import { agreed, flowsApi, permissionsAsked, yesTo, type FlowFormat, type FlowProblem, type FlowSummary,
+    type PermissionsAsked, type PermissionsYes } from '../../api/engine/automation';
+import { PermissionsText } from './PermissionsText';
 
 /** A new file that passes the checks: started by hand, one step to replace. */
 const starter = (version: string) =>
@@ -34,7 +34,7 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
     const [problems, setProblems] = useState<FlowProblem[] | null>(null);
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const [confirming, setConfirming] = useState<MissingPermissions | null>(null);
+    const [confirming, setConfirming] = useState<PermissionsAsked | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -56,17 +56,17 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         finally { setBusy(false); }
     };
 
-    const save = async (permissionsConfirmed = false) => {
+    const save = async (yes: PermissionsYes = false) => {
         if (text === null) return;
         setBusy(true); setError('');
         try {
             const saved = await flowsApi.save({ text, format, overwrite: Boolean(target), ...(target && { enable: target.enabled }),
-                ...(permissionsConfirmed && { permissions_confirmed: true }) });
+                ...agreed(yes) });
             toast.success(`${saved.name} saved`);
             onClose(true);
         } catch (reason) {
-            const missing = permissionsConfirmed ? null : missingPermissions(reason);
-            if (missing) setConfirming(missing);
+            const asked = permissionsAsked(reason, yes);
+            if (asked) setConfirming(asked);
             else setError(errorMessage(reason));
         } finally { setBusy(false); }
     };
@@ -90,11 +90,11 @@ export function FlowEditor({ target, onClose }: FlowEditorProps) {
         {problems && (problems.length ? <Problems problems={problems} /> : <p className="text-sm text-[var(--text-secondary)]">No problems found.</p>)}
         <Dialog open={Boolean(confirming)} size="sm"
             title="Confirm what this automation may do"
-            description={confirming ? describePermissions(confirming) : ''}
+            description={confirming ? <PermissionsText asked={confirming} /> : ''}
             onClose={() => setConfirming(null)}
             actions={[
                 { label: 'Cancel', onClick: () => setConfirming(null) },
-                { label: 'Confirm and save', onClick: () => { setConfirming(null); void save(true); } },
+                { label: 'Confirm and save', onClick: () => { setConfirming(null); void save(confirming ? yesTo(confirming) : true); } },
             ]} />
     </div>;
 }

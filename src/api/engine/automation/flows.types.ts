@@ -1,6 +1,7 @@
 export type RunStatus = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
 
-export interface FlowTrigger { id: string; kind: string; status: string; next_at?: string | null }
+/** `status`: active, disabled, manual, waiting_for_permission, error, or one that is newer than this App; `message` is its reason */
+export interface FlowTrigger { id: string; kind: string; status?: string; next_at?: string | null; message?: string | null }
 export interface FlowProblem { severity: string; code: string; path: string; message: string; line?: number; column?: number }
 
 export interface FlowSummary {
@@ -41,10 +42,17 @@ export type FlowFormat = 'yaml' | 'json';
 export interface FlowFile { flow: FlowSummary; format: FlowFormat; text: string }
 export interface FlowSource { text: string; format: FlowFormat; name?: string }
 export interface FlowValidation { valid: boolean; problems: FlowProblem[]; permissions_needed?: MissingPermissions; permissions_missing?: MissingPermissions }
-export interface FlowSave extends FlowSource { overwrite?: boolean; permissions_confirmed?: boolean; enable?: boolean }
+export interface FlowSave extends FlowSource { overwrite?: boolean; permissions_confirmed?: boolean; folders_lead_to?: FolderPlaces; enable?: boolean }
 
 /** `data.permissions_missing` of a `permissions_unconfirmed` error: kind → names */
 export type MissingPermissions = Record<string, string[]>;
+
+/** Folders of the permissions that are links: the folder as it is written, and the place it leads to */
+export type FolderPlaces = Record<string, string>;
+/** What a refused call asks the user */
+export interface PermissionsAsked { missing: MissingPermissions; places?: FolderPlaces }
+/** The user's answer: no, yes, or yes to the places that were shown */
+export type PermissionsYes = boolean | FolderPlaces;
 
 /** A JSON Schema as Automation sends it */
 export type JsonSchema = Record<string, unknown>;

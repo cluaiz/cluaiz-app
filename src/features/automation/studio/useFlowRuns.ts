@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../../api/client/errors';
-import { type EditorFlows, type FlowRun, type RunDetail } from '../../../api/engine/automation';
+import { permissionsAsked, yesTo, type EditorFlows, type FlowRun, type PermissionsAsked, type PermissionsYes, type RunDetail } from '../../../api/engine/automation';
 import { toast } from '@cluaiz/ui/feedback';
 import { RUNS_PER_PAGE, readRuns } from '../runPages';
 
@@ -65,17 +65,21 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
         return () => { alive = false; clearTimeout(timer); };
     }, [shown, list, api]);
 
+    /** A copy whose run waits for the user's yes to what it asks */
+    const [confirming, setConfirming] = useState<(PermissionsAsked & { copy: Record<string, unknown>; mocks?: Record<string, unknown> }) | null>(null);
     /** A new run: again from a step of an earlier run, of a copy of the file (`copy`, the editor's "run up to here"), or of
      * the saved automation; `mocks` are the pinned outputs, `saved` its name when it was saved just now */
-    const start = useCallback(async (from?: { run: string; step: string }, mocks?: Record<string, unknown>, copy?: Record<string, unknown>, saved = name) => {
+    const start = useCallback(async (from?: { run: string; step: string }, mocks?: Record<string, unknown>, copy?: Record<string, unknown>, saved = name, yes: PermissionsYes = true) => {
         if (!saved) return;
         setStarting(true);
         try {
-            const id = from ? await api.rerunFrom(from.run, from.step) : copy ? await api.runCopy(copy, mocks) : await api.run({ name: saved, mocks });
+            const id = from ? await api.rerunFrom(from.run, from.step) : copy ? await api.runCopy(copy, mocks, undefined, yes) : await api.run({ name: saved, mocks });
             setLive(id); setShown(id);
             void list();
-        } catch (reason) { toast.error(errorMessage(reason)); }
-        finally { setStarting(false); }
+        } catch (reason) {
+            const asked = copy && !from ? permissionsAsked(reason, yes) : null;
+            if (asked) setConfirming({ ...asked, copy: copy!, mocks }); else toast.error(errorMessage(reason));
+        } finally { setStarting(false); }
     }, [name, list, api]);
 
     const [stopping, setStopping] = useState(false);
@@ -89,6 +93,8 @@ export function useFlowRuns(name: string | undefined, api: EditorFlows) {
         finally { setStopping(false); }
     }, [detail, api]);
 
-    return { runs, shown, setShown, detail, starting, start, stop, stopping, canStop: Boolean(detail?.run.task_id && moving(detail.run)),
+    const confirm = () => { const now = confirming; setConfirming(null); if (now) void start(undefined, now.mocks, now.copy, name, yesTo(now)); };
+
+    return { confirming, confirm, cancelConfirm: () => setConfirming(null), runs, shown, setShown, detail, starting, start, stop, stopping, canStop: Boolean(detail?.run.task_id && moving(detail.run)),
         refresh: list, live: Boolean(shown && shown === live), more: next ? more : undefined };
 }

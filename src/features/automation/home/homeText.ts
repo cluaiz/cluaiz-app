@@ -15,6 +15,25 @@ export function ago(value?: string | null, now = Date.now()): string {
 
 export const errorsOf = (flow: FlowSummary) => flow.problems?.filter(problem => problem.severity === 'error') ?? [];
 
+/** What a trigger says when it does not start the automation, or has a state this App does not know. */
+export interface TriggerNote { title: string; reason: string; /** The user's yes to the permissions is all it needs. */ needsYes: boolean }
+
+/** The states that need no word: it runs, it is off, or it is started by hand. An older Engine sends no state. */
+const QUIET = new Set(['active', 'disabled', 'manual', undefined]);
+
+/** One note for each different state of the triggers */
+export function triggerNotes(flow: FlowSummary): TriggerNote[] {
+    const notes = (flow.triggers ?? []).filter(item => !QUIET.has(item.status)).map(({ status, message }): TriggerNote => {
+        const needsYes = status === 'waiting_for_permission', word = status!.replace(/_/g, ' ');
+        return { title: needsYes ? 'Waiting for your permission' : word[0].toUpperCase() + word.slice(1), reason: message ?? '', needsYes };
+    });
+    return notes.filter((note, at) => notes.findIndex(other => other.title === note.title && other.reason === note.reason) === at);
+}
+
+/** The time of the next run; a trigger that waits for a permission has none */
+export const nextRun = (flow: FlowSummary) =>
+    flow.triggers?.filter(item => item.status !== 'waiting_for_permission').map(item => item.next_at).filter(Boolean).sort()[0];
+
 export type StatusFilter = 'all' | 'on' | 'off' | 'problems';
 export type SortBy = 'updated' | 'last_run' | 'name';
 

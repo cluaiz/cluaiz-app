@@ -12,9 +12,10 @@ import { useFlowApplyTarget } from '../applyTarget';
 import { ReviewBanner } from './ReviewBanner';
 import { toast } from '@cluaiz/ui/feedback';
 import { askContext, askContextAll, flowGraph, reviewChanges, type GraphNode, type Review } from '../model/flowGraph';
-import { describePermissions } from '../useFlows';
+import { describePermissions, placeLines } from '../useFlows';
+import { PermissionsText } from '../PermissionsText';
 import { errorMessage } from '../../../api/client/errors';
-import { flowsIn, missingPermissions } from '../../../api/engine/automation';
+import { agreed, flowsIn, sendAsking } from '../../../api/engine/automation';
 import type { SelectionButton } from '../canvas/FlowGroups';
 import { addItem, apartNote, canConnect, copyText, duplicate, followReads, insertPlace, lineProblem, link, paletteValue, pasteEdit, pinnedPositions, placeAfter, placeAfterAll, relink, removalNote, removeEdge, removeNodes, stayPut, rename, renameProblem, tidy, toggleOff,
     addGroup, changeGroup, extractedFlow, looseAt, regroup, flowNameProblem, groupProblem, groupsOf, removeGroup } from './flowActions';
@@ -401,14 +402,9 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
         const text = doc.value && extractedFlow(graph, doc.value, ids, name);
         if (!text) { toast.error('Pick at least one step to make a new automation'); return; }
         setNaming(null);
-        const send = (confirmed: boolean) => api.save({ text, format: 'yaml', overwrite: false, ...(confirmed && { permissions_confirmed: true }) });
         try {
-            let made;
-            try { made = await send(false); } catch (reason) {
-                const missing = missingPermissions(reason);
-                if (!missing || !window.confirm(`${name} may do this:\n${describePermissions(missing)}\nConfirm and save?`)) throw reason;
-                made = await send(true);
-            }
+            const made = await sendAsking(yes => api.save({ text, format: 'yaml', overwrite: false, ...agreed(yes) }), asked =>
+                window.confirm([`${name} may do this:`, describePermissions(asked.missing), ...placeLines(asked.places), 'Confirm and save?'].join('\n')));
             if (moveOut) doc.change(removeNodes(graph, doc.value!, ids));
             onCreated?.(made);
             toast.success(`${made.name} made with ${ids.length} nodes`);
@@ -574,11 +570,19 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             actions={menuActions(menu.ids)} onAction={onMenu} onClose={() => setMenu(null)} />}
         <Dialog open={Boolean(doc.confirming)} size="sm"
             title="Confirm what this automation may do"
-            description={doc.confirming ? describePermissions(doc.confirming) : ''}
+            description={doc.confirming ? <PermissionsText asked={doc.confirming} /> : ''}
             onClose={doc.cancelConfirm}
             actions={[
                 { label: 'Cancel', onClick: doc.cancelConfirm },
                 { label: doc.confirmLabel, onClick: doc.confirm },
+            ]} />
+        <Dialog open={Boolean(runs.confirming)} size="sm"
+            title="Confirm what this run may do"
+            description={runs.confirming ? <PermissionsText asked={runs.confirming} /> : ''}
+            onClose={runs.cancelConfirm}
+            actions={[
+                { label: 'Cancel', onClick: runs.cancelConfirm },
+                { label: 'Confirm and run', onClick: runs.confirm },
             ]} />
     </div></EditorHome.Provider>;
 }
