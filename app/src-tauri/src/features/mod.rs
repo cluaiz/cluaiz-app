@@ -1,4 +1,5 @@
 pub mod browser;
+pub mod capture;
 pub mod chat;
 pub mod code_editor;
 pub mod color_picker;

@@ -8,6 +8,7 @@ macro_rules! app_commands {
                 app_launch_engine, app_install_engine,
                 ffi_send_message, ffi_fetch_history, ffi_delete_session,
                 start_fs_watcher, stop_fs_watcher, pick_folder, pick_screen_color,
+                capture_support, capture_choose, capture_screenshot, capture_record, capture_stop, capture_take, capture_drop,
                 storage_load_sessions_index, storage_save_sessions_index,
                 storage_load_session_metadata, storage_save_session_metadata,
                 storage_load_session_messages, storage_append_message,

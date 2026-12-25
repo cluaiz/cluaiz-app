@@ -20,6 +20,9 @@ use features::browser::{
     browser_surface_action, browser_surface_bounds, browser_surface_close,
     browser_surface_navigate, browser_surface_open, BrowserState, OPEN_URL_EVENT,
 };
+use features::capture::{
+    capture_choose, capture_drop, capture_record, capture_screenshot, capture_stop, capture_support, capture_take, CaptureState,
+};
 use features::code_editor::{pick_folder, start_fs_watcher, stop_fs_watcher};
 use features::color_picker::pick_screen_color;
 use features::extensions::{
@@ -173,6 +176,7 @@ pub fn run() {
         .manage(EngineState::default())
         .manage(NativeRequests::default())
         .manage(BrowserState::default())
+        .manage(CaptureState::default())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(app_commands!(native_handler))
         .setup(|app| {
@@ -180,6 +184,11 @@ pub fn run() {
             #[cfg(windows)]
             allow_microphone(app.handle());
             Ok(())
+        })
+        .on_page_load(|webview, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Started {
+                features::capture::page_changed(&webview.state::<CaptureState>(), webview.label());
+            }
         })
         .on_window_event(|window, event| {
             features::desktop_lifecycle::window_event(window, event);
