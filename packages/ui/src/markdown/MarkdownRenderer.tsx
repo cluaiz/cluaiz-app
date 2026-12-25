@@ -22,8 +22,8 @@ export interface MarkdownReference {
 export interface MarkdownRendererProps {
     content: string;
     className?: string;
-    /** Renders a fenced code block. Default: the SDK CodeBlock. */
-    renderCodeBlock?: (block: { language: string; value: string }) => React.ReactNode;
+    /** Renders a fenced code block; `line` is where it begins in the text. Default: the SDK CodeBlock. */
+    renderCodeBlock?: (block: { language: string; value: string; line?: number }) => React.ReactNode;
     /** Renders a mermaid code block. Default: the SDK MermaidDiagram. */
     renderMermaid?: (content: string) => React.ReactNode;
     /** Renders a file or folder reference. Default: the link text, or the path for mentions. */
@@ -298,6 +298,279 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
         });
     }, [cleanBody]);
 
+    // New functions are new element types to React, and it would build every element of the answer again
+    const components = React.useMemo(() => ({
+        // react-markdown 10 has no `inline` prop: every fence comes through `pre`, so blocks are decided here.
+        pre({ node, children }: any) {
+            const code = node?.children?.[0];
+            if (code?.tagName !== 'code') return <pre>{children}</pre>;
+            const classes = ([] as string[]).concat(code.properties?.className ?? []).join(' ');
+            const language = /language-([^\s]+)/.exec(classes)?.[1] ?? '';
+            const text = (code.children ?? []).map((child: any) => child.value ?? '').join('').replace(/\n$/, '');
+            if (language.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(text) : <MermaidDiagram content={text} />;
+            const block = { language, value: text };
+            return renderCodeBlock ? renderCodeBlock({ ...block, line: node.position?.start.line }) : <CodeBlock {...block} />;
+        },
+        code({ className: _codeClassName, children, node: _node, ...props }: any) {
+            return (
+                <code
+                    className="px-1.5 py-0.5 text-xs font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
+                    {...props}
+                >
+                    {children}
+                </code>
+            );
+        },
+        h1({ children, id }: any) {
+            return (
+                <h1 id={id} className="scroll-mt-28 mt-xl mb-lg text-[1.7em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
+                    {children}
+                </h1>
+            );
+        },
+        h2({ children, id }: any) {
+            return (
+                <h2 id={id} className="scroll-mt-24 mt-2xl mb-md text-[1.45em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
+                    {children}
+                </h2>
+            );
+        },
+        h3({ children, id }: any) {
+            return (
+                <h3 id={id} className="scroll-mt-24 mt-xl mb-md text-[1.1em] font-black uppercase tracking-widest text-[var(--text-primary)] first:mt-0">
+                    {children}
+                </h3>
+            );
+        },
+        h4({ children, id }: any) {
+            return (
+                <h4 id={id} className="scroll-mt-24 mt-5 mb-sm text-[1em] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">
+                    {children}
+                </h4>
+            );
+        },
+        h5({ children, id }: any) {
+            return (
+                <h5 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.85em] font-black uppercase tracking-[0.25em] text-[var(--text-muted)]">
+                    {children}
+                </h5>
+            );
+        },
+        h6({ children, id }: any) {
+            return (
+                <h6 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.72em] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
+                    {children}
+                </h6>
+            );
+        },
+        p({ children }: any) {
+            return (
+                <p dir="auto" className="mb-lg text-start text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
+                    {children}
+                </p>
+            );
+        },
+        ul({ children }: any) {
+            return (
+                <ul className="mb-lg space-y-sm list-none pl-md">
+                    {children}
+                </ul>
+            );
+        },
+        ol({ children }: any) {
+            return (
+                <ol className="mb-lg space-y-sm list-decimal pl-xl text-[1em] text-[var(--text-secondary)] leading-relaxed">
+                    {children}
+                </ol>
+            );
+        },
+        li({ children }: any) {
+            return (
+                <li className="flex items-start gap-2.5 text-[1em] text-[var(--text-secondary)] leading-relaxed">
+                    <span className="text-[var(--accent-color)] mt-1.5 shrink-0 text-px-8 select-none">■</span>
+                    <div dir="auto" className="flex-1 min-w-0 text-start">
+                        {children}
+                    </div>
+                </li>
+            );
+        },
+        blockquote({ children }: any) {
+            const childArray = React.Children.toArray(children);
+            const firstP = childArray.find(
+                (c): c is React.ReactElement => React.isValidElement(c) && (c as React.ReactElement).type === 'p'
+            );
+            const rawText = firstP
+                ? extractPlainText((firstP as React.ReactElement<{ children?: React.ReactNode }>).props?.children)
+                : '';
+            const callout = parseCallout(rawText);
+
+            if (callout && CALLOUT_CFG[callout.type]) {
+                const cfg = CALLOUT_CFG[callout.type];
+                return (
+                    <div className={cn("my-xl p-5 border-l-4 rounded-r-[var(--radius-lg)] select-text", cfg.border, cfg.bg)}>
+                        <div className={cn("flex items-center gap-sm mb-sm text-2xs font-black uppercase tracking-widest select-none", cfg.text)}>
+                            <span>{cfg.icon}</span>
+                            <span>{cfg.label}</span>
+                        </div>
+                        <div className="text-base leading-relaxed text-[var(--text-secondary)] m-0">
+                            {callout.content || children}
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <blockquote className="my-xl pl-5 border-l-4 border-[var(--border-color)] italic text-[var(--text-secondary)] text-[1em] select-text">
+                    {children}
+                </blockquote>
+            );
+        },
+        table({ children }: any) {
+            return <MarkdownTable>{children}</MarkdownTable>;
+        },
+        thead({ children }: any) {
+            return (
+                <thead className="bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
+                    {children}
+                </thead>
+            );
+        },
+        tbody({ children }: any) {
+            return (
+                <tbody className="divide-y divide-[var(--border-color)] bg-[var(--bg-primary)]/40">{children}</tbody>
+            );
+        },
+        tr({ children }: any) {
+            return (
+                <tr className="hover:bg-[var(--bg-secondary)]/70 transition-colors">
+                    {children}
+                </tr>
+            );
+        },
+        th({ children }: any) {
+            return (
+                <th className="px-lg py-2.5 text-[0.72em] font-black uppercase tracking-widest text-[var(--text-muted)] whitespace-nowrap border-r border-[var(--border-color)] last:border-r-0 select-none bg-[var(--bg-secondary)]/50">
+                    {children}
+                </th>
+            );
+        },
+        td({ children }: any) {
+            return (
+                <td className="px-lg py-2.5 text-[0.85em] font-mono text-[var(--text-primary)] align-top border-r border-[var(--border-color)] last:border-r-0">
+                    <div className="w-max max-w-[350px] whitespace-normal break-words leading-relaxed">
+                        {children}
+                    </div>
+                </td>
+            );
+        },
+        a({ children, href, ...props }: any) {
+            if (href?.startsWith('#cluaiz-ref=')) {
+                try {
+                    const reference = decodeURIComponent(href.slice('#cluaiz-ref='.length));
+                    const line = reference.match(/:(L\d+(?:-L\d+)?)$/i);
+                    const path = line ? reference.slice(0, -line[0].length) : reference;
+                    const isFolder = /[\\/]$/.test(path);
+                    const mention: MarkdownReference = { kind: 'mention', path, isFolder, lineRange: line?.[1] };
+                    return renderReference ? renderReference(mention) : <>{path}</>;
+                } catch {
+                    return <>{children}</>;
+                }
+            }
+            if (baseUrl) {
+                let target: URL | null = null;
+                try { target = href ? new URL(href, baseUrl) : null; } catch { /* not an address */ }
+                if (!target || !/^(https?|mailto):$/.test(target.protocol)) return <>{children}</>;
+                href = target.href;
+            }
+            let isFilePath = false;
+            let cleanPath = href || '';
+            let lineRange: string | undefined = undefined;
+
+            if (cleanPath.startsWith('file:///') || cleanPath.startsWith('file://')) {
+                cleanPath = cleanPath.replace(/^file:\/\/\/?/i, '');
+                if (!cleanPath.match(/^[a-zA-Z]:/) && href.startsWith('file:///')) {
+                    cleanPath = '/' + cleanPath;
+                }
+                isFilePath = true;
+            } else if (cleanPath.match(/^[a-zA-Z]:[\\/]/)) {
+                isFilePath = true;
+            } else if (
+                !cleanPath.startsWith('http://') &&
+                !cleanPath.startsWith('https://') &&
+                !cleanPath.startsWith('mailto:') &&
+                !cleanPath.startsWith('#')
+            ) {
+                const lastSegment = cleanPath.split(/[\\/]/).pop() || '';
+                const hasExt = lastSegment.includes('.');
+                const existsInProject = Boolean(isKnownFile?.(cleanPath));
+                if (hasExt || existsInProject) {
+                    isFilePath = true;
+                }
+            }
+
+            if (isFilePath) {
+                try {
+                    cleanPath = decodeURIComponent(cleanPath);
+                } catch {}
+
+                const lineMatch = cleanPath.match(/[#|:](L\d+(?:-L\d+)?)$/i);
+                if (lineMatch) {
+                    lineRange = lineMatch[1];
+                    cleanPath = cleanPath.slice(0, -lineMatch[0].length);
+                }
+
+                const displayName = (typeof children === 'string' && children.trim() && !children.startsWith('file://'))
+                    ? children.trim()
+                    : baseName(cleanPath);
+
+                const reference: MarkdownReference = { kind: 'link', path: cleanPath, isFolder: false, lineRange, name: displayName };
+                return renderReference ? renderReference(reference) : <>{displayName}</>;
+            }
+
+            return (
+                <a
+                    href={href}
+                    target={href?.startsWith("http") ? "_blank" : undefined}
+                    rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                    onClick={(e) => {
+                        if (!href || !/^https?:\/\//i.test(href)) return;
+                        const evt = new CustomEvent('cluaiz:open-browser', { cancelable: true, detail: { url: href } });
+                        document.dispatchEvent(evt);
+                        if (evt.defaultPrevented) {
+                            e.preventDefault();
+                        }
+                    }}
+                    className="text-[var(--accent-color)] underline underline-offset-4 decoration-[var(--accent-color)]/40 hover:decoration-[var(--accent-color)] transition-all font-medium"
+                    {...props}
+                >
+                    {children}
+                </a>
+            );
+        },
+        hr() {
+            return <hr className="my-3.5 border-0 h-px bg-gradient-to-r from-transparent via-[var(--border-color)] to-transparent" />;
+        },
+        img({ src, alt }: any) {
+            if (renderImage) return <>{renderImage({ src, alt })}</>;
+            return (
+                <figure className="my-2xl">
+                    <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" />
+                    {alt && (
+                        <figcaption className="mt-sm text-center text-2xs font-mono uppercase tracking-widest text-[var(--text-muted)]">
+                            {alt}
+                        </figcaption>
+                    )}
+                </figure>
+            );
+        },
+        strong({ children }: any) {
+            return <strong className="font-black text-[var(--text-primary)]">{children}</strong>;
+        },
+        em({ children }: any) {
+            return <em className="not-italic font-semibold text-[var(--text-secondary)]">{children}</em>;
+        }
+    }), [renderCodeBlock, renderMermaid, renderReference, isKnownFile, renderImage, baseUrl]);
+
     if (!content) return null;
 
     return (
@@ -308,277 +581,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
             {metadata && <FrontmatterCard metadata={metadata} />}
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
-                components={{
-                    // react-markdown 10 has no `inline` prop: every fence comes through `pre`, so blocks are decided here.
-                    pre({ node, children }: any) {
-                        const code = node?.children?.[0];
-                        if (code?.tagName !== 'code') return <pre>{children}</pre>;
-                        const classes = ([] as string[]).concat(code.properties?.className ?? []).join(' ');
-                        const language = /language-([^\s]+)/.exec(classes)?.[1] ?? '';
-                        const text = (code.children ?? []).map((child: any) => child.value ?? '').join('').replace(/\n$/, '');
-                        if (language.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(text) : <MermaidDiagram content={text} />;
-                        const block = { language, value: text };
-                        return renderCodeBlock ? renderCodeBlock(block) : <CodeBlock {...block} />;
-                    },
-                    code({ className: _codeClassName, children, node: _node, ...props }: any) {
-                        return (
-                            <code
-                                className="px-1.5 py-0.5 text-xs font-mono bg-[var(--bg-secondary)] text-[var(--accent-color)] border border-[var(--border-color)] rounded-sm whitespace-pre-wrap [overflow-wrap:anywhere] select-text"
-                                {...props}
-                            >
-                                {children}
-                            </code>
-                        );
-                    },
-                    h1({ children, id }: any) {
-                        return (
-                            <h1 id={id} className="scroll-mt-28 mt-xl mb-lg text-[1.7em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
-                                {children}
-                            </h1>
-                        );
-                    },
-                    h2({ children, id }: any) {
-                        return (
-                            <h2 id={id} className="scroll-mt-24 mt-2xl mb-md text-[1.45em] font-black uppercase tracking-tight text-[var(--text-primary)] leading-snug first:mt-0">
-                                {children}
-                            </h2>
-                        );
-                    },
-                    h3({ children, id }: any) {
-                        return (
-                            <h3 id={id} className="scroll-mt-24 mt-xl mb-md text-[1.1em] font-black uppercase tracking-widest text-[var(--text-primary)] first:mt-0">
-                                {children}
-                            </h3>
-                        );
-                    },
-                    h4({ children, id }: any) {
-                        return (
-                            <h4 id={id} className="scroll-mt-24 mt-5 mb-sm text-[1em] font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">
-                                {children}
-                            </h4>
-                        );
-                    },
-                    h5({ children, id }: any) {
-                        return (
-                            <h5 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.85em] font-black uppercase tracking-[0.25em] text-[var(--text-muted)]">
-                                {children}
-                            </h5>
-                        );
-                    },
-                    h6({ children, id }: any) {
-                        return (
-                            <h6 id={id} className="scroll-mt-24 mt-lg mb-sm text-[0.72em] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
-                                {children}
-                            </h6>
-                        );
-                    },
-                    p({ children }: any) {
-                        return (
-                            <p dir="auto" className="mb-lg text-start text-[1em] leading-relaxed text-[var(--text-secondary)] font-normal last:mb-0">
-                                {children}
-                            </p>
-                        );
-                    },
-                    ul({ children }: any) {
-                        return (
-                            <ul className="mb-lg space-y-sm list-none pl-md">
-                                {children}
-                            </ul>
-                        );
-                    },
-                    ol({ children }: any) {
-                        return (
-                            <ol className="mb-lg space-y-sm list-decimal pl-xl text-[1em] text-[var(--text-secondary)] leading-relaxed">
-                                {children}
-                            </ol>
-                        );
-                    },
-                    li({ children }: any) {
-                        return (
-                            <li className="flex items-start gap-2.5 text-[1em] text-[var(--text-secondary)] leading-relaxed">
-                                <span className="text-[var(--accent-color)] mt-1.5 shrink-0 text-px-8 select-none">■</span>
-                                <div dir="auto" className="flex-1 min-w-0 text-start">
-                                    {children}
-                                </div>
-                            </li>
-                        );
-                    },
-                    blockquote({ children }: any) {
-                        const childArray = React.Children.toArray(children);
-                        const firstP = childArray.find(
-                            (c): c is React.ReactElement => React.isValidElement(c) && (c as React.ReactElement).type === 'p'
-                        );
-                        const rawText = firstP
-                            ? extractPlainText((firstP as React.ReactElement<{ children?: React.ReactNode }>).props?.children)
-                            : '';
-                        const callout = parseCallout(rawText);
-
-                        if (callout && CALLOUT_CFG[callout.type]) {
-                            const cfg = CALLOUT_CFG[callout.type];
-                            return (
-                                <div className={cn("my-xl p-5 border-l-4 rounded-r-[var(--radius-lg)] select-text", cfg.border, cfg.bg)}>
-                                    <div className={cn("flex items-center gap-sm mb-sm text-2xs font-black uppercase tracking-widest select-none", cfg.text)}>
-                                        <span>{cfg.icon}</span>
-                                        <span>{cfg.label}</span>
-                                    </div>
-                                    <div className="text-base leading-relaxed text-[var(--text-secondary)] m-0">
-                                        {callout.content || children}
-                                    </div>
-                                </div>
-                            );
-                        }
-
-                        return (
-                            <blockquote className="my-xl pl-5 border-l-4 border-[var(--border-color)] italic text-[var(--text-secondary)] text-[1em] select-text">
-                                {children}
-                            </blockquote>
-                        );
-                    },
-                    table({ children }: any) {
-                        return <MarkdownTable>{children}</MarkdownTable>;
-                    },
-                    thead({ children }: any) {
-                        return (
-                            <thead className="bg-[var(--bg-secondary)] border-b border-[var(--border-color)]">
-                                {children}
-                            </thead>
-                        );
-                    },
-                    tbody({ children }: any) {
-                        return (
-                            <tbody className="divide-y divide-[var(--border-color)] bg-[var(--bg-primary)]/40">{children}</tbody>
-                        );
-                    },
-                    tr({ children }: any) {
-                        return (
-                            <tr className="hover:bg-[var(--bg-secondary)]/70 transition-colors">
-                                {children}
-                            </tr>
-                        );
-                    },
-                    th({ children }: any) {
-                        return (
-                            <th className="px-lg py-2.5 text-[0.72em] font-black uppercase tracking-widest text-[var(--text-muted)] whitespace-nowrap border-r border-[var(--border-color)] last:border-r-0 select-none bg-[var(--bg-secondary)]/50">
-                                {children}
-                            </th>
-                        );
-                    },
-                    td({ children }: any) {
-                        return (
-                            <td className="px-lg py-2.5 text-[0.85em] font-mono text-[var(--text-primary)] align-top border-r border-[var(--border-color)] last:border-r-0">
-                                <div className="w-max max-w-[350px] whitespace-normal break-words leading-relaxed">
-                                    {children}
-                                </div>
-                            </td>
-                        );
-                    },
-                    a({ children, href, ...props }: any) {
-                        if (href?.startsWith('#cluaiz-ref=')) {
-                            try {
-                                const reference = decodeURIComponent(href.slice('#cluaiz-ref='.length));
-                                const line = reference.match(/:(L\d+(?:-L\d+)?)$/i);
-                                const path = line ? reference.slice(0, -line[0].length) : reference;
-                                const isFolder = /[\\/]$/.test(path);
-                                const mention: MarkdownReference = { kind: 'mention', path, isFolder, lineRange: line?.[1] };
-                                return renderReference ? renderReference(mention) : <>{path}</>;
-                            } catch {
-                                return <>{children}</>;
-                            }
-                        }
-                        if (baseUrl) {
-                            let target: URL | null = null;
-                            try { target = href ? new URL(href, baseUrl) : null; } catch { /* not an address */ }
-                            if (!target || !/^(https?|mailto):$/.test(target.protocol)) return <>{children}</>;
-                            href = target.href;
-                        }
-                        let isFilePath = false;
-                        let cleanPath = href || '';
-                        let lineRange: string | undefined = undefined;
-
-                        if (cleanPath.startsWith('file:///') || cleanPath.startsWith('file://')) {
-                            cleanPath = cleanPath.replace(/^file:\/\/\/?/i, '');
-                            if (!cleanPath.match(/^[a-zA-Z]:/) && href.startsWith('file:///')) {
-                                cleanPath = '/' + cleanPath;
-                            }
-                            isFilePath = true;
-                        } else if (cleanPath.match(/^[a-zA-Z]:[\\/]/)) {
-                            isFilePath = true;
-                        } else if (
-                            !cleanPath.startsWith('http://') &&
-                            !cleanPath.startsWith('https://') &&
-                            !cleanPath.startsWith('mailto:') &&
-                            !cleanPath.startsWith('#')
-                        ) {
-                            const lastSegment = cleanPath.split(/[\\/]/).pop() || '';
-                            const hasExt = lastSegment.includes('.');
-                            const existsInProject = Boolean(isKnownFile?.(cleanPath));
-                            if (hasExt || existsInProject) {
-                                isFilePath = true;
-                            }
-                        }
-
-                        if (isFilePath) {
-                            try {
-                                cleanPath = decodeURIComponent(cleanPath);
-                            } catch {}
-
-                            const lineMatch = cleanPath.match(/[#|:](L\d+(?:-L\d+)?)$/i);
-                            if (lineMatch) {
-                                lineRange = lineMatch[1];
-                                cleanPath = cleanPath.slice(0, -lineMatch[0].length);
-                            }
-
-                            const displayName = (typeof children === 'string' && children.trim() && !children.startsWith('file://'))
-                                ? children.trim()
-                                : baseName(cleanPath);
-
-                            const reference: MarkdownReference = { kind: 'link', path: cleanPath, isFolder: false, lineRange, name: displayName };
-                            return renderReference ? renderReference(reference) : <>{displayName}</>;
-                        }
-
-                        return (
-                            <a
-                                href={href}
-                                target={href?.startsWith("http") ? "_blank" : undefined}
-                                rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                                onClick={(e) => {
-                                    if (!href || !/^https?:\/\//i.test(href)) return;
-                                    const evt = new CustomEvent('cluaiz:open-browser', { cancelable: true, detail: { url: href } });
-                                    document.dispatchEvent(evt);
-                                    if (evt.defaultPrevented) {
-                                        e.preventDefault();
-                                    }
-                                }}
-                                className="text-[var(--accent-color)] underline underline-offset-4 decoration-[var(--accent-color)]/40 hover:decoration-[var(--accent-color)] transition-all font-medium"
-                                {...props}
-                            >
-                                {children}
-                            </a>
-                        );
-                    },
-                    hr() {
-                        return <hr className="my-3.5 border-0 h-px bg-gradient-to-r from-transparent via-[var(--border-color)] to-transparent" />;
-                    },
-                    img({ src, alt }: any) {
-                        if (renderImage) return <>{renderImage({ src, alt })}</>;
-                        return (
-                            <figure className="my-2xl">
-                                <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" />
-                                {alt && (
-                                    <figcaption className="mt-sm text-center text-2xs font-mono uppercase tracking-widest text-[var(--text-muted)]">
-                                        {alt}
-                                    </figcaption>
-                                )}
-                            </figure>
-                        );
-                    },
-                    strong({ children }: any) {
-                        return <strong className="font-black text-[var(--text-primary)]">{children}</strong>;
-                    },
-                    em({ children }: any) {
-                        return <em className="not-italic font-semibold text-[var(--text-secondary)]">{children}</em>;
-                    }
-                }}
+                components={components}
             >
                 {parsedBody}
             </ReactMarkdown>
@@ -588,7 +591,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
 
 /**
  * Pure Markdown renderer: GFM, callouts, frontmatter card, tables, code and mermaid blocks.
- * Memoised: react-markdown builds new element types on every render, so a parent re-render (a chat opening its
- * selection popover) would replace the text nodes and drop the user's text selection. Same props, same DOM.
+ * Memoised, and its element types stay the same: while an answer is written, only the elements that change are drawn
+ * again, and a text selection or an opened table above them stays. Pass the same functions each time for that.
  */
 export const MarkdownRenderer = React.memo(MarkdownRendererBase);

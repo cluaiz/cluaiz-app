@@ -152,6 +152,7 @@
     "highlight.js": "^11.11.1",
     "lottie-react": "^3.1.2",
     "lucide-react": "^1.17.0",
+    "echarts": "^6.1.0",
     "mermaid": "^12.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -185,6 +186,9 @@
       "optional": true
     },
     "lucide-react": {
+      "optional": true
+    },
+    "echarts": {
       "optional": true
     },
     "mermaid": {

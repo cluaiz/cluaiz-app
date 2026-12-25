@@ -82,10 +82,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
             if (validLang) {
                 return hljs.highlight(value, { language: validLang, ignoreIllegals: true }).value;
             }
-            return hljs.highlightAuto(value).value;
-        } catch {
-            return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
+            // Guessing tries every language, about 0.4 s for a short block. A name the library does not know (chart, mermaid) has no colours.
+            if (!language) return hljs.highlightAuto(value).value;
+        } catch { /* plain text below */ }
+        return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }, [value, language]);
 
     // 2. Real Code Editor Block (Line Numbers + Dynamic Theme Matching + Full View Expansion)

@@ -26,7 +26,7 @@ try {
 await fs.mkdir(output, { recursive: true });
 const peerExternals = [
     ...Object.keys(JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')).peerDependencies),
-    'react/*', 'react-dom/*', 'highlight.js/*', 'monaco-editor', 'monaco-editor/*',
+    'react/*', 'react-dom/*', 'echarts/*', 'highlight.js/*', 'monaco-editor', 'monaco-editor/*',
 ];
 const uiSubpaths = [
     'button', 'choice', 'code', 'display', 'effects', 'emoji', 'feedback', 'file', 'form', 'hooks',

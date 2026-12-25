@@ -46,11 +46,15 @@ export const chatFileName = (session: ExportSession, extension: 'md' | 'json') =
 export function downloadChat(messages: ChatWindowMessage[], format: 'markdown' | 'json', title = 'Chat') {
     const session = { title, messages: messages.map(({ role, ...message }) => ({ ...message, sender: role })) };
     const md = format === 'markdown';
-    const url = URL.createObjectURL(new Blob([md ? chatToMarkdown(session) : chatToJson(session)],
-        { type: md ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8' }));
+    saveFile(chatFileName(session, md ? 'md' : 'json'), md ? chatToMarkdown(session) : chatToJson(session), md ? 'text/markdown' : 'application/json');
+}
+
+/** Gives a text to the browser as a downloaded file */
+export function saveFile(name: string, text: string, type: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = chatFileName(session, md ? 'md' : 'json');
+    link.download = name;
     try { document.body.appendChild(link); link.click(); }
     finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
