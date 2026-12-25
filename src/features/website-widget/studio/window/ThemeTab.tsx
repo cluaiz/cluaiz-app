@@ -148,7 +148,8 @@ export function ThemeTab({
 
     const setModeBg = (mode: 'dark' | 'light', bgHex: string) => {
         onPatch(c => {
-            c.window.theme = mode;
+            // Visitors get dark or light by their own device, as the text of this card says; `themeMode` is only what the preview shows
+            c.window.theme = 'auto';
             c.window.rich.themeMode = mode;
             if (mode === 'dark') c.window.rich.darkBgColor = bgHex;
             else c.window.rich.lightBgColor = bgHex;
@@ -159,7 +160,7 @@ export function ThemeTab({
 
     const pickMode = (mode: 'dark' | 'light') => {
         onPatch(c => {
-            c.window.theme = mode;
+            c.window.theme = 'auto';
             c.window.rich.themeMode = mode;
             return c;
         });
