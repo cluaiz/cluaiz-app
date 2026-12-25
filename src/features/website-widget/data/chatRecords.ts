@@ -60,7 +60,7 @@ export interface ChatMessage extends LastMessage {
     attachments?: { id: string; name: string; type: string; size: number; url: string; seconds?: number }[];
     form?: { form_id: string; title: string; answers: Answer[] };
     /** kind `system`: what happened, and who did it */
-    event?: 'claimed' | 'released' | 'archived' | 'handoff_requested' | 'handoff_timeout';
+    event?: 'claimed' | 'released' | 'assigned' | 'closed' | 'opened' | 'handoff_requested' | 'handoff_timeout';
     deleted?: boolean;
 }
 

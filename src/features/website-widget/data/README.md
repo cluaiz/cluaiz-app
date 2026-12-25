@@ -59,7 +59,7 @@ server and 100,000 rows read page by page.
 | Memory of the process | 8.5 MB after the first page, 9.1 MB at the end |
 | The sample's own search and sort over 100,000 | 631 ms and 1,028 ms, in parts so the page can draw |
 
-These are numbers of the App side with the sample source. A real server was not measured.
+These are numbers of the App side with the sample source. The App was used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`): reading, news, taking over, replies, notes, leads, unsent forms, export and the numbers. With many records it was not measured.
 
 ## When something fails
 
@@ -72,6 +72,5 @@ These are numbers of the App side with the sample source. A real server was not 
 
 | What | Where |
 |---|---|
-| The server has no `widgets.lead_forms`, `widgets.form_attempts` and `widgets.person`; its report has no steps, forms, places or open questions | `cluaiz-widget/docs/server-methods.md` |
-| The Engine that would answer `widgets.*` was not connected, so `cepSource` is tested against made answers only | |
+| The server's report has no steps, forms, places or open questions | `cluaiz-widget/docs/server-methods.md` |
 | A search that finds a person in the text of old messages | the server's search |

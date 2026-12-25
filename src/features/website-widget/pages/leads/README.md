@@ -40,7 +40,7 @@ the server itself. `../LeadsPage.tsx` only passes this page on to the workspace.
 
 `node --test test/widget_leads.test.ts`: filters, board questions, days, steps, export. In Chrome with 100,000 sample leads on 2026-12-25: at most 45 rows in
 the page while scrolling 300 frames of 100 px, none of them empty; 56 cards in a board of 11,096 leads; stage, undo, follow-up, note, several leads, export of 11,096 rows in
-about a second, moving a card with the keys and by dragging. A real widget server was not used.
+about a second, moving a card with the keys and by dragging. The list, the details, unsent forms and the export were used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`); stages, notes and changes of many leads were not.
 
 ## When something fails
 
@@ -55,6 +55,5 @@ about a second, moving a card with the keys and by dragging. A real widget serve
 
 | What | Where |
 |---|---|
-| The server has no `widgets.lead_forms` and no `widgets.form_attempts` | `cluaiz-widget/docs/server-methods.md` |
 | Names of team members: the server sends ids, so another member is "Somebody else", and the owner can only be you or nobody | the server's records |
 | A filter by the words of an answer, and by days other than the four given | `leadsQuery.ts` |

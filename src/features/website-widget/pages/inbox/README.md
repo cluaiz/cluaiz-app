@@ -44,7 +44,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 ## Tested
 
 `node --test test/widget_inbox.test.ts` for texts, dates, sides and filters; problems in words and which views show are there too; the list and the messages are in `test/widget_data_*.test.ts`, rows and ribbons in `test/chat_people.test.tsx`, what counts as unread in `test/chat_scroll.test.cjs`. The page was
-used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. A real widget server was not used.
+used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. Used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
 
 ## When something fails
 

@@ -64,7 +64,9 @@ function eventText(message: ChatMessage): string {
     switch (message.event) {
         case 'claimed': return `${who} joined. The AI is paused.`;
         case 'released': return `${who} gave the chat back to the AI.`;
-        case 'archived': return `${who} archived the chat.`;
+        case 'assigned': return `${who} gave the chat to a team member. The AI is paused.`;
+        case 'closed': return `${who} closed the chat.`;
+        case 'opened': return `${who} opened the chat again.`;
         case 'handoff_requested': return 'The visitor asked for a person.';
         case 'handoff_timeout': return 'Nobody answered in time. The AI goes on.';
         default: return message.text;

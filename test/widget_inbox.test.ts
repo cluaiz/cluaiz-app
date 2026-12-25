@@ -122,3 +122,11 @@ test('elsewhere the keys do their work, and not with Ctrl or under a dialog', ()
     assert.deepEqual(['j', 'k', 'R', 'n', 'e', '/', '?', 'x'].map(key => press(key)), ['next', 'before', 'reply', 'note', 'archive', 'search', 'help', null]);
     assert.deepEqual([press('r', { taken: true }), press('r', { dialogOpen: true })], [null, null]);
 });
+
+test('every event of the server has words: its own lines come without a text', () => {
+    const events = ['claimed', 'released', 'assigned', 'closed', 'opened', 'handoff_requested', 'handoff_timeout'] as const;
+    const words = events.map(event => toWindowMessage(message({ sender: 'system', kind: 'system', text: '', event, sender_name: 'Maya' })).text);
+    for (const [at, text] of words.entries()) assert.ok(text, events[at]);
+    assert.equal(new Set(words).size, events.length);
+    assert.equal(toWindowMessage(message({ sender: 'system', kind: 'system', text: 'New event', event: 'other' as never })).text, 'New event');
+});

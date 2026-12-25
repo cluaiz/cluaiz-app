@@ -27,7 +27,7 @@ description: Reports and Overview of the website widget, and the setup part of I
 ## Tested
 
 `node --test test/widget_reports.test.ts` (periods, changes, steps, the queries of the Overview, the sample report). In Chromium on 2026-12-25 at 1440, 1024 and
-390 px, dark and light: sample data, a source with only the parts the real server sends, and no connection. A real widget server was not used.
+390 px, dark and light: sample data, a source with only the parts the real server sends, and no connection. Reports and Overview were used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
 
 ## When something fails
 
