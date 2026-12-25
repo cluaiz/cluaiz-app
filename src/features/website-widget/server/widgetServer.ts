@@ -1,0 +1,143 @@
+import { readRefusal, type CepCall } from '../data/cepSource.ts';
+import { NotSupported } from '../data/source.ts';
+import { keepsLook, readWidget, type Fields, type ServerWidget } from './widgetConfig.ts';
+
+/** `checking`: not asked yet. `empty`: the server can hold widgets and has none. `problem`: see `error`. */
+export type ServerPhase = 'checking' | 'problem' | 'empty' | 'ready';
+export interface ServerState {
+    phase: ServerPhase;
+    error?: unknown;
+    widgets: ServerWidget[];
+    widget: ServerWidget | null;
+    saving: boolean;
+    /** Why the last save failed; gone with the next one */
+    saveError?: unknown;
+    /** Somebody else saved since this widget was read: nothing was written, and this is theirs */
+    newer: ServerWidget | null;
+}
+
+export interface SaveAsk {
+    config: Fields;
+    /** Names of the pictures in the settings, and how to read some of them */
+    pictures: string[];
+    readPictures(names: string[]): Promise<Record<string, string>>;
+}
+
+const codeOf = (error: unknown) => (error as { code?: unknown } | null)?.code;
+const wasChanged = (error: unknown) => codeOf(error) === -32005;
+const FIRST: ServerState = { phase: 'checking', widgets: [], widget: null, saving: false, newer: null };
+
+/** The one place that reads and writes a widget on the server. It never decides which of two versions wins. */
+export class WidgetServer {
+    private now = FIRST;
+    private readonly listeners = new Set<() => void>();
+    private asked = 0;
+    private readonly call: CepCall;
+    constructor(call: CepCall) { this.call = call; }
+
+    state = (): ServerState => this.now;
+    subscribe = (tell: () => void) => { this.listeners.add(tell); return () => { this.listeners.delete(tell); }; };
+    private set(next: Partial<ServerState>) { this.now = { ...this.now, ...next }; this.listeners.forEach(tell => tell()); }
+
+    private async ask(method: string, params: Fields): Promise<unknown> {
+        try { return await this.call<unknown>(method, params); } catch (error) { throw readRefusal(method, error); }
+    }
+
+    private async list(): Promise<ServerWidget[]> {
+        const answer = await this.ask('widgets.list', {}) as { widgets?: unknown } | null;
+        if (!Array.isArray(answer?.widgets)) throw new NotSupported('widgets.list', 'widgets');
+        return answer.widgets.map(one => {
+            const widget = readWidget(one);
+            if (!widget) throw new Error('The server sent a widget that cannot be read.');
+            return widget;
+        });
+    }
+
+    /** The widget this computer knows, else the one of its project, else the only one. With several the user chooses. */
+    async open(known: { id?: string; projectId?: string }): Promise<void> {
+        const round = ++this.asked;
+        this.set({ ...FIRST });
+        try {
+            const widgets = await this.list();
+            if (round !== this.asked) return;
+            const ofProject = widgets.filter(one => known.projectId && one.project_id === known.projectId);
+            const widget = widgets.find(one => one.id === known.id) ?? (ofProject.length === 1 ? ofProject[0] : widgets.length === 1 ? widgets[0] : null);
+            this.set({ phase: widgets.length ? 'ready' : 'empty', widgets, widget });
+        } catch (error) {
+            if (round === this.asked) this.set({ phase: 'problem', error });
+        }
+    }
+
+    choose(id: string) { this.set({ widget: this.now.widgets.find(one => one.id === id) ?? null, newer: null, saveError: undefined }); }
+
+    /** After somebody else's save: go on from their version, whichever of the two is kept */
+    takeNewer(): ServerWidget | null {
+        const { newer } = this.now;
+        if (newer) this.hold(newer);
+        return newer;
+    }
+    private hold(widget: ServerWidget) {
+        const widgets = this.now.widgets.some(one => one.id === widget.id) ? this.now.widgets.map(one => one.id === widget.id ? widget : one) : [...this.now.widgets, widget];
+        this.set({ phase: 'ready', widgets, widget, newer: null, saveError: undefined });
+    }
+
+    /** Null when it was not written; the state says why. One save at a time. */
+    async save(ask: SaveAsk): Promise<ServerWidget | null> {
+        if (this.now.saving) return null;
+        this.set({ saving: true, saveError: undefined });
+        try {
+            const base = this.now.widget;
+            // This server cannot refuse an old edit, so it is asked first. Between the question and the save a small gap stays.
+            if (base && base.version === undefined) {
+                const live = (await this.list()).find(one => one.id === base.id);
+                if (live && live.updated_at !== base.updated_at) return this.stale(live);
+            }
+            const saved = await this.write(ask, base);
+            this.hold(saved);
+            return saved;
+        } catch (error) {
+            if (wasChanged(error)) return await this.readNewer(String(ask.config.id), error);
+            this.set({ saveError: error });
+            return null;
+        } finally {
+            this.set({ saving: false });
+        }
+    }
+
+    /** Something before the save went wrong, such as a picture that cannot be read */
+    refuse(error: unknown) { this.set({ saveError: error }); }
+
+    private stale(newer: ServerWidget): null { this.set({ newer }); return null; }
+    private async readNewer(id: string, error: unknown): Promise<null> {
+        try {
+            const live = (await this.list()).find(one => one.id === id);
+            if (live) return this.stale(live);
+        } catch { /* The refusal itself is the better reason */ }
+        this.set({ saveError: error });
+        return null;
+    }
+
+    private async write({ config, pictures, readPictures }: SaveAsk, base: ServerWidget | null): Promise<ServerWidget> {
+        const missing = base && !base.pictures ? [] : pictures.filter(name => !base?.pictures?.includes(name));
+        const extra: Fields = { ...(base ? base.version !== undefined && { version: base.version } : { version: 0 }), ...(missing.length > 0 && { pictures: await readPictures(missing) }) };
+        let answer: unknown;
+        try { answer = await this.ask('widgets.upsert', { config, ...extra }); } catch (error) {
+            // A new widget on a server from before versions and pictures
+            if (base || !(error instanceof NotSupported) || !error.parameter) throw error;
+            answer = await this.ask('widgets.upsert', { config });
+        }
+        const saved = readWidget((answer as { widget?: unknown } | null)?.widget);
+        if (!saved) throw new Error('The server did not say what it saved. Read the widget again before you go on.');
+        return saved;
+    }
+
+    /** Chats or leads that stayed from a widget that was deleted: then the lists are worth opening without a widget */
+    async hasRecords(): Promise<boolean> {
+        try {
+            const answer = await this.ask('widgets.overview', {}) as { conversations?: unknown; leads?: unknown } | null;
+            return [answer?.conversations, answer?.leads].some(counts => counts && Object.values(counts).some(count => Number(count) > 0));
+        } catch { return false; }
+    }
+}
+
+export const lookIsMissing = (widget: ServerWidget | null) => widget !== null && !keepsLook(widget);
