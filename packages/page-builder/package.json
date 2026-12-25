@@ -1,0 +1,44 @@
+{
+  "name": "@cluaiz/page-builder",
+  "version": "0.1.0-alpha.3",
+  "type": "module",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/packages/page-builder/src/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  },
+  "peerDependencies": {
+    "@cluaiz/ui": "0.1.0-alpha.3",
+    "lucide-react": "^1.17.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "license": "Apache-2.0",
+  "description": "A page builder: drag blocks into pages, edit them, and draw the same pages without the editor.",
+  "homepage": "https://github.com/cluaiz/cluaiz-app/tree/main/packages/page-builder#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cluaiz/cluaiz-app.git",
+    "directory": "packages/page-builder"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  },
+  "keywords": [
+    "cluaiz",
+    "page-builder",
+    "blocks",
+    "drag-and-drop",
+    "editor",
+    "react"
+  ]
+}
