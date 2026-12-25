@@ -1,4 +1,5 @@
 import { callCep } from '../../client/cep';
+import type { RequestOptions } from '../../client/types';
 import type { ChatMessage } from '../../../store/chat/types';
 
 export type SessionSharing = 'owner' | 'members' | 'org';
@@ -37,10 +38,10 @@ export const chatRecordsApi = {
         callCep<SessionHeader>('sessions.set_header', { session_id, title, project_id, app }),
     setSharing: (session_id: string, share: SessionSharing) =>
         callCep<SessionHeader>('sessions.set_header', { session_id, share }),
-    messages: (session_id: string, limit?: number, offset?: number) =>
-        callCep<{ messages: ChatMessage[]; total: number }>('sessions.messages', { session_id, limit, offset }),
-    write: (session_id: string, messages: ChatMessage[], replace: boolean, write_id: string) =>
-        callCep<{ written: number; total: number }>('sessions.put_messages', { session_id, messages, replace, write_id }),
+    messages: (session_id: string, limit?: number, offset?: number, options?: RequestOptions) =>
+        callCep<{ messages: ChatMessage[]; total: number }>('sessions.messages', { session_id, limit, offset }, options),
+    write: (session_id: string, messages: ChatMessage[], replace: boolean, write_id: string, options?: RequestOptions) =>
+        callCep<{ written: number; total: number }>('sessions.put_messages', { session_id, messages, replace, write_id }, options),
     putBlob: (session_id: string, base64: string) =>
         callCep<{ ref: string; size: number }>('sessions.put_blob', { session_id, base64 }),
     getBlob: (session_id: string, ref: string) =>

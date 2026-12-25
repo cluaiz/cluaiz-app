@@ -42,6 +42,26 @@ export function chatHistoryOptions(
 export interface ChatContextOptions {
     /** Main chat preserves plain-text user prompts even when an older build saved `finishReason: 'error'` on them. */
     preservePlainUserErrors?: boolean;
+    /** The model that answers now takes no sound (`modelSound.ts`): every message but this one goes without its sound. */
+    withoutSound?: { except?: string };
+}
+
+type Part = NonNullable<ChatMessage['parts']>[number];
+const isSound = (part: Part) => part.type === 'audio_url' || part.type === 'input_audio';
+
+/** The message carries sound to the model: as a part, or inside a video. */
+export const hasSound = (message: Pick<ChatMessage, 'parts'>) =>
+    Boolean(message.parts?.some(part => isSound(part) || (part.type === 'video_url' && part.video_url.include_audio)));
+
+/**
+ * The message without its sound. Its texts stay as they are and nothing is added: the Engine compares role and text of
+ * each logged message by position, so it still knows this one. One that was only sound stays as an empty text there.
+ */
+function silenced(message: ChatMessage): ChatMessage {
+    if (!hasSound(message)) return message;
+    const parts = message.parts!.filter(part => !isSound(part))
+        .map(part => part.type === 'video_url' ? { ...part, video_url: { ...part.video_url, include_audio: false } } : part);
+    return { ...message, parts: parts.length ? parts : undefined };
 }
 
 /** Return true when a turn carries binary/file/media parts that must not be implicitly retried after failure. */
@@ -64,15 +84,17 @@ function withoutMedia(message: ChatMessage): ChatMessage | null {
 }
 
 /** Keep safe plain-text prompts across provider failures, while never retrying failed attachments or failed answers implicitly. */
-export function selectChatContext(messages: ChatMessage[], contextOptions?: ChatContextOptions): ChatMessage[] {
+export function selectChatContext(all: ChatMessage[], contextOptions?: ChatContextOptions): ChatMessage[] {
+    // The card of an agent at work stands in no log. (`isStartRow` of temporaryRow.ts: this file loads without the store)
+    const messages = all.filter(message => !message.id?.startsWith('job-start:'));
     const keepText = Boolean(contextOptions?.preservePlainUserErrors);
     // The turn after each message (a prompt, or an answer with content), found in one pass from the end
     const nextTurns: Array<ChatMessage | undefined> = new Array(messages.length);
     for (let i = messages.length - 2; i >= 0; i--) {
         const next = messages[i + 1];
-        nextTurns[i] = next.sender === 'user' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)) ? next : nextTurns[i + 1];
+        nextTurns[i] = next.sender === 'user' || next.sender === 'job' || (next.sender === 'assistant' && Boolean(next.text || next.thinking)) ? next : nextTurns[i + 1];
     }
-    return messages.flatMap((message, index): ChatMessage[] => {
+    const sent = messages.flatMap((message, index): ChatMessage[] => {
         // Compaction cards are sent as their summary (buildChatHistory), never as a message
         if (message.compaction) return [];
         // Main chat keeps a failed user turn's text at its position and drops only its media
@@ -87,15 +109,24 @@ export function selectChatContext(messages: ChatMessage[], contextOptions?: Chat
         if (message.sender === 'assistant') return message.text || message.thinking ? [message] : [];
         // Older clients saved transport errors as system messages, not model instructions.
         if (message.sender === 'system') return message.text.startsWith('[System Error]') ? [] : [message];
+        // An agent's result stands where a question stands. When nobody said anything about it the Engine logged an empty
+        // answer behind it, which the App does not show; without it every later message would be one position off
+        if (message.sender === 'job') {
+            const next = messages[index + 1];
+            return next?.sender === 'assistant' && next.finishReason !== 'error' && Boolean(next.text || next.thinking) ? [message]
+                : [message, { id: `${message.id}:answer`, sender: 'assistant', text: '', date: message.date, time: message.time }];
+        }
         // Older clients saved neither an error nor a completed answer for failed turns,
         // or left non-text attachment turns adjacent to an assistant failure.
         if (index < messages.length - 1) {
             const nextTurn = nextTurns[index];
-            if (nextTurn?.sender === 'user') return [];
+            if (nextTurn?.sender === 'user' || nextTurn?.sender === 'job') return [];
             if (nextTurn?.finishReason === 'error' && hasNonTextPayload(message)) return failedMedia();
         }
         return [message];
     });
+    const silence = contextOptions?.withoutSound;
+    return silence ? sent.map(message => message.id === silence.except ? message : silenced(message)) : sent;
 }
 
 /**
@@ -160,18 +191,20 @@ export function buildChatHistory(messages: ChatMessage[], contextOptions?: ChatC
         if (message.sender === 'user' && message.replyTo?.text && typeof content === 'string') {
             content = `[In reply to: "${message.replyTo.text}"]\n\n${content}`;
         }
-        return { role: message.sender, content };
+        // The Engine wrote an agent's result into the log as a user message
+        return { role: message.sender === 'job' ? 'user' as const : message.sender, content };
     })];
 }
 
 /** The Context Diagnostics dry-run request: this chat's history, the optional next message and the composer's settings, with the saved-chat policy. */
-export function contextPreviewRequest(messages: ChatMessage[], nextMessage: string, options?: SendChatOptions, modelId?: string) {
+export function contextPreviewRequest(messages: ChatMessage[], nextMessage: string, options?: SendChatOptions, modelId?: string,
+    contextOptions?: Pick<ChatContextOptions, 'withoutSound'>) {
     const prompt = nextMessage.trim();
     return {
         ...(modelId ? { model: modelId } : {}),
         ...options,
         ...chatHistoryOptions(options, false),
-        messages: [...buildChatHistory(messages, { preservePlainUserErrors: true }), ...(prompt ? [{ role: 'user' as const, content: prompt }] : [])],
+        messages: [...buildChatHistory(messages, { preservePlainUserErrors: true, ...contextOptions }), ...(prompt ? [{ role: 'user' as const, content: prompt }] : [])],
     };
 }
 

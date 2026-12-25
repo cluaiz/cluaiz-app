@@ -2,6 +2,7 @@ export { formatDuration, formatTokensK } from '@cluaiz/ui/chat';
 import { formatDuration } from '@cluaiz/ui/chat';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
+import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { chatApi } from '../../../api/engine/chat/chat.api';
 import { componentsApi } from '../../../api/engine/tools/components/components.api';
 import type { ToolKind } from '../../../api/engine/tools/catalog';
@@ -18,8 +19,35 @@ export interface LivePerformanceStats {
 
 
 
+/** The count of one answer while it is written. */
+interface AnswerCount {
+    start: number;
+    first: number | null;
+    tokens: number;
+    /** Tokens that are not in the context ring yet */
+    pending: number;
+    shownAt: number;
+    /** Time spent waiting for tools (no tokens are produced then); kept out of the TPS time base */
+    toolSince: number | null;
+    toolMs: number;
+}
+
+function speed({ start, first, tokens, toolMs }: AnswerCount, now: number) {
+    const written = (now - (first ?? now) - toolMs) / 1000;
+    return {
+        tps: written > 0.05 ? (tokens / written).toFixed(2) : '0.00',
+        ttft: first ? ((first - start) / 1000).toFixed(2) : '0.00',
+        elapsed: ((now - start) / 1000).toFixed(2),
+        tokens,
+    };
+}
+
+/** The speed and the context ring are shown anew this often while an answer is written. */
+const NUMBERS_MS = 500;
+
 export function useChatTelemetry() {
     const connection = useConnectionStore(state => `${state.protocol}:${state.getBaseUrl()}`);
+    const engineReady = useEngineStore(state => state.fetchStatus === 'success');
     const contextRead = useRef<AbortController | null>(null);
     const contextVersion = useRef(0);
     const snapshotVersion = useRef(0);
@@ -33,14 +61,9 @@ export function useChatTelemetry() {
         isStreaming: false
     });
 
-    const streamStartTime = useRef<number>(0);
-    const firstTokenTime = useRef<number | null>(null);
-    const tokenCount = useRef<number>(0);
-    const pendingTokensRef = useRef<number>(0);
-    const lastUiUpdateRef = useRef<number>(0);
-    // Time spent waiting for tools (no tokens are produced then); kept out of the TPS time base.
-    const toolWaitStartRef = useRef<number | null>(null);
-    const toolWaitMsRef = useRef<number>(0);
+    /** Every answer that is written now, by its message id, the newest last: its numbers are the ones shown. */
+    const counts = useRef(new Map<string, AnswerCount>());
+    const newest = () => [...counts.current.keys()].pop();
 
     const catalogRef = useRef<{ skill: ComponentTelemetryItem[]; plugin: ComponentTelemetryItem[]; mcp: ComponentTelemetryItem[] }>({
         skill: [],
@@ -250,11 +273,11 @@ export function useChatTelemetry() {
         toolName: string, 
         latencyMs?: number, 
         status: 'running' | 'completed' | 'failed' = 'completed',
-        categoryHint?: string
+        categoryHint?: string,
+        answer = ''
     ) => {
-        if (status === 'running' && firstTokenTime.current !== null && toolWaitStartRef.current === null) {
-            toolWaitStartRef.current = performance.now();
-        }
+        const count = counts.current.get(answer);
+        if (count && status === 'running' && count.first !== null) count.toolSince ??= performance.now();
         const targetCategoryName = resolveCategory(toolName, categoryHint);
         const catList = targetCategoryName === 'skills' 
             ? catalogRef.current.skill 
@@ -437,14 +460,10 @@ export function useChatTelemetry() {
         }
     }, [connection, setBreakdown]);
 
-    const startStreaming = useCallback(() => {
-        streamStartTime.current = performance.now();
-        firstTokenTime.current = null;
-        tokenCount.current = 0;
-        pendingTokensRef.current = 0;
-        lastUiUpdateRef.current = 0;
-        toolWaitStartRef.current = null;
-        toolWaitMsRef.current = 0;
+    // `answer`: the message the numbers belong to. A chat can have two answers at a time; a view with one names none
+    const startStreaming = useCallback((answer = '') => {
+        counts.current.delete(answer);
+        counts.current.set(answer, { start: performance.now(), first: null, tokens: 0, pending: 0, shownAt: 0, toolSince: null, toolMs: 0 });
         setLiveStats({
             tps: '0.00',
             ttft: '0.00',
@@ -457,42 +476,24 @@ export function useChatTelemetry() {
     // One stream chunk is not one token: cloud providers send many tokens per chunk, so counting
     // chunks made Gemini look like 13 tokens/s. A chunk of up to 8 characters counts as one token
     // (the Engine streams one token per chunk); a longer chunk is estimated at 4 characters per token.
-    const recordToken = useCallback((text?: string) => {
-        const now = performance.now();
-        if (toolWaitStartRef.current !== null) {
-            toolWaitMsRef.current += now - toolWaitStartRef.current;
-            toolWaitStartRef.current = null;
+    const recordToken = useCallback((text?: string, answer = '') => {
+        const now = performance.now(), count = counts.current.get(answer);
+        if (!count) return;
+        if (count.toolSince !== null) {
+            count.toolMs += now - count.toolSince;
+            count.toolSince = null;
         }
         const n = text && text.length > 8 ? Math.ceil(text.length / 4) : 1;
-        tokenCount.current += n;
-        pendingTokensRef.current += n;
+        count.tokens += n;
+        count.pending += n;
+        count.first ??= now;
 
-        if (firstTokenTime.current === null) {
-            firstTokenTime.current = now;
-        }
-
-        // Throttle UI re-renders to ~20 FPS (50ms) to prevent UI thread freezing during high-speed inference
-        if (now - lastUiUpdateRef.current >= 48 || tokenCount.current === 1) {
-            lastUiUpdateRef.current = now;
-            const tokensToAdd = pendingTokensRef.current;
-            pendingTokensRef.current = 0;
-
-            const ttftSec = firstTokenTime.current ? ((firstTokenTime.current - streamStartTime.current) / 1000).toFixed(2) : '0.00';
-            const elapsedSec = ((now - streamStartTime.current) / 1000).toFixed(2);
-            
-            let tps = '0.00';
-            const genElapsed = (now - (firstTokenTime.current || now) - toolWaitMsRef.current) / 1000;
-            if (genElapsed > 0.05) {
-                tps = (tokenCount.current / genElapsed).toFixed(2);
-            }
-
-            setLiveStats({
-                tps,
-                ttft: ttftSec,
-                elapsed: elapsedSec,
-                tokens: tokenCount.current,
-                isStreaming: true
-            });
+        // Each new number draws the whole chat page, and nobody reads more than two in a second
+        if (now - count.shownAt >= NUMBERS_MS || count.tokens === 1) {
+            count.shownAt = now;
+            const tokensToAdd = count.pending;
+            count.pending = 0;
+            if (answer === newest()) setLiveStats({ ...speed(count, now), isStreaming: true });
 
             // Lightweight streaming context allocation without re-running heavy category merges
             setBreakdownState(prev => {
@@ -521,20 +522,16 @@ export function useChatTelemetry() {
         liveStatsRef.current = liveStats;
     }, [liveStats]);
 
-    const endStreaming = useCallback(() => {
-        const now = performance.now();
-        const ttftSec = firstTokenTime.current ? ((firstTokenTime.current - streamStartTime.current) / 1000).toFixed(2) : '0.00';
-        const elapsedSec = ((now - streamStartTime.current) / 1000).toFixed(2);
-        let tps = '0.00';
-        const genElapsed = (now - (firstTokenTime.current || now) - toolWaitMsRef.current) / 1000;
-        if (genElapsed > 0.05) {
-            tps = (tokenCount.current / genElapsed).toFixed(2);
-        }
+    /** Ends the count of one answer and gives its numbers; null when it is not counted (any more). */
+    const endStreaming = useCallback((answer = '') => {
+        const now = performance.now(), count = counts.current.get(answer);
+        if (!count) return null;
+        const wasShown = answer === newest();
+        counts.current.delete(answer);
 
         // Flush any remaining tokens
-        if (pendingTokensRef.current > 0) {
-            const remaining = pendingTokensRef.current;
-            pendingTokensRef.current = 0;
+        if (count.pending > 0) {
+            const remaining = count.pending;
             setBreakdownState(prev => {
                 if (!prev) return prev;
                 const newMessagesTokens = prev.messages_tokens + remaining;
@@ -554,24 +551,19 @@ export function useChatTelemetry() {
             });
         }
 
-        const finalSnapshot = {
-            tps,
-            elapsed: elapsedSec,
-            ttft: ttftSec,
-            tokens: tokenCount.current
-        };
-        setLiveStats(prev => ({
-            ...prev,
-            ...finalSnapshot,
-            isStreaming: false
-        }));
+        const finalSnapshot = speed(count, now), other = counts.current.get(newest() ?? answer);
+        // Another answer is still written: its numbers go on
+        if (!other) setLiveStats({ ...finalSnapshot, isStreaming: false });
+        else if (wasShown) setLiveStats({ ...speed(other, now), isStreaming: true });
         return finalSnapshot;
     }, []);
 
     // Load registered tools/skills/plugins so popover can inspect categories
+    useEffect(() => { catalogRef.current = { skill: [], plugin: [], mcp: [] }; }, [connection]);
     useEffect(() => {
+        // The settings are read again now and then: the list stays until the new one is there
+        if (!engineReady) return;
         const controller = new AbortController();
-        catalogRef.current = { skill: [], plugin: [], mcp: [] };
         const fetchComponents = async () => {
             try {
                 const data = await componentsApi.listComponents(undefined, controller.signal);
@@ -588,7 +580,7 @@ export function useChatTelemetry() {
         };
         fetchComponents();
         return () => controller.abort();
-    }, [connection, setBreakdown]);
+    }, [connection, engineReady, setBreakdown]);
 
     return {
         breakdown,

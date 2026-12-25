@@ -34,6 +34,12 @@ export function track<T>(sessionId: string, write: Promise<T>): Promise<T> {
     return write;
 }
 
+/** The writes of this chat on their way are over, and what failed is remembered. */
+export async function writesOver(sessionId: string): Promise<void> {
+    await chatStorageManager.settled(sessionId);
+    while (inflight.get(sessionId)?.size) await Promise.allSettled([...inflight.get(sessionId)!]);
+}
+
 /** A message's save went through. */
 export function markSaved(sessionId: string, id: string): void {
     writes.get(sessionId)?.unsaved.delete(id);
@@ -42,6 +48,9 @@ export function markSaved(sessionId: string, id: string): void {
 
 /** The message's last save failed and no later save went through. */
 export const isUnsaved = (sessionId: string, id: string) => Boolean(writes.get(sessionId)?.unsaved.has(id));
+
+/** The messages whose save failed, as that save had them: a chat that was read again has them nowhere else. */
+export const unsavedMessages = (sessionId: string): ChatMessage[] => [...writes.get(sessionId)?.unsaved.values() ?? []];
 
 /** A message's save failed: a retry saves it again (its current content when it is still loaded). */
 export function markUnsaved(sessionId: string, message: ChatMessage): void {
@@ -107,8 +116,7 @@ export function retryWrites(sessionId: string, loaded: () => ChatMessage[]): Pro
 }
 
 async function redo(sessionId: string, loaded: () => ChatMessage[]): Promise<void> {
-    await chatStorageManager.settled();
-    while (inflight.get(sessionId)?.size) await Promise.allSettled([...inflight.get(sessionId)!]);
+    await writesOver(sessionId);
     const found = writes.get(sessionId);
     if (!found) return;
     const connection = chatStorageManager.connection();

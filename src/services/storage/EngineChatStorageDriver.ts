@@ -74,16 +74,22 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
         await chatRecordsApi.saveHeader(id, session.title && session.title !== header?.title ? session.title : undefined, session.engineProjectId, app);
     }
 
-    async loadSessionMessages(id: string, limit?: number, offset?: number): Promise<ChatMessage[]> {
-        return (await chatRecordsApi.messages(id, limit, offset)).messages;
+    async loadSessionMessages(id: string, limit?: number, offset?: number, timeoutMs?: number): Promise<ChatMessage[]> {
+        return (await chatRecordsApi.messages(id, limit, offset, timeoutMs ? { timeoutMs } : undefined)).messages;
     }
 
     loadSessionPage(id: string, limit: number, offset = 0) {
         return chatRecordsApi.messages(id, limit, offset);
     }
 
-    async appendMessage(id: string, message: ChatMessage): Promise<void> {
-        await this.saveMessages(id, [message]);
+    /** `leaving`: the page closes, and the request goes on without it. A browser does that for at most 64 KB; a longer one is tried without it. */
+    private async write(id: string, messages: ChatMessage[], replace: boolean, leaving: boolean): Promise<void> {
+        const keepalive = leaving && new Blob([JSON.stringify(messages)]).size < 60_000;
+        await chatRecordsApi.write(id, messages, replace, crypto.randomUUID(), keepalive ? { keepalive } : undefined);
+    }
+
+    async appendMessage(id: string, message: ChatMessage, leaving = false): Promise<void> {
+        await this.write(id, [message], false, leaving);
     }
 
     async saveMessages(id: string, messages: ChatMessage[]): Promise<void> {
@@ -103,8 +109,8 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
         await this.saveAllMessages(id, remaining);
     }
 
-    async saveAllMessages(id: string, messages: ChatMessage[]): Promise<void> {
-        await chatRecordsApi.write(id, messages, true, crypto.randomUUID());
+    async saveAllMessages(id: string, messages: ChatMessage[], leaving = false): Promise<void> {
+        await this.write(id, messages, true, leaving);
     }
 
     async deleteSession(id: string, assertCurrent = () => {}): Promise<void> {

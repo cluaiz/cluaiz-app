@@ -5,6 +5,9 @@ import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
 import { useConnectionStore } from '../src/store/engine/useConnectionStore';
 
+/** The answer that a test writes is the last message of its chat */
+const lastId = (chat: string) => useChatStore.getState().sessions[chat].messages.at(-1)!.id;
+
 // Only the Engine driver is replaced; the store, the storage manager and its write queue are real.
 const tick = (ms = 25) => new Promise(resolve => setTimeout(resolve, ms));
 const ids = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => `d${from + i}`);
@@ -232,8 +235,8 @@ test('M1: a retry during an answer saves the answer as it is when its write runs
     appends(t, state, { delay: 20 });
     const retry = store().retrySaveMessages('M1');
     await tick(5);
-    store().appendTokenToLastMessage('M1', 'tial and the full answer');
-    await store().finalizeAssistantMessage('M1');
+    store().appendAnswerText('M1', lastId('M1'), 'tial and the full answer');
+    await store().finalizeAssistantMessage('M1', lastId('M1'));
     assert.equal(await retry, true);
     await tick(80);
     assert.deepEqual(texts(state).slice(-2), ['NEW', 'partial and the full answer']);

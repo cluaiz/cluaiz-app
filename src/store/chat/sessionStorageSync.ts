@@ -1,7 +1,7 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
 import { SessionIndexItem, SessionMetadata, SessionsIndex } from '../../services/storage/types';
 import type { ChatMessage, ChatSession, ChatStore } from './types';
-import { deletingIds, isUnsaved, withoutDeleted } from './pendingWrites';
+import { deletingIds, isUnsaved, unsavedMessages, withoutDeleted, writesOver } from './pendingWrites';
 
 /** Updates `saveErrors` map with a surfaced message when Engine persistence rejects. */
 export const withSaveError = (saveErrors: Record<string, string>, sessionId: string, detail: string): Record<string, string> | null =>
@@ -127,15 +127,26 @@ export const sessionFromRecoveredPage = (
 
 const CHANGED = 'Saved chat messages changed while loading; reopen the chat before sending.';
 
-/** The message is one the store saves (a user message with content, a non-empty assistant turn). */
+/** The message is one the store saves (a user message with content, a non-empty assistant turn, an agent's result). The card of an agent at work (`isStartRow`) is none. */
 const persisted = (m: ChatMessage) => m.sender === 'user' ? Boolean(m.text || m.attachments?.length || m.parts?.length)
-    : m.sender === 'assistant' && Boolean(m.text || m.thinking || m.toolCalls?.length);
+    : m.sender === 'job' ? Boolean(m.text) && !m.id.startsWith('job-start:') : m.sender === 'assistant' && Boolean(m.text || m.thinking || m.toolCalls?.length);
 
 /** The saved chat with the in-memory copies laid over it: loaded versions win, memory-only messages follow. */
-function withMemory(saved: ChatMessage[], memory: ChatMessage[]): ChatMessage[] {
+export function withMemory(saved: ChatMessage[], memory: ChatMessage[]): ChatMessage[] {
     const loaded = new Map(memory.map(m => [m.id, m]));
     const ids = new Set(saved.map(m => m.id));
     return [...saved.map(m => loaded.get(m.id) ?? m), ...memory.filter(m => !ids.has(m.id))];
+}
+
+/**
+ * The newest page of a chat. Until the first save has gone through, the saved chat has the Engine's own copies of the
+ * questions and answers of this window; shown as rows, they would be saved next to them. So the known rows are shown.
+ */
+export async function savedPage(sessionId: string, size: number): Promise<{ messages: ChatMessage[]; total: number }> {
+    // What is on its way may be the first save, or fail and be remembered
+    if (chatStorageManager.knownMessages(sessionId)) await writesOver(sessionId);
+    const messages = chatStorageManager.knownRows(sessionId);
+    return messages ? { messages, total: messages.length } : chatStorageManager.loadSessionPage(sessionId, size);
 }
 
 /**
@@ -153,6 +164,8 @@ export async function historyWithOlderSaved(sessionId: string, current: () => Ch
     if (!session) return [];
     if (session.isIncognito || session.hasOlderMessages === false) return session.messages;
     const kept = (messages: ChatMessage[]) => withoutDeleted(sessionId, messages);
+    const known = chatStorageManager.knownMessages(sessionId);
+    if (known) return withMemory(withMemory(kept(known), unsavedMessages(sessionId)), session.messages);
     const anchor = session.hasOlderMessages ? session.messages.find(m => m.id && persisted(m) && !isUnsaved(sessionId, m.id))?.id : undefined;
     const whole = async () => withMemory(kept(await chatStorageManager.loadSessionMessages(sessionId)), current()?.messages ?? []);
     if (!anchor) return whole();
@@ -190,6 +203,16 @@ export async function loadOlderPage(sessionId: string, size: number, get: () => 
     if (!session?.hasOlderMessages || loadingOlder.has(sessionId)) return;
     loadingOlder.add(sessionId);
     try {
+        if (chatStorageManager.knownMessages(sessionId)) await writesOver(sessionId);
+        // The known rows are the whole chat, and the saved ones have moved with the request
+        const known = chatStorageManager.knownRows(sessionId);
+        if (known) {
+            set(state => {
+                const current = state.sessions[sessionId];
+                return current ? { sessions: { ...state.sessions, [sessionId]: { ...current, messages: withMemory(known, current.messages), hasOlderMessages: false } } } : state;
+            });
+            return;
+        }
         // Deletes running or failed now stay out of this read even when a retry finishes them meanwhile
         const gone = deletingIds(sessionId);
         const kept = (list: ChatMessage[]) => withoutDeleted(sessionId, list).filter(message => !gone.has(message.id));

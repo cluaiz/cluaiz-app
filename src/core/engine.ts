@@ -44,7 +44,7 @@ export interface SendChatOptions {
     /** This chat's approval mode (`strict` | `sandboxed` | `full_access`); the Engine keeps it no looser than Settings */
     approval_mode?: string;
     tools?: any[];
-    attachments?: Array<{ name: string; size?: number; type?: string; previewUrl?: string }>;
+    attachments?: Array<{ name: string; size?: number; type?: string; previewUrl?: string; seconds?: number }>;
     parts?: any[];
 }
 
@@ -148,9 +148,22 @@ export interface StreamChunk {
     };
 }
 
+/** A request that runs, or that waits to go out. */
+interface EngineRequest {
+    /** The message it writes; a request of another view has none */
+    answer?: string;
+    controller: AbortController;
+    streamId: string | null;
+    /** Resolves when the turn that began it is over; only for a request of `begin` */
+    over?: Promise<void>;
+}
+
+/** A turn ends at once when its request does. Stop waits no longer than this for one that does not. */
+const OVER_MS = 1000;
+
 export class cluaizEngine {
-    private static activeAbortController: AbortController | null = null;
-    private static activeStreamId: string | null = null;
+    /** The oldest first: a chat can ask again while its answer is still written. */
+    private static requests: EngineRequest[] = [];
 
     /**
      * Initializes the Co-Execution architecture.
@@ -178,27 +191,42 @@ export class cluaizEngine {
         throw new Error('CDQL execution is unsupported. Use the existing storage APIs.');
     }
 
-    private static subscribers = new Set<(token: string | StreamChunk) => void>();
+    private static add(answer?: string): EngineRequest {
+        const request: EngineRequest = { answer, controller: new AbortController(), streamId: null };
+        this.requests.push(request);
+        return request;
+    }
 
-    private static broadcastToken(token: string | StreamChunk): void {
-        this.subscribers.forEach(cb => {
-            try {
-                cb(token);
-            } catch (err) {
-                console.error('[Engine Stream Subscriber Error]:', err);
-            }
-        });
+    private static forget(request: EngineRequest): void {
+        this.requests = this.requests.filter(other => other !== request);
+    }
+
+    /**
+     * Announces the request of an answer before it goes out, so Stop also ends a message that still waits for the Engine
+     * to start. `send` with the same `answer` takes it over; `end` is called in every case.
+     */
+    static begin(answer: string): { signal: AbortSignal; end: () => void } {
+        const request = this.add(answer);
+        let over = () => {};
+        request.over = new Promise(done => { over = done; });
+        return { signal: request.controller.signal, end: () => { this.forget(request); over(); } };
+    }
+
+    /** The request of this answer runs or waits to go out. */
+    static isAnswering(answer: string): boolean {
+        return this.requests.some(request => request.answer === answer);
     }
 
     /**
      * Sends a chat message to the engine.
      * Uses the configured native IPC or explicit HTTP API transport.
-     * Optionally accepts a direct per-call stream callback for guaranteed token delivery.
+     * What comes back goes to `onChunk`. `answer`: the message it writes, as given to `begin`.
      */
     static async send(
         message: string,
         options?: SendChatOptions,
-        onChunk?: (token: string | StreamChunk) => void
+        onChunk?: (token: string | StreamChunk) => void,
+        answer?: string
     ): Promise<void> {
         // Both transports reuse the existing chat payload and SSE parser.
 
@@ -247,27 +275,19 @@ ${first.content}` }, ...rest]
             }
 
             const emitChunk = (chunk: string | StreamChunk) => {
-                if (onChunk) {
-                    try {
-                        onChunk(chunk);
-                    } catch (err) {
-                        console.error('[Engine Direct onChunk Error]:', err);
-                    }
-                } else {
-                    this.broadcastToken(chunk);
+                try {
+                    onChunk?.(chunk);
+                } catch (err) {
+                    console.error('[Engine Direct onChunk Error]:', err);
                 }
             };
 
-            const controller = new AbortController();
-            this.activeAbortController = controller;
-            this.activeStreamId = null;
+            const request = (answer && this.requests.find(other => other.answer === answer)) || this.add(answer);
 
             await chatApi.streamCompletion(payload, {
-                signal: controller.signal,
-                onBusyRetry: message => { if (this.activeAbortController === controller) toast.info(message); },
-                onStreamId: id => {
-                    if (this.activeAbortController === controller) this.activeStreamId = id;
-                },
+                signal: request.controller.signal,
+                onBusyRetry: message => { if (this.requests.includes(request)) toast.info(message); },
+                onStreamId: id => { request.streamId = id; },
                 onEvent: (parsed: any) => {
                     if (!parsed) return;
                     if (parsed.processing) {
@@ -369,51 +389,42 @@ ${first.content}` }, ...rest]
                     }
                 },
                 onDone: () => {
-                    if (cluaizEngine.activeAbortController === controller) {
-                        cluaizEngine.activeAbortController = null;
-                        cluaizEngine.activeStreamId = null;
-                    }
+                    this.forget(request);
                     emitChunk('[DONE]');
                 },
                 onError: (error) => {
-                    if (cluaizEngine.activeAbortController === controller) {
-                        cluaizEngine.activeAbortController = null;
-                        cluaizEngine.activeStreamId = null;
-                    }
+                    this.forget(request);
                     emitChunk({ error: { message: error.message, type: error.statusText } });
                 }
-            });
+            }).finally(() => this.forget(request));
     }
 
     /**
-     * Immediately interrupts generation and aborts active token stream.
+     * Ends every request at once, or only that of one `answer`, and tells the Engine. Resolves when their turns are
+     * over too, so a chat can be deleted right after it.
      */
-    static async stop(): Promise<void> {
-        const streamId = this.activeStreamId;
-        const controller = this.activeAbortController;
-        this.activeAbortController = null;
-        this.activeStreamId = null;
-
-        if (controller) {
-            try { controller.abort(); } catch { }
-        }
-
-        if (streamId) {
-            try {
-                await chatApi.cancelStream({ stream_id: streamId });
-            } catch (err) {
-                console.warn('[cluaizEngine] cancelStream request returned:', err);
+    static async stop(answer?: string): Promise<void> {
+        const ending = this.requests.filter(request => answer === undefined || request.answer === answer);
+        this.requests = this.requests.filter(request => !ending.includes(request));
+        for (const { controller } of ending) controller.abort();
+        await Promise.all(ending.map(async ({ streamId, over }) => {
+            const ended = over && Promise.race([over, new Promise(done => setTimeout(done, OVER_MS))]);
+            if (streamId) {
+                try {
+                    await chatApi.cancelStream({ stream_id: streamId });
+                } catch (err) {
+                    console.warn('[cluaizEngine] cancelStream request returned:', err);
+                }
             }
-        }
-
-        this.broadcastToken('[DONE]');
+            await ended;
+        }));
     }
 
     /**
-     * Immediately bypasses the chain-of-thought thinking phase and jumps to final answer.
+     * Immediately bypasses the chain-of-thought thinking phase and jumps to final answer: that of one `answer`, or the newest.
      */
-    static async skipThinking(): Promise<void> {
-        const streamId = this.activeStreamId;
+    static async skipThinking(answer?: string): Promise<void> {
+        const streamId = this.requests.filter(request => answer === undefined || request.answer === answer).pop()?.streamId;
         if (streamId) {
             try {
                 await chatApi.skipReasoning({ stream_id: streamId });
@@ -421,14 +432,6 @@ ${first.content}` }, ...rest]
                 console.warn('[cluaizEngine] skipReasoning request returned:', err);
             }
         }
-    }
-
-    /**
-     * Listens for incoming tokens from the engine.
-     */
-    static async onToken(callback: (token: string | StreamChunk) => void): Promise<() => void> {
-        this.subscribers.add(callback);
-        return () => { this.subscribers.delete(callback); };
     }
 
     /**

@@ -8,6 +8,9 @@ import { compactSession, messagesSinceCompaction } from '../src/features/chat/ut
 import { wholeChatFor } from '../src/features/chat/hooks/useChatPanels';
 import { buildChatHistory } from '../src/features/chat/utils/chatRequest';
 
+/** The answer that a test writes is the last message of its chat */
+const lastId = (chat: string) => useChatStore.getState().sessions[chat].messages.at(-1)!.id;
+
 // A reopened 120-message chat: only the newest page of 50 is loaded. Only the Engine driver and the model call are replaced.
 const tick = (ms = 25) => new Promise(resolve => setTimeout(resolve, ms));
 function reopened(t: TestContext, id: string, failRead = false) {
@@ -101,7 +104,7 @@ test('an answer streamed while the chat is read for a compaction is kept whole',
     const store = useChatStore.getState();
     store.addMessage('h1', { sender: 'user', text: 'my question', time: '', date: 1 });
     store.addMessage('h1', { sender: 'assistant', text: '', time: '', date: 1 });
-    for (const token of ['one ', 'two ', 'three']) { await tick(15); useChatStore.getState().appendTokenToLastMessage('h1', token); }
+    for (const token of ['one ', 'two ', 'three']) { await tick(15); useChatStore.getState().appendAnswerText('h1', lastId('h1'), token); }
     await done;
     const answer = useChatStore.getState().sessions.h1.messages.find(m => m.sender === 'assistant' && m.text.startsWith('one'));
     assert.equal(answer?.text, 'one two three');
@@ -183,7 +186,7 @@ test('a compaction asked for while the chat streams an answer does nothing, even
     useChatStore.getState().setStreamingSession('s1');
     try {
         await compactSession('s1', true);
-        useChatStore.getState().appendTokenToLastMessage('s1', 'answer');
+        useChatStore.getState().appendAnswerText('s1', lastId('s1'), 'answer');
         assert.equal(calls, 0);
         assert.equal(useChatStore.getState().sessions.s1.messages.some(m => m.compaction), false);
         assert.equal(useChatStore.getState().sessions.s1.messages.at(-1)?.text, 'answer');
@@ -222,8 +225,8 @@ test('a prompt and a half-written answer saved while a never-loaded chat is read
     // A change to the answer saves it while it is still being written
     useChatStore.getState().updateMessage('m3', useChatStore.getState().sessions.m3.messages.length - 1, m => ({ ...m, thinkingDuration: '1' }));
     await done;
-    useChatStore.getState().appendTokenToLastMessage('m3', 'tial-FULL');
-    await useChatStore.getState().finalizeAssistantMessage('m3');
+    useChatStore.getState().appendAnswerText('m3', lastId('m3'), 'tial-FULL');
+    await useChatStore.getState().finalizeAssistantMessage('m3', lastId('m3'));
     await tick();
     const input = texts(sent[0].messages);
     assert.equal(input.includes('SENT-DURING'), false);

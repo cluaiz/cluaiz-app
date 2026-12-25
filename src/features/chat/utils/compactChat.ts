@@ -1,8 +1,10 @@
 import { chatApi, type ChatCompletionRequest } from '../../../api/engine/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
-import { isTemporaryRow } from '../../../store/chat/temporaryRow';
+import { isStartRow, isTemporaryRow } from '../../../store/chat/temporaryRow';
 import type { ChatMessage } from '../../../store/chat/types';
 import { buildChatHistory, compactionCovers, historyIds, lastCompaction, selectChatContext } from './chatRequest';
+import { soundOptions } from './modelSound';
+import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '@cluaiz/ui/feedback';
 
 /** A chat whose context is this full after an answer is compacted before it grows further. */
@@ -49,7 +51,7 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
     // is opened. A compaction already running when an answer starts is safe: its card sits above that answer.
     // A spoken answer sets no stream flag, and until it is logged its row has a temporary id a card must not name.
     const { streamingSessionId, sessions } = useChatStore.getState();
-    if (running.has(sessionId) || streamingSessionId === sessionId || sessions[sessionId]?.messages.some(isTemporaryRow)) return;
+    if (running.has(sessionId) || streamingSessionId === sessionId || sessions[sessionId]?.messages.some(row => isTemporaryRow(row) && !isStartRow(row))) return;
     running.add(sessionId);
     // The card goes in first, before any wait: a message sent while the chat is read comes after it, so the
     // answer that streams into the newest message is never cut off by a card added later
@@ -90,7 +92,8 @@ export async function compactSession(sessionId: string, auto: boolean): Promise<
         const at = whole.findIndex(m => m.id === cardId);
         const messages = (at < 0 ? whole : whole.slice(0, at)).filter(m => m.id !== cardId && !newer.has(m.id));
         const replaced = messagesSinceCompaction(messages, auto).length;
-        const history = buildChatHistory(messages);
+        // The request below names no model, so the Engine's own chat model answers it
+        const history = buildChatHistory(messages, await soundOptions(messages, useEngineStore.getState().permissions?.chat_models?.text ?? undefined));
         if (replaced < MIN_MANUAL_COMPACT || history.length < 2) { drop(); return; }
         // Exactly what the summary is written from (`history`): a message left out of it is not covered and is sent later
         const covers = historyIds(messages);

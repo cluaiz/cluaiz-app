@@ -6,6 +6,8 @@ import type { ChatSession } from './types';
 interface DeletionOwner {
   session(id: string): ChatSession | undefined;
   streaming(id: string): boolean;
+  /** A chat that began private is only in this window. */
+  localOnly?(id: string): boolean;
   removed(id: string): void;
   failed(id: string, error: unknown): void;
 }
@@ -42,7 +44,8 @@ export function createSessionDeleter(owner: DeletionOwner) {
     const task = Promise.resolve().then(async () => {
       try {
         guard();
-        if (session.isIncognito) await chatHistoryApi.deleteSession(id);
+        if (owner.localOnly?.(id)) { /* no session of the Engine */ }
+        else if (session.isIncognito) await chatHistoryApi.deleteSession(id);
         else await chatStorageManager.deleteSession(id, guard);
         guard();
         owner.removed(id);

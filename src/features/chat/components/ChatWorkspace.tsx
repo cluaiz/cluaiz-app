@@ -338,7 +338,7 @@ main().catch(console.error);`);
 
     const { launchOnStartup } = useEngineStore();
 
-    useLegacyChatEvents(!isBoundChat, launchOnStartup, telemetry);
+    useLegacyChatEvents(!isBoundChat, launchOnStartup);
 
     // The engine may be answering another chat in the background: streaming UI only for its own chat
     const streamingSessionId = useChatStore(s => s.streamingSessionId);

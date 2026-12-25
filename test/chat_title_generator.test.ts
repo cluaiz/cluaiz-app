@@ -16,6 +16,23 @@ test('sanitizeGeneratedTitle strips quotes, think tags, markdown, prefixes and r
     assert.ok(sanitizeGeneratedTitle('A very detailed explanation about how memory allocation works in modern kernels').length <= 48);
 });
 
+test('the title request has only values that the Engine takes', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata'] as const) t.mock.method(chatStorageManager, name, async () => {});
+    t.mock.method(chatRecordsApi, 'saveHeader', async (id: string, title?: string) => ({ id, title, last_seq: 0 }));
+    // `ThinkingBudget::parse` in the Engine's settings.rs
+    const taken = (value: unknown) => value === undefined || /^(auto|low|minimal|medium|standard|high|max|extreme|\d+)?$/i.test(String(value).trim());
+    t.mock.method(globalThis, 'fetch', async (_url: unknown, options: any) => {
+        const body = JSON.parse(options.body);
+        return taken(body.reasoning_effort) ? Response.json({ choices: [{ message: { content: 'Garden Watering Plan' } }] })
+            : Response.json({ error: { message: `reasoning_effort '${body.reasoning_effort}': use auto, low, medium, high, max or a number of tokens` } }, { status: 422 });
+    });
+    useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
+    const chat = { id: 's-title-3', title: '', createdAt: 1, updatedAt: 2, messages: [{ id: 'u', sender: 'user', text: 'When do I water tomatoes?', time: '', date: 1 }, { id: 'a', sender: 'assistant', text: 'In the morning.', time: '', date: 2 }] };
+    useChatStore.setState({ activeSessionId: chat.id, sessions: { [chat.id]: chat } } as any);
+    await maybeGenerateChatTitle({ sessionId: chat.id, model: 'test-model' });
+    assert.equal(useChatStore.getState().sessions[chat.id].title, 'Garden Watering Plan');
+});
+
 test('maybeGenerateChatTitle uses active AI model, refines greeting turn, and respects manual rename', async (t) => {
     for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
         t.mock.method(chatStorageManager, name, async () => {});

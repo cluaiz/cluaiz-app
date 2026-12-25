@@ -257,6 +257,34 @@ test('busy main chat refuses extension sending before adding a turn', async t =>
     } finally { current.dispose(); }
 });
 
+test('a turn deleted while its answer is written stays deleted, and the answer before it stays as it was', { timeout: 3000 }, async t => {
+    await setup(t);
+    const started = deferred<void>(), go = deferred<void>();
+    let calls = 0;
+    t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => {
+        options?.onToken?.(calls++ ? 'New ' : 'Old answer');
+        if (calls < 2) return;
+        started.resolve(); await go.promise; options?.onToken?.('late');
+    });
+    const current = session();
+    try {
+        const handle = await current.sdk.chat.create().result;
+        await current.sdk.chat.send(handle, request, () => {}).result;
+        const rows = () => useChatStore.getState().sessions[handle.id].messages;
+        const before = structuredClone(rows());
+        const job = current.sdk.chat.send(handle, request, () => {});
+        await started.promise;
+        assert.equal(rows().at(-1)?.text, 'New ');
+        useChatStore.getState().deleteMessages(handle.id, [2, 3]);
+        go.resolve();
+        await assert.rejects(job.result);
+        await chatStorageManager.settled();
+        assert.deepEqual(rows(), before);
+        assert.deepEqual((await chatStorageManager.loadSessionPage(handle.id, 50)).messages, JSON.parse(JSON.stringify(before)));
+        assert.equal(useChatStore.getState().streamingSessionId, null);
+    } finally { go.resolve(); current.dispose(); }
+});
+
 test('switching main chats does not send global stop for a private extension running in the background', { timeout: 3000 }, async t => {
     await setup(t);
     const started = deferred<void>(), finish = deferred<void>();

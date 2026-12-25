@@ -84,6 +84,7 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                 store.addMessage(handle.id, { sender: 'assistant', text: '', date: stamp, time });
                 const { messages, isIncognito } = owned(handle, signal);
                 turnIds = messages.slice(-2).map(message => message.id);
+                store.setStreamingSession(handle.id, turnIds[1]);
                 // The whole chat, also saved messages older than the loaded page (Engine positions).
                 // The placeholder is excluded by the same history selector used by the chat UI.
                 const history = await store.historyMessages(handle.id);
@@ -91,14 +92,13 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                 await streamExtensionChat({ ...payload, session_id: isIncognito ? undefined : handle.id,
                     messages: buildChatHistory(history) as ChatCompletionRequest['messages'] }, event => {
                     if (settled || closed || signal.aborted) return;
-                    const current = owned(handle, signal).messages;
-                    if (current[current.length - 1]?.id !== turnIds[1]) throw new Error('The active chat turn was removed.');
-                    if (event.type === 'text') store.appendTokenToLastMessage(handle.id, event.text);
-                    else store.appendThinkingToLastMessage(handle.id, event.text);
+                    if (!owned(handle, signal).messages.some(message => message.id === turnIds[1])) throw new Error('The active chat turn was removed.');
+                    if (event.type === 'text') store.appendAnswerText(handle.id, turnIds[1], event.text);
+                    else store.appendAnswerThinking(handle.id, turnIds[1], event.text);
                     onEvent(Object.freeze({ ...event }));
                 }, signal);
                 owned(handle, signal);
-                store.setLastMessageFinishReason(handle.id, 'stop');
+                store.setAnswerFinishReason(handle.id, turnIds[1], 'stop');
             } catch (error) {
                 failed = true;
                 // Partial/failed turns remain visible but the existing history builder excludes them.
@@ -119,7 +119,7 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                     const session = useChatStore.getState().sessions[handle.id];
                     if (session?.extensionId === identity.id) {
                         if (failed && !session.isIncognito) await chatStorageManager.saveMessages(handle.id, session.messages);
-                        else await store.finalizeAssistantMessage(handle.id);
+                        else await store.finalizeAssistantMessage(handle.id, turnIds[1]);
                     }
                 } finally {
                     if (useChatStore.getState().streamingSessionId === handle.id) store.setStreamingSession(null);

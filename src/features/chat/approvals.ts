@@ -13,7 +13,7 @@ export interface ChatApproval {
 }
 
 /** Every call of one answer that asked for a yes or no, oldest first */
-export const messageApprovals = (message: ChatMessage): ChatPermissionRequest[] =>
+export const messageApprovals = (message: Pick<ChatMessage, 'permissionRequest' | 'earlierPermissionRequests'>): ChatPermissionRequest[] =>
     [...(message.earlierPermissionRequests ?? []), ...(message.permissionRequest ? [message.permissionRequest] : [])];
 
 const deciding = new Set<string>();
@@ -24,7 +24,8 @@ function clearExpiry(requestId: string) {
     expiryTimers.delete(requestId);
 }
 
-function expireApproval(sessionId: string, requestId: string) {
+/** A call that can no longer be answered: marked expired, and its notification closes. */
+export function expireApproval(sessionId: string, requestId: string) {
     clearExpiry(requestId);
     const store = useChatStore.getState();
     const pending = (store.sessions[sessionId]?.messages ?? []).flatMap(messageApprovals)
@@ -34,9 +35,19 @@ function expireApproval(sessionId: string, requestId: string) {
     void closeApprovalNotification(requestId);
 }
 
+/** The user stopped the answer that asked: nothing waits for the yes or no any more, so the Engine need not keep the question for its 5 minutes. */
+export function withdrawApproval(sessionId: string, requestId: string) {
+    expireApproval(sessionId, requestId);
+    // A yes on its way is not taken back, and an Engine that is away has no question left
+    if (!deciding.has(requestId)) void usePermissionStore.getState().rejectPermission(requestId, 'The user stopped the answer.').catch(() => {});
+}
+
 /** Arm the deadline sent by the Engine as soon as the request is shown. */
-export function receiveChatApproval(sessionId: string, request: ChatPermissionRequest & { timeoutSeconds?: number }) {
-    useChatStore.getState().setPermissionRequestOnLastMessage(sessionId, request);
+export function receiveChatApproval(sessionId: string, messageId: string, request: ChatPermissionRequest & { timeoutSeconds?: number }) {
+    const { sessions, setAnswerPermission } = useChatStore.getState();
+    // The answer that asked is deleted, so there is no card to answer on
+    if (!sessions[sessionId]?.messages.some(message => message.id === messageId)) return;
+    setAnswerPermission(sessionId, messageId, request);
     const { requestId, timeoutSeconds } = request;
     if (typeof timeoutSeconds === 'number' && Number.isFinite(timeoutSeconds) && timeoutSeconds > 0 && !expiryTimers.has(requestId)) {
         expiryTimers.set(requestId, setTimeout(() => expireApproval(sessionId, requestId), timeoutSeconds * 1000));

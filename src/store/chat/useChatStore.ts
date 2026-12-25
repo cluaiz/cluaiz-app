@@ -7,9 +7,9 @@ import { createSessionDeleter } from './deletion';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
-import { historyWithOlderSaved, loadOlderPage, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withSaveError, withoutSaveError } from './sessionStorageSync';
+import { historyWithOlderSaved, loadOlderPage, savedPage, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withMemory, withSaveError, withoutSaveError } from './sessionStorageSync';
 
-import { forgetWrites, hasFailedWrites, markDeleted, markDeleteFailed, markDeleting, markSaved, markUnsaved, retryWrites, track, withoutDeleted } from './pendingWrites';
+import { forgetWrites, hasFailedWrites, markDeleted, markDeleteFailed, markDeleting, markSaved, markUnsaved, retryWrites, track, unsavedMessages, withoutDeleted } from './pendingWrites';
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
 
@@ -18,6 +18,8 @@ const MESSAGE_PAGE_SIZE = 50;
 
 // Monotonic generation counter to prevent race conditions during rapid session switching
 let sessionSwitchGeneration = 0;
+/** Chats that began private: the Engine never had a session of them. */
+const privateIds = new Set<string>();
 
 export const useChatStore = create<ChatStore>()(
     (set, get) => {
@@ -35,6 +37,19 @@ export const useChatStore = create<ChatStore>()(
         const saveMessage = (sessionId: string, message: ChatMessage) => track(sessionId, chatStorageManager.appendMessage(sessionId, message)
             .then(() => { markSaved(sessionId, message.id); clearSaveFailure(sessionId); return true; })
             .catch(err => { markUnsaved(sessionId, message); recordSaveError(sessionId, err); return false; }));
+        /** The first save of this chat leaves the Engine's copies of its own questions out (`ChatStorageManager.begins`). */
+        const beginSaving = (sessionId: string) => chatStorageManager.begins(sessionId, known => {
+            const rows = withMemory(withMemory(known, unsavedMessages(sessionId)), get().sessions[sessionId]?.messages ?? []);
+            return withoutDeleted(sessionId, rows).filter(row => !isTemporaryRow(row) && (row.sender !== 'assistant' || row.text || row.thinking || row.toolCalls?.length));
+        });
+        /** Changes one answer. It is found by its id: the last message can be another one, and a deleted answer changes nothing. */
+        const changeAnswer = (sessionId: string, messageId: string, change: (message: ChatMessage) => Partial<ChatMessage>) => set(state => {
+            const session = state.sessions[sessionId], at = session?.messages.findIndex(message => message.id === messageId) ?? -1;
+            if (!session || at < 0 || session.messages[at].sender !== 'assistant') return state;
+            const messages = [...session.messages];
+            messages[at] = { ...messages[at], ...change(messages[at]) };
+            return { sessions: { ...state.sessions, [sessionId]: { ...session, updatedAt: Date.now(), messages } } };
+        });
         return {
         sessions: {},
         activeSessionId: typeof window !== 'undefined' ? (parseCurrentRoute().activeChatId ?? null) : null,
@@ -45,7 +60,8 @@ export const useChatStore = create<ChatStore>()(
         saveErrors: {},
         isLoadingMessages: false,
         streamingSessionId: null,
-        setStreamingSession: (sessionId) => set({ streamingSessionId: sessionId }),
+        streamingMessageId: null,
+        setStreamingSession: (sessionId, messageId) => set({ streamingSessionId: sessionId, streamingMessageId: messageId ?? null }),
 
         hydrateFromStorage: async () => {
             try {
@@ -76,7 +92,7 @@ export const useChatStore = create<ChatStore>()(
                     try {
                         const [meta, page] = await Promise.all([
                             chatStorageManager.loadSessionMetadata(routeChatId),
-                            chatStorageManager.loadSessionPage(routeChatId, MESSAGE_PAGE_SIZE),
+                            savedPage(routeChatId, MESSAGE_PAGE_SIZE),
                         ]);
                         const msgs = page.messages;
                         if (meta || msgs.length > 0) {
@@ -84,6 +100,10 @@ export const useChatStore = create<ChatStore>()(
                         }
                     } catch {}
                 }
+
+                // An answer that is written goes on in the chat as it is here: the saved one has not its last words
+                const writing = get().streamingSessionId, written = writing ? get().sessions[writing] : undefined;
+                if (written) sessionsMap[written.id] = written;
 
                 const targetActiveId: string | null = (routeChatId && sessionsMap[routeChatId])
                     ? routeChatId
@@ -152,7 +172,9 @@ export const useChatStore = create<ChatStore>()(
                 ...(activate ? { activeSessionId: id, draftProjectId: undefined, draftOrgId: undefined, isLoadingMessages: false } : {}),
             });
 
-            if (!newSession.isIncognito) {
+            if (newSession.isIncognito) privateIds.add(id);
+            else {
+                beginSaving(id);
                 if (activate) pushChatRoute(id);
                 syncSessionMeta(newSession);
                 syncIndexToStorage(updatedSessions, get().activeSessionId);
@@ -163,7 +185,7 @@ export const useChatStore = create<ChatStore>()(
         loadMessages: async (sessionId) => {
             const session = get().sessions[sessionId];
             if (!session || session.messages.length) return;
-            const { messages, total } = await chatStorageManager.loadSessionPage(sessionId, MESSAGE_PAGE_SIZE);
+            const { messages, total } = await savedPage(sessionId, MESSAGE_PAGE_SIZE);
             if ((session.messageCount || 0) > 0 && !messages.length
                 && get().sessions[sessionId]?.messages === session.messages) {
                 throw new Error('Saved chat messages could not be loaded; retry before sending another message.');
@@ -243,11 +265,13 @@ export const useChatStore = create<ChatStore>()(
         deleteSession: createSessionDeleter({
             session: id => get().sessions[id],
             streaming: id => get().streamingSessionId === id,
+            localOnly: id => privateIds.has(id),
             failed: (id, error) => {
                 toast.error(`Chat deletion incomplete: ${errorMessage(error)}. The entry remains; retry when ready.`);
             },
             removed: sessionId => set((state) => {
                 forgetWrites(sessionId);
+                privateIds.delete(sessionId);
                 const { [sessionId]: _gone, ...saveErrors } = state.saveErrors;
                 const newSessions = { ...state.sessions };
                 delete newSessions[sessionId];
@@ -268,6 +292,10 @@ export const useChatStore = create<ChatStore>()(
                 ...message,
                 id: generateMessageId(),
             };
+            // Only the Engine wrote what is loaded of this chat, in a call, or nothing is loaded or saved yet: this can be the App's first message in it
+            const before = get().sessions[sessionId];
+            if (before && !before.isIncognito && !chatStorageManager.isFresh(sessionId)
+                && before.messages.every(row => isTemporaryRow(row) || row.id.startsWith('engine-message:'))) beginSaving(sessionId);
 
             set((state) => {
                 const session = state.sessions[sessionId];
@@ -319,21 +347,19 @@ export const useChatStore = create<ChatStore>()(
             }
         },
 
-        finalizeAssistantMessage: async (sessionId: string) => {
+        finalizeAssistantMessage: async (sessionId, messageId) => {
             const session = get().sessions[sessionId];
-            if (!session || session.messages.length === 0) return;
-
-            if (session.isIncognito) return;
-            const lastMsg = session.messages[session.messages.length - 1];
-            if (!lastMsg || lastMsg.sender !== 'assistant') return;
+            if (!session || session.isIncognito) return;
+            const answer = session.messages.find(message => message.id === messageId);
+            if (!answer || answer.sender !== 'assistant') return;
 
             // Do not persist empty placeholders
-            if (!lastMsg.text && !lastMsg.thinking && (!lastMsg.toolCalls || lastMsg.toolCalls.length === 0)) {
+            if (!answer.text && !answer.thinking && (!answer.toolCalls || answer.toolCalls.length === 0)) {
                 return;
             }
 
             // Atomic append of completed assistant turn
-            if (!(await saveMessage(sessionId, lastMsg))) return;
+            if (!(await saveMessage(sessionId, answer))) return;
             if (!session.title) {
                 const metadata = await chatStorageManager.loadSessionMetadata(sessionId).catch(() => null);
                 const title = metadata?.title;
@@ -346,210 +372,62 @@ export const useChatStore = create<ChatStore>()(
             syncIndexToStorage(get().sessions, get().activeSessionId);
         },
 
-        appendTokenToLastMessage: (sessionId, token) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
+        appendAnswerText: (sessionId, messageId, token) =>
+            changeAnswer(sessionId, messageId, message => ({ text: message.text + token })),
 
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
+        appendAnswerThinking: (sessionId, messageId, token) =>
+            changeAnswer(sessionId, messageId, message => message.toolCalls?.length
+                ? { postToolThinking: (message.postToolThinking || '') + token }
+                : { thinking: (message.thinking || '') + token }),
 
-                // Only append to assistant messages
-                if (lastMessage.sender !== 'assistant') return state;
+        putAnswerTool: (sessionId, messageId, toolCall) => changeAnswer(sessionId, messageId, message => {
+            const tools = message.toolCalls || [];
+            return {
+                toolCalls: tools.some(tool => tool.id === toolCall.id)
+                    ? tools.map(tool => tool.id === toolCall.id ? { ...tool, ...toolCall } : tool)
+                    : [...tools, { ...toolCall, status: toolCall.status || 'running' }]
+            };
+        }),
 
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    text: lastMessage.text + token
-                };
+        putAnswerToolResult: (sessionId, messageId, toolResult) => changeAnswer(sessionId, messageId, message => {
+            const tools = message.toolCalls || [];
+            const status = (toolResult.status || 'completed') as 'completed' | 'failed';
+            const latencyMs = toolResult.latency_ms !== undefined ? Math.round(toolResult.latency_ms) : undefined;
+            if (tools.length === 0) return {
+                toolCalls: [{
+                    id: toolResult.id,
+                    name: toolResult.name || 'execute_tool',
+                    category: toolResult.category || 'skill',
+                    status,
+                    result: toolResult.result,
+                    logs: toolResult.logs,
+                    latencyMs,
+                    iconSvg: toolResult.iconSvg
+                }]
+            };
+            const found = tools.findIndex(tool => tool.id === toolResult.id || tool.id.includes(toolResult.id) || toolResult.id.includes(tool.id));
+            // A result with an unknown id belongs to the last call
+            const at = found >= 0 ? found : tools.length - 1;
+            return {
+                toolCalls: tools.map((tool, index) => index !== at ? tool : {
+                    ...tool,
+                    status,
+                    result: toolResult.result,
+                    logs: toolResult.logs || tool.logs,
+                    latencyMs: latencyMs ?? tool.latencyMs,
+                    iconSvg: toolResult.iconSvg || tool.iconSvg
+                })
+            };
+        }),
 
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
-        },
-
-        appendThinkingToLastMessage: (sessionId, token) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
-
-                if (lastMessage.sender !== 'assistant') return state;
-
-                const hasTools = Boolean(lastMessage.toolCalls && lastMessage.toolCalls.length > 0);
-
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    ...(hasTools ? {
-                        postToolThinking: (lastMessage.postToolThinking || '') + token
-                    } : {
-                        thinking: (lastMessage.thinking || '') + token
-                    })
-                };
-
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
-        },
-
-        appendToolCallToLastMessage: (sessionId, toolCall) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
-
-                if (lastMessage.sender !== 'assistant') return state;
-
-                const existingTools = lastMessage.toolCalls || [];
-                const exists = existingTools.some(t => t.id === toolCall.id);
-                const updatedTools = exists
-                    ? existingTools.map(t => t.id === toolCall.id ? { ...t, ...toolCall } : t)
-                    : [...existingTools, { ...toolCall, status: toolCall.status || 'running' }];
-
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    toolCalls: updatedTools
-                };
-
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
-        },
-
-        updateToolResultOnLastMessage: (sessionId, toolResult) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
-
-                if (lastMessage.sender !== 'assistant') return state;
-
-                const existingTools = lastMessage.toolCalls || [];
-                const targetIndex = existingTools.findIndex(t => t.id === toolResult.id || t.id.includes(toolResult.id) || toolResult.id.includes(t.id));
-
-                let updatedTools: typeof existingTools;
-                if (targetIndex >= 0) {
-                    updatedTools = existingTools.map((t, idx) => {
-                        if (idx !== targetIndex) return t;
-                        return {
-                            ...t,
-                            status: (toolResult.status || 'completed') as 'completed' | 'failed',
-                            result: toolResult.result,
-                            logs: toolResult.logs || t.logs,
-                            latencyMs: toolResult.latency_ms !== undefined ? Math.round(toolResult.latency_ms) : t.latencyMs,
-                            iconSvg: toolResult.iconSvg || t.iconSvg
-                        };
-                    });
-                } else if (existingTools.length > 0) {
-                    const lastToolIdx = existingTools.length - 1;
-                    updatedTools = existingTools.map((t, idx) => {
-                        if (idx !== lastToolIdx) return t;
-                        return {
-                            ...t,
-                            status: (toolResult.status || 'completed') as 'completed' | 'failed',
-                            result: toolResult.result,
-                            logs: toolResult.logs || t.logs,
-                            latencyMs: toolResult.latency_ms !== undefined ? Math.round(toolResult.latency_ms) : t.latencyMs,
-                            iconSvg: toolResult.iconSvg || t.iconSvg
-                        };
-                    });
-                } else {
-                    updatedTools = [{
-                        id: toolResult.id,
-                        name: toolResult.name || 'execute_tool',
-                        category: toolResult.category || 'skill',
-                        status: (toolResult.status || 'completed') as 'completed' | 'failed',
-                        result: toolResult.result,
-                        logs: toolResult.logs,
-                        latencyMs: toolResult.latency_ms !== undefined ? Math.round(toolResult.latency_ms) : undefined,
-                        iconSvg: toolResult.iconSvg
-                    }];
-                }
-
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    toolCalls: updatedTools
-                };
-
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
-        },
-
-        setPermissionRequestOnLastMessage: (sessionId, req) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
-                if (lastMessage.sender !== 'assistant') return state;
-
-                // A second call in the same answer must not hide the first one's outcome
-                const previous = lastMessage.permissionRequest;
-                const earlier = previous && previous.requestId !== req.requestId
-                    ? [...(lastMessage.earlierPermissionRequests ?? []), previous]
-                    : lastMessage.earlierPermissionRequests;
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    permissionRequest: req,
-                    ...(earlier && { earlierPermissionRequests: earlier })
-                };
-
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
-        },
+        setAnswerPermission: (sessionId, messageId, req) => changeAnswer(sessionId, messageId, message => {
+            // A second call in the same answer must not hide the first one's outcome
+            const previous = message.permissionRequest;
+            const earlier = previous && previous.requestId !== req.requestId
+                ? [...(message.earlierPermissionRequests ?? []), previous]
+                : message.earlierPermissionRequests;
+            return { permissionRequest: req, ...(earlier && { earlierPermissionRequests: earlier }) };
+        }),
 
         resolvePermissionRequest: (sessionId, requestId, decision, feedback) => {
             set((state) => {
@@ -581,37 +459,10 @@ export const useChatStore = create<ChatStore>()(
             });
         },
 
-        attachTelemetryToLastMessage: (sessionId, telemetry) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-
-                const messages = [...session.messages];
-                const lastIndex = messages.length - 1;
-                const lastMessage = messages[lastIndex];
-
-                if (lastMessage.sender !== 'assistant') return state;
-
-                const now = new Date();
-                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-
-                messages[lastIndex] = {
-                    ...lastMessage,
-                    time: lastMessage.time || timeStr,
-                    telemetry
-                };
-
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            updatedAt: Date.now(),
-                            messages
-                        }
-                    }
-                };
-            });
+        setAnswerTelemetry: (sessionId, messageId, telemetry) => {
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            changeAnswer(sessionId, messageId, message => ({ time: message.time || timeStr, telemetry }));
         },
 
         updateMessage: (sessionId, messageIndex, updater) => {
@@ -620,8 +471,10 @@ export const useChatStore = create<ChatStore>()(
                 const session = state.sessions[sessionId];
                 // A mark on a temporary row would save a spoken answer a second time, beside the logged one
                 if (!session?.messages[messageIndex] || isTemporaryRow(session.messages[messageIndex])) return state;
-                const messages = [...session.messages];
-                messages[messageIndex] = updater(messages[messageIndex]);
+                const messages = [...session.messages], changed = updater(messages[messageIndex]);
+                // The same message back: nothing is drawn and nothing is saved
+                if (changed === messages[messageIndex]) return state;
+                messages[messageIndex] = changed;
                 if (!session.isIncognito) updatedMessage = messages[messageIndex];
                 return {
                     sessions: {
@@ -735,27 +588,7 @@ export const useChatStore = create<ChatStore>()(
             });
         },
 
-        setLastMessageFinishReason: (sessionId, finishReason) => {
-            set((state) => {
-                const session = state.sessions[sessionId];
-                if (!session || session.messages.length === 0) return state;
-                const lastIdx = session.messages.length - 1;
-                const updatedMessages = [...session.messages];
-                updatedMessages[lastIdx] = {
-                    ...updatedMessages[lastIdx],
-                    finishReason
-                };
-                return {
-                    sessions: {
-                        ...state.sessions,
-                        [sessionId]: {
-                            ...session,
-                            messages: updatedMessages
-                        }
-                    }
-                };
-            });
-        }
+        setAnswerFinishReason: (sessionId, messageId, finishReason) => changeAnswer(sessionId, messageId, () => ({ finishReason }))
     };
     }
 );

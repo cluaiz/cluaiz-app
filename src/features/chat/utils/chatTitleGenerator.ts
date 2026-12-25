@@ -170,7 +170,6 @@ export async function maybeGenerateChatTitle(params: {
             temporary_chat: 'lite' as const,
             history_mode: 'none' as const,
             think_mode: 'off',
-            reasoning_effort: 'none' as const,
             max_tokens: 120,
             temperature: 0.2,
         };

@@ -24,10 +24,28 @@ export interface ChatModelLoadState {
     plan?: EngineLoadReport;
 }
 
+export interface ChatMessageJob {
+    task_id: string;
+    title: string;
+    /** As the Engine logged it; `input_required`: the row is a question for an approval. */
+    status: string;
+    /** The technical id of the agent, its shown name, and the session with its own conversation. */
+    agent?: string;
+    agent_name?: string;
+    session_id?: string;
+    /** For the view only: the status of the job now, what it does, and when it began and ended (ms). */
+    now?: string;
+    step?: string;
+    startedAt?: number;
+    endedAt?: number;
+}
+
 export interface ChatMessage {
     id: string;
-    sender: 'user' | 'assistant' | 'system';
+    /** `job`: the result of an agent that worked beside the chat (`job` names it). */
+    sender: 'user' | 'assistant' | 'system' | 'job';
     text: string;
+    job?: ChatMessageJob;
     model?: string;
     /** A spoken answer that is still being written. Its row is never saved: the logged answer takes its place. */
     live?: boolean;
@@ -61,7 +79,7 @@ export interface ChatMessage {
         ttft: string;
         tokens: number;
     };
-    attachments?: Array<{ name: string; size?: number; type?: string; previewUrl?: string }>;
+    attachments?: Array<{ name: string; size?: number; type?: string; previewUrl?: string; seconds?: number; note?: string }>;
     parts?: Array<{ type: string; [key: string]: any }>;
     replyTo?: {
         text: string;
@@ -133,7 +151,9 @@ export interface ChatStore {
     isLoadingMessages: boolean;
     /** Chat whose answer is being generated now (it keeps streaming while another chat is open) */
     streamingSessionId: string | null;
-    setStreamingSession: (sessionId: string | null) => void;
+    /** The message that is being written in that chat */
+    streamingMessageId: string | null;
+    setStreamingSession: (sessionId: string | null, messageId?: string) => void;
 
     // Actions
     hydrateFromStorage: () => Promise<void>;
@@ -147,12 +167,13 @@ export interface ChatStore {
     historyMessages: (sessionId: string) => Promise<ChatMessage[]>;
     /** True only after acknowledged Engine and App storage cleanup; errors stay visible. */
     deleteSession: (sessionId: string, eligible?: () => boolean) => Promise<boolean>;
-    finalizeAssistantMessage: (sessionId: string) => Promise<void>;
+    finalizeAssistantMessage: (sessionId: string, messageId: string) => Promise<void>;
 
     addMessage: (sessionId: string, message: Omit<ChatMessage, 'id'>) => void;
-    appendTokenToLastMessage: (sessionId: string, token: string) => void;
-    appendThinkingToLastMessage: (sessionId: string, token: string) => void;
-    appendToolCallToLastMessage: (sessionId: string, toolCall: {
+    // What an answer being written brings. Each goes to that message by its id, and nowhere when the message is gone
+    appendAnswerText: (sessionId: string, messageId: string, token: string) => void;
+    appendAnswerThinking: (sessionId: string, messageId: string, token: string) => void;
+    putAnswerTool: (sessionId: string, messageId: string, toolCall: {
         id: string;
         name: string;
         category?: string;
@@ -160,7 +181,7 @@ export interface ChatStore {
         status: 'running' | 'completed' | 'failed';
         iconSvg?: string;
     }) => void;
-    updateToolResultOnLastMessage: (sessionId: string, toolResult: {
+    putAnswerToolResult: (sessionId: string, messageId: string, toolResult: {
         id: string;
         name?: string;
         category?: string;
@@ -171,8 +192,8 @@ export interface ChatStore {
         output_result?: any;
         iconSvg?: string;
     }) => void;
-    attachTelemetryToLastMessage: (sessionId: string, telemetry: { tps: string; elapsed: string; ttft: string; tokens: number }) => void;
-    setPermissionRequestOnLastMessage: (sessionId: string, req: ChatPermissionRequest) => void;
+    setAnswerTelemetry: (sessionId: string, messageId: string, telemetry: { tps: string; elapsed: string; ttft: string; tokens: number }) => void;
+    setAnswerPermission: (sessionId: string, messageId: string, req: ChatPermissionRequest) => void;
     resolvePermissionRequest: (sessionId: string, requestId: string, decision: 'approved' | 'rejected' | 'timeout', feedback?: string) => void;
     updateMessage: (sessionId: string, messageIndex: number, updater: (msg: ChatMessage) => ChatMessage) => void;
     deleteMessage: (sessionId: string, messageIndex: number) => void;
@@ -181,6 +202,6 @@ export interface ChatStore {
     retrySaveMessages: (sessionId: string) => Promise<boolean>;
     updateSession: (sessionId: string, updater: (session: ChatSession) => ChatSession) => void;
     setSessionEngineContext: (sessionId: string, context: any, boundaryId?: string) => void;
-    setLastMessageFinishReason: (sessionId: string, finishReason: string) => void;
+    setAnswerFinishReason: (sessionId: string, messageId: string, finishReason: string) => void;
 }
 

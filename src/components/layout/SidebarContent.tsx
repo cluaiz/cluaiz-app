@@ -7,6 +7,7 @@ import { isTauri } from '../../core/tauri-api';
 import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useThemeStore } from '../../store/ui/useThemeStore';
 import { useChatStore } from '../../store/chat/useChatStore';
+import { useListedChats } from '../../store/chat/listedChats';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { projectsApi, type EngineProject } from '../../api/engine/projects/projects.api';
 import { openWorkRoute, useWorkRoute } from '../../features/notebook/workNavigation';
@@ -92,7 +93,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     // 🚀 Collapsed Sidebar Floating Flyout State (declared below modal states for closure safety)
 
     // 💬 Dynamic interactive chats state matching screenshot visual layouts
-    const { sessions, activeSessionId, switchSession, updateSession, deleteSession } = useChatStore();
+    const sessions = useListedChats(), activeSessionId = useChatStore(s => s.activeSessionId);
+    const { switchSession, updateSession, deleteSession } = useChatStore.getState();
     const profileIdentity = useProfileAccess(state => state.identity);
     const chatReadOnly = (id: string) => isProfileViewer(profileIdentity, sessions[id]?.orgId);
     const streamingSessionId = useChatStore(s => s.streamingSessionId);
