@@ -204,7 +204,7 @@ test('an empty answer: the strip says so, the question stays, and the call goes 
     const a = await open();
     await say(a);
     await until(() => a.call.phase === 'ready' && a.call.note);
-    assert.deepEqual([a.call.note!.title, a.call.note!.hint], ['The chat model failed', 'It gave no answer. You can say it again.']);
+    assert.deepEqual([a.call.note!.title, a.call.note!.hint], ['No answer came', 'You can go on talking']);
     await a.call.settled();
     assert.deepEqual(shown(), [['user', 'Hm']]);
     a.unmount();

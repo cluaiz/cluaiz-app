@@ -43,7 +43,8 @@ flowchart LR
   the already installed package, strict security, unique render IDs and stale
   result guards. The browser resolves CSS variables/color-mix; a one-pixel canvas
   composites alpha against the App background and supplies hex to Mermaid's color
-  parser. Probes are removed, and loading/errors remain visible. Flowchart labels
+  parser. Probes are removed. A text that is no diagram is shown as its code block,
+  and the last drawing stays while a changed text is drawn. Flowchart labels
   use wrapped SVG text (`htmlLabels: false`), so fractional browser zoom cannot
   leave a long HTML foreignObject label in a clipped single line. Node geometry
   includes all wrapped lines rather than hiding overflow or truncating text.

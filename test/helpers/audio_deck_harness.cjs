@@ -85,6 +85,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
             return options.catalog ? options.catalog(model, signal) : Promise.resolve({ model,
                 capabilities: { coherent_input: false, voice_mode: 'preset', language_control: 'explicit', ...options.capabilities } });
         } } },
+        '../../../services/audio/appSound': { USUAL: 0.1, appSound: { begin: () => () => {} } },
         '../../../services/audio/speechTurns': { speechTurns: turns },
         '../../../services/audio/ttsSettings': {
             speechPreferenceKey: settingsModule.speechPreferenceKey,
@@ -93,6 +94,7 @@ exports.createHarness = (speech = async () => new Blob(['audio']), options = {})
         '../../../store/chat/useSpeechHighlightStore': { useSpeechHighlightStore: { getState: () => highlight } },
         // The word painter marks DOM text ranges; there is no DOM here.
         '../../../components/ui/speechHighlight': { useSpeechHighlightPainter() {}, scrollToSpeechHighlight: () => false },
+        '../../../components/ui/speechWords': load('src/components/ui/speechWords.ts', {}),
         '@cluaiz/ui/feedback': { toast: { error: message => errors.push(message) } },
         '../../../components/ui/AudioControlSettingsModal': { getStoredTtsSettings: () => settings, saveStoredTtsSettings() {} },
     }, { Audio: AudioBoundary, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, URL: {

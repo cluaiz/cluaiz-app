@@ -8,7 +8,7 @@ const ready = run([{ type: 'start' }, { type: 'connected', at: 100 }]);
 test('a call is open only after the Engine answered', () => {
     assert.equal(run([{ type: 'start' }]).phase, 'starting');
     assert.equal(run([{ type: 'start' }]).connectedAt, null);
-    assert.deepEqual(ready, { phase: 'ready', note: null, connectedAt: 100, turnAt: null });
+    assert.deepEqual(ready, { phase: 'ready', note: null, connectedAt: 100, turnAt: null, muted: false });
     // A reply without a start (the chat was changed meanwhile) opens nothing
     assert.equal(run([{ type: 'connected', at: 1 }]), NO_CALL);
 });
@@ -62,6 +62,20 @@ test('pause and a lost Engine take no talk until they are over', () => {
     assert.equal(run([{ type: 'restored', to: 'ready' }], lost).phase, 'ready');
     // The Engine went on answering meanwhile
     assert.equal(run([{ type: 'restored', to: 'speaking' }], lost).phase, 'speaking');
+});
+
+test('the microphone off: the answer goes on, and a call that waits is shown as paused', () => {
+    const speaking = run([{ type: 'talk', at: 1 }, { type: 'send' }, { type: 'transcript' }, { type: 'answer' }, { type: 'audio' }, { type: 'mute' }], ready);
+    assert.deepEqual([speaking.phase, speaking.muted], ['speaking', true]);
+    const waiting = run([{ type: 'listen' }], speaking);
+    assert.deepEqual([waiting.phase, waiting.muted], ['paused', true]);
+    // The result of an agent, an outage, and the microphone on again
+    assert.equal(run([{ type: 'report' }, { type: 'audio' }], waiting).phase, 'speaking');
+    assert.equal(run([{ type: 'lost' }, { type: 'restored', to: 'ready' }], waiting).phase, 'paused');
+    assert.deepEqual([run([{ type: 'unmute' }], speaking).phase, run([{ type: 'unmute' }], waiting).phase, run([{ type: 'unmute' }], waiting).muted], ['speaking', 'ready', false]);
+    // A lost microphone is a pause of the call itself: nothing comes before it is over
+    assert.equal(run([{ type: 'pause' }, { type: 'report' }], waiting).phase, 'paused');
+    assert.equal(run([{ type: 'mute' }]), NO_CALL);
 });
 
 test('an ended call stays ended until it is closed', () => {

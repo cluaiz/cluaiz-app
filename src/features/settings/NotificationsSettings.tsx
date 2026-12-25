@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SettingSection } from './SharedComponents';
 import { ThemeRows, ThemeRow, Switch, ValueBadge, CONTROL_FRAME } from './theme/themeControls';
-import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Play, Send, Volume2, VolumeX } from '@cluaiz/ui/icon';
+import { AlertTriangle, AppWindow, Bell, BellRing, CheckCircle2, Moon, Phone, Play, Send, Volume2, VolumeX } from '@cluaiz/ui/icon';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { Dropdown, type DropdownOption } from '@cluaiz/ui/select';
 import {
@@ -64,6 +64,11 @@ export function NotificationsSettings() {
         setPlaying(soundId);
         soundManager.playPreview(soundId);
         window.setTimeout(() => setPlaying(current => (current === soundId ? null : current)), 900);
+    };
+
+    const setCallSounds = (on: boolean) => {
+        store.setSoundOnCall(on);
+        if (on) soundManager.playCall('agent-done', true);
     };
 
     const sendTest = async () => {
@@ -143,6 +148,13 @@ export function NotificationsSettings() {
                                 description="Plays when the Engine reports an error or the connection drops."
                                 control={<SoundPicker label="Error" options={toOptions(ALERT_SOUNDS)} value={store.selectedErrorSound} onChange={store.setSelectedErrorSound}
                                     enabled={store.soundOnError} onToggle={store.setSoundOnError} playing={playing === store.selectedErrorSound} onPlay={() => play(store.selectedErrorSound)} />}
+                            />
+                            <ThemeRow
+                                icon={Phone}
+                                title="Voice calls and agents"
+                                description="Soft sounds when a call starts or ends, the microphone goes on or off, and an agent starts, is done, asks you or fails."
+                                onClick={() => setCallSounds(!store.soundOnCall)}
+                                control={<Switch checked={store.soundOnCall} onChange={setCallSounds} label="Voice calls and agents" />}
                             />
                         </>
                     )}

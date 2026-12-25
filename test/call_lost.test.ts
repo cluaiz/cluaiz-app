@@ -37,7 +37,7 @@ for (const out of [100, 400, 1000, 1600, 2500]) test(`the Engine is away for ${o
     a.unmount();
 });
 
-for (const when of ['before', 'after']) test(`Pause ${when} the strip says "lost": the call is paused after it, and Resume opens it`, async () => {
+for (const when of ['before', 'after']) test(`Mute ${when} the strip says "lost": the microphone is off after it, and Resume opens it`, async () => {
     const a = await open();
     engine.down = true;
     if (when === 'after') await a.phase('lost');
@@ -45,8 +45,7 @@ for (const when of ['before', 'after']) test(`Pause ${when} the strip says "lost
     await a.phase('lost');
     engine.down = false;
     await a.phase('paused');
-    await until(() => call().state === 'paused');
-    assert.deepEqual([a.call.phase, mic.open], ['paused', 0]);
+    assert.deepEqual([a.call.phase, a.call.muted, mic.open, call().state], ['paused', true, 0, 'listening']);
     a.call.onResume!();
     await a.phase('ready');
     await answers(a);
@@ -125,13 +124,13 @@ test('while the Engine stops a turn it is not asked again and again', async () =
     a.unmount();
 });
 
-test('a pause that reaches the Engine late: the answer that comes meanwhile is not heard', async () => {
+test('a pause for a lost microphone that reaches the Engine late: the answer that comes meanwhile is not heard', async () => {
     engine.turns = [{ said: 'Q', answer: 'A', parts: [320, 320], takes: 20 }];
     const a = await open(), reply = engine.reply.bind(engine), before = speaker.played;
     engine.reply = async body => { if (body.method === 'voice.pause') await nap(400); return reply(body); };
     say(a);
     await until(() => engine.received.length);
-    a.call.onPause!();
+    mic.track.onended();
     await until(() => call().audio.length);
     await until(() => call().state === 'paused');
     assert.deepEqual([speaker.played - before, a.call.phase], [0, 'paused']);

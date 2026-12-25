@@ -16,6 +16,10 @@ export interface SpeechHighlightState {
 
     /** The message ID currently being spoken */
     activeMessageId: string | null;
+    /** The id it had before (`moveTo`): its row is on the screen until the new one is drawn */
+    movedFrom: string | null;
+    /** The answer is new in a call (`expect`): what is not spoken yet is a little lighter. Not when an answer is read aloud */
+    isNew: boolean;
     /** The plain text of the current sentence being spoken */
     sentenceText: string | null;
     /** 0-based index of the sentence within the message */
@@ -26,6 +30,11 @@ export interface SpeechHighlightState {
     activeWord: string | null;
     /** Whether audio is currently actively playing (false when paused) */
     isPlaying: boolean;
+
+    /** This message is going to be spoken: nothing of it was heard yet */
+    expect: (messageId: string) => void;
+    /** The spoken message has another id now, e.g. since it is saved */
+    moveTo: (messageId: string) => void;
 
     /** Set the active sentence being synthesized/played */
     setActiveSentence: (params: {
@@ -49,14 +58,11 @@ export interface SpeechHighlightState {
     clear: (messageId?: string) => void;
 }
 
+const SILENT = { activeMessageId: null, movedFrom: null, isNew: false, sentenceText: null, sentenceIndex: -1, activeWordIndex: -1, activeWord: null, isPlaying: false };
+
 export const useSpeechHighlightStore = create<SpeechHighlightState>((set, get) => ({
     activeDeck: null,
-    activeMessageId: null,
-    sentenceText: null,
-    sentenceIndex: -1,
-    activeWordIndex: -1,
-    activeWord: null,
-    isPlaying: false,
+    ...SILENT,
     audioLevel: 0,
 
     openDeck: (deck) => {
@@ -66,19 +72,22 @@ export const useSpeechHighlightStore = create<SpeechHighlightState>((set, get) =
     closeDeck: () => {
         set({
             activeDeck: null,
-            activeMessageId: null,
-            sentenceText: null,
-            sentenceIndex: -1,
-            activeWordIndex: -1,
-            activeWord: null,
-            isPlaying: false,
+            ...SILENT,
             audioLevel: 0,
         });
+    },
+
+    expect: messageId => set({ ...SILENT, activeMessageId: messageId, isNew: true, isPlaying: true }),
+
+    moveTo: messageId => {
+        const { activeMessageId } = get();
+        if (activeMessageId && activeMessageId !== messageId) set({ activeMessageId: messageId, movedFrom: activeMessageId });
     },
 
     setActiveSentence: ({ messageId, sentenceText, sentenceIndex }) => {
         set({
             activeMessageId: messageId,
+            ...(get().activeMessageId === messageId ? {} : { movedFrom: null, isNew: false }),
             sentenceText,
             sentenceIndex,
             activeWordIndex: 0,
@@ -109,12 +118,7 @@ export const useSpeechHighlightStore = create<SpeechHighlightState>((set, get) =
         if (!messageId || current === messageId) {
             set({
                 activeDeck: null,
-                activeMessageId: null,
-                sentenceText: null,
-                sentenceIndex: -1,
-                activeWordIndex: -1,
-                activeWord: null,
-                isPlaying: false,
+                ...SILENT,
                 audioLevel: 0,
             });
         }

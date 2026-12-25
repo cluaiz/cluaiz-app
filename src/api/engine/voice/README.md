@@ -13,6 +13,12 @@
   lost answers belong to the call (`features/chat/call`). `events` gives its request ten seconds more than `wait_ms`, so
   a waiting request is not taken for a lost one. `end` is sent with `keepalive`, so it goes out while the page closes.
 
+- `takesHeard()` says whether this Engine's `voice.input` has the field `heard` (its parameters are in the same `rpc.discover`
+  reply). It is sent only then, because an Engine refuses a field it does not know.
+
+- `no_jobs` in the reply of `start` is only there when the voice of the call can give no work to agents: `reason`
+  (`needs_2_slots`) and `message`. An Engine that does not know it leaves it out, as one whose calls can.
+
 Tested in `test/call_refusal.test.ts` (all methods, an empty, partial or broken list, -32601, another error).
 
 ## Pending

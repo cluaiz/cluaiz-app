@@ -5,7 +5,8 @@ import { DICTATION_SHORTCUT, useShortcutStore } from '../../../store/ui/useShort
 const MODIFIERS: Record<string, 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'> = { Control: 'ctrlKey', Alt: 'altKey', Shift: 'shiftKey', Meta: 'metaKey' };
 
 /**
- * The dictation shortcut inside a call works as the talk button: hold it, or press it once to start and once to send.
+ * The dictation shortcut inside a hands-free call turns the microphone off and on. In a call with a talk button it
+ * works as that button: hold it, or press it once to start and once to send.
  * Escape drops the recording, or stops the answer.
  */
 export function useCallKeys(call: ChatCall): void {
@@ -19,6 +20,8 @@ export function useCallKeys(call: ChatCall): void {
             if (event.defaultPrevented) return;
             event.preventDefault();
             if (press || (event as CustomEvent<{ repeat: boolean }>).detail?.repeat) return;
+            const { handsFree, phase, muted, onPause, onResume } = live.current;
+            if (handsFree) { if (muted || phase === 'paused') onResume?.(); else onPause?.(); return; }
             press = { at: performance.now(), recording: live.current.phase === 'listening' };
             if (!press.recording) live.current.onTalk?.('start');
         };
@@ -40,7 +43,7 @@ export function useCallKeys(call: ChatCall): void {
         const escape = (event: KeyboardEvent) => {
             if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[aria-modal="true"], [role="menu"], [role="listbox"]')) return;
             const { phase, onTalk, onStopTurn } = live.current;
-            if (phase === 'listening') onTalk?.('cancel');
+            if (phase === 'listening' && onTalk) onTalk('cancel');
             else if (['transcribing', 'thinking', 'voicing', 'speaking'].includes(phase!)) onStopTurn?.();
             else return;
             event.preventDefault();

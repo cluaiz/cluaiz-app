@@ -62,6 +62,8 @@ export async function openCallMicrophone(onSamples: (samples: Int16Array) => voi
         source.connect(reader);
         source.connect(meter);
         if (context.state === 'suspended') await context.resume();
+        // Taken away while it was opened: nobody was told of that
+        if (stream.getTracks().some(track => track.readyState === 'ended')) throw Object.assign(new Error('The microphone was disconnected'), { name: 'NotFoundError' });
         stream.getTracks().forEach(track => { track.onended = onGone; });
         return { close, level: () => { if (!context) return 0; meter.getByteTimeDomainData(wave); return loudness(wave); } };
     } catch (error) { close(); throw error; }

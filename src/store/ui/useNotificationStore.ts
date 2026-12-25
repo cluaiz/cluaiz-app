@@ -48,6 +48,8 @@ export interface NotificationState {
     soundOnSend: boolean;
     soundOnComplete: boolean;
     soundOnError: boolean;
+    /** Voice calls and the agents that work beside the chat */
+    soundOnCall: boolean;
     selectedSendSound: string;
     selectedCompleteSound: string;
     selectedErrorSound: string;
@@ -63,6 +65,7 @@ export interface NotificationState {
     setSoundOnSend: (enabled: boolean) => void;
     setSoundOnComplete: (enabled: boolean) => void;
     setSoundOnError: (enabled: boolean) => void;
+    setSoundOnCall: (enabled: boolean) => void;
     setSelectedSendSound: (soundId: string) => void;
     setSelectedCompleteSound: (soundId: string) => void;
     setSelectedErrorSound: (soundId: string) => void;
@@ -103,6 +106,7 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
     soundOnSend: saved?.soundOnSend ?? true,
     soundOnComplete: saved?.soundOnComplete ?? true,
     soundOnError: saved?.soundOnError ?? true,
+    soundOnCall: saved?.soundOnCall ?? true,
     selectedSendSound: sanitizeSoundSelection(saved?.selectedSendSound, TRANSMISSION_SOUNDS, 'send-sms.mp3'),
     selectedCompleteSound: sanitizeSoundSelection(saved?.selectedCompleteSound, COMPLETION_SOUNDS, 'new-notification.mp3'),
     selectedErrorSound: sanitizeSoundSelection(saved?.selectedErrorSound, ALERT_SOUNDS, 'sms-vibration-notification-.mp3'),
@@ -129,6 +133,10 @@ export const useNotificationStore = create<NotificationState>()((set, get) => ({
     setSoundOnError: (soundOnError) => {
         set({ soundOnError });
         saveState({ ...get(), soundOnError });
+    },
+    setSoundOnCall: (soundOnCall) => {
+        set({ soundOnCall });
+        saveState({ ...get(), soundOnCall });
     },
     setSelectedSendSound: (soundId) => {
         const safe = sanitizeSoundSelection(soundId, TRANSMISSION_SOUNDS, 'send-sms.mp3');

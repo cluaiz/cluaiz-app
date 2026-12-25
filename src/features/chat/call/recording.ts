@@ -20,6 +20,8 @@ export class Recording {
     /** Every packet of this recording, in order; a refused one can be found again by its number. */
     readonly packets: VoicePacket[] = [];
     ended = false;
+    /** When its first sample was heard (`performance.now()`). */
+    from = performance.now();
     dropped = false;
     private waiting: Int16Array[] = [];
     private held = 0;
@@ -29,6 +31,8 @@ export class Recording {
     /** Takes samples; true when the 60 s are full. */
     add(samples: Int16Array): boolean {
         if (this.ended || this.dropped) return false;
+        // What was kept from before the voice was noticed comes at once
+        if (!this.total) this.from -= samples.length / CALL_RATE * 1000;
         const taken = samples.subarray(0, MOST_SAMPLES - this.total);
         this.waiting.push(taken);
         this.held += taken.length;

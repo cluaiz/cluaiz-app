@@ -1,5 +1,6 @@
 import { useNotificationStore } from '../../store/ui/useNotificationStore';
-import { SYNTH_NOTES } from './synthSounds';
+import { appSound } from '../audio/appSound';
+import { CALL_NOTES, CALL_VOLUME, SYNTH_NOTES, scheduleNotes, type SynthNote } from './synthSounds';
 
 class SoundManager {
     private audioCache: Map<string, HTMLAudioElement> = new Map();
@@ -18,7 +19,7 @@ class SoundManager {
     /**
      * Synthesizes pure Web Audio tones (e.g. crystal bell, warning pulse).
      */
-    private playSynth(synthId: string, volumeScale: number = 1.0): Promise<void> {
+    private playSynth(synthId: string, volumeScale: number = 1.0, own?: SynthNote[]): Promise<void> {
         try {
             if (typeof window === 'undefined') return Promise.resolve();
             const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext })?.webkitAudioContext;
@@ -33,23 +34,10 @@ class SoundManager {
             masterGain.gain.setValueAtTime(finalVol * 0.35, now);
             masterGain.connect(ctx.destination);
 
-            const notes = SYNTH_NOTES[synthId];
+            const notes = own ?? SYNTH_NOTES[synthId];
+            appSound.signal(notes ? Math.max(...notes.map(note => note.at + note.len)) : 0.7);
             if (notes) {
-                for (const note of notes) {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    const start = now + note.at;
-                    osc.type = note.wave ?? 'sine';
-                    osc.frequency.setValueAtTime(note.freq, start);
-                    if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, start + note.len);
-                    gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.exponentialRampToValueAtTime(note.gain ?? 0.6, start + 0.008);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, start + note.len);
-                    osc.connect(gain);
-                    gain.connect(masterGain);
-                    osc.start(start);
-                    osc.stop(start + note.len + 0.02);
-                }
+                scheduleNotes(ctx, masterGain, notes, now);
                 const total = Math.max(...notes.map(note => note.at + note.len)) + 0.2;
                 window.setTimeout(() => { void ctx.close().catch(() => {}); }, total * 1000);
             } else if (synthId === 'synth:crystal-bell') {
@@ -125,6 +113,7 @@ class SoundManager {
             audio.volume = Math.max(0, Math.min(1, store.volume * volumeScale));
 
             const playPromise = audio.play();
+            appSound.signal(Number.isFinite(audio.duration) ? audio.duration : 1);
             if (playPromise !== undefined) {
                 return playPromise.catch((err) => {
                     // Autoplay blocked by browser before user interaction; ignore silently
@@ -174,6 +163,15 @@ class SoundManager {
         const store = useNotificationStore.getState();
         if (!store.soundEnabled || !store.soundOnError || this.muted()) return;
         this.playSound(store.selectedErrorSound, 1.0);
+    }
+
+    /**
+     * Play a moment of a voice call or of its agents. `preview`: from Settings, so it always plays
+     */
+    playCall(moment: keyof typeof CALL_NOTES, preview = false): void {
+        const store = useNotificationStore.getState();
+        if (!preview && (!store.soundEnabled || !store.soundOnCall || this.muted())) return;
+        void this.playSynth(moment, CALL_VOLUME, CALL_NOTES[moment]);
     }
 
     /**

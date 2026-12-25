@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { CHAT_AUDIO_DECK_BARS, type ChatAudioDeckProps } from '@cluaiz/ui/chat';
 import { audioApi } from '../../../api/engine/audio/audio.api';
+import { LOW, USUAL, appSound } from '../../../services/audio/appSound';
 import { speechTurns } from '../../../services/audio/speechTurns';
 import { speechPreferenceKey, subscribeTtsSettings } from '../../../services/audio/ttsSettings';
 import { useSpeechHighlightStore } from '../../../store/chat/useSpeechHighlightStore';
 import { useSpeechHighlightPainter, scrollToSpeechHighlight } from '../../../components/ui/speechHighlight';
+import { SoundCurve, soundCurveOf, speakable, spokenText, wordAt, type SpokenText } from '../../../components/ui/speechWords';
 import { toast } from '@cluaiz/ui/feedback';
 import {
     getStoredTtsSettings,
@@ -21,88 +23,15 @@ const fullAudioCache = new Map<string, { url: string; textLength: number }>();
 /** A sentence ends at . ! ? । (or ; :) followed by space, or at a line break */
 const SENTENCE_END = /[.!?।;:]+(?=\s|$)|\n+/g;
 
-/** Markdown the voice should not read: code blocks, inline code marks, link targets, emphasis, horizontal rules, bullets. */
-const speakable = (markdown: string): string =>
-    markdown
-        // Remove code blocks entirely
-        .replace(/```[\s\S]*?```/g, ' ')
-        // Remove inline code ticks
-        .replace(/`([^`]*)`/g, '$1')
-        // Remove link targets, keep text: [text](url) -> text
-        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-        // Remove markdown headings: # Heading -> Heading
-        .replace(/^\s{0,3}#{1,6}\s+/gm, '')
-        // Remove markdown horizontal rules (---, ***, ___) so TTS never reads "minus minus minus"
-        .replace(/^[ \t]*[-*_]{3,}[ \t]*$/gm, ' ')
-        // Remove markdown table divider rows (e.g. |---|---|)
-        .replace(/^[ \t]*\|?([ \t]*:?-+:?[ \t]*\|)+[ \t]*$/gm, ' ')
-        // Remove markdown table cell pipes
-        .replace(/\|/g, ' ')
-        // Remove blockquote markers (> Quote)
-        .replace(/^[ \t]*>\s*/gm, '')
-        // Remove bullet markers at start of lines (* item, - item, + item)
-        .replace(/^[ \t]*[-*+]\s+/gm, '')
-        // Remove bold / italic formatting without destroying snake_case identifiers like execute_code
-        .replace(/(\*\*|__)(.*?)\1/g, '$2')
-        .replace(/[*~]{1,3}(?=\S)|(?<=\S)[*~]{1,3}/g, '')
-        .replace(/(?<=^|\s)_(?=\S)(.*?)(?<=\S)_(?=\s|$|[.,!?;:।])/g, '$1')
-        // Replace multiple dashes or em-dashes with a natural pause
-        .replace(/-{2,}|[—–]/g, ', ')
-        // Collapse whitespace
-        .replace(/[ \t]{2,}/g, ' ')
-        .trim();
-
 interface QueuedAudioPart {
     url: string;
     ownsUrl: boolean;
     rawSentence: string;
     sentenceIndex: number;
-    words: string[];
-    wordWeights: number[];
-    totalWeight: number;
+    spoken: SpokenText;
+    /** Where its sound is silent; null until that is known, or when the sound cannot be decoded. */
+    curve: SoundCurve | null;
 }
-
-function tokenizeSentenceWords(sentence: string): { words: string[]; wordWeights: number[]; totalWeight: number } {
-    const rawTokens = sentence.trim().split(/\s+/).filter(Boolean);
-    const words: string[] = [];
-    const wordWeights: number[] = [];
-    let total = 0;
-
-    for (const t of rawTokens) {
-        words.push(t);
-        let w = Math.max(2, t.length);
-        if (/[.,!?;:।]/.test(t)) {
-            w += 2;
-        }
-        wordWeights.push(w);
-        total += w;
-    }
-
-    return { words, wordWeights, totalWeight: Math.max(1, total) };
-}
-
-function calculateActiveWordIndex(
-    progress: number,
-    wordWeights: number[],
-    totalWeight: number,
-    wordCount: number
-): number {
-    if (wordCount <= 0) return 0;
-    if (progress <= 0) return 0;
-    if (progress >= 1) return wordCount - 1;
-
-    const target = progress * totalWeight;
-    let accumulated = 0;
-    for (let i = 0; i < wordCount; i++) {
-        accumulated += wordWeights[i];
-        if (accumulated >= target) {
-            return i;
-        }
-    }
-    return wordCount - 1;
-}
-
-
 
 /**
  * Dynamic speech frequency waveform bars (58 dense bars).
@@ -121,6 +50,12 @@ export interface EngineSpeechTarget {
 }
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused';
+
+/** Marks the word that is heard at a moment of a part (seconds). */
+function markWord({ spoken, curve }: QueuedAudioPart, at: number, duration: number) {
+    const word = curve?.heard() ? wordAt(spoken, curve, at) : wordAt(spoken, SoundCurve.even(duration), at);
+    useSpeechHighlightStore.getState().updateWordProgress(word, spoken.words[word].text);
+}
 
 /**
  * The App's read-aloud engine (Engine TTS) for one message, as the state of the SDK ChatAudioDeck: ChatWindow
@@ -164,6 +99,8 @@ export function useEngineSpeech({
     const playbackIndexRef = useRef(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const currentPartRef = useRef<QueuedAudioPart | null>(null);
+    /** Tells an open microphone that this sound is over. */
+    const silentRef = useRef(() => {});
     const pausedRef = useRef(false);
     const producingRef = useRef(false); // audio is being made for this message
     const producedAllRef = useRef(false); // all text queued; pendingRef tracks unfinished synthesis
@@ -198,6 +135,7 @@ export function useEngineSpeech({
         abortRef.current?.abort();
         abortRef.current = null;
         runSettingsRef.current = null;
+        silentRef.current();
         audioRef.current?.pause();
         audioRef.current = null;
         currentPartRef.current = null;
@@ -385,16 +323,10 @@ export function useEngineSpeech({
             if (status === 'playing' && audioRef.current && !pausedRef.current) {
                 const audio = audioRef.current;
                 const part = currentPartRef.current;
-                if (audio && part && isFinite(audio.duration) && audio.duration > 0 && part.words.length > 0) {
+                if (audio && part && isFinite(audio.duration) && audio.duration > 0 && part.spoken.words.length > 0) {
                     const cur = audio.currentTime;
                     const dur = audio.duration;
-                    const leadIn = Math.min(0.06, dur * 0.04);
-                    const leadOut = Math.min(0.10, dur * 0.05);
-                    const effectiveDur = Math.max(0.05, dur - leadIn - leadOut);
-                    const effectiveCur = Math.max(0, Math.min(effectiveDur, cur - leadIn));
-                    const progress = effectiveCur / effectiveDur;
-                    const wordIdx = calculateActiveWordIndex(progress, part.wordWeights, part.totalWeight, part.words.length);
-                    useSpeechHighlightStore.getState().updateWordProgress(wordIdx, part.words[wordIdx]);
+                    markWord(part, cur, dur);
                 }
             }
 
@@ -421,15 +353,9 @@ export function useEngineSpeech({
         setCurrentTime(cur);
         setCumulativeElapsed(completedDurationRef.current + cur);
 
-        if (isFinite(dur) && dur > 0 && part.words.length > 0) {
+        if (isFinite(dur) && dur > 0 && part.spoken.words.length > 0) {
             setDuration(dur);
-            const leadIn = Math.min(0.06, dur * 0.04);
-            const leadOut = Math.min(0.10, dur * 0.05);
-            const effectiveDur = Math.max(0.05, dur - leadIn - leadOut);
-            const effectiveCur = Math.max(0, Math.min(effectiveDur, cur - leadIn));
-            const progress = effectiveCur / effectiveDur;
-            const wordIdx = calculateActiveWordIndex(progress, part.wordWeights, part.totalWeight, part.words.length);
-            useSpeechHighlightStore.getState().updateWordProgress(wordIdx, part.words[wordIdx]);
+            markWord(part, cur, dur);
         }
     }, []);
 
@@ -486,6 +412,7 @@ export function useEngineSpeech({
         };
 
         audio.onpause = () => {
+            if (audioRef.current === audio) silentRef.current();
             if (audioRef.current === audio && !audio.ended) {
                 pausedRef.current = true;
                 setStatus('paused');
@@ -498,6 +425,14 @@ export function useEngineSpeech({
 
         audio.onplay = () => {
             if (audioRef.current === audio) {
+                silentRef.current();
+                silentRef.current = appSound.begin({
+                    text: part.rawSentence,
+                    loudness: ago => part.curve ? part.curve.loudness(audio.currentTime - ago * audio.playbackRate) : USUAL,
+                    lower: low => { audio.volume = low ? LOW : 1; },
+                    // The place is kept: the user can go on with the player
+                    stop: () => audio.pause(),
+                });
                 pausedRef.current = false;
                 setStatus('playing');
                 useSpeechHighlightStore.getState().setPlaying(true);
@@ -509,6 +444,7 @@ export function useEngineSpeech({
 
         const next = () => {
             if (audioRef.current !== audio) return;
+            silentRef.current();
             if (isFinite(audio.duration) && audio.duration > 0) {
                 completedDurationRef.current += audio.duration;
             }
@@ -547,21 +483,20 @@ export function useEngineSpeech({
     const addPart = (
         blob: Blob,
         rawSentence: string,
-        sentenceIndex: number,
-        words: string[],
-        wordWeights: number[],
-        totalWeight: number
+        sentenceIndex: number
     ) => {
         const url = URL.createObjectURL(blob);
-        cachedPartsRef.current.push({
+        const part: QueuedAudioPart = {
             url,
             ownsUrl: true,
             rawSentence,
             sentenceIndex,
-            words,
-            wordWeights,
-            totalWeight,
-        });
+            spoken: spokenText(rawSentence),
+            curve: null,
+        };
+        cachedPartsRef.current.push(part);
+        // The sound does not wait for it
+        void soundCurveOf(blob).then(curve => { part.curve = curve; });
 
         // Immediately probe metadata for this chunk so totalDuration is ready as soon as all chunks finish
         const probeAudio = new Audio(url);
@@ -632,14 +567,13 @@ export function useEngineSpeech({
 
             if (chunk.replace(/[^\p{L}\p{N}]/gu, '').length > 0) {
                 const currentSentenceIndex = sentenceIndexRef.current++;
-                const { words, wordWeights, totalWeight } = tokenizeSentenceWords(chunk);
                 pendingRef.current += 1;
                 chainRef.current = chainRef.current
                     .then(async () => {
                         if (!isCurrent()) return;
                         const blob = await audioApi.speech(payload(chunk), run.signal);
                         if (isCurrent()) {
-                            addPart(blob, chunk, currentSentenceIndex, words, wordWeights, totalWeight);
+                            addPart(blob, chunk, currentSentenceIndex);
                         }
                     })
                     .catch((err) => {

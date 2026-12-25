@@ -1,18 +1,35 @@
 import type { ChatCall } from '@cluaiz/ui/chat';
 import { useChatStore } from '../../../store/chat/useChatStore';
 
-type Call = Pick<ChatCall, 'phase'> & { writing(): boolean; settled(): Promise<void> };
+type Call = Pick<ChatCall, 'phase' | 'handsFree'> & { writing(): boolean; settled(): Promise<void> };
 
 /** The user is told why nothing happens when the last spoken words need longer than this to reach the chat. */
 const SILENT_MS = 500;
 let waiting = false;
+/** Words that are being said are waited for this long before a message is refused for them. */
+const TALK_MS = 15_000;
 
 export const openChat = () => useChatStore.getState().activeSessionId;
 export const CHAT_CHANGED = 'Not sent: you opened another chat meanwhile.';
 
 function refusal(call: Call): string | null {
-    if (call.phase === 'listening') return 'You are talking. Send your words first, or press Escape to drop them.';
-    return call.phase === 'transcribing' || call.writing() ? 'The answer to your words is being written. Wait for it, or stop it, then send.' : null;
+    if (call.phase === 'listening') return call.handsFree ? 'You are talking. Stop for a moment, then send your message.' : 'You are talking. Send your words first, or press Escape to drop them.';
+    return call.phase === 'transcribing' || call.writing() ? 'The spoken answer is being written. Wait for it, then send.' : null;
+}
+
+/**
+ * A typed message takes the place of the spoken answer: there is no other button that stops it, and nobody writes to
+ * an answer and wants to hear the rest. What the user is just saying is not lost: it is in the chat before the message,
+ * and only the answer to it is stopped. For a hands-free call; with a talk button the user says when a turn ends.
+ */
+export async function answerInstead(call: () => Pick<ChatCall, 'phase' | 'handsFree' | 'onStopTurn'>): Promise<void> {
+    if (!call().handsFree) return;
+    const chat = openChat(), heard = () => call().phase === 'listening' || call().phase === 'transcribing';
+    for (const end = Date.now() + TALK_MS; heard() && Date.now() < end && openChat() === chat;) await new Promise(done => setTimeout(done, 50));
+    if (openChat() !== chat || !['thinking', 'voicing', 'speaking'].includes(call().phase ?? '')) return;
+    call().onStopTurn?.();
+    // The page draws the stop before the message asks for the phase
+    await new Promise(done => setTimeout(done));
 }
 
 /**

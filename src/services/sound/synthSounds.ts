@@ -17,3 +17,38 @@ export const SYNTH_NOTES: Record<string, SynthNote[]> = {
     'synth:double-beep': [{ freq: 880, at: 0, len: 0.09, wave: 'square', gain: 0.25 }, { freq: 880, at: 0.14, len: 0.09, wave: 'square', gain: 0.25 }],
     'synth:descend': [{ freq: 660, at: 0, len: 0.2, wave: 'triangle' }, { freq: 440, at: 0.15, len: 0.35, wave: 'triangle' }],
 };
+
+/**
+ * The sounds of a call and its agents: one soft plucked voice, each under 300 ms. Up: begins, on, done. Down: ends, off,
+ * failed. The same note twice: a question. A note is loud for a moment only, shorter than what the call's TurnDetector takes
+ * for a voice, so a microphone that hears it does not start a turn (test/call_sounds.test.ts).
+ */
+export const CALL_NOTES = {
+    'call-start': [{ freq: 587, at: 0, len: 0.2, gain: 0.5 }, { freq: 880, at: 0.08, len: 0.2, gain: 0.5 }],
+    'call-end': [{ freq: 880, at: 0, len: 0.2, gain: 0.45 }, { freq: 587, at: 0.08, len: 0.2, gain: 0.5 }],
+    'microphone-off': [{ freq: 660, to: 440, at: 0, len: 0.16, gain: 0.45 }],
+    'microphone-on': [{ freq: 440, to: 660, at: 0, len: 0.16, gain: 0.45 }],
+    'agent-start': [{ freq: 784, at: 0, len: 0.18, gain: 0.35 }],
+    'agent-done': [{ freq: 784, at: 0, len: 0.2, gain: 0.4 }, { freq: 1175, at: 0.08, len: 0.2, gain: 0.4 }],
+    asks: [{ freq: 988, at: 0, len: 0.16, gain: 0.5 }, { freq: 988, at: 0.12, len: 0.16, gain: 0.5 }],
+    failed: [{ freq: 392, at: 0, len: 0.18, gain: 0.6 }, { freq: 294, at: 0.09, len: 0.19, gain: 0.6 }],
+} satisfies Record<string, SynthNote[]>;
+/** Quieter than the sounds of the chat: these come while people talk. */
+export const CALL_VOLUME = 0.5;
+
+/** Puts notes on the clock of a sound output, from `now` on. */
+export function scheduleNotes(ctx: BaseAudioContext, out: AudioNode, notes: SynthNote[], now: number): void {
+    for (const note of notes) {
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), start = now + note.at;
+        osc.type = note.wave ?? 'sine';
+        osc.frequency.setValueAtTime(note.freq, start);
+        if (note.to) osc.frequency.exponentialRampToValueAtTime(note.to, start + note.len);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(note.gain ?? 0.6, start + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + note.len);
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(start);
+        osc.stop(start + note.len + 0.02);
+    }
+}
