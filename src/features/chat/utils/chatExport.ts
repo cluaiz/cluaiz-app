@@ -1,4 +1,6 @@
+import { chatToMarkdown as toMarkdown } from '@cluaiz/ui/chat';
 import type { ChatMessage } from '../../../store/chat/types';
+import { jobText } from '../jobs/jobText';
 
 /** What a message holds, for the search filters */
 export type MessageKind = 'image' | 'document' | 'code' | 'media';
@@ -20,4 +22,8 @@ export function messageKinds(message: ChatMessage): Set<MessageKind> {
     return kinds;
 }
 
-export { chatFileName, chatToJson, chatToMarkdown } from '@cluaiz/ui/chat';
+export { chatFileName, chatToJson } from '@cluaiz/ui/chat';
+
+/** An agent's result stands under the agent's name, not under "You" or "System". */
+export const chatToMarkdown = (session: Omit<Parameters<typeof toMarkdown>[0], 'messages'> & { messages: ChatMessage[] }): string => toMarkdown({ ...session,
+    messages: session.messages.map(message => message.job ? { ...message, text: jobText(message), sender: 'assistant', model: `Agent: ${message.job.title}` } : message) });

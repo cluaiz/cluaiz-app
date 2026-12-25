@@ -3,6 +3,10 @@ import type { ChatMessage } from '../../../store/chat/types';
 import { messageApprovals } from '../approvals';
 import { extractToolSources } from './toolSources';
 import { messageKinds } from './chatExport';
+import { endedTools } from './endedTools';
+import { jobText } from '../jobs/jobText';
+import { rowOf } from '../../../store/chat/temporaryRow';
+import { jobResult } from '../jobs/jobResult';
 import { encodeTextDataUri, extractSnippetPartText } from './pastedSnippet';
 
 const TEXT_FILE = /\.(tsx?|jsx?|rs|py|json|md|txt|html|css|yaml|yml|toml|sh|bat|cmd|env|lock|sql|c|cpp|h|java|go|xml)$/i;
@@ -33,8 +37,9 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
     const isUser = msg.sender === 'user';
     const value: ChatWindowMessage = {
         id: msg.id || String(i),
+        rowKey: rowOf(msg.id),
         role: isUser ? 'user' : 'assistant',
-        text: msg.text || '',
+        text: jobText(msg),
         time: msg.time,
         date: msg.date,
         pinned: msg.pinned,
@@ -58,6 +63,8 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
                 size: att.size || 0,
                 type: att.type || '',
                 previewUrl: url,
+                seconds: att.seconds,
+                note: att.note,
                 pastedContent: snippetText,
             };
         }),
@@ -65,7 +72,8 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
         thinkingDuration: msg.thinkingDuration,
         postToolThinking: msg.postToolThinking,
         postToolThinkingDuration: msg.postToolThinkingDuration,
-        toolCalls: msg.toolCalls,
+        // Saved while a tool ran, when the App was closed: no result comes any more
+        toolCalls: live.streaming || !msg.toolCalls ? msg.toolCalls : endedTools(msg.toolCalls),
         approvals: messageApprovals(msg),
         sources: msg.text && !live.streaming ? extractToolSources(msg.toolCalls) : undefined,
         telemetry: msg.telemetry,
@@ -76,6 +84,7 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
         modelLoad: msg.modelLoad,
         modelInstalled: live.installed as ChatWindowMessage['modelInstalled'],
         compaction: msg.compaction,
+        job: jobResult(msg),
     };
     cache.set(msg, { key, value });
     return value;
