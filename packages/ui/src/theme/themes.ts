@@ -119,7 +119,8 @@ export function themePalette(id: string, accent?: string): ThemeVariables {
             '--accent-glow': `rgba(${r}, ${g}, ${b}, ${dark ? 0.25 : 0.15})`,
             '--text-primary': text,
             '--text-secondary': mixHex(bg, text, 0.8),
-            '--text-muted': mixHex(bg, text, 0.55),
+            // At least 4.5:1 on all three surfaces of every variant; a light background needs the bigger share
+            '--text-muted': mixHex(bg, text, dark ? 0.55 : 0.66),
             '--radius-base': '8px',
             '--font-family': 'system-ui, -apple-system, sans-serif',
             '--border-style': 'solid',

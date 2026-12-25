@@ -93,3 +93,14 @@ test('a colour from the picker tints the background too, and old theme names mov
     assert.notEqual(light['--bg-primary'],'#ffffff');
     for(const target of Object.values(RENAMED_THEMES)) assert.ok(THEME_CHOICES.includes(target),target);
 });
+
+test('muted text can be read on every surface of every variant: 4.5:1',()=>{
+    const light=hex=>[0.2126,0.7152,0.0722].reduce((sum,share,at)=>{const part=parseInt(hex.slice(1+at*2,3+at*2),16)/255;return sum+share*(part<=0.04045?part/12.92:((part+0.055)/1.055)**2.4);},0);
+    for(const [id,variants] of Object.entries(THEME_VARIANTS))for(const {accent} of variants){
+        const colours=themePalette(id,accent).properties;
+        for(const surface of ['--bg-primary','--bg-secondary','--bg-tertiary']){
+            const [low,high]=[light(colours['--text-muted']),light(colours[surface])].sort((a,b)=>a-b),found=(high+0.05)/(low+0.05);
+            assert.ok(found>=4.5,`${id} ${accent} ${surface}: ${found.toFixed(2)}`);
+        }
+    }
+});
