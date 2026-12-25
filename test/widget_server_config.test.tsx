@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_STUDIO_CONFIG, mergeStudioConfig, type WidgetStudioConfig } from '../src/features/website-widget/studio/types';
+import { buildStarterPages, createElementBlock, ELEMENT_CATALOG, PAGE_TEMPLATES, type BuilderPage } from '../packages/page-builder/src/index.ts';
 import { fromServer, isSaved, pictureNames, readWidget, toServerConfig, type Fields, type ServerWidget, type WidgetDraft } from '../src/features/website-widget/server/widgetConfig.ts';
 
 const SERVER = 'https://widget.example.com';
@@ -111,4 +112,36 @@ test('pictures are found in the logo, the banners and blocks inside blocks', () 
     const { studioConfig } = mine();
     studioConfig.window.rich.pages[0].blocks = [{ id: 'c', kind: 'container', enabled: true, children: [{ id: 'i', kind: 'image', enabled: true, mediaUrl: 'assets/media-1.png' }, { id: 'j', kind: 'image', enabled: true, mediaUrl: 'https://x.example/a.png', imageUrl: 'assets/../secret' }] }];
     assert.deepEqual(pictureNames(studioConfig).sort(), ['assets/banner-1.png', 'assets/logo-1.png', 'assets/media-1.png']);
+});
+
+/** What `check_design` of cluaiz-widget/server/core/src/design.rs refuses. `badgeColor` is one of five words there for a visitor, not a color. */
+function refusedByServer(value: unknown, path = 'design', key = '', depth = 0): string[] {
+    if (depth > 20) return [`${path}: depth`];
+    if (Array.isArray(value)) return value.flatMap((one, at) => refusedByServer(one, `${path}[${at}]`, key, depth + 1));
+    if (value && typeof value === 'object') return Object.entries(value).flatMap(([name, one]) => refusedByServer(one, `${path}.${name}`, name, depth + 1));
+    if (typeof value !== 'string') return [];
+    const bad: string[] = [];
+    if ([...value].length > 4000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(value)) bad.push(`${path}: text`);
+    if (key === 'badgeColor' ? !['danger', 'success', 'warning', 'info', 'accent'].includes(value) : (key.endsWith('Color') || key === 'customAccent') && value && !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) bad.push(`${path}: color ${value}`);
+    if (key === 'customGoogleFont' && !/^[A-Za-z0-9 -]{0,60}$/.test(value)) bad.push(`${path}: font`);
+    if (['logoUrl', 'coverUrl', 'mediaUrl', 'imageUrl', 'website', 'linkedin', 'twitter', 'banners', 'server_address'].includes(key) && /^(?!https?:|mailto:|tel:)[a-z][a-z0-9+.-]*:(?!\d)/i.test(value.trim())) bad.push(`${path}: address`);
+    return bad;
+}
+
+test('the server takes the defaults, every element, every template and the starter pages', () => {
+    const page = (blocks: BuilderPage['blocks']): BuilderPage => ({ id: 'x', kind: 'custom', label: 'X', icon: 'info', enabled: true, blocks });
+    const sets: BuilderPage[][] = [DEFAULT_STUDIO_CONFIG.window.rich.pages, buildStarterPages(), [page(ELEMENT_CATALOG.map(one => createElementBlock(one.kind)))], ...PAGE_TEMPLATES.map(one => [page(one.build())])];
+    for (const pages of sets) {
+        const draft = mine();
+        draft.studioConfig.window.rich.pages = pages;
+        const config = plain(toServerConfig(draft, 'w-1')), forms = config.forms as { id: string; name: string; fields: Fields[] }[];
+        assert.deepEqual(refusedByServer(config.design), []);
+        assert.ok(JSON.stringify(config.design).length < 256 * 1024);
+        assert.equal(new Set(forms.map(form => form.id)).size, forms.length);
+        for (const form of forms) for (const field of form.fields) {
+            assert.deepEqual(Object.keys(field).filter(key => !['id', 'kind', 'label', 'options'].includes(key)), [], 'an unknown key of a field is refused');
+            assert.ok(String(field.label).trim());
+        }
+    }
+    assert.deepEqual(refusedByServer({ brandColor: 'red', website: 'javascript:alert(1)', logoUrl: 'localhost:3000' }).length, 2);
 });

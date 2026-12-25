@@ -58,6 +58,20 @@ test('two windows: the older edit is refused, nothing is lost, and either versio
     assert.equal(two.state().newer, null);
 });
 
+test('a widget that was deleted meanwhile is said, and the next save makes it again with its id', async () => {
+    for (const old of [false, true]) {
+        const fake = fakeServer([], old), server = new WidgetServer(fake.call);
+        await server.open({});
+        await server.save(ask('w-1'));
+        fake.rows.length = 0;
+        assert.equal(await server.save(ask('w-1', 'Mine')), null);
+        assert.deepEqual([server.state().phase, server.state().widget, server.state().newer], ['empty', null, null]);
+        assert.match(refusalText(server.state().saveError), /deleted this widget/);
+        assert.ok(await server.save(ask('w-1', 'Mine')));
+        assert.deepEqual(fake.rows.map(one => [one.id, one.config.identity]), [['w-1', { name: 'Mine' }]]);
+    }
+});
+
 test('an older server: saves without the new parameters, and a changed time stops an old edit', async () => {
     const fake = fakeServer([], true), one = new WidgetServer(fake.call), two = new WidgetServer(fake.call);
     await one.open({});

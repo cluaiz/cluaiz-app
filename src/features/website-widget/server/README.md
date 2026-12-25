@@ -34,12 +34,12 @@ The Studio keeps every change in `widget.json` on this computer. A website shows
 ## Tested
 
 ```bash
-node --test test/widget_server_save.test.ts        # 9 tests: versions, two windows, an older server, pictures, problems, addresses
+node --test test/widget_server_save.test.ts        # 10 tests: versions, two windows, a deleted widget, an older server, pictures, problems, addresses
 node node_modules/esbuild/bin/esbuild test/widget_server_config.test.tsx --bundle --platform=node --format=esm --jsx=automatic \
   --alias:@cluaiz/ui=./packages/ui/src --alias:@cluaiz/page-builder=./packages/page-builder/src/index.ts --loader:.css=empty \
   --banner:js="import{createRequire as __c}from'module';const require=__c(import.meta.url);" \
   --outfile=node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs
-node node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs   # 10 tests: every setting there and back, wrong values, forms
+node node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs   # 11 tests: every setting there and back, wrong values, forms, the server's checks on every element and template
 ```
 
 2026-12-26: all pass. The pages were also used in Chrome against a stand-in server with these shapes, not yet against the real one.
@@ -48,6 +48,7 @@ node node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs   # 10 tests
 
 - **No answer, no right, a refused value:** the card says which, the draft stays on this computer, and Save tries again.
 - **The answer to a save is lost:** the next save is refused as changed elsewhere, because the server has the newer version. "Save mine instead" ends it.
+- **Somebody deleted the widget:** the save says so and the next one makes it again with the same id, so the code on the website stays good.
 - **An older server that drops the look:** the card on Installation says so. The look stays in `widget.json`.
 
 ## Pending

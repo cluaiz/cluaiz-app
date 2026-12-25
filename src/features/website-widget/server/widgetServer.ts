@@ -91,6 +91,7 @@ export class WidgetServer {
             if (base && base.version === undefined) {
                 const live = (await this.list()).find(one => one.id === base.id);
                 if (live && live.updated_at !== base.updated_at) return this.stale(live);
+                if (!live) return await this.readNewer(base.id, new Error('The widget is not on the server any more.'));
             }
             const saved = await this.write(ask, base);
             this.hold(saved);
@@ -110,8 +111,11 @@ export class WidgetServer {
     private stale(newer: ServerWidget): null { this.set({ newer }); return null; }
     private async readNewer(id: string, error: unknown): Promise<null> {
         try {
-            const live = (await this.list()).find(one => one.id === id);
+            const widgets = await this.list(), live = widgets.find(one => one.id === id);
             if (live) return this.stale(live);
+            // Deleted since it was read: the next save makes it again, with the same id
+            this.set({ phase: widgets.length ? 'ready' : 'empty', widgets, widget: null, saveError: new Error('Somebody deleted this widget on the server. Your settings are kept on this computer. Save again to make it again.') });
+            return null;
         } catch { /* The refusal itself is the better reason */ }
         this.set({ saveError: error });
         return null;
