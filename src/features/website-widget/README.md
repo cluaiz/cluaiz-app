@@ -16,13 +16,8 @@ via `widgetNavStore.ts`:
   **`Installation`** (`pages/InstallPage.tsx`, flat SDK-showcase rhythm matching
   `packages/sdk-showcase/src/Showcase.tsx`: rounded `Tabs variant="track"` with
   colorful `MaterialIcon` brand icons switching `HTML` / `React` / `Next.js` /
-  `Vue` / `Angular` / `WordPress` snippets including a StrictMode-safe typed
-  `CluaizWidget` React loader in `@cluaiz/ui/markdown` `CodeBlock`; below the
-  code block sit interactive 2-column tiles for one-click `Organization ID` copy
-  and expandable `Script endpoint` override drawer, a `Trusted domains` card
-  with dev quick-add chips and HTTPS/Local origin rows, and an interactive
-  3-step `Setup checklist` with progress bar and copyable DevTools console
-  probe, with zero nested borders or JSON dump) stands above `pages/setup/WidgetSetup.tsx`.
+  `Vue` / `Angular` / `WordPress` snippets with the widget id and the address of the server; below the code sit the widget id, the
+  server address that visitors use, the allowed websites and a checklist. There is no code until the widget is on the server.) stands above `pages/setup/WidgetSetup.tsx`.
   `Knowledge` is `pages/KnowledgePage.tsx`, `Behavior` is `pages/AiBehaviourPage.tsx`.
   **`Launcher`** (`studio/LauncherEditor.tsx` + `studio/launcherMotion.css`:
   strict `var(--control-h-md)` `40px` alignment across every row, dot-grid live
@@ -35,8 +30,8 @@ via `widgetNavStore.ts`:
   live `Trigger now` fold-to-unread-count simulation, `Motion & interactions`
   icon-equipped Dropdowns, and interactive 4-corner viewport picker mirrored
   live onto `studio/LiveWidgetPreview.tsx`) and `Chat window` are drawn by
-  `studio/StudioEditor.tsx`. Every change saves by itself to `widget.json`; there
-  is no Save button.
+  `studio/StudioEditor.tsx`. Every change saves by itself to `widget.json` on this
+  computer; **Save** in the bar sends it to the server, and only then the website shows it (see `server/README.md`).
 - `Overview` (`pages/overview/OverviewPage.tsx`) and `Reports` (`pages/reports/ReportsPage.tsx`), see `pages/reports/README.md`. What the former
   Overview held for setup (on or paused, project, team, checklist) is `pages/setup/WidgetSetup.tsx` on `Installation`.
 - `Inbox` (`pages/inbox/InboxPage.tsx`, see `pages/inbox/README.md`): the chats of the website, on the App's own chat window. It reads from `data/`
@@ -51,7 +46,7 @@ Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,Report
 `app/vite.config.ts`. `studio/window/pageBuilderHost.tsx` turns the widget's settings into its props and is the only place that knows both.
 `LiveWidgetPreview` and `PreviewViews` draw pages with the same package. Its pictures come from `studio/widgetAssets.ts` through
 `PageAssetsProvider` in `WebsiteWidgetWorkspace.tsx`. The saved pages in `widget.json` are the package's `BuilderPage[]`.
-`shared/` holds what the pages use together: `problemText.ts`, `NotConnected.tsx`, `room.ts` (from which width a page has two panes). `virtualRows.ts` is no
+`shared/` holds what the pages use together: `problemText.ts`, `serverProblem.ts` (what is wrong with the server, and what to do), `NotConnected.tsx`, `room.ts` (from which width a page has two panes). `virtualRows.ts` is no
 longer used by the App; the rows come from `useVirtualRows` of `@cluaiz/ui/table`.
 
 `studio/LiveWidgetPreview.tsx` floats directly over the Widget Studio content
@@ -121,6 +116,5 @@ currently stops at declaration emission and needs a separate repair.
 
 | Pending | Dependency |
 | --- | --- |
-| Public visitor sessions, ticket queue, and human replies | An Engine-backed visitor and operator transport |
 | Work and Profile from the uploaded package | An SDK bridge for Work and Profile |
-| Self-hosted script and chat frame | A public deployment and visitor transport in place of the source widget's localhost iframe |
+| The save against a real server | A joint run with `cluaiz-widget-server` |

@@ -68,6 +68,13 @@ export function isDataImageUrl(value: string | undefined): value is string {
     return typeof value === 'string' && /^data:image\/[a-zA-Z0-9+.-]+;base64,/.test(value);
 }
 
+let serverPictures: { base: string; names: string[] } | null = null;
+/** Where the server shows the pictures of the widget, for those that are not on this computer */
+export function setServerPictures(next: { base: string; names: string[] } | null): void {
+    serverPictures = next;
+    notify();
+}
+
 function extFromPath(relPath: string): string {
     const idx = relPath.lastIndexOf('.');
     return idx >= 0 ? relPath.slice(idx + 1).toLowerCase() : 'png';
@@ -76,7 +83,7 @@ function extFromPath(relPath: string): string {
 export function resolveWidgetAssetUrl(value: string | undefined): string {
     if (!value) return '';
     if (isRelativeAssetPath(value)) {
-        return urlCache.get(value) ?? '';
+        return urlCache.get(value) ?? (serverPictures?.names.includes(value) ? serverPictures.base + encodeURIComponent(value.slice('assets/'.length)) : '');
     }
     return value;
 }
@@ -150,4 +157,17 @@ export async function loadWidgetAssetIntoCache(baseDir: string, relPath: string)
     } catch {
         return '';
     }
+}
+
+/** The pictures as the server takes them. One that cannot be read is left out: the server then names it. */
+export async function readAssetsAsData(baseDir: string, names: string[]): Promise<Record<string, string>> {
+    const read = await Promise.all(names.map(async name => {
+        const mime = MIME_BY_EXT[extFromPath(name)];
+        if (!mime) return null;
+        try {
+            const file = await fsApi.readFile({ path: joinPath(baseDir, name), is_binary: true });
+            return [name, `data:${mime};base64,${file.content.replace(/\s+/g, '')}`] as const;
+        } catch { return null; }
+    }));
+    return Object.fromEntries(read.filter(one => one !== null));
 }

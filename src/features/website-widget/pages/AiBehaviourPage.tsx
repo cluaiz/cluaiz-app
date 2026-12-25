@@ -29,7 +29,7 @@ export function AiBehaviourPage({
                 <CardHeader>
                     <CardTitle>Visitor intake & AI rules</CardTitle>
                     <CardDescription>
-                        Saved in <code>widget.json</code>: what the AI asks a visitor, what it must avoid, handover rules, office hours, and consent text.
+                        Saved with the widget: what the AI asks a visitor, what it must avoid, handover rules, office hours, and consent text.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-lg">

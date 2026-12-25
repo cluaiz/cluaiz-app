@@ -126,12 +126,12 @@ export function SettingsPage({
 
             {section === 'install' && (
                 <InstallPage
-                    orgId={orgId}
-                    scriptUrl={scriptUrl}
-                    engineBaseUrl={engineBaseUrl}
+                    widgetId={null}
+                    saved={false}
+                    serverAddress={scriptUrl || engineBaseUrl}
                     studioConfig={studioConfig}
                     readOnly={readOnly}
-                    onSaveScriptUrl={onSaveScriptUrl}
+                    onSaveServerAddress={onSaveScriptUrl}
                     onSaveOrigins={onSaveOrigins}
                 />
             )}

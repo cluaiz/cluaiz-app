@@ -20,6 +20,10 @@ export interface WidgetJsonDocument {
     studioConfig: WidgetStudioConfig;
     savedReplies: SavedReply[];
     updatedAt: string;
+    /** The address under which websites reach the server; without one, the address the App uses */
+    serverAddress?: string;
+    /** The widget on the server that this draft was last the same as, to tell own edits from those of somebody else */
+    server?: { id: string; stamp: number };
 }
 
 const SECRET_KEY_RE = /^(api[_-]?key|secret|client[_-]?secret|webhook[_-]?secret|token|access[_-]?token|refresh[_-]?token|password|authorization|private[_-]?key|bearer)$/i;
@@ -99,7 +103,14 @@ export function parseAndValidateWidgetJson(rawText: string): WidgetJsonDocument 
         studioConfig: mergedConfig,
         savedReplies: Array.isArray(cleaned.savedReplies) ? (cleaned.savedReplies as SavedReply[]) : [],
         updatedAt: typeof cleaned.updatedAt === 'string' ? cleaned.updatedAt : new Date().toISOString(),
+        ...(typeof cleaned.serverAddress === 'string' && cleaned.serverAddress && { serverAddress: cleaned.serverAddress }),
+        ...readMark(cleaned.server),
     };
+}
+
+function readMark(raw: unknown): Pick<WidgetJsonDocument, 'server'> {
+    const { id, stamp } = (raw ?? {}) as Partial<NonNullable<WidgetJsonDocument['server']>>;
+    return typeof id === 'string' && typeof stamp === 'number' ? { server: { id, stamp } } : {};
 }
 
 async function extractBlockImages(baseDir: string, blocks?: PageBlock[]): Promise<boolean> {
@@ -194,6 +205,19 @@ export async function writeWidgetJsonToDisk(baseDir: string, doc: WidgetJsonDocu
     const text = JSON.stringify(payload, null, 2);
     await fsApi.writeFile({ path: widgetJsonPath(baseDir), content: text });
     return payload;
+}
+
+/** A draft that is about to be replaced. Its name has the time, so no earlier copy is written over. */
+export async function keepDraftCopy(baseDir: string, doc: WidgetJsonDocument): Promise<string> {
+    const path = joinPath(baseDir, `widget-draft-${new Date().toISOString().replace(/[-:]/g, '').replace('.', '-')}.json`);
+    await fsApi.writeFile({ path, content: serializeWidgetJson(await externalizeInlineImages(baseDir, doc)) });
+    return path;
+}
+
+/** The folder without a project remembers which project the widget has, or the next start would open an old draft */
+export async function rememberProject(workspace: string, projectId: string): Promise<void> {
+    const dir = resolveWidgetBaseDir(undefined, workspace), doc = (await readWidgetJsonFromDisk(dir)) ?? createDefaultWidgetDoc();
+    if (doc.projectId !== projectId) await writeWidgetJsonToDisk(dir, { ...doc, projectId });
 }
 
 export function serializeWidgetJson(doc: WidgetJsonDocument): string {

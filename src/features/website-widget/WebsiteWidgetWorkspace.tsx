@@ -1,6 +1,6 @@
 import { EmptyState } from '@cluaiz/ui/feedback';
 import { Settings } from '@cluaiz/ui/icon';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { fsApi } from '../../api/engine/fs';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
@@ -8,6 +8,7 @@ import { navigateTo } from '../../core/router';
 import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { CluaizLogo } from '../../components/ui/CluaizLogo';
+import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { PageBar } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -28,8 +29,10 @@ import {
 import {
     WIDGET_SCHEMA_VERSION,
     createDefaultWidgetDoc,
+    keepDraftCopy,
     parseAndValidateWidgetJson,
     readWidgetJsonFromDisk,
+    rememberProject,
     resolveWidgetBaseDir,
     serializeWidgetJson,
     widgetJsonPath,
@@ -54,6 +57,11 @@ import type { PageView as LeadsView } from './pages/leads/leadsQuery.ts';
 import { InstallPage } from './pages/InstallPage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { WidgetSetup } from './pages/setup/WidgetSetup';
+import { previewAsked, sampleShown } from './data/widgetSource.ts';
+import { ServerNotice } from './server/ServerNotice';
+import { saveWords } from './server/saveWords.ts';
+import { useWidgetServer } from './server/useWidgetServer';
+import { NotConnected } from './shared/NotConnected';
 import {
     WIDGET_PAGES,
     WIDGET_STUDIO_TABS,
@@ -87,6 +95,8 @@ function readSettings(raw: unknown): {
 
 /** Pages that fill the room under the bar and scroll inside; the others are a readable column. */
 const FULL_PAGES: ReadonlySet<string> = new Set(['overview', 'inbox', 'leads', 'reports']);
+/** What each of them shows, for the page without a widget */
+const SHOWN: Partial<Record<string, string>> = { overview: 'Chats and leads', inbox: 'Chats', leads: 'Leads', reports: 'Reports' };
 
 const STUDIO_TABS = WIDGET_STUDIO_TABS.map(({ id, label }) => ({ id, label }));
 
@@ -163,6 +173,8 @@ function WidgetWorkspace({
     const saveTimerRef = useRef<number | null>(null);
     const latestDocRef = useRef<WidgetJsonDocument>(settings);
     const baseDirRef = useRef<string>('');
+    /** The folder whose draft is shown; null until it was read */
+    const [loadedDir, setLoadedDir] = useState<string | null>(null);
     const hydratedKeyRef = useRef<string>('');
     const activeStudioConfig = settings.studioConfig;
     const syncLiveContext = useWidgetNavStore(state => state.syncLiveContext);
@@ -254,6 +266,7 @@ function WidgetWorkspace({
                     setSaveStatus('error');
                     setSaveError(msg);
                     setError(msg);
+                    setLoadedDir('');
                 }
             });
         return () => { cancelled = true; };
@@ -269,8 +282,10 @@ function WidgetWorkspace({
 
         (async () => {
             try {
-                const diskDoc = await readWidgetJsonFromDisk(baseDir);
+                const found = await readWidgetJsonFromDisk(baseDir);
                 if (cancelled) return;
+                // A file in the folder of a project belongs to that project, whatever it says
+                const diskDoc = found && linkedProject ? { ...found, projectId: linkedProject.id } : found;
                 if (diskDoc) {
                     setSettings(diskDoc);
                     latestDocRef.current = diskDoc;
@@ -315,6 +330,8 @@ function WidgetWorkspace({
                     setSaveError(msg);
                     setError(msg);
                 }
+            } finally {
+                if (!cancelled) setLoadedDir(baseDir);
             }
         })();
 
@@ -422,15 +439,17 @@ function WidgetWorkspace({
         };
     }, [flushSave]);
 
-    const persist = (patch: Partial<StoredSettings>) => {
+    const persist = (patch: Partial<StoredSettings & { serverAddress: string }>) => {
         if (readOnly) return;
         const curr = latestDocRef.current;
         const nextDoc: WidgetJsonDocument = {
+            ...curr,
             schemaVersion: WIDGET_SCHEMA_VERSION,
             projectId: patch.projectId ?? curr.projectId,
             scriptUrl: patch.scriptUrl ?? curr.scriptUrl,
             studioConfig: patch.studioConfig ?? curr.studioConfig,
             savedReplies: patch.savedReplies ?? curr.savedReplies,
+            serverAddress: patch.serverAddress ?? curr.serverAddress,
             updatedAt: new Date().toISOString(),
         };
         latestDocRef.current = nextDoc;
@@ -491,6 +510,9 @@ function WidgetWorkspace({
         const nextDoc: WidgetJsonDocument = {
             ...imported,
             projectId: imported.projectId || latestDocRef.current.projectId,
+            // The file brings a design. Which widget it is saved to stays as it was.
+            serverAddress: latestDocRef.current.serverAddress,
+            server: latestDocRef.current.server,
         };
         latestDocRef.current = nextDoc;
         setSettings(nextDoc);
@@ -537,9 +559,41 @@ function WidgetWorkspace({
             // Preserve current design by copying widget.json into the selected project folder before loader runs.
             hydratedKeyRef.current = nextDir;
             baseDirRef.current = nextDir;
+            setLoadedDir(nextDir);
             await flushSave(nextDoc, nextDir);
+            if (target) await rememberProject(workspaceRoot, target.id).catch(() => undefined);
         }
     }, [flushSave, projectList, readOnly, workspaceRoot]);
+
+    const showDoc = (doc: WidgetJsonDocument) => {
+        latestDocRef.current = doc;
+        setSettings(doc);
+        scheduleAutoSave(doc);
+    };
+    const projectIds = useMemo(() => projects.data ? projects.data.projects.map(one => one.id) : projects.error ? [] : null, [projects.data, projects.error]);
+    const server = useWidgetServer({
+        current: () => latestDocRef.current,
+        ready: loadedDir !== null && loadedDir === baseDir,
+        baseDir, projectIds, readOnly,
+        engineAddress: engineBaseUrl,
+        show: showDoc,
+        openProject: projectId => {
+            if (saveTimerRef.current !== null) { window.clearTimeout(saveTimerRef.current); saveTimerRef.current = null; void flushSave(latestDocRef.current); }
+            const doc = { ...latestDocRef.current, projectId };
+            // Or every start would find the draft without a project again, and copy it again
+            if (!readOnly && workspaceRoot) void rememberProject(workspaceRoot, projectId).catch(() => undefined);
+            latestDocRef.current = doc;
+            setSettings(doc);
+        },
+        keepCopy: doc => baseDirRef.current ? keepDraftCopy(baseDirRef.current, doc) : Promise.reject(new Error('The draft on this computer could not be copied, so it was not replaced.')),
+    });
+    const words = saveWords(saveStatus, server.state, server.same);
+    // With somebody else's version in the way the notice asks which one to keep
+    const canSave = !server.state.newer && (server.state.phase === 'empty' || (server.state.widget !== null && !server.same));
+    const sampleAsked = useSyncExternalStore(sampleShown.subscribe, sampleShown.get);
+    const sample = import.meta.env.DEV && sampleAsked || previewAsked(window.location.search, import.meta.env.DEV);
+    const chooseProject = () => openStudioTab('knowledge');
+    const notice = (always: boolean) => <ServerNotice always={always} view={server} readOnly={readOnly} hasProject={Boolean(settings.projectId)} onChooseProject={chooseProject} />;
 
     return (
         <WidgetRuntimeContext.Provider
@@ -565,24 +619,12 @@ function WidgetWorkspace({
             {/* The Inbox has its own bar: on a phone it goes away while a chat is open */}
             {!FULL_PAGES.has(page) && <PageBar
                 title={page === 'studio' ? undefined : (WIDGET_PAGES.find(p => p.id === page)?.label ?? 'Website Widget')}
-                actions={
-                    saveStatus !== 'idle' ? (
-                        <Badge
-                            tone={saveStatus === 'error' || saveStatus === 'load-error' ? 'danger' : saveStatus === 'saved' ? 'success' : 'neutral'}
-                            size="sm"
-                        >
-                            {saveStatus === 'loading'
-                                ? 'Loading widget.json…'
-                                : saveStatus === 'saving'
-                                    ? 'Saving…'
-                                    : saveStatus === 'load-error'
-                                        ? 'Load failed'
-                                        : saveStatus === 'error'
-                                            ? 'Save failed'
-                                            : 'Saved · widget.json'}
-                        </Badge>
-                    ) : undefined
-                }
+                actions={page === 'studio' ? <>
+                    <Badge tone={words.tone} size="sm" title={saveError || undefined}>{words.text}</Badge>
+                    {canSave && !readOnly && (server.state.widget ? <Button size="sm" disabled={server.state.saving} onClick={() => { if (settings.projectId) void server.save(); else chooseProject(); }}>Save</Button>
+                        // Installation has this button in its first card, beside the reason
+                        : studioTab !== 'install' && <Button size="sm" disabled={server.state.saving} onClick={() => { openStudioTab('install'); if (settings.projectId) void server.save(); }}>Create widget</Button>)}
+                </> : undefined}
             >
                 {page === 'studio' && (
                     <Tabs
@@ -612,11 +654,14 @@ function WidgetWorkspace({
             )}
 
             {page === 'studio' && studioTab === 'window' && windowSubTab === 'pages' ? (
+                <>
+                {notice(false)}
                 <WidgetPageBuilder
                     config={activeStudioConfig}
                     canEdit={!readOnly && saveStatus !== 'loading'}
                     onPatch={patchStudio}
                 />
+                </>
             ) : (
             <div className={`cw-workspace-split relative flex min-h-0 flex-1 overflow-hidden ${
                 page === 'studio' && previewOpen && activeStudioConfig.window.layout === 'sidepanel' && activeStudioConfig.window.dockSide === 'left'
@@ -626,6 +671,10 @@ function WidgetWorkspace({
                 {FULL_PAGES.has(page) ? (
                 /* The App's shell is the <main> of the page */
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                    {server.nothingYet && !sample ? <>
+                        <PageBar title={WIDGET_PAGES.find(one => one.id === page)?.label} />
+                        <NotConnected noWidget what={SHOWN[page] ?? 'Chats'} onOpenInstall={() => openStudioTab('install')} />
+                    </> : <>
                     {page === 'overview' && (
                         <OverviewPage
                             userId={userId}
@@ -668,6 +717,7 @@ function WidgetWorkspace({
                             startView={leadsStart.view}
                         />
                     )}
+                    </>}
                 </div>
                 ) : (
                 <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
@@ -678,16 +728,17 @@ function WidgetWorkspace({
                             </p>
                         )}
 
+                        {page === 'studio' && <div className="mx-auto w-full max-w-4xl empty:hidden">{notice(studioTab === 'install')}</div>}
                         {page === 'studio' && (
                             studioTab === 'install' ? (
                                 <>
                                     <InstallPage
-                                        orgId={orgId}
-                                        scriptUrl={settings.scriptUrl}
-                                        engineBaseUrl={engineBaseUrl}
+                                        widgetId={server.state.widget?.id ?? null}
+                                        saved={server.same}
+                                        serverAddress={server.serverAddress}
                                         studioConfig={activeStudioConfig}
                                         readOnly={readOnly}
-                                        onSaveScriptUrl={scriptUrl => persist({ scriptUrl })}
+                                        onSaveServerAddress={serverAddress => persist({ serverAddress })}
                                         onSaveOrigins={saveOrigins}
                                     />
                                     <WidgetSetup

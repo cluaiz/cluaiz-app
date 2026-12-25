@@ -640,3 +640,5 @@ a speech-to-text and a text-to-speech model.
 `source_page_copy.test.tsx` renders page copies of websites: nothing is loaded from the website, and links lead to it. Bundle with `--packages=external --alias:@cluaiz/ui=./packages/ui/src` and the real `react`.
 
 `work_home_tiles.test.tsx` checks the top level of a project and of Personal (`.agents` and `sources` beside it, never `sources` inside `.agents`), what the `sources` folder says it holds, and a + with one action. Bundle with the `chat_waiting_send` command above and `--external:*/MarkdownFileEditor`.
+
+`node --test test/widget_server_save.test.ts` checks how the website widget is saved on the server: versions, two windows, an older server, pictures, problems and addresses. `widget_server_config.test.tsx` checks every setting there and back; it is bundled first, see `src/features/website-widget/server/README.md`.
