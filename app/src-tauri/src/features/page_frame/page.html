@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Page</title>
+<style>html,body,iframe{display:block;width:100%;height:100%;margin:0;border:0;overflow:hidden}</style>
+<iframe title="Page" sandbox="allow-scripts allow-forms" allow="camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'" referrerpolicy="no-referrer"></iframe>
+<script>
+{
+    // One page, from the App around this frame and from nobody else
+    const app = ['http://tauri.localhost', 'https://tauri.localhost', 'tauri://localhost', 'http://localhost:1420'];
+    const take = event => {
+        if (event.source !== parent || !app.includes(event.origin) || typeof event.data?.page !== 'string') return;
+        removeEventListener('message', take);
+        document.querySelector('iframe').srcdoc = event.data.page;
+    };
+    addEventListener('message', take);
+    // Is the header obeyed? "Closed" needs three signs, and a failed request alone is none of them:
+    // the address that both rules allow answers, the one that only the header stops does not, and the browser itself
+    // reports that it refused a WebRTC connection because of the header.
+    const ask = name => fetch(new URL(name, location.href), { cache: 'no-store' }).then(answer => answer.text()).then(text => text === 'cluaiz-page').catch(() => false);
+    const refused = new Promise(done => {
+        try {
+            const read = reports => reports.some(({ type, body }) => type === 'connection-allowlist' && body.disposition === 'enforce' && body.connection === 'webrtc') && done(true);
+            new ReportingObserver(read, { types: ['connection-allowlist'], buffered: true }).observe();
+            new RTCPeerConnection().close();
+            setTimeout(done, 1000, false);
+        } catch { done(false); }
+    });
+    // One missing sign is enough for "open", so an older browser does not wait for the report
+    const signs = [ask('control'), ask('probe').then(passes => !passes), refused].map(sign => sign.then(good => { if (!good) throw 0; }));
+    Promise.all(signs).then(() => true, () => false).then(closed => parent.postMessage({ pageFrame: 'ready', closed }, '*'));
+}
+</script>

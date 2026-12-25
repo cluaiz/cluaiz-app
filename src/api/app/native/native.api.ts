@@ -20,6 +20,14 @@ export const nativeApi = {
   },
 
   /**
+   * Address of the closed frame for pages of a model. Null in a browser; a failed call is an error, because the App has the frame.
+   */
+  pageFrameAddress: async (): Promise<string | null> => {
+    if (!isTauri()) return null;
+    return ipc.invoke<string>(NATIVE_COMMANDS.PAGE_FRAME_ADDRESS);
+  },
+
+  /**
    * Delegates folder picking to the dedicated dialogApi domain
    */
   pickFolder: async (): Promise<string | null> => {

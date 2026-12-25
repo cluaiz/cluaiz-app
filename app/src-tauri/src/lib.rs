@@ -32,6 +32,7 @@ use features::extensions::{
     extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove,
     extension_engine_connection_id,
 };
+use features::page_frame::page_frame_address;
 use tauri::{Emitter, EventTarget, Manager};
 use features::desktop_lifecycle::{desktop_lifecycle_status, desktop_set_background, desktop_set_theme, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit};
 
@@ -172,7 +173,7 @@ unsafe fn reset_saved_permissions(core: &webview2_com::Microsoft::Web::WebView2:
 #[allow(dependency_on_unit_never_type_fallback)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    features::desktop_lifecycle::configure(features::extensions::configure(tauri::Builder::default()))
+    features::page_frame::configure(features::desktop_lifecycle::configure(features::extensions::configure(tauri::Builder::default())))
         .manage(EngineState::default())
         .manage(NativeRequests::default())
         .manage(BrowserState::default())

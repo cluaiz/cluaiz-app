@@ -20,7 +20,8 @@ macro_rules! app_commands {
                 extension_engine_credential_read, extension_engine_credential_save, extension_engine_credential_remove,
                 extension_engine_connection_id,
                 browser_surface_open, browser_surface_navigate, browser_surface_bounds, browser_surface_action, browser_surface_close,
-                desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit, desktop_set_theme
+                desktop_lifecycle_status, desktop_set_background, desktop_show_main, desktop_quit, desktop_stop_engine, desktop_tray_connection, desktop_tray_ack_quit, desktop_set_theme,
+                page_frame_address
             ]
             guest [extension_guest_message]
         }

@@ -10,6 +10,7 @@ export const NATIVE_COMMANDS = {
   START_FS_WATCHER: 'start_fs_watcher',
   STOP_FS_WATCHER: 'stop_fs_watcher',
   PICK_FOLDER: 'pick_folder',
+  PAGE_FRAME_ADDRESS: 'page_frame_address',
 } as const;
 
 export const TAURI_COMMANDS = NATIVE_COMMANDS;

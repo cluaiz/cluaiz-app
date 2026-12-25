@@ -1,0 +1,43 @@
+{
+  "accepted": [
+    "a.com",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "a-b.c-d.org",
+    "1.2.3.4.nip.io",
+    "x--y.com",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com"
+  ],
+  "refused": [
+    "-x.com",
+    "x-.com",
+    "a.-b.com",
+    "a.b-.com",
+    "a..com",
+    ".a.com",
+    "a.com.",
+    "a_b.com",
+    "*.a.com",
+    "A.com",
+    "localhost",
+    "a",
+    "a.c",
+    "a.c0m",
+    "a.com:8000",
+    "a.com/",
+    "a.com;x",
+    "a.com\"",
+    "a com",
+    "127.0.0.1",
+    "10.0.0.1",
+    "printer.local",
+    "a.localhost",
+    "a.internal",
+    "a.lan",
+    "a.home",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+    "\u00e4.com",
+    ""
+  ]
+}

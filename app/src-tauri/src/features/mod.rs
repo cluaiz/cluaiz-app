@@ -6,3 +6,4 @@ pub mod color_picker;
 pub mod extensions;
 pub mod desktop_lifecycle;
 pub mod media_gen;
+pub mod page_frame;
