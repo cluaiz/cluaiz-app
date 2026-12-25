@@ -36,10 +36,10 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
     const [own, setOwn] = React.useState<StagedAttachment[]>([]);
     const staged = controlled ?? own;
 
-    const filter = (picked: File[]) => {
+    const filter = (picked: File[], recording: boolean) => {
         const blocked = allowBlocked ? [] : picked.filter(f => BLOCKED_FILE.test(f.name));
         const rest = picked.filter(f => !blocked.includes(f));
-        const wrongType = modelInputs ? rest.filter(f => !modelAccepts(modelInputs, chatFileKind(f.name, f.type))) : [];
+        const wrongType = modelInputs ? rest.filter(f => !modelAccepts(modelInputs, recording ? 'image' : chatFileKind(f.name, f.type))) : [];
         const tooBig = rest.filter(f => !wrongType.includes(f) && modelInputs?.maxFileBytes && f.size > modelInputs.maxFileBytes);
         if (blocked.length) onRejected?.(blocked, 'blocked');
         if (wrongType.length) onRejected?.(wrongType, 'type');
@@ -47,9 +47,10 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
         return rest.filter(f => !wrongType.includes(f) && !tooBig.includes(f));
     };
 
-    const stageFiles = (picked: File[]) => {
+    /** With `seconds` the file is a screen recording: the host can send it as pictures, so a model that reads pictures takes it. */
+    const stageFiles = (picked: File[], extra: Pick<StagedAttachment, 'seconds' | 'sound'> = {}) => {
         if (off || picked.length === 0) return;
-        const ok = filter(picked);
+        const ok = filter(picked, extra.seconds !== undefined);
         if (!ok.length) return;
         onFiles?.(ok);
         if (controlled) return;
@@ -57,6 +58,7 @@ export function useComposerFiles({ input, controlled, modelInputs, allowBlocked,
             id: `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
             name: file.name || 'attachment', size: file.size || 0, type: file.type || 'application/octet-stream', file,
             previewUrl: isVisual(file.name, file.type) && typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(file) : undefined,
+            ...extra,
         })), ...prev]);
     };
 

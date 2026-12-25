@@ -12,8 +12,13 @@ import { ChatSettingsDialog, type ChatSamplingSettings } from './ChatSettingsDia
 import { ChatComposerTabs, type ChatQueuedPrompt } from './ChatComposerTabs';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatVoiceButton } from './ChatVoiceButton';
-import { ChatCallStrip, isCallRunning, isCallVoice, type ChatCall } from './ChatCallStrip';
-import { ChatCallTalkButton } from './ChatCallTalkButton';
+import { ChatJobCards, agentName, type ChatJob } from './ChatJobCards';
+import { ChatCallTop, isCallLive, type ChatCall } from './ChatCallView';
+import { ChatContextRing, type ChatContextMeterProps } from './ChatContextMeter';
+import { ChatAgentsMenu, type ChatAgentsMenuProps } from './ChatAgentsMenu';
+import { ChatCallButtons } from './ChatCallControls';
+import { ChatCallStage, useCallPanel } from './ChatCallStage';
+import { useReducedMotion } from '../motion/useReducedMotion';
 import { ChatOfflineNotice, type ChatOfflineNoticeProps } from './ChatOfflineNotice';
 import type { VoicePillStopReason } from './VoicePill';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
@@ -52,7 +57,8 @@ export interface ChatWindowComposerHandle {
     insertPath(path: string, isFolder?: boolean, name?: string, lineRange?: string): void;
     /** Text as a pasted-text card in the deck; false when files are off. */
     stageText(text: string, name?: string): boolean;
-    stageFiles(files: File[]): void;
+    /** `seconds` marks a screen recording of that length: its card plays in a loop. `sound`: somebody can be heard in it. */
+    stageFiles(files: File[], extra?: { seconds?: number; sound?: boolean }): void;
     /** Puts a message that was not sent back in, below what is written now: text with its chips, files and skills. */
     restore(text: string, extra: ChatSendExtra): void;
     /** Sends the field, or this text in place of it. */
@@ -118,6 +124,8 @@ export interface ChatWindowComposerProps {
      *  model cannot read or that pass maxFileBytes, takes images and video out of the deck when the model loses vision,
      *  and fills the Upload row's info (inputs, limit, docs). */
     modelInputs?: ChatModelInputs;
+    /** One short line on the card of a screen recording in the deck: what the chosen model gets of its sound. */
+    recordingNote?(sound: boolean): string;
     /** The Upload row's info line (inputs, file limit, docs links, "Docs only"). Default true; shown with modelInputs. */
     showUploadInfo?: boolean;
     /** Files left out: the model does not take the kind, over the size limit, or an archive / program ('blocked'). */
@@ -175,8 +183,18 @@ export interface ChatWindowComposerProps {
     /** The user typed or pasted while recording: stop and drop what is not typed yet. */
     onVoiceCancel?(): void;
     showSend?: boolean;
-    /** Voice calls: the round button is Call while there is nothing to send, and a running call has its strip and talk button. */
+    /** Voice calls: the round button is Call while there is nothing to send, and a running call is the top part of the box. */
     call?: ChatCall;
+    /** Agents that work beside this chat: an item of the tool row with a list of what each one does. A question of an agent stands on the box. */
+    jobs?: ChatJob[];
+    onOpenJob?(id: string): void;
+    onStopJob?(id: string): void;
+    /** The list was closed when all of them were finished. */
+    onDismissJobs?(): void;
+    /** What an agent did until now, for its row in the list. */
+    loadJobSteps?: ChatAgentsMenuProps['loadSteps'];
+    /** How full the context is: a ring in the tool row, with its details. */
+    context?: ChatContextMeterProps;
 
     /** Cards on top of the box: your own node for calls waiting for approval. */
     approvals?: React.ReactNode;
@@ -185,6 +203,8 @@ export interface ChatWindowComposerProps {
     onDecideApproval?: ChatApprovalDecision;
     /** "Allow in this chat" on the approval cards. Default true. */
     allowApprovalInChat?: boolean;
+    /** Who asks in the approval cards. Default "The model". */
+    approvalFrom?: string;
     /** Your last message being edited: its text goes into the field and an Edit card sits on top. */
     editing?: { messageIndex: number; text: string } | null;
     onCancelEdit?(): void;
@@ -218,13 +238,13 @@ type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
  */
 export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent, queueFor, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
     mentionItems, slashItems, onSlashPick, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
-    attachMode = 'menu', modelInputs, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
+    attachMode = 'menu', modelInputs, recordingNote, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
     toolLogo = defaultToolLogo,
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
     attachments, onRemoveAttachment, onExpandPastedText, onUpdateAttachmentContent, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
-    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call,
-    approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
+    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call, jobs, onOpenJob, onStopJob, onDismissJobs, loadJobSteps, context,
+    approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, approvalFrom, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
     queueWhileStreaming = true, queue, onEnqueue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
     const fileInput = React.useRef<HTMLInputElement>(null);
@@ -478,19 +498,24 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
     };
     const queueShown = queue ?? ownQueue;
     const canSend = Boolean(text.trim()) || files.staged.length > 0;
-    const calling = isCallRunning(call?.phase), talking = isCallVoice(call);
-    const approvalCards = approvals ?? (pendingApprovals?.length && onDecideApproval
-        ? <ChatApprovalCards approvals={pendingApprovals} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} /> : null);
+    const panel = useCallPanel(call, !!floating), calling = isCallLive(call?.phase), asks = jobs?.find(job => job.status === 'waiting');
+    const sendDisabled = disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)));
+    // An agent's question stands in the agent's own tile
+    const asked = pendingApprovals?.filter(approval => !jobs?.some(job => job.approval?.id === approval.id));
+    const approvalCards = approvals ?? (asked?.length && onDecideApproval
+        ? <ChatApprovalCards approvals={asked} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} who={approvalFrom} /> : null);
 
-    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive || talking} voiceFrequency={talking ? call!.level : voiceLevel} draggingOver={dragging} {...(drop || {})}
-        tabs={<><ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
+    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} voiceLight={panel.light} voiceHalo={calling} draggingOver={dragging} {...(drop || {})}
+        tabs={<><div className={calling ? '[&>*]:rounded-b-[var(--radius-lg)]' : undefined}>{jobs && <ChatJobCards jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} />}</div>
+            <div className={asks?.approval && onDecideApproval ? '[&>div>*]:rounded-t-none' : undefined}><ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
             onCancelEdit={() => { onCancelEdit?.(); setText(''); }} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => (onJumpToReplyTarget ?? jumpToChatMessage)(i, t)}
-            onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} />
-            {call && <ChatCallStrip call={call} floating={floating} joined={Boolean(approvalCards || editing || replyingTo || queueShown.length)} />}</>}>
+            onSteer={steer} onEditQueued={editQueued} onRemoveQueued={removeQueued} /></div>
+            {call && <ChatCallStage call={call} panel={panel} floating={floating} alone={!(asks?.approval && onDecideApproval) && !approvalCards && !editing && !replyingTo && !queueShown.length} />}</>}>
+        {call && <ChatCallTop call={call} panel={panel} />}
         <ChatComposerContent
             sparkCanvasRef={sparkCanvas}
             notice={offline && <ChatOfflineNotice {...offline} />}
-            staging={files.staged.length > 0 && <AttachmentStagingDeck attachments={files.staged} onRemove={removeStaged}
+            staging={files.staged.length > 0 && <AttachmentStagingDeck attachments={recordingNote ? files.staged.map(a => a.seconds === undefined ? a : { ...a, note: recordingNote(Boolean(a.sound)) }) : files.staged} onRemove={removeStaged}
                 onExpandPastedText={expandStaged} onUpdateStagedContent={attachments && !onUpdateAttachmentContent ? undefined : updateStagedContent} onPreview={onPreviewAttachment} />}
             inputAreaProps={{
                 'data-chat-composer': !textOnly || undefined,
@@ -527,16 +552,18 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             effort={chatPart(showEffort, onEffortChange) && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
-            voice={calling ? <ChatCallTalkButton call={call!} compact={canSend || streaming} /> : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
+            agents={jobs && jobs.length > 0 && <ChatAgentsMenu jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDismiss={onDismissJobs} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} loadSteps={loadJobSteps} />}
+            context={context && <ChatContextRing {...context} />}
+            voice={calling ? <ChatCallButtons call={call!} canSend={canSend} sendDisabled={sendDisabled} onSend={() => send()} /> : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
-            showSend={showSend !== false && (!calling || canSend || streaming)}
+            showSend={showSend !== false && !calling}
             streaming={streaming}
             canSend={canSend}
-            sendDisabled={disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)))}
+            sendDisabled={sendDisabled}
             onSend={() => send()}
             onStop={onStop}
-            onCall={calling ? undefined : call?.onStart}
-            callDisabled={disabled || isOffline || call?.phase === 'starting'}
+            onCall={call?.onStart}
+            callDisabled={disabled || isOffline}
         />
         {upload && !onUpload && <input ref={fileInput} type="file" hidden accept={pickAccept} multiple={multiple}
             onChange={e => { const picked = Array.from(e.target.files ?? []); e.target.value = ''; setAttachOpen(false); files.stageFiles(picked); }} />}

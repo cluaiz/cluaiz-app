@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ChatMemoryDialog, type ChatMemoryData } from './ChatMemoryDialog';
 import { ChatConversationMemoryDialog, type ChatConversationMemoryData } from './ChatConversationMemoryDialog';
 import { ChatContextDiagnosticsDialog, type ChatContextDiagnosticsData } from './ChatContextDiagnosticsDialog';
@@ -34,16 +35,19 @@ export function hasChatPanel(panels: ChatWindowPanels | undefined, id: string): 
 
 /** Draws the open chat menu dialog. */
 export function ChatWindowPanelDialogs({ panels }: { panels?: ChatWindowPanels }) {
+    /** Made when they are first opened, and kept for the way they close. */
+    const used = useRef(new Set<ChatPanelId>());
     if (!panels) return null;
     const { open, onOpenChange, chatId, privateChat, workspacePath, draftText } = panels;
+    if (open) used.current.add(open);
     const close = () => onOpenChange(null);
     return <>
-        {panels.aiMemory && <ChatMemoryDialog open={open === 'ai_memory'} onClose={close} chatId={chatId}
+        {panels.aiMemory && used.current.has('ai_memory') && <ChatMemoryDialog open={open === 'ai_memory'} onClose={close} chatId={chatId}
             workspacePath={workspacePath} privateChat={privateChat} memory={panels.aiMemory} />}
-        {panels.conversationMemory && <ChatConversationMemoryDialog open={open === 'conversation_memory'} onClose={close}
+        {panels.conversationMemory && used.current.has('conversation_memory') && <ChatConversationMemoryDialog open={open === 'conversation_memory'} onClose={close}
             chatId={chatId} privateChat={privateChat} memory={panels.conversationMemory}
             onOpenContextDiagnostics={panels.contextDiagnostics ? () => onOpenChange('context_diagnostics') : undefined} />}
-        {panels.contextDiagnostics && <ChatContextDiagnosticsDialog open={open === 'context_diagnostics'} onClose={close}
+        {panels.contextDiagnostics && used.current.has('context_diagnostics') && <ChatContextDiagnosticsDialog open={open === 'context_diagnostics'} onClose={close}
             chatId={chatId} privateChat={privateChat} draftText={draftText} diagnostics={panels.contextDiagnostics} />}
     </>;
 }

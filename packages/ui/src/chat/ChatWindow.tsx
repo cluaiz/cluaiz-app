@@ -20,7 +20,7 @@ import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { PrivateGreeting, PrivateModeSelector, PrivateModeToggleButton, type PrivateChatMode } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
 import { useChatScroll } from './useChatScroll';
-import { ChatWindowMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers } from './ChatWindowMessages';
+import { ChatWindowMessageView, sameMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers, type ChatWindowMessageViewProps } from './ChatWindowMessages';
 
 export type ChatModelPlacement = 'header' | 'composer' | 'none';
 
@@ -129,6 +129,7 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMessa
     /** Your own composer in place of ChatWindowComposer. */
     composer?: React.ReactNode;
     showContext?: boolean;
+    /** How full the context is: a ring in the tool row of the message box. With your own `composer` it is a line under it. */
     context?: ChatContextMeterProps;
     /** Your own line under the composer in place of ChatContextMeter. */
     contextMeter?: React.ReactNode;
@@ -149,6 +150,31 @@ export interface ChatSpeechTarget { messageId: string; text: string; streaming?:
 function SpeechDeck({ target, use }: { target: ChatSpeechTarget; use(target: ChatSpeechTarget): ChatAudioDeckProps }) {
     return <ChatAudioDeck {...use(target)} />;
 }
+
+type MessageRowProps = ChatWindowMessageViewProps & { still: boolean };
+const sameRow = (a: MessageRowProps, b: MessageRowProps) => a.still === b.still && sameMessageView(a, b);
+
+type MadeRows = Map<React.Key, { props: MessageRowProps; row: React.ReactElement }>;
+/**
+ * Gives the row that was made last time while nothing in it changes: a long chat then costs little for each new word.
+ * `start` is called before the rows of one drawing. Only the rows of the last drawing are held, and no function that
+ * is made here holds them: a kept row would else keep every drawing before it in the memory.
+ */
+class MessageRows {
+    private before: MadeRows = new Map();
+    private now: MadeRows = new Map();
+    start(): this { this.before = this.now; this.now = new Map(); return this; }
+    row(key: React.Key, props: MessageRowProps): React.ReactElement {
+        const old = this.before.get(key), kept = old && sameRow(old.props, props) ? old : { props, row: <MessageRow key={key} {...props} /> };
+        this.now.set(key, kept);
+        return kept.row;
+    }
+}
+
+/** One row of the list. Memoised like the message in it: while an answer is written, only its own row is drawn again. `still`: no reveal animation. */
+const MessageRow = React.memo(({ still, ...view }: MessageRowProps) =>
+    <motion.div {...useScrollReveal({ amount: 'some', scale: 0.98, disabled: still })}><ChatWindowMessageView {...view} /></motion.div>,
+sameRow);
 
 const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto';
 
@@ -201,7 +227,7 @@ export function ChatWindow(props: ChatWindowProps) {
     const [searching, setSearching] = React.useState(false);
     const [words, setWords] = React.useState('');
     const [filters, setFilters] = React.useState<ChatSearchFilters>(emptyChatSearchFilters);
-    const list = React.useRef<HTMLDivElement>(null);
+    const list = React.useRef<HTMLDivElement>(null), rows = React.useState(() => new MessageRows())[0].start();
     // The built-in composer's handle, shared with the host's composerRef: Ask in the selection popover quotes into it
     const ownComposer = React.useRef<ChatWindowComposerHandle | null>(null);
     const hostComposerRef = rest.composerRef;
@@ -273,13 +299,16 @@ export function ChatWindow(props: ChatWindowProps) {
     // The composer moves between the empty state and the bottom (layout), as in the App. The id is per
     // window: with a shared id, two ChatWindows on one page (a split, the showcase) hide all composers but the last.
     const composerLayoutId = `chat-window-composer-${React.useId()}`;
+    const meter: ChatContextMeterProps | undefined = context && { ...context, popover: context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
+        breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined) };
+    // The ring stands in our own message box; a host's box gets the line under it
+    const ring = showContext && !empty && !contextMeter && !composer ? meter : undefined;
     const composerNode = showComposer && <motion.div layout layoutId={composerLayoutId} className="relative w-full">
         {rest.readOnly && !composer ? <p role="status" className={`text-center text-base text-[var(--text-secondary)] ${empty ? '' : 'pb-md'}`}>{readOnlyLabel ?? 'Read only'}</p>
-            : composer ?? <ChatWindowComposer {...rest} composerRef={composerRef} streaming={streaming} floating={empty}
+            : composer ?? <ChatWindowComposer {...rest} composerRef={composerRef} streaming={streaming} floating={empty} context={ring}
                 modelSelector={modelPlacement === 'composer' ? selector : undefined} />}
     </motion.div>;
-    const contextNode = showContext && !empty && (contextMeter ?? (context && <ChatContextMeter {...context} popover={context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
-        breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined)} />));
+    const contextNode = showContext && !empty && (contextMeter ?? (composer && meter && <ChatContextMeter {...meter} />));
 
     return <div ref={root} className={`@container/chat relative flex h-full min-h-0 flex-col overflow-hidden ${className}`}
         style={{ background, ...style }} data-chat-window>
@@ -308,11 +337,10 @@ export function ChatWindow(props: ChatWindowProps) {
                     onContextMenu={e => { menu.onListContextMenu(e); onListContextMenu?.(e); }}
                     onScroll={e => { scroll.handleScroll(e); onListScroll?.(e); }}>
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
-                        {shown.map(({ m, i }) => <motion.div key={m.id || i} {...reveal}>
-                            {renderMessage ? renderMessage(m, i, menu.rowHandlers(i)) : <ChatWindowMessageView message={rest.readOnly && m.onRetry ? { ...m, onRetry: undefined } : m} index={i} {...parts} row={menu.rowHandlers(i)}
-                                renderMarkdown={renderMarkdown} renderThought={renderThought} onSkipThinking={rest.readOnly ? undefined : onSkipThinking}
-                                onSpeak={canSpeak ? speak : undefined} speaking={speaking === m.id} onPreviewAttachment={rest.onPreviewAttachment} />}
-                        </motion.div>)}
+                        {shown.map(({ m, i }) => renderMessage ? <motion.div key={m.rowKey || m.id || i} {...reveal}>{renderMessage(m, i, menu.rowHandlers(i))}</motion.div>
+                            : rows.row(m.rowKey || m.id || i, { still: streaming || selecting, message: rest.readOnly && m.onRetry ? { ...m, onRetry: undefined } : m, index: i, ...parts, row: menu.rowHandlers(i),
+                                renderMarkdown, renderThought, onSkipThinking: rest.readOnly ? undefined : onSkipThinking,
+                                onSpeak: canSpeak ? speak : undefined, speaking: speaking === m.id, onPreviewAttachment: rest.onPreviewAttachment }))}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>
                 </div>

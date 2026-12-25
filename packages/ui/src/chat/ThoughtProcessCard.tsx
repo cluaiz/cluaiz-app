@@ -20,7 +20,7 @@ export interface ThoughtProcessCardProps {
 /** Collapsible reasoning card shown above assistant replies during or after thinking. */
 export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking, isStreaming = false, duration, onSkipThinking, renderMarkdown }) => {
     const [isOpen, setIsOpen] = React.useState(isStreaming);
-    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = React.useRef<HTMLDivElement>(null), textRef = React.useRef<HTMLDivElement>(null);
     const userInteractedRef = React.useRef(false);
     const prevStreamingRef = React.useRef(isStreaming);
 
@@ -41,6 +41,14 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
             scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
         }
     }, [thinking, isOpen]);
+    // The host may draw new words inside renderMarkdown alone: the card follows the height of the text
+    React.useEffect(() => {
+        const text = textRef.current;
+        if (!isStreaming || !isOpen || !text) return;
+        const sizes = new ResizeObserver(() => { if (scrollRef.current && !userInteractedRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; });
+        sizes.observe(text);
+        return () => sizes.disconnect();
+    }, [isStreaming, isOpen]);
 
     const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
         const el = e.currentTarget;
@@ -106,7 +114,7 @@ export const ThoughtProcessCard: React.FC<ThoughtProcessCardProps> = ({ thinking
                     className=" pl-3.5 my-sm py-0.5 text-[var(--text-secondary)] font-[family-name:var(--font-family)] max-h-60 overflow-y-auto select-text custom-scrollbar"
                     style={{ fontSize: 'inherit', fontFamily: 'var(--font-family)' }}
                 >
-                    {renderMarkdown ? renderMarkdown(thinking, THOUGHT_TEXT) : <MarkdownRenderer content={thinking} className={THOUGHT_TEXT} />}
+                    <div ref={textRef}>{renderMarkdown ? renderMarkdown(thinking, THOUGHT_TEXT) : <MarkdownRenderer content={thinking} className={THOUGHT_TEXT} />}</div>
                 </div>
             )}
         </div>

@@ -105,7 +105,7 @@ component.
 - **ChatWindow: one show rule and item-list menus.** Every ChatWindow part is drawn when its show prop
   is not false and the data or callback it needs is given; the rule is `chatPart(show, ...needs)` in
   `src/chat/chatItems.ts`, and every part calls it instead of its own check. So a host hides a part by leaving its
-  data out: no `tools.skills` hides that + menu section, no `context` hides the context line, no `onVoiceStart`
+  data out: no `tools.skills` hides that + menu section, no `context` hides the context ring, no `onVoiceStart`
   hides voice, no `onApprovalChange` / `onEffortChange` / `onThinkModeChange` hides those pickers, no `onClose` hides
   close, no `onMessageAction` hides Edit, Reply, Pin, Bookmark and Delete. Two parts are disabled, not hidden, because
   they still say something: Send without `onSend`, and the model selector when `models` has no local and no cloud
@@ -119,12 +119,39 @@ component.
   is told apart by `--bg-*` and the chat's menu panels take `!border-0`. Checked in the showcase Chat window page
   (customMenus and the with* switches).
 - **A voice call lives in the composer.** `ChatWindow` takes `call` (`ChatCall`: phase, note, times, callbacks) and draws
-  the Call button, the strip and the talk button; it opens no microphone and calls no Engine. A full-screen call view
-  was not taken: it hides the chat, and tables, code and links are not read aloud. The strip and the box's glow move with
-  `level()`, the host's own loudness of the microphone and the answer; without it they stand still. It is a function, so a
-  frame draws the wave and the glow only, not the composer. A screen reader hears each state from a hidden status region,
-  except Listening and Speaking: it would talk into the recording or over the answer. Without `call` the composer is unchanged. Checked in the showcase Chat window page (`callPhase`):
-  the box and the button kept their exact position through a call and while typing in it.
+  the Call button, the top row of the box, the microphone and End; it opens no microphone and calls no Engine. The voice stands over the box
+  (`ChatCallStage`) and shows who has the word; words come only for what the user must know: a note, no connection, no call. The voice and
+  the light around the box move with `level()`, the host's own loudness of the microphone and the answer. It is a function, so a frame draws the voice only,
+  not the composer. A screen reader finds each state as hidden text; it is not announced while somebody talks, because the
+  announcement would go into the recording or over the answer. `muted` shows the microphone as off while the answer goes on. Without `call` the composer is unchanged.
+- **The large form of the voice takes half of the chat.** It ends at the middle of the free height, so the messages above it are read and used as
+  before. A form over the whole chat was tried and taken out: the messages were gone. There is no modal and no focus trap. Escape makes it small
+  only while the keyboard is in this chat.
+- **The voice is one shader on one canvas** (`src/chat/voice/`). `VoiceDrawing` owns the canvas, its time and its loudness, and the canvas goes from the
+  small to the large form, so nothing jumps. A slow computer gets fewer pixels, then less detail, and keeps its style; only a
+  computer without WebGL2 gets one simple light (`plain.ts`). Swapping the drawing after some slow frames was tried and taken out: it
+  took the styles away on a computer that draws them well. It draws 60 pictures a second while somebody talks and 30 in silence, only inside the width of the box, and nothing
+  while the window or the chat is hidden. The light in and around the box is the opacity of the elements marked `data-voice-light`: as CSS variables on the box
+  it made the browser work out the style of the whole box for each picture.
+  `writeWave` (`wave.ts`) turns the state of the call and the loudness of the last two seconds into 64 heights from the left end of the box to
+  the right one; every style draws the same heights, so a new state needs no change in the shader.
+  Each style is a program of its own, made in the background when it is first shown; until it is ready the style before stays. All styles in one
+  program made the first call wait for seconds. A theme can write a colour as `color-mix()`,
+  which a canvas gives back in another notation, so `readTheme` paints one pixel and reads that. Tests: `test/voice_drawing.test.ts`.
+  `mascot.ts` turns the outline of the logo into distances to its edge and heights of a round body, so the shader draws it sharp at every size
+  and with light on it; it is worked out in the browser, so no picture file is loaded (`test/voice_mascot.test.ts`).
+- **The host keeps the look of the voice.** `call.look` and `call.onLookChange` carry it (`ChatVoiceLook`: style, theme or mix, up to 16 colours of
+  a mix); without `onLookChange` there is no settings icon. `voiceLook()` makes a whole look from anything that was saved.
+- **Agents are drawn like the members of a group chat.** Each has a name and a face made from that name (`ChatAgentAvatar`), the same in the list, in
+  the chat and in its profile. `ChatAgentPictures` gives each agent of a chat a colour and a head that no other one has (48 pairs); the host saves the choice, so a reload changes nothing. What an agent does now stands in the list of the tool row (`ChatAgentsMenu`),
+  which reads the steps of an open row with `loadJobSteps`; a question also stands on the box; the chat has its start and its result.
+  A card for every agent on the box was taken out: it took the room of the messages. `ChatAgentProfile` holds its task,
+  steps, result and a box for more work, beside the chat from 880 px on, else in a Drawer.
+- **A step and an approval are said in plain words** (`agentTools.ts`): "Reading example.com" while it runs, "Read example.com" after it.
+  An approval gets a sentence only when the sentence is sure: a known tool, with its argument present, short and without hidden
+  characters, and no argument that changes what is done (method, body, command and the like). Else the tool's name and all arguments are shown. What the
+  sentence leaves out is counted beside Details ("and 1 more setting"). Text written by the model is never used as the description
+  of what will run. Tested in `test/agent_view.test.tsx`.
 - **One CodeEditor.** `CodeEditor` (`/code`) is the editor of every App screen, the SDK and the showcase. `diff`
   with `original` turns it into the diff view (original left, `value` right, the diff toolbar; right-side edits
   come back through `onChange`); the diff mode is drawn inside `CodeEditor.tsx`, with no separate diff

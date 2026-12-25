@@ -83,7 +83,7 @@ export const ChatEffortPopover: React.FC<ChatEffortPopoverProps> = ({
                 aria-expanded={isOpen}
             >
                 <ActiveEffortIcon className="w-3.5 h-3.5 flex-shrink-0 transition-colors duration-normal text-current" />
-                <span className="hidden @sm/chat:inline capitalize">{displayEffortLabel}</span>
+                <span className="truncate capitalize @max-[290px]/chat:hidden">{displayEffortLabel}</span>
             </Button>
 
             {isOpen && (

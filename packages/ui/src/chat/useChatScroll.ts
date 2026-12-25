@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 /** The parts of a message whose growth keeps the list pinned to the bottom while an answer streams. */
-export interface ChatScrollMessage { text?: string; thinking?: string; postToolThinking?: string }
+export interface ChatScrollMessage { id?: string; /** The row it is drawn in, when its id changes, e.g. once it is saved. */ rowKey?: string; role?: string; text?: string; thinking?: string; postToolThinking?: string }
+
+/** What a message is known by; without an id, its place. */
+const keysOf = (messages: ChatScrollMessage[]) => messages.map((message, at) => message.rowKey ?? message.id ?? `#${at}`);
 
 export interface UseChatScrollProps {
     messages: ChatScrollMessage[];
@@ -13,7 +16,8 @@ export interface UseChatScrollProps {
 
 /**
  * The chat's scroll logic, the same one the App used before it moved here: it follows a streaming answer
- * while the reader is at the bottom, never fights a manual wheel or touch scroll (800 ms guard), shows the
+ * while the reader is at the bottom, goes down with a new message of the user (reading aloud can have moved the
+ * list), never fights a manual wheel or touch scroll (800 ms guard), shows the
  * scroll-to-bottom button 300 px from the bottom, counts unread new messages while the reader is scrolled up,
  * and hides the header on a downward scroll. ChatWindow uses it for its built-in list.
  */
@@ -21,6 +25,7 @@ export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseCha
     const viewportRef = useRef<HTMLDivElement>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
     const prevMsgLengthRef = useRef(messages.length);
+    const prevKeysRef = useRef(new Set(keysOf(messages)));
 
     const lastMsg = messages[messages.length - 1];
     const lastContentLength = (lastMsg?.text?.length || 0) + (lastMsg?.thinking?.length || 0) + (lastMsg?.postToolThinking?.length || 0);
@@ -146,10 +151,20 @@ export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseCha
         const isNewMessage = messages.length > prevMsgLengthRef.current;
         const msgDiff = messages.length - prevMsgLengthRef.current;
         prevMsgLengthRef.current = messages.length;
+        // Behind the last message that was here before: older messages that are loaded come before it, and the last one
+        // may be gone, e.g. the card of an agent whose result is there now
+        const keys = keysOf(messages);
+        const added = messages.slice(keys.reduce((last, key, at) => prevKeysRef.current.has(key) ? at : last, -1) + 1);
+        prevKeysRef.current = new Set(keys);
 
         if (!isNewMessage) return;
 
-        if (isAtBottom) {
+        if (!isAtBottom && added.some(message => message.role === 'user')) {
+            scrollStateRef.current.atBottom = true;
+            setIsAtBottom(true);
+            scrollToBottom(true);
+            setUnreadCount(0);
+        } else if (isAtBottom) {
             scrollToBottom();
             setTimeout(() => scrollToBottom(), 100);
             setUnreadCount(0);

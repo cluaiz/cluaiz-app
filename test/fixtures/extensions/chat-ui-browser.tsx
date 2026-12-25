@@ -14,7 +14,7 @@ import { ToastContainer } from '@cluaiz/ui/feedback';
 import '../../../src/styles/index.css';
 
 // Browser acceptance: real host/SDK/chat store/UI; only model, filesystem and server boundaries replaced.
-const stats = { subscriptions: 0, globalStops: 0, sends: 0, aborts: 0 };
+const stats = { globalStops: 0, sends: 0, aborts: 0 };
 for (const key of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
     (chatStorageManager[key] as unknown) = async () => {};
 }
@@ -28,7 +28,6 @@ useChatStore.setState({ activeSessionId: main });
 useChatStore.getState().addMessage(main, { sender: 'user', text: 'MAIN CHAT SECRET', date: Date.now(), time: 'now' });
 useEngineStore.setState({ permissions: { chat_models: { text: 'fixture-model' } } as any,
     initEngineSettings: async () => {}, launchOnStartup: false });
-cluaizEngine.onToken = async () => { stats.subscriptions++; return () => {}; };
 cluaizEngine.stop = async () => { stats.globalStops++; };
 modelsApi.getInstalled = async () => ({ installed: [{ id: 'fixture-model', category: 'chat', format_type: 'gguf' }] } as any);
 // Auxiliary settings/telemetry queries never touch the user's running Engine.

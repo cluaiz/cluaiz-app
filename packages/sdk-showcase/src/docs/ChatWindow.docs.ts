@@ -41,6 +41,11 @@ const fields: ControlField[] = [
     { name: 'stagedFile', kind: 'boolean', default: false },
     { name: 'recording', kind: 'boolean', default: false },
     { name: 'callPhase', kind: 'select', options: ['none', 'starting', 'ready', 'listening', 'transcribing', 'thinking', 'voicing', 'speaking', 'paused', 'lost', 'blocked', 'ended'], default: 'none' },
+    { name: 'callHandsFree', kind: 'boolean', default: true },
+    { name: 'callNote', kind: 'boolean', default: false },
+    { name: 'agents', kind: 'select', options: ['none', '1', '3', '4', '8', 'finished', 'live'], default: 'none' },
+    { name: 'agentOpen', kind: 'boolean', default: false },
+    { name: 'waitingCall', kind: 'select', options: ['none', 'sentence', 'arguments'], default: 'none' },
     { name: 'editCard', kind: 'boolean', default: false },
     { name: 'replyCard', kind: 'boolean', default: false },
     { name: 'queueCard', kind: 'boolean', default: false },
@@ -62,13 +67,13 @@ const off = (...names: (typeof FLAGS)[number][]) => Object.fromEntries(names.map
 const USE_CASES: [title: string, description: string, values: ControlValues][] = [
     ['2. Website chat widget', 'A support widget: + opens the file picker straight away (no menu, no skills, plugins, MCP or thinking mode: the developer fixes those). No model choice, thinking, tools, speed line, minimap, approval or effort.',
         { modelPlacement: 'none', attachMode: 'picker', withTools: false, ...off('showThinking', 'showTools', 'showTelemetry', 'showMinimap', 'showApproval', 'showEffort', 'showSettings', 'showContext', 'showPrivateToggle', 'showApprovals', 'showModelLoad', 'showCompaction') }],
-    ['3. Notes or editor side panel', 'An assistant beside a document: no header, model in the composer, no voice, no minimap, no context line.',
+    ['3. Notes or editor side panel', 'An assistant beside a document: no header, model in the composer, no voice, no minimap, no context ring.',
         { modelPlacement: 'composer', ...off('showHeader', 'showMinimap', 'showVoice', 'showContext', 'showAudioDeck', 'showSpeaker') }],
     ['4. Voice typing only', 'A command bar for a video or photo editor: only the composer with voice and Send. No header, no + menu, no settings.',
         { modelPlacement: 'none', empty: true, ...off('showHeader', 'showAttach', 'showSettings', 'showApproval', 'showEffort', 'showContext', 'showMinimap') }],
     ['5. Read-only transcript', 'A saved chat to read or share: no composer, no menus that change messages.',
         { readOnly: true, ...off('showComposer', 'showMessageMenu', 'showChatMenu', 'showSelectionBar', 'showMinimap') }],
-    ['6. No data given', 'No models, no tools, no context, no callbacks: the selector and Send are disabled, the + menu sections, close, private, voice and context line hide on their own.',
+    ['6. No data given', 'No models, no tools, no context, no callbacks: the selector and Send are disabled, the + menu sections, close, private, voice and context ring hide on their own.',
         { withModels: false, withTools: false, withContext: false, withCallbacks: false }],
     ['7. Custom menus', 'Every menu is a function of its built-in rows: here one row is hidden and a Summarize row is added in each.',
         { customMenus: true }],
@@ -78,19 +83,21 @@ const USE_CASES: [title: string, description: string, values: ControlValues][] =
     ['10. Video upload only', 'Same, for videos only (accept="video/*").', { attachMode: 'picker', accept: 'video/*', withTools: false }],
     ['11. Fixed access, automatic effort', 'The host decides access and effort: no approval picker, no effort button, no settings. The user sees only +, the field, mic and Send.',
         { ...off('showApproval', 'showEffort', 'showSettings') }],
-    ['12. No context line, no speed line', 'The bottom context line and the TPS speed line under answers are off.', { ...off('showContext', 'showTelemetry') }],
+    ['12. No context ring, no speed line', 'The context ring in the tool row and the TPS speed line under answers are off.', { ...off('showContext', 'showTelemetry') }],
+    ['13. Voice call with agents', 'A hands-free call: the voice stands on the box, the microphone and End are in it. Click the line for the large form and the icon beside it for style and colours. Four sample agents, each with a face and a name: answer the one that asks, open the list and a profile.',
+        { callPhase: 'speaking', agents: '4' }],
 ];
 
 /** Callbacks the demo passes while withCallbacks is on; every other callback is written as a commented line. */
 const DEMO_CALLBACKS = new Set(['onSend', 'onStop', 'onPrivateChange', 'onFiles', 'onApprovalChange', 'onEffortChange', 'onThinkModeChange', 'onChatSettingsChange',
     'onVoiceStart', 'onVoiceStop', 'onClose', 'onMessageAction', 'onMessageReact', 'onChatAction', 'onDeleteMessages', 'canEditMessage',
-    'onRemoveAttachment', 'onDropFiles', 'onRemoveQueued', 'onPaneToggle']);
+    'onRemoveAttachment', 'onDropFiles', 'onRemoveQueued', 'onPaneToggle', 'onOpenJob', 'onStopJob', 'onDismissJobs']);
 const MENUS = new Set(['menuItems', 'messageMenuItems', 'userMessageMenuItems', 'assistantMessageMenuItems', 'chatMenuItems', 'selectionMenuItems', 'attachMenuItems']);
 /** Props written with their value from the controls. */
 const LITERAL = ['modelPlacement', 'background', 'placeholder', 'readOnly', 'isPrivate', 'searchShortcut', 'attachMode', 'accept', 'privateToggleWhen', 'showPaneToggle'];
 const SAMPLE: Record<string, string> = {
     messages: 'messages', streaming: 'streaming', models: '{ currentModel, local, cloud, onPick }', tools: '{ skills, plugins, mcp }',
-    context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level', call: 'call',
+    context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level', call: 'call', jobs: 'agents',
     editing: 'editing', replyingTo: 'replyingTo', offline: 'offline', paneOpen: 'paneOpen',
 };
 
@@ -141,6 +148,8 @@ const shortCode = (input: ControlValues) => {
         v.withContext !== false && v.showContext !== false && 'context={{ used, total }}',
         calls && v.showVoice !== false && 'onVoiceStart={record} onVoiceStop={stopRecording}',
         calls && v.attachMode === 'picker' && 'onFiles={addFiles}',
+        calls && v.callPhase !== 'none' && 'call={{ phase, handsFree, connectedAt, level, onStart, onEnd, onClose, onPause, onResume, onStopTurn }}',
+        v.agents !== 'none' && 'jobs={agents} onOpenJob={openAgent} onStopJob={stopAgent} onDismissJobs={clearAgents}',
         ...LITERAL.filter(n => v[n] !== (DEFAULTS as unknown as Record<string, unknown>)[n]).map(n => typeof v[n] === 'string' ? `${n}="${v[n]}"` : v[n] === true ? n : `${n}={false}`),
         v.customMenus && 'messageMenuItems={d => [...d.filter(i => i.id !== \'pin\'), summarize]}',
         ...FLAGS.filter(f => v[f] === false).map(f => `${f}={false}`),

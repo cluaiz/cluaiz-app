@@ -56,7 +56,7 @@ function chatStore(){
         '../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},'../../core/router':{pushChatRoute:()=>{}},
         './deletion':{createSessionDeleter:()=>async()=>true},'@cluaiz/ui/feedback':{toast:{error:()=>{}}},'../../api/client/errors':{errorMessage:e=>e.message},
     });
-    useChatStore.setState({sessions:{s1:{id:'s1',title:'t',tags:[],unread:0,messages:[{sender:'assistant',text:'',time:'',date:0}]}},activeSessionId:'s1'});
+    useChatStore.setState({sessions:{s1:{id:'s1',title:'t',tags:[],unread:0,messages:[{id:'a1',sender:'assistant',text:'',time:'',date:0}]}},activeSessionId:'s1'});
     return useChatStore;
 }
 // Arrays made inside the loaded module come from another realm
@@ -65,16 +65,16 @@ const ask=(requestId,toolName)=>({requestId,toolName,status:'pending'});
 
 test('a second call in one answer keeps the first call and its outcome',()=>{
     const store=chatStore(),chat=()=>store.getState().sessions.s1.messages[0];
-    store.getState().setPermissionRequestOnLastMessage('s1',ask('ap_1','web-search'));
+    store.getState().setAnswerPermission('s1','a1',ask('ap_1','web-search'));
     store.getState().resolvePermissionRequest('s1','ap_1','approved');
-    store.getState().setPermissionRequestOnLastMessage('s1',ask('ap_2','web-fetch'));
+    store.getState().setAnswerPermission('s1','a1',ask('ap_2','web-fetch'));
     assert.deepEqual(plain(chat().earlierPermissionRequests.map(r=>[r.requestId,r.status])),[['ap_1','approved']]);
     assert.equal(chat().permissionRequest.requestId,'ap_2');
     store.getState().resolvePermissionRequest('s1','ap_2','timeout');
     const {messageApprovals}=setup().m;
     assert.deepEqual(plain(messageApprovals(chat()).map(r=>[r.toolName,r.status])),[['web-search','approved'],['web-fetch','timeout']]);
     // The same call sent again is not listed twice
-    store.getState().setPermissionRequestOnLastMessage('s1',ask('ap_2','web-fetch'));
+    store.getState().setAnswerPermission('s1','a1',ask('ap_2','web-fetch'));
     assert.equal(chat().earlierPermissionRequests.length,1);
 });
 
@@ -89,7 +89,7 @@ test('a waiting approval expires at the Engine deadline while generation continu
     store.setState({ streamingSessionId: 's1' });
     const stop = m.startApprovalExpiry();
     try {
-        m.receiveChatApproval('s1', { ...ask('ap_1', 'math'), timeoutSeconds: 120 });
+        m.receiveChatApproval('s1', 'a1', { ...ask('ap_1', 'math'), timeoutSeconds: 120 });
         assert.equal(store.getState().sessions.s1.messages[0].permissionRequest.status, 'pending');
         const [[expire, delay]] = timers;
         assert.equal(delay, 120_000);
@@ -99,7 +99,7 @@ test('a waiting approval expires at the Engine deadline while generation continu
         await tick();
         assert.deepEqual(closed, ['ap_1']);
 
-        m.receiveChatApproval('s1', { ...ask('ap_2', 'math'), timeoutSeconds: 120 });
+        m.receiveChatApproval('s1', 'a1', { ...ask('ap_2', 'math'), timeoutSeconds: 120 });
         await m.decideChatApproval({ sessionId: 's1', requestId: 'ap_2' }, true);
         assert.equal(timers.size, 0);
         assert.equal(store.getState().sessions.s1.messages[0].permissionRequest.status, 'approved');

@@ -354,12 +354,13 @@ export const ChatAttachMenu: React.FC<ChatAttachMenuProps> = ({
         >
             {rows.map(row => <React.Fragment key={row.id}>
                 {row.divider && <div className="h-px bg-[var(--border-color)] my-xs mx-sm" onMouseEnter={closeAllSubmenusImmediate} />}
-                {own(row) ? builtInRows[row.id] : <Button variant="bare" type="button" disabled={row.disabled}
+                {own(row) ? builtInRows[row.id] : <><Button variant="bare" type="button" disabled={row.disabled}
                     onClick={() => { onClose(); row.onSelect?.(); }} onMouseEnter={closeAllSubmenusImmediate}
                     className={`w-full flex items-center gap-2.5 px-2.5 py-sm text-xs @lg/chat:text-sm font-medium hover:bg-[var(--state-hover)] transition-colors text-left group rounded-[var(--radius-md)] cursor-pointer disabled:opacity-disabled disabled:cursor-not-allowed ${row.danger ? 'text-[var(--status-error)]' : 'text-[var(--text-primary)] hover:text-[var(--accent-color)]'}`}>
                     {row.icon && <row.icon size={16} className="w-4 h-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors" />}
                     <span>{row.label}</span>
-                </Button>}
+                </Button>
+                {row.hint && <p className="px-2.5 pb-xs text-2xs text-[var(--text-muted)]">{row.hint}</p>}</>}
             </React.Fragment>)}
         </div>
     );

@@ -256,23 +256,64 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   top-left (`modelPlacement` 'header'), or in the composer toolbar ('composer'), or hidden ('none'); Search this chat
   (`ChatSearchField`) with its filter menu; the "..." menu (`menuItems`); close. Messages (`ChatWindowMessageView`):
   files, thinking, tool calls, Markdown, sources, speed line, reactions, Read aloud. Composer (`ChatWindowComposer`)
-  and the Context line (`ChatContextMeter`). Every part has a show* prop, on by default; `background` takes any CSS
+  with the context ring (`ChatContextRing`); a host's own composer gets the context line (`ChatContextMeter`) under it. Every part has a show* prop, on by default; `background` takes any CSS
   background; `header`, `messageList`, `composer`, `contextMeter`, `bottomBar` replace a part with your own node.
 - `ComposerFrame`: one row (no left toolbar parts: [+] [field] [voice] [Send]) is a pill (--composer-r = 0.75 x --control-h); split eases back to
   --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
   private chat). Used by `ChatWindowComposer`.
+- `AttachmentCard`: a file card in the input and in a sent message. With `seconds` it is a short recording: the
+  picture card with the clip in a loop (`RecordingPreview`), playing without sound, only while it is seen, and still with
+  Reduce motion. `note` is a short line under the size; in the input the host gives it with `recordingNote`, so it
+  follows the chosen model.
+- + menu rows (`ChatMenuItem`): `hint` is a sentence under a row, for example why it is disabled.
 - `ComposerSendButton`: the round button at the right end. `composerSlot` is its one rule: Stop while an answer
   streams, Send with text or an attachment, Call when there is nothing to send and the host passes `call`. Size and
   place never change, only the icon. A click within 400 ms after it became Call is dropped, so a double click on Stop
   or Send starts no call.
-- `ChatCallStrip`: a voice call on top of the box, on the `ComposerAttachment` card: state, time, Pause, End, or why a
-  call cannot start. In an empty chat it lies over the gap above the box (the greeting moves up), so the centred box
-  stays in place. The state is always in words, also in a polite status region. While somebody is heard, bars in front of the
-  time follow the real loudness (`voiceWave`, shared with `VoicePill`): text colour for the user, accent for the answer, none
-  with Reduce motion.
-- `ChatCallTalkButton`: takes the round button's place in a running call, with the same right edge and height. Hold it, or press once
+- A voice call: the top row of the box has the time, the short line and the settings icon (`ChatCallTop`, 1.25rem high); the text and the
+  tools stay under it, with one border and no divider. Right end of the tool row: microphone and End, which is Send while there is something
+  to send (`ChatCallButtons`). What the user must know (a note, no connection) stands in the same top row,
+  the title left and the hint or a button right, cut with an ellipsis when it is long, so the box never changes its height for it. A call that
+  ended or could not start is a pill that floats over the box.
+- The line bends to an arrow under the pointer, with the keyboard on it and while it is held: up, or down in the large form. That bend is its
+  focus sign. There are two forms, small (76px) and large (up to the middle of the free height, 40% in an empty chat); a click or a pull goes from one to the other, and a pull
+  that ends on the way goes to the nearer one.
+- The voice (`ChatCallStage`, `voice/`) stands on the box from its left end to its right one, never past them, in both forms, without box, border
+  or background. Its light also falls on the top of the box and, soft and in the same colours, around it. The border stays thin and
+  plain; with the keyboard in the box it takes the colours of the voice. In a call the box has no glow under the pointer.
+- The messages keep their usual distance to the box. The voice lies over their end, which grows dim towards the box; above it they stay in sight and in
+  use, also in the large form. A card on the box and the greeting of an empty chat are never covered: there the voice has room of its own.
+- Every state has its own movement (`voice/wave.ts`): the user's sound runs from both ends to the middle, the answer's from the middle to the
+  ends; connecting, two lights meet; writing down, pulses run to the right; thinking, one light wanders; preparing the voice, a light opens in
+  the middle. In silence the voice is dim and nearly still. A new note makes the voice shiver once. With Reduce motion the busy states
+  stand still and nothing shivers.
+- Styles: Orb, Silk, Aurora, Bars, Halo, Sphere, Dots, Line, Liquid, Plasma, Sparks, Voice, Mascot (from the App's logo), Pulse, Cloud, Glow. Colour "Theme" is the accent between its two neighbours on the
+  colour wheel; a grey accent gives three steps between it and the background with a breath of cold and warm light, because one grey is a flat
+  shape. "My mix" is 1 to 16 colours, 8 in a row, drawn a little softer than picked: strong colours that glow side by side hurt the eyes.
+  The settings hold only the style and the colours; eight ready mixes are a start for a mix of one's own.
+- Lengths over the box are in the box's own px. The App zooms what is inside a narrow chat (`src/styles/components.css`), so the chat and the
+  box count differently: `zoomOf` in `callLayout.ts` gives the factor. Without it a gap opens between voice and box under 640px.
+- `ChatCallTalkButton`: takes the round button's place in a call that is not hands-free, with the same right edge and height. Hold it, or press once
   to start and once to send (Enter and Space too). It takes the keyboard focus over from Call, and a closing strip gives it back.
-  Text in the strip has a contrast of 4.5:1 or more in all eight themes. With text in the field it is a round, quiet microphone beside Send.
+  With text in the field it is a round, quiet microphone beside Send.
+- The composer's tool row (`data-composer-tools`): 26px high, 28px on touch, `--text-xs` words. The words stay in a narrow chat; under 290px of
+  chat width only the icons are left.
+- `ChatContextRing`: the context as a ring in that row. Text colour up to 50%, then slowly `--status-warning` (75%), then `--status-error` (100%).
+- `ChatAgentAvatar`: a small face made from the agent's name, 18 / 24 / 32 / 40 / 64px. 12 colours, 4 heads, 4 tops, 3 eyes, 3 mouths. Only agents
+  have faces, never the voice. An accent ring turns while the agent works; done, waiting, failed and stopped are a sign in the corner.
+- `ChatAgentsMenu`: the agents at work as an item of the tool row (faces and number), and the list it opens: name, time, task, what it does now,
+  its steps. There is no progress bar, because no progress is known. The agent whose question stands on the box is first and has the answer buttons here too.
+- `ChatJobCards`: the question of an agent on top of the box, seen without a click. `useOneQuestion` keeps it until it is answered; a newer one waits behind it.
+- `ChatJobResultCard`: an agent in the chat: face and name on top, its task under them, then the text over the whole width.
+- `ChatAgentProfile`: `w-md` (28rem) panel with a left border, or a Drawer.
+- `ChatVisual` (`chat/visual/`): a `chart`, `stats` or `mermaid` block of an answer. `blockKind` says which blocks are one. A chart is a figure
+  with `--radius-lg`, a thin border and the page colour; title left, table and copy buttons right. Eight hues in a fixed order, a ninth series is grey;
+  text, lines and ground come from the theme. Under 440px the legend goes below a ring, and long names are cut. Number cards share the row, 9rem at least.
+- `ChatArtifactCard`: a page, drawing or document of an answer as a 64px card: icon, name, kind and number of lines. While it is written it says
+  "Writing" with a turning mark. The open one has the accent border; a second click closes it.
+- `ChatArtifactView`: the same artifact in the side pane or a `Dialog`: `PageBar` with `Tabs` (Preview, Code), Copy, Download, Maximize, Close. The
+  preview is a closed frame on white (`chat/visual/README.md` says what it stops and what not); a line above it names the hosts a page wants files from, another
+  one says when the page could send out what is in it. A page whose protected frame does not answer is not started; its line has **Try again** and **Open anyway**.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.
 - `MessageTelemetry`: the speed line under an answer (TPS, time, TTFT, tokens).
 - `WaitingIndicator`: the dots `Spinner` and a status label until the first token. The last three are used by

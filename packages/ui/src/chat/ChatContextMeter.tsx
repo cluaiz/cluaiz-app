@@ -77,3 +77,46 @@ export function ChatContextMeter({ liveStats, used, total = 0, formatTokens = de
         </div>
     );
 }
+
+/** The ring keeps the text colour up to `from` percent, is the warning colour at `warn` and the error colour when the context is full. */
+const FILL = { from: 50, warn: 75, full: 100 };
+/** The pointer has this long (ms) to go from the ring to its details. */
+const WAY_MS = 220;
+
+function ringColour(percent: number): string {
+    const share = (from: number, to: number) => Math.round(Math.min(1, Math.max(0, (percent - from) / (to - from))) * 100);
+    return percent <= FILL.warn ? `color-mix(in oklab, var(--status-warning) ${share(FILL.from, FILL.warn)}%, currentColor)` : `color-mix(in oklab, var(--status-error) ${share(FILL.warn, FILL.full)}%, var(--status-warning))`;
+}
+
+/**
+ * How full the context is, as a small ring in the composer's tool row. The pointer or the keyboard on it opens the details
+ * (`popover`, over the message box), a click or a tap keeps them open. Without `popover` the numbers stand in its tooltip.
+ */
+export function ChatContextRing({ used, total = 0, formatTokens = defaultFormat, popover }: Omit<ChatContextMeterProps, 'liveStats'>) {
+    const [pinned, setPinned] = React.useState(false), [near, setNear] = React.useState(false), own = React.useRef<HTMLDivElement>(null), leaving = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+    const percent = total > 0 ? Math.min(100, used * 100 / total) : 0, open = pinned || near;
+    const close = () => { clearTimeout(leaving.current); setPinned(false); setNear(false); };
+    const come = () => { clearTimeout(leaving.current); setNear(true); };
+    React.useEffect(() => () => clearTimeout(leaving.current), []);
+    React.useEffect(() => {
+        if (!open) return;
+        const away = (event: PointerEvent) => { if (!own.current?.contains(event.target as Node)) close(); };
+        document.addEventListener('pointerdown', away);
+        return () => document.removeEventListener('pointerdown', away);
+    }, [open]);
+    const name = total > 0 ? `${formatTokens(used)} of ${formatTokens(total)} context used (${+percent.toFixed(1)}%)` : `${formatTokens(used)} context used, the size is not known yet`;
+    return <div ref={own} data-chat-context-meter className="shrink-0" onMouseEnter={come} onMouseLeave={() => { leaving.current = setTimeout(() => setNear(false), WAY_MS); }}
+        onKeyDown={event => { if (event.key === 'Escape' && open) { event.preventDefault(); close(); } }}
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setNear(false); }}>
+        <Button variant="bare" type="button" aria-label={name} title={popover ? undefined : name} aria-expanded={popover ? open : undefined}
+            onClick={() => setPinned(value => !value)} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) come(); }}
+            className={`ui-chat-chip cursor-pointer transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] ${open ? 'bg-[var(--bg-tertiary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>
+            <svg viewBox="0 0 20 20" aria-hidden="true" className="-rotate-90" fill="none" strokeWidth="3.4">
+                <circle cx="10" cy="10" r="7.5" stroke="currentColor" opacity="0.25" />
+                {total > 0 && <circle cx="10" cy="10" r="7.5" pathLength="100" strokeLinecap="round" strokeDasharray={`${Math.max(2, percent)} 100`} className="transition-[stroke,stroke-dasharray] duration-slow" style={{ stroke: ringColour(percent) }} />}
+            </svg>
+        </Button>
+        {/* It hangs on the message box, so it fits in a narrow chat too */}
+        <div className="absolute inset-x-0 top-0 [&>[role=dialog]]:max-w-full [&>[role=dialog]]:left-0 [&>[role=dialog]]:right-auto">{popover?.({ open, pinned, close })}</div>
+    </div>;
+}

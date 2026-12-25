@@ -10,12 +10,17 @@ import type { ChatWindowRowHandlers } from './ChatWindowMenus';
 import { ModelLoadCard, type ChatInstalledModelFacts, type ChatModelLoad } from './ModelLoadCard';
 import { PermissionApprovalCard, type ChatToolApproval } from './PermissionApprovalCard';
 import { CompactionCard, type ChatCompaction } from './CompactionCard';
+import { ChatJobResultCard, type ChatJobResult } from './ChatJobCards';
 
 /** A file sent with a message. `kind` feeds the search filter (Images, Documents, Code, Audio & video). */
 export interface ChatWindowAttachment {
     id: string; name: string; path?: string; kind?: ChatSearchKind;
     /** Drawn on the file card (size line, image or video preview). */
     size?: number; type?: string; previewUrl?: string;
+    /** A short recording of this length: its card plays it in a loop, without sound. */
+    seconds?: number;
+    /** One short line on the card of a recording. */
+    note?: string;
     /** The text of a text file, so its card opens to the text. */
     pastedContent?: string;
 }
@@ -23,6 +28,8 @@ export interface ChatWindowAttachment {
 /** One message of a ChatWindow. Every part is optional; leave one out and it is not drawn. */
 export interface ChatWindowMessage {
     id: string;
+    /** Set it when this message takes the place of a row with another id, e.g. a live text that is saved now: to the id of that row. The row stays and only its text changes; without it the row is made new and fades in. One key belongs to one message of the list. */
+    rowKey?: string;
     role: 'user' | 'assistant';
     text: string;
     /** Time, already formatted. */
@@ -62,6 +69,8 @@ export interface ChatWindowMessage {
     approvals?: ChatToolApproval[];
     /** This row is a compaction card in place of a message. */
     compaction?: ChatCompaction;
+    /** This row is the result of an agent that worked beside the chat. */
+    job?: ChatJobResult;
 }
 
 /** Which parts of a message are drawn. Every flag defaults to true. */
@@ -84,10 +93,10 @@ export interface ChatWindowMessageParts {
 export interface ChatWindowMessageRenderers {
     /** Answer and user text (the App passes its MarkdownRenderer with workspace links); gets the message too. */
     renderMarkdown?: (text: string, message?: ChatWindowMessage) => React.ReactNode;
-    /** The thinking text inside the thought card. Default renderMarkdown. */
-    renderThought?: (text: string, className: string) => React.ReactNode;
+    /** The thinking text inside the thought card. Default renderMarkdown. Gets the message too, but not for the summary of a compaction. */
+    renderThought?: (text: string, className: string, message?: ChatWindowMessage) => React.ReactNode;
     /** "Skip thinking" on the answer that is thinking now. */
-    onSkipThinking?: () => void;
+    onSkipThinking?: (message: ChatWindowMessage) => void;
 }
 
 export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, ChatWindowMessageRenderers {
@@ -107,18 +116,19 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, Chat
 function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipThinking, onSpeak, speaking = false, onPreviewAttachment, row,
     showAttachments = true, showThinking = true, showTools = true, showSources = true, showTelemetry = true,
     showTime = true, showReactions = true, showSpeaker = true, showModelLoad = true, showApprovals = true, showCompaction = true }: ChatWindowMessageViewProps) {
+    if (m.job) return <ChatJobResultCard job={m.job} renderText={renderMarkdown && (text => renderMarkdown(text, m))} />;
     if (m.compaction) return showCompaction ? <CompactionCard compaction={m.compaction} renderMarkdown={renderThought} /> : null;
     const failed = Boolean(m.failed || m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:'));
     return <ChatMessageBubble id={m.id} index={index} role={m.role} text={m.text} time={showTime ? m.time : undefined}
         selectable={row?.selectable} selected={row?.selected} onToggleSelect={row?.onToggleSelect} onContextMenu={row?.onContextMenu} onMouseUp={row?.onMouseUp}
         bookmarked={m.bookmarked} replyTo={m.replyTo} reactions={showReactions ? m.reactions : undefined}
-        attachments={showAttachments ? m.attachments?.map(a => ({ id: a.id, name: a.name, size: a.size ?? 0, type: a.type ?? '', previewUrl: a.previewUrl, pastedContent: a.pastedContent })) : undefined}
+        attachments={showAttachments ? m.attachments?.map(a => ({ id: a.id, name: a.name, size: a.size ?? 0, type: a.type ?? '', previewUrl: a.previewUrl, pastedContent: a.pastedContent, seconds: a.seconds, note: a.note })) : undefined}
         onPreviewAttachment={onPreviewAttachment}
         renderUserText={t => (renderMarkdown ?? markdown)(t, m)}
         thinking={showThinking ? m.thinking : undefined} thinkingStreaming={Boolean(m.streaming && m.thinking && !m.toolCalls?.length && !m.text.trim() && !m.telemetry)}
         thinkingDuration={m.thinkingDuration ?? m.telemetry?.elapsed}
-        onSkipThinking={m.streaming ? onSkipThinking : undefined}
-        renderThought={renderThought ?? (renderMarkdown ? (t, className) => <div className={className}>{renderMarkdown(t, m)}</div> : undefined)}
+        onSkipThinking={m.streaming && onSkipThinking ? () => onSkipThinking(m) : undefined}
+        renderThought={renderThought ? (t, className) => renderThought(t, className, m) : (renderMarkdown ? (t, className) => <div className={className}>{renderMarkdown(t, m)}</div> : undefined)}
         postToolThinking={showThinking ? m.postToolThinking : undefined}
         postToolThinkingStreaming={Boolean(m.streaming && m.postToolThinking && !m.text.trim() && !m.telemetry)}
         postToolThinkingDuration={m.postToolThinkingDuration ?? m.telemetry?.elapsed}
@@ -135,13 +145,16 @@ function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipT
 
 const markdown = (text: string, _message?: ChatWindowMessage) => <MarkdownRenderer content={text} />;
 
+/** Both draw the same: a new function in the place of an old one changes nothing. */
+export const sameMessageView = (a: ChatWindowMessageViewProps, b: ChatWindowMessageViewProps): boolean => {
+    const keys = Object.keys({ ...a, ...b }) as (keyof ChatWindowMessageViewProps)[];
+    return keys.every(k => k === 'row' ? a.row?.selectable === b.row?.selectable && a.row?.selected === b.row?.selected
+        : typeof a[k] === 'function' ? typeof b[k] === 'function' : a[k] === b[k]);
+};
+
 /**
  * One message as the App draws it: ChatMessageBubble, the same component the App's MessageBubble rendered.
  * Memoised on the message object, its row state and the flags, so a streaming answer does not redraw the others
  * (keep each message object the same while it does not change).
  */
-export const ChatWindowMessageView = React.memo(MessageView, (a, b) => {
-    const keys = Object.keys({ ...a, ...b }) as (keyof ChatWindowMessageViewProps)[];
-    return keys.every(k => k === 'row' ? a.row?.selectable === b.row?.selectable && a.row?.selected === b.row?.selected
-        : typeof a[k] === 'function' ? typeof b[k] === 'function' : a[k] === b[k]);
-});
+export const ChatWindowMessageView = React.memo(MessageView, sameMessageView);

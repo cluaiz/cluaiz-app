@@ -59,6 +59,61 @@ interface DragState {
     didDrag: boolean;
 }
 
+interface LineProps {
+    index: number;
+    turnIndex: number;
+    userPrompt?: string;
+    aiSnippet?: string;
+    messageId?: string;
+    isBookmarked: boolean;
+    isActive: boolean;
+    isHovered: boolean;
+    widthPx: number;
+    opacity: number;
+    canBookmark: boolean;
+    latest: React.RefObject<Pick<ChatScrollbarMinimapProps, 'onToggleBookmark' | 'loadPreview'> & { go(index: number): void }>;
+}
+
+/** One line with its card. It is drawn again only when it looks different: the map follows each scroll, and a long chat has hundreds of lines. */
+const Line = React.memo(function Line({ index, turnIndex, userPrompt, aiSnippet, messageId, isBookmarked, isActive, isHovered, widthPx, opacity, canBookmark, latest }: LineProps) {
+    return (
+        <RichHoverCard
+            loadPreview={(path, name) => latest.current.loadPreview?.(path, name)}
+            usePortal={true}
+            userPrompt={userPrompt}
+            aiSnippet={aiSnippet}
+            isBookmarked={isBookmarked}
+            onToggleBookmark={canBookmark && messageId ? () => latest.current.onToggleBookmark?.(messageId) : undefined}
+            position="right"
+        >
+            <Button variant="bare"
+                type="button"
+                aria-label={`Go to conversation turn ${turnIndex}`}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={() => latest.current.go(index)}
+                className="flex items-center bg-transparent border-0 outline-none select-none cursor-pointer"
+                style={{ height: `${TICK_HEIGHT}px`, padding: '0 1px' }}
+            >
+                <span
+                    // Text colour, so the lines are dark on light themes and light on dark ones (was always white)
+                    className="block h-[2px] rounded-[var(--radius-lg)] bg-[var(--text-primary)]"
+                    style={{
+                        width: `${widthPx}px`,
+                        opacity,
+                        boxShadow: isHovered
+                            ? '0 0 8px 1px color-mix(in srgb, var(--text-primary) 60%, transparent)'
+                            : 'none',
+                        transition: 'width 220ms cubic-bezier(0.2,0.8,0.2,1), opacity 220ms ease, box-shadow 220ms ease',
+                    }}
+                />
+                {isBookmarked && (
+                    <span className="ml-[2px] block h-[2px] w-[2px] shrink-0 rounded-[var(--radius-lg)] bg-[var(--accent-color)]" />
+                )}
+            </Button>
+        </RichHoverCard>
+    );
+});
+
 export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
     messages,
     containerRef,
@@ -83,8 +138,17 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
     const railAnimationRef = useRef<number | null>(null);
     const railCenteredRef = useRef(false);
 
+    // A growing answer changes one message: the words of the others are not worked out again
+    const plain = useRef(new Map<string, string>()), made = useRef<MinimapTick[]>([]);
     const ticks = useMemo(() => {
+        const known = plain.current;
+        plain.current = new Map();
         if (!messages?.length) return [] as MinimapTick[];
+        const clean = (text: string) => {
+            const words = known.get(text) ?? plain.current.get(text) ?? stripMarkdown(text);
+            plain.current.set(text, words);
+            return words;
+        };
 
         const items: MinimapTick[] = [];
         let currentTurn: MinimapTick | null = null;
@@ -93,17 +157,17 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
             const rawText = (msg.text || '').trim();
             if (!rawText) return;
 
-            const cleanText = stripMarkdown(rawText.replace(STEP_REGEX, '')).trim();
             if (msg.sender === 'user') {
                 currentTurn = {
                     id: String(msg.id || `turn-${idx}`),
                     domId: `msg-turn-${msg.id || idx}`,
                     turnIndex: items.length + 1,
-                    userPrompt: stripMarkdown(rawText).slice(0, 200),
+                    userPrompt: clean(rawText).slice(0, 200),
                     time: msg.time,
                 };
                 items.push(currentTurn);
             } else if (msg.sender === 'assistant') {
+                const cleanText = clean(rawText.replace(STEP_REGEX, '')).trim();
                 // A turn is your question plus its answer; the bookmark always belongs to the answer.
                 if (currentTurn && !currentTurn.aiSnippet) {
                     currentTurn.aiSnippet = cleanText.slice(0, 260);
@@ -122,7 +186,9 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                 }
             }
         });
-        return items;
+        // The same list while nothing that is shown changes, though an answer grows
+        const before = made.current, same = (a: MinimapTick | undefined, b: MinimapTick) => Boolean(a) && ([...new Set([...Object.keys(a!), ...Object.keys(b)])] as (keyof MinimapTick)[]).every(key => a![key] === b[key]);
+        return made.current = before.length === items.length && items.every((item, at) => same(before[at], item)) ? before : items;
     }, [messages]);
 
     const gapPx = 3; // Keep the compact 5px tick + 3px gap spacing.
@@ -197,6 +263,8 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
             resizeObserver.disconnect();
         };
     }, [containerRef, checkScrollable, updateActiveScrollIdx]);
+    // A longer answer can make the chat longer than the window without a change of the lines
+    useEffect(() => { checkScrollable(); updateActiveScrollIdx(); }, [messages, checkScrollable, updateActiveScrollIdx]);
 
     const updateRailMetrics = useCallback(() => {
         const rail = railRef.current;
@@ -353,6 +421,9 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
         [containerRef, findTurn, getFocalOffset, pulseTurn, scrollActiveIdx, ticks],
     );
 
+    const latest = useRef({ onToggleBookmark, loadPreview, go: (index: number) => scrollToTurn(index, 'smooth', true) });
+    latest.current = { onToggleBookmark, loadPreview, go: index => scrollToTurn(index, 'smooth', true) };
+
     // Pointer-down never scrolls. A real drag starts after the threshold;
     // ordinary clicks therefore perform exactly ONE navigation.
     const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -417,6 +488,41 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
         focalY >= railMetrics.clientHeight - fadePx &&
         focalY <= railMetrics.clientHeight;
 
+    const canBookmark = Boolean(onToggleBookmark);
+    // A word of a growing answer leaves the lines as they are
+    const lines = useMemo(() => ticks.map((tick, index) => {
+        const isBookmarked = Boolean(tick.bookmarked);
+        const isActive = index === scrollActiveIdx;
+        const isFocal = index === focusedIndex; // Never isActive || isHovered.
+        const distance = Math.abs(index - focusedIndex);
+        const widthPx = hoveredIndex === null
+            ? (index === scrollActiveIdx ? 12 : 8)
+            : distance === 0 ? 22 : distance === 1 ? 16 : distance === 2 ? 12 : distance === 3 ? 10 : 8;
+        const baseOpacity = distance === 0 ? 1 : distance === 1 ? 0.82 : distance === 2 ? 0.58 : distance === 3 ? 0.43 : 0.30;
+
+        // Fade the outer 6 VISIBLE rows (not the first/last 6
+        // messages). Keep the sole focal bar at full brightness.
+        const y = railMetrics.firstRowOffset + index * (TICK_HEIGHT + gapPx) - railMetrics.scrollTop + TICK_HEIGHT / 2;
+        const topFactor = clearTopFade || fadePx <= 0 ? 1 : Math.min(1, Math.max(0.14, y / fadePx));
+        const bottomFactor = clearBottomFade || fadePx <= 0 ? 1 : Math.min(1, Math.max(0.14, (railMetrics.clientHeight - y) / fadePx));
+        const opacity = isFocal ? 1 : baseOpacity * Math.min(topFactor, bottomFactor);
+
+        return (
+            <div
+                key={tick.id}
+                data-minimap-index={index}
+                ref={isActive ? activeTickRef : undefined}
+                className="relative flex shrink-0 items-center"
+                style={{ height: `${TICK_HEIGHT}px` }}
+                onMouseEnter={() => setHoveredIndex(index)}
+            >
+                <Line index={index} turnIndex={tick.turnIndex} userPrompt={tick.userPrompt} aiSnippet={tick.aiSnippet} messageId={tick.messageId}
+                    isBookmarked={isBookmarked} isActive={isActive} isHovered={hoveredIndex === index} widthPx={widthPx} opacity={opacity}
+                    canBookmark={canBookmark} latest={latest} />
+            </div>
+        );
+    }), [ticks, focusedIndex, hoveredIndex, scrollActiveIdx, railMetrics, fadePx, clearTopFade, clearBottomFade, canBookmark]);
+
     if (!isScrollActive || ticks.length === 0) return null;
 
     return (
@@ -466,69 +572,7 @@ export const ChatScrollbarMinimap: React.FC<ChatScrollbarMinimapProps> = ({
                     style={{ height: 'max(0px, calc(50dvh - 87px))' }}
                 />
                 <div className="flex flex-col items-start shrink-0" style={{ gap: `${gapPx}px` }}>
-                    {ticks.map((tick, index) => {
-                        const isBookmarked = Boolean(tick.bookmarked);
-                        const isActive = index === scrollActiveIdx;
-                        const isFocal = index === focusedIndex; // Never isActive || isHovered.
-                        const distance = Math.abs(index - focusedIndex);
-                        const widthPx = hoveredIndex === null
-                            ? (index === scrollActiveIdx ? 12 : 8)
-                            : distance === 0 ? 22 : distance === 1 ? 16 : distance === 2 ? 12 : distance === 3 ? 10 : 8;
-                        const baseOpacity = distance === 0 ? 1 : distance === 1 ? 0.82 : distance === 2 ? 0.58 : distance === 3 ? 0.43 : 0.30;
-
-                        // Fade the outer 6 VISIBLE rows (not the first/last 6
-                        // messages). Keep the sole focal bar at full brightness.
-                        const y = railMetrics.firstRowOffset + index * (TICK_HEIGHT + gapPx) - railMetrics.scrollTop + TICK_HEIGHT / 2;
-                        const topFactor = clearTopFade || fadePx <= 0 ? 1 : Math.min(1, Math.max(0.14, y / fadePx));
-                        const bottomFactor = clearBottomFade || fadePx <= 0 ? 1 : Math.min(1, Math.max(0.14, (railMetrics.clientHeight - y) / fadePx));
-                        const opacity = isFocal ? 1 : baseOpacity * Math.min(topFactor, bottomFactor);
-
-                        return (
-                            <div
-                                key={tick.id}
-                                data-minimap-index={index}
-                                ref={isActive ? activeTickRef : undefined}
-                                className="relative flex shrink-0 items-center"
-                                style={{ height: `${TICK_HEIGHT}px` }}
-                                onMouseEnter={() => setHoveredIndex(index)}
-                            >
-                                <RichHoverCard
-                                    loadPreview={loadPreview}
-                                    usePortal={true}
-                                    userPrompt={tick.userPrompt}
-                                    aiSnippet={tick.aiSnippet}
-                                    isBookmarked={isBookmarked}
-                                    onToggleBookmark={onToggleBookmark && tick.messageId ? () => onToggleBookmark(tick.messageId as string) : undefined}
-                                    position="right"
-                                >
-                                    <Button variant="bare"
-                                        type="button"
-                                        aria-label={`Go to conversation turn ${tick.turnIndex}`}
-                                        aria-current={isActive ? 'location' : undefined}
-                                        onClick={() => scrollToTurn(index, 'smooth', true)}
-                                        className="flex items-center bg-transparent border-0 outline-none select-none cursor-pointer"
-                                        style={{ height: `${TICK_HEIGHT}px`, padding: '0 1px' }}
-                                    >
-                                        <span
-                                            // Text colour, so the lines are dark on light themes and light on dark ones (was always white)
-                                            className="block h-[2px] rounded-[var(--radius-lg)] bg-[var(--text-primary)]"
-                                            style={{
-                                                width: `${widthPx}px`,
-                                                opacity,
-                                                boxShadow: hoveredIndex === index
-                                                    ? '0 0 8px 1px color-mix(in srgb, var(--text-primary) 60%, transparent)'
-                                                    : 'none',
-                                                transition: 'width 220ms cubic-bezier(0.2,0.8,0.2,1), opacity 220ms ease, box-shadow 220ms ease',
-                                            }}
-                                        />
-                                        {isBookmarked && (
-                                            <span className="ml-[2px] block h-[2px] w-[2px] shrink-0 rounded-[var(--radius-lg)] bg-[var(--accent-color)]" />
-                                        )}
-                                    </Button>
-                                </RichHoverCard>
-                            </div>
-                        );
-                    })}
+                    {lines}
                 </div>
                 <div
                     aria-hidden="true"

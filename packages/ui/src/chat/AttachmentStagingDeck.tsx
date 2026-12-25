@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, X, FileCode, Video, Image as ImageIcon, Music, CornerDownRight } from '../icon/lucide';
 import { FileIcon } from 'react-material-icon-theme';
 import { Button } from '../button';
+import { RecordingPreview } from './RecordingPreview';
 
 /** What a clicked attachment card hands to the owner's file preview (the App opens its preview modal). */
 export interface AttachmentPreviewAsset {
@@ -31,6 +32,12 @@ export interface StagedAttachment {
     isPastedText?: boolean;
     pastedContent?: string;
     lineCount?: number;
+    /** A short recording of this length: its card plays it in a loop, without sound. */
+    seconds?: number;
+    /** The recording has sound. */
+    sound?: boolean;
+    /** One short line on the card of a recording, for example what happens to its sound. */
+    note?: string;
 }
 
 export interface AttachmentStagingDeckProps {
@@ -72,27 +79,36 @@ const renderCardBody = (item: {
     isPastedText?: boolean;
     pastedContent?: string;
     lineCount?: number;
+    seconds?: number;
+    note?: string;
 }, hasExpandAction = false) => {
     const ext = (getFileExt(item.name, item.type) || 'file').toUpperCase();
     const isImg = (item.type?.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(item.name)) && Boolean(item.previewUrl);
     const isVid = item.type?.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm)$/i.test(item.name);
     const isAud = item.type?.startsWith('audio/') || /\.(wav|mp3|ogg|flac|m4a)$/i.test(item.name);
 
-    // 1. Image Thumbnail Preview
-    if (isImg) {
+    const isRecording = isVid && item.seconds !== undefined && Boolean(item.previewUrl);
+
+    // 1. Image Thumbnail Preview, and a recording that plays in its place
+    if (isImg || isRecording) {
         return (
             <div className="relative w-full h-full bg-black/40">
-                <img
-                    src={item.previewUrl}
-                    alt={item.name}
-                    className="w-full h-full object-cover rounded-[var(--radius-lg)]"
-                    onError={(e) => {
-                        (e.currentTarget as HTMLElement).style.display = 'none';
-                    }}
-                />
+                {isRecording ? (
+                    <RecordingPreview src={item.previewUrl!} name={item.name} />
+                ) : (
+                    <img
+                        src={item.previewUrl}
+                        alt={item.name}
+                        className="w-full h-full object-cover rounded-[var(--radius-lg)]"
+                        onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none';
+                        }}
+                    />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-2.5 pointer-events-none">
                     <span className="text-px-10.5 font-semibold text-white truncate leading-snug drop-shadow-sm">{item.name}</span>
-                    <span className="text-px-9 text-white/80 font-mono mt-0.5">{formatBytes(item.size)}</span>
+                    <span className="text-px-9 text-white/80 font-mono mt-0.5">{isRecording && `${Math.max(1, Math.round(item.seconds!))} s · `}{formatBytes(item.size)}</span>
+                    {isRecording && item.note && <span className="text-px-9 text-white/80 mt-0.5 truncate">{item.note}</span>}
                 </div>
             </div>
         );
@@ -242,6 +258,8 @@ export const AttachmentCard: React.FC<{
         isPastedText?: boolean;
         pastedContent?: string;
         lineCount?: number;
+        seconds?: number;
+        note?: string;
         file?: File | Blob;
     };
     onRemove?: () => void;

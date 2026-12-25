@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChatWindow, useChatSession, type ChatResponder, type ChatWindowComposerHandle, type ChatCall, type ChatCallPhase, type ChatMenuItem, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type ToolSource } from '@cluaiz/ui/chat';
+import { ChatAgentPictures, ChatAgentProfile, ChatWindow, isJobRunning, useChatSession, type ChatResponder, type ChatWindowComposerHandle, type ChatCall, type ChatCallPhase, type ChatVoiceLook, type ChatJob, type ChatMenuItem, type ChatPendingApproval, type ChatModelPlacement, type ChatQueuedPrompt, type ChatWindowMessage, type ToolCallData, type ToolSource } from '@cluaiz/ui/chat';
 
 import { Sparkles } from '@cluaiz/ui/icon/lucide';
 
@@ -41,6 +41,16 @@ export interface ChatWindowDemoProps {
     recording: boolean;
     /** A sample call state: no microphone, no Engine, nothing is said or heard. */
     callPhase: 'none' | ChatCallPhase;
+    /** The call finds out itself when the user talks; off shows the call with a talk button. */
+    callHandsFree: boolean;
+    /** A turn that failed: words and a button in place of the voice. */
+    callNote: boolean;
+    /** Sample agents that work beside the chat: how many, or all of them finished. */
+    agents: 'none' | '1' | '3' | '4' | '8' | 'finished' | 'live';
+    /** The profile of the first agent is open. */
+    agentOpen: boolean;
+    /** A call of the chat's own model that waits for a yes: one that a sentence can say, or one that shows its arguments. */
+    waitingCall: 'none' | 'sentence' | 'arguments';
     searchShortcut: boolean;
     /** Every menu hides one built-in row and gets a custom "Summarize" row. */
     customMenus: boolean;
@@ -59,12 +69,52 @@ export interface ChatWindowDemoProps {
     [flag: `show${string}`]: boolean;
 }
 
+/** Loudness of a made-up sentence: syllables, with a stop between the words. */
+const sampleVoice = (ms: number) => Math.sin(ms / 620) < -0.75 ? 0 : (0.2 + 0.8 * Math.abs(Math.sin(ms / 125))) * (0.65 + 0.35 * Math.sin(ms / 290));
+const ago = (seconds: number) => Date.now() - seconds * 1000;
+/** Sample agents, one for each state and one with a long name and task. */
+const sampleAgents = (kind: ChatWindowDemoProps['agents']): ChatJob[] => {
+    const all: ChatJob[] = [
+        { id: 'j1', agent: 'Researcher', title: 'Compare three note apps', status: 'working', step: 'Reading example.com', startedAt: ago(74) },
+        { id: 'j2', agent: 'Meeting notes summarizer', title: 'Summarize the meeting notes of the last two weeks and list every open question', status: 'working', step: 'Reading week-50.md', startedAt: ago(133) },
+        { id: 'j3', agent: 'Translator', title: 'Translate the release notes', status: 'working', step: 'Writing notes-de.md', startedAt: ago(18) },
+        { id: 'j4', agent: 'File keeper', title: 'Tidy the downloads folder', status: 'waiting', startedAt: ago(41), approval: { id: 'j4', toolName: 'move_file', parameters: { source: 'Downloads/holiday.zip', destination: 'Downloads/Pictures/holiday.zip', overwrite: true } } },
+        { id: 'j5', agent: 'Researcher 2', title: 'Check the links in the user guide', status: 'done', startedAt: ago(200), endedAt: ago(20), made: [{ name: 'links.md' }] },
+        { id: 'j6', agent: 'Photo helper', title: 'Convert the photos', status: 'failed', step: 'The disk is full', startedAt: ago(95), endedAt: ago(60) },
+        { id: 'j7', agent: 'Trip planner', title: 'Find a train for Friday', status: 'stopped', startedAt: ago(52), endedAt: ago(30) },
+        { id: 'j8', agent: 'Writer', title: 'Draft the weekly report', status: 'working', step: 'Thinking', startedAt: ago(6) },
+    ];
+    if (kind === 'finished') return all.slice(4, 7);
+    return kind === 'none' || kind === 'live' ? [] : all.slice(0, Number(kind));
+};
+const RESULT = `**12 links** were checked, 11 work. The broken one is on the Settings page.
+
+| Page | Link | Answer |
+|---|---|---|
+| Install | example.com/download | works |
+| Settings | example.com/old-page | not found |
+
+It was not changed.`;
+const sampleSteps = async (): Promise<ToolCallData[]> => [{ id: 's1', name: 'web_search', arguments: '{"query":"note apps"}', status: 'completed', latencyMs: 640 }, { id: 's2', name: 'web_fetch', arguments: '{"url":"https://example.com/notes"}', status: 'running' }];
+const HANDED_OUT = 'My agents are on it. You can go on talking; each one reports here when it is ready.';
+const agentTalk = (job: ChatJob): ChatWindowMessage[] => {
+    const running = isJobRunning(job.status);
+    const step = (id: number, name: string, args: object, status: 'running' | 'completed' | 'failed' = 'completed', latencyMs?: number) =>
+        ({ id: `${job.id}-${id}`, name, arguments: JSON.stringify(args), status, latencyMs, result: status === 'completed' ? '{"ok":true}' : undefined });
+    return [{ id: `${job.id}-u`, role: 'user', text: job.title }, { id: `${job.id}-a`, role: 'assistant', streaming: running, text: job.status === 'done' ? RESULT : '', toolCalls: [
+        step(1, 'web_search', { query: 'note apps with offline mode' }, 'completed', 640), step(2, 'web_fetch', { url: 'https://example.com/notes' }, 'completed', 1200),
+        step(3, 'web_fetch', { url: 'https://example.org/pricing' }, 'failed', 3000), step(4, 'write_file', { path: 'research/notes.md' }, 'completed', 20),
+        ...(running ? [step(5, 'web_fetch', { url: 'https://example.net/reviews' }, 'running')] : [])] }];
+};
+const WAITING: Record<ChatWindowDemoProps['waitingCall'], ChatPendingApproval[]> = { none: [], sentence: [{ id: 'w1', toolName: 'web_fetch', parameters: { url: 'https://example.com/notes/pricing' } }],
+    arguments: [{ id: 'w2', toolName: 'run_command', parameters: { command: 'npm run build -- --mode production', cwd: 'C:/work/site', timeout_ms: 60000 } }] };
+
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, callPhase, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, callPhase, callHandsFree, callNote, agents, agentOpen, waitingCall, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
     const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
     const seed = (): ChatWindowMessage[] => empty ? [] : [
@@ -121,13 +171,41 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const clear = () => { reset(); composer.current?.clear(); setQueue([]); setNotice(''); };
     const [phase, setPhase] = useState<ChatCallPhase | null>(null);
     const [turnAt, setTurnAt] = useState(0);
+    // A host keeps the look of the voice
+    const [look, setLook] = useState<ChatVoiceLook>();
     const callStart = useRef(0);
     const showPhase = (next: ChatCallPhase | null) => { if (next === 'starting' || !callStart.current) callStart.current = Date.now(); setTurnAt(Date.now()); setPhase(next); };
     useEffect(() => { showPhase(callPhase === 'none' ? null : callPhase); }, [callPhase]);
-    const call: ChatCall = { phase, connectedAt: callStart.current, turnAt,
+    const [jobs, setJobs] = useState<ChatJob[]>([]), [openJob, setOpenJob] = useState<string | null>(null), [listed, setListed] = useState(true), [cards, setCards] = useState<ChatPendingApproval[]>([]);
+    useEffect(() => { setJobs(sampleAgents(agents)); setListed(true); }, [agents]);
+    // Two agents start, one asks, and the other brings its result
+    useEffect(() => {
+        if (agents !== 'live') return;
+        const sample = sampleAgents('4'), [first, , , asks] = sample, start = (job: ChatJob) => setJobs(list => [...list, { ...job, status: 'working', approval: undefined, startedAt: Date.now() }]);
+        const steps: [number, () => void][] = [[300, () => start(first)], [900, () => start({ ...asks, step: 'Looking into Downloads' })],
+            [3000, () => changeJob(asks.id, { status: 'waiting', step: undefined, approval: asks.approval })], [6000, () => changeJob(first.id, { status: 'done', step: undefined, endedAt: Date.now(), made: [{ name: 'notes.md' }] })]];
+        const timers = steps.map(([at, run]) => setTimeout(run, at));
+        return () => timers.forEach(clearTimeout);
+    }, [agents]);
+    useEffect(() => { setCards(WAITING[waitingCall] ?? []); }, [waitingCall]);
+    useEffect(() => { setOpenJob(agentOpen ? sampleAgents(agents)[0]?.id ?? null : null); }, [agentOpen, agents]);
+    const changeJob = (id: string, change: Partial<ChatJob>) => setJobs(list => list.map(job => job.id === id ? { ...job, ...change } : job));
+    const stopJob = (id: string) => changeJob(id, { status: 'stopped', step: undefined, endedAt: Date.now() });
+    const decide = (card: ChatPendingApproval, yes: boolean) => {
+        changeJob(card.id, { status: 'working', step: yes ? 'Moving holiday.zip' : 'Thinking', approval: undefined });
+        setCards(list => list.filter(item => item.id !== card.id));
+    };
+    // An agent is a row where it was given the work; the row of its result, further down, takes the place of that one
+    const agentRows: ChatWindowMessage[] = !jobs.length ? [] : [{ id: 'g0', role: 'assistant', text: HANDED_OUT },
+        ...jobs.filter(job => job.status !== 'done' && job.status !== 'failed').map(job => ({ id: `${job.id}-start`, role: 'assistant' as const, text: '', job: { ...job, part: 'start' as const, text: '', onOpen: () => setOpenJob(job.id) } })),
+        ...jobs.filter(job => job.status === 'done' || job.status === 'failed').map(job => ({ id: `${job.id}-result`, role: 'assistant' as const, text: '',
+            job: { agent: job.agent, title: job.title, status: job.status, text: job.status === 'done' ? RESULT : 'The disk is full. 14 of 60 photos were converted; the rest was not touched.', onOpen: () => setOpenJob(job.id) } }))];
+    const shownJob = jobs.find(job => job.id === openJob);
+    const call: ChatCall = { phase, connectedAt: callStart.current, turnAt, look, onLookChange: setLook, handsFree: callHandsFree,
         // A sample wave: a host gives the loudness of its microphone and its player
-        level: () => Math.abs(Math.sin(performance.now() / 180) * Math.sin(performance.now() / 70)),
-        note: phase === 'blocked' ? { title: 'Calls need a newer Engine', hint: 'The connected Engine offers no voice calls.' } : null,
+        level: () => phase === 'ready' ? 0 : sampleVoice(performance.now()),
+        note: callNote && phase === 'ready' ? { title: 'The voice stopped half way', hint: 'The whole answer is in the chat', failed: true, action: { label: 'Try again', onSelect: () => showPhase('voicing') } }
+            : phase === 'blocked' ? { title: 'Calls need a newer Engine', hint: 'The connected Engine offers no voice calls.' } : null,
         onStart: () => { callStart.current = 0; showPhase('ready'); }, onEnd: () => showPhase('ended'), onClose: () => showPhase(null),
         onPause: () => showPhase('paused'), onResume: () => showPhase('ready'), onStopTurn: () => showPhase('ready'),
         onTalk: action => showPhase(action === 'start' ? 'listening' : action === 'send' ? 'transcribing' : 'ready') };
@@ -137,8 +215,8 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
 
     return <div className="w-full h-[640px] overflow-hidden flex flex-col">
         {notice && <div role="status">{notice}</div>}
-        <div className="flex-1 min-h-0">
-        <ChatWindow {...flags} {...(withCallbacks ? session.props : { messages })} composerRef={composer}
+        <ChatAgentPictures id={agents}><div className="flex-1 min-h-0 flex overflow-hidden">
+        <ChatWindow className="flex-1 min-w-0 h-full" {...flags} {...(withCallbacks ? session.props : {})} messages={[...messages, ...agentRows]} composerRef={composer}
             searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={on(() => setPaneOpen(o => !o))}
             background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
             queue={queue.length ? queue : undefined}
@@ -156,6 +234,8 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
             selectionMenuItems={customMenus ? customize('reply', 'Summarize') : undefined}
             attachMenuItems={customMenus ? customize('upload', 'Summarize chat') : undefined}
             voiceActive={recording} call={on(call)}
+            jobs={listed ? jobs : []} onOpenJob={on(setOpenJob)} onStopJob={on(stopJob)} onDismissJobs={on(() => setListed(false))} loadJobSteps={withCallbacks ? sampleSteps : undefined}
+            pendingApprovals={cards} onDecideApproval={decide}
             menuItems={customMenus ? rows => [...rows.filter(i => i.id !== 'search'), { id: 'custom', label: 'Summarize chat', icon: Sparkles, onSelect: summarize }] : undefined}
             onClose={on(clear)}
             offline={offline ? { onRetry: () => setOffline(false) } : null}
@@ -164,6 +244,9 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
                 total_active_tokens: used, active_percentage: used / 10485.76, messages_tokens: Math.max(0, used - 300), messages_percentage: 0.01,
                 system_prompt_tokens: 180, system_prompt_percentage: 0.02, skills_tokens: 60, skills_percentage: 0.01, plugins_tokens: 40, plugins_percentage: 0,
                 mcp_tools_tokens: 20, mcp_tools_percentage: 0, free_space_tokens: 1048576 - used, free_space_percentage: 99.9 } }} />
-        </div>
+        {shownJob && <ChatAgentProfile job={shownJob} call={call} messages={agentTalk(shownJob)} onClose={() => setOpenJob(null)} onDecideApproval={decide}
+            notice={shownJob.status === 'failed' ? shownJob.step : null} onStop={() => stopJob(shownJob.id)}
+            onSend={() => changeJob(shownJob.id, { status: 'working', step: 'Thinking', startedAt: Date.now(), endedAt: undefined })} />}
+        </div></ChatAgentPictures>
     </div>;
 }

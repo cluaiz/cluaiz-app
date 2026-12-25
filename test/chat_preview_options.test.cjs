@@ -38,7 +38,7 @@ const LOADED = [{ sender: 'user', text: 'newest loaded message' }];
 const SAVED = [{ sender: 'user', text: 'existing conversation' }, { sender: 'assistant', text: 'an older reply' }, ...LOADED];
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-function previewPanel(privateChat = false, readError = null) {
+function previewPanel(privateChat = false, readError = null, soundOptions = async () => ({})) {
   const sent = [], reads = [];
   const jsx = (type, props) => ({ type, props });
   const react = {
@@ -71,6 +71,9 @@ function previewPanel(privateChat = false, readError = null) {
     '../../../store/chat/useChatStore': { useChatStore: { getState: () => store } },
     '../../../api/client/errors': { errorMessage: reason => reason.message },
     '../utils/chatRequest': request,
+    '../utils/modelSound': { soundOptions },
+    '../../../store/cloud/useProvidersStore': { chatRequestModel: model => model },
+    '../../../store/engine/useEngineStore': { useEngineStore: { getState: () => ({}) } },
     './useAiMemory': { useAiMemory: () => ({}) },
     './useConversationMemory': { useConversationMemory: () => ({}) },
     './useContextDetails': { useContextDetails: () => ({ connection: 'controlled', reportIds: [], runPreview: r => sent.push(r) }) },
@@ -110,6 +113,15 @@ test('actual Preview button uses saved-chat adaptive policy and current composer
   // The request carries the whole saved chat, not only the loaded page
   assert.deepEqual([...sent[0].messages.slice(0, 3).map(message => message.content)], SAVED.map(message => message.text));
 });
+});
+
+test('the preview asks for the model of the composer what a send would do with old sound', async () => {
+  const asked = [];
+  const { sent, button } = previewPanel(false, null, async (list, model) => { asked.push([list.length, model]); return { withoutSound: {} }; });
+  button.props.onClick();
+  await settle();
+  assert.deepEqual(asked, [[SAVED.length, 'selected-model']]);
+  assert.equal(sent.length, 1);
 });
 
 test('a failed read of the saved chat shows the error and sends no preview', async () => {

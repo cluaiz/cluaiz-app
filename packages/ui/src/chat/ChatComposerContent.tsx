@@ -27,6 +27,9 @@ export interface ChatComposerContentProps {
     modelSelector?: React.ReactNode;
     approval?: React.ReactNode;
     effort?: React.ReactNode;
+    /** After them: how full the context is (ChatContextRing), and the agents at work. They never split the composer. */
+    context?: React.ReactNode;
+    agents?: React.ReactNode;
     /** Right toolbar part before Send: the voice input control. It never splits the composer. */
     voice?: React.ReactNode;
 
@@ -58,7 +61,7 @@ const ONE_LINE_PX = 24;
 export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
     sparkCanvasRef, staging, notice, input, inputAreaProps,
     showAttach = true, attachButtonRef, attachOpen = false, attachDisabled, attachTitle, onToggleAttach, attachMenu,
-    settings, modelSelector, approval, effort, voice,
+    settings, modelSelector, approval, effort, context, agents, voice,
     showSend = true, streaming = false, canSend = false, sendDisabled, onSend, onStop, onCall, callDisabled,
 }) => {
     const hasExtras = Boolean(settings || modelSelector || approval || effort);
@@ -111,10 +114,10 @@ export const ChatComposerContent: React.FC<ChatComposerContentProps> = ({
                     {notice}
                     {input}
                 </div>
-                <div className="flex items-center gap-xs @lg/chat:gap-1.5 min-w-0" style={{ gridArea: 'left' }}>
-                    {attach}{settings}{modelSelector}{approval}{effort}
+                <div data-composer-tools="left" className="flex items-center gap-0.5 min-w-0" style={{ gridArea: 'left' }}>
+                    {attach}{settings}{modelSelector}{approval}{effort}{context}{agents}
                 </div>
-                <div className="flex items-center justify-end gap-1.5 flex-shrink-0" style={{ gridArea: 'right' }}>
+                <div data-composer-tools="send" className="flex items-center justify-end gap-1.5 flex-shrink-0" style={{ gridArea: 'right' }}>
                     {voice}{send}
                 </div>
             </div>

@@ -8,6 +8,8 @@ export interface ChatMenuItem {
     /** Runs on click; the menu closes after it. Built-in rows carry their own. */
     onSelect?(): void;
     disabled?: boolean;
+    /** A sentence under the row (+ menu only), for example why it is disabled. */
+    hint?: string;
     /** Draws the row in --status-error (a destructive action). */
     danger?: boolean;
     /** A line above this row. */

@@ -8,7 +8,7 @@ export {
     ExternalLink, Eye, FileBox, FileCode, FilePlus, FileImage, FileText, Film, Flame, Ghost, Globe, Group, HardDrive, Heading3, Highlighter, History,
     Home, Image, Layers, Loader2, Lock, Map, Maximize2, MessageSquare, Mic, MicOff, Minimize2, Minus, Monitor, Moon, MoreHorizontal, MoreVertical,
     Music, Palette, PanelLeftClose, PanelLeftOpen, Pause, Pencil, Phone, PhoneOff, Pin, PinOff, Play, Plug, Plus, Power, Quote,
-    RefreshCw, Repeat, Reply, RotateCcw, RotateCw, Rows3, Search, Send, Settings2, Shield, ShieldAlert, ShieldCheck,
+    RefreshCw, Repeat, Reply, RotateCcw, RotateCw, Rows3, Scan, Search, Send, Settings2, Shield, ShieldAlert, ShieldCheck,
     SlidersHorizontal, Smartphone, Smile, Sparkles, Square, Star, Sun, Table, Tablet, Telescope, Terminal, Trash2, Ungroup,
     Video, Volume2, VolumeX, Wand2, WifiOff, Workflow, X, Zap, ZoomIn, ZoomOut,
 } from 'lucide-react';
