@@ -20,7 +20,8 @@ import { ChatWindowHeader, type ChatWindowMenuItem } from './ChatWindowHeader';
 import { PrivateGreeting, PrivateModeSelector, PrivateModeToggleButton, type PrivateChatMode } from './ChatPrivateBanner';
 import { chatPart } from './chatItems';
 import { useChatScroll } from './useChatScroll';
-import { ChatWindowMessageView, sameMessageView, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers, type ChatWindowMessageViewProps } from './ChatWindowMessages';
+import { ChatTypingSign } from './ChatPersonMessage';
+import { ChatWindowMessageView, followsMessage, messageWords, sameMessageView, type ChatSender, type ChatWindowMessage, type ChatWindowMessageParts, type ChatWindowMessageRenderers, type ChatWindowMessageViewProps } from './ChatWindowMessages';
 
 export type ChatModelPlacement = 'header' | 'composer' | 'none';
 
@@ -88,6 +89,8 @@ export interface ChatWindowProps extends ChatWindowMessageParts, ChatWindowMessa
     onClose?(): void;
 
     messages?: ChatWindowMessage[];
+    /** Somebody writes now: a sign after the last message, on the left. */
+    typing?: ChatSender | null;
     /** Your own message list in place of the built-in one (it then owns scrolling and the scroll button). */
     messageList?: React.ReactNode;
     /** Draw each message yourself (the App maps its store message to ChatMessageBubble here); default ChatWindowMessageView. */
@@ -180,7 +183,7 @@ const COLUMN = 'w-full max-w-2xl @4xl/chat:max-w-3xl @7xl/chat:max-w-4xl mx-auto
 
 function matches(m: ChatWindowMessage, words: string, f: ChatSearchFilters) {
     if (m.compaction) return false;
-    if (words && !m.text.toLowerCase().includes(words.toLowerCase())) return false;
+    if (words && !messageWords(m).toLowerCase().includes(words.toLowerCase())) return false;
     if (f.bookmarked && !m.bookmarked) return false;
     if (f.reactions.size && !(m.reactions ?? []).some(r => f.reactions.has(r))) return false;
     if (f.kinds.size) {
@@ -205,7 +208,7 @@ export function ChatWindow(props: ChatWindowProps) {
         modelStatus, loadedModel, onUnloadModel, onModelMenuOpen, showSelectMessages, onExport, archived, onArchiveChange, onDeleteChat, chatTitle, readOnlyLabel,
         renderThought, onSkipThinking, showSearch = true, showFilters = true, showSearchHighlight = true, showMenu = true, menuItems = [], headerEnd, showClose, onClose, showPrivateToggle, privateToggleWhen = 'new-chat', onPrivateChange, privateMode = 'personalized', onPrivateModeChange,
         searchShortcut = true, showPaneToggle, paneOpen, paneSide, paneLabel, onPaneToggle,
-        messages = [], messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
+        messages = [], typing, messageList, renderMessage, listTop, listRef, listEndRef, onListScroll, onListContextMenu,
         showMinimap = true, minimapMessages, loadPreview, showEmptyState, emptyState, renderMarkdown, onSpeak, speakingId, showAudioDeck = true, audio, speech: hostSpeech, useSpeechEngine, showScrollToBottom = true, scrollButton,
         showComposer = true, composer, showContext = true, context, contextMeter, showContextDetails, contextDetails, bottomBar, overlay, streaming = false, ...rest } = props;
     const parts: ChatWindowMessageParts = { showAttachments: rest.showAttachments, showThinking: rest.showThinking, showTools: rest.showTools,
@@ -337,10 +340,11 @@ export function ChatWindow(props: ChatWindowProps) {
                     onContextMenu={e => { menu.onListContextMenu(e); onListContextMenu?.(e); }}
                     onScroll={e => { scroll.handleScroll(e); onListScroll?.(e); }}>
                     <div ref={column} className={`${COLUMN} flex flex-col gap-lg pb-xl`}>
-                        {shown.map(({ m, i }) => renderMessage ? <motion.div key={m.rowKey || m.id || i} {...reveal}>{renderMessage(m, i, menu.rowHandlers(i))}</motion.div>
-                            : rows.row(m.rowKey || m.id || i, { still: streaming || selecting, message: rest.readOnly && m.onRetry ? { ...m, onRetry: undefined } : m, index: i, ...parts, row: menu.rowHandlers(i),
+                        {shown.map(({ m, i }, at) => renderMessage ? <motion.div key={m.rowKey || m.id || i} {...reveal}>{renderMessage(m, i, menu.rowHandlers(i))}</motion.div>
+                            : rows.row(m.rowKey || m.id || i, { still: streaming || selecting, message: rest.readOnly && m.onRetry ? { ...m, onRetry: undefined } : m, index: i, follows: followsMessage(shown[at - 1]?.m, m) || undefined, ...parts, row: menu.rowHandlers(i),
                                 renderMarkdown, renderThought, onSkipThinking: rest.readOnly ? undefined : onSkipThinking,
                                 onSpeak: canSpeak ? speak : undefined, speaking: speaking === m.id, onPreviewAttachment: rest.onPreviewAttachment }))}
+                        {typing && !searchActive && <ChatTypingSign from={typing} />}
                         <div ref={listEndRef} className="h-6 flex-shrink-0" />
                     </div>
                 </div>

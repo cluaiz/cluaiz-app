@@ -27,6 +27,7 @@ export const IMPORT_CATEGORY: Record<string, SdkCategoryId> = {
     select: 'ui',
     form: 'ui',
     display: 'ui',
+    table: 'ui',
     feedback: 'ui',
     overlay: 'ui',
     menu: 'ui',

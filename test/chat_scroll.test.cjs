@@ -75,6 +75,34 @@ test('messages without ids: an answer alone does not bring the list down, a ques
     view.out.handleScroll({ currentTarget: list });
     await wait();
     const show = async more => { messages = [...messages, more]; downs = 0; view.render(); await wait(); return downs > 0; };
+    // In a chat between people the AI stands on the same side as the team: its answer leaves a reader where they are
+    assert.equal(await show({ role: 'user', from: { kind: 'ai' } }), false);
     assert.deepEqual([await show({ role: 'assistant' }), await show({ role: 'user' })], [false, true]);
+    view.out.handleScroll({ currentTarget: list });
+    await wait();
+    assert.equal(await show({ role: 'user', from: { kind: 'team' } }), true);
+    view.unmount();
+});
+
+test('only messages that came are unread: not older ones that were loaded, and not a card that has gone', async () => {
+    const runtime = require('./helpers/hookReact'), wait = () => new Promise(done => setTimeout(done, 10));
+    const { useChatScroll } = load('packages/ui/src/chat/useChatScroll.ts', { react: runtime },
+        { ResizeObserver: class { observe() {} disconnect() {} }, requestAnimationFrame: run => setTimeout(run), cancelAnimationFrame: clearTimeout });
+    const row = id => ({ id, role: 'assistant', text: id });
+    let messages = [row('m1'), row('m2')];
+    const view = runtime.mount(() => useChatScroll({ messages })), list = { scrollTop: 0, scrollHeight: 2000, clientHeight: 500, scrollTo() {}, addEventListener() {}, removeEventListener() {} };
+    view.out.viewportRef.current = list;
+    await new Promise(done => setTimeout(done, 120));
+    view.out.handleScroll({ currentTarget: list });
+    await wait();
+    const unread = async next => { messages = next; view.render(); await wait(); return view.out.unreadCount; };
+    assert.equal(await unread([row('m-1'), row('m0'), ...messages]), 0, 'two older ones');
+    assert.equal(await unread([row('m-2'), ...messages, row('m3')]), 1, 'an older one and a new one at once');
+    assert.equal(await unread([...messages, row('card')]), 2);
+    assert.equal(await unread([...messages.slice(0, -1), row('m4'), row('m5')]), 3, 'the card has gone');
+    list.scrollTop = 1500;
+    view.out.handleScroll({ currentTarget: list });
+    await wait();
+    assert.equal(view.out.unreadCount, 0);
     view.unmount();
 });

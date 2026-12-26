@@ -26,6 +26,8 @@ export * from './ChatScrollToBottomButton';
 export * from './ChatContextMeter';
 export * from './ChatWindowHeader';
 export * from './ChatWindowMessages';
+export * from './ChatListRow';
+export * from './ChatPersonLabel';
 export * from './ChatWindowComposer';
 export * from './ChatWindow';
 export * from './VoicePill';

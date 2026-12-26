@@ -25,13 +25,39 @@ export interface ChatWindowAttachment {
     pastedContent?: string;
 }
 
+/** Who wrote a message in a chat between people, such as a website visitor and a team. */
+export interface ChatSender {
+    kind: 'visitor' | 'ai' | 'team';
+    /** Shown over the message when the writer changes. */
+    name?: string;
+    /** Address of a picture; without it the first letter of the name. */
+    picture?: string;
+}
+
+/** How far a message has come. One that could not be sent is `failed`, with `onRetry`. */
+export type ChatDelivery = 'sending' | 'sent' | 'delivered' | 'read';
+
+/** A form that was filled in. */
+export interface ChatFormAnswer { title: string; rows: { label: string; value: string }[] }
+
 /** One message of a ChatWindow. Every part is optional; leave one out and it is not drawn. */
 export interface ChatWindowMessage {
     id: string;
     /** Set it when this message takes the place of a row with another id, e.g. a live text that is saved now: to the id of that row. The row stays and only its text changes; without it the row is made new and fades in. One key belongs to one message of the list. */
     rowKey?: string;
+    /** The side: `user` stands on the right, `assistant` on the left. */
     role: 'user' | 'assistant';
     text: string;
+    /** A chat between people: the message is a bubble on its side, with its writer. Without it the row is a question to a model or its answer. */
+    from?: ChatSender;
+    /** Ticks beside the time; with `from`. */
+    delivery?: ChatDelivery;
+    /** Only the team sees it; with `from`. */
+    privateNote?: boolean;
+    /** This row is a filled-in form in place of a message. `text` is what the search finds it by, beside its rows. */
+    form?: ChatFormAnswer;
+    /** This row is one quiet line in the middle, such as "Asha joined. The AI is paused." */
+    system?: boolean;
     /** Time, already formatted. */
     time?: string;
     /** When it was sent, for the search date filter. */
@@ -108,17 +134,19 @@ export interface ChatWindowMessageViewProps extends ChatWindowMessageParts, Chat
     speaking?: boolean;
     /** A file card was clicked. */
     onPreviewAttachment?: (asset: AttachmentPreviewAsset) => void;
+    /** The row before has the same writer (ChatWindow finds it). */
+    follows?: boolean;
     /** Right-click menu, text selection and selection mode, from ChatWindow. */
     row?: ChatWindowRowHandlers;
 }
 
 /** One message as the App draws it: ChatMessageBubble, the same component the App's MessageBubble renders. */
-function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipThinking, onSpeak, speaking = false, onPreviewAttachment, row,
+function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipThinking, onSpeak, speaking = false, onPreviewAttachment, follows, row,
     showAttachments = true, showThinking = true, showTools = true, showSources = true, showTelemetry = true,
     showTime = true, showReactions = true, showSpeaker = true, showModelLoad = true, showApprovals = true, showCompaction = true }: ChatWindowMessageViewProps) {
     if (m.job) return <ChatJobResultCard job={m.job} renderText={renderMarkdown && (text => renderMarkdown(text, m))} />;
     if (m.compaction) return showCompaction ? <CompactionCard compaction={m.compaction} renderMarkdown={renderThought} /> : null;
-    const failed = Boolean(m.failed || m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:'));
+    const failed = Boolean(m.failed || !m.from && (m.text.startsWith('Request failed:') || m.text.includes('\n\nRequest failed:')));
     return <ChatMessageBubble id={m.id} index={index} role={m.role} text={m.text} time={showTime ? m.time : undefined}
         selectable={row?.selectable} selected={row?.selected} onToggleSelect={row?.onToggleSelect} onContextMenu={row?.onContextMenu} onMouseUp={row?.onMouseUp}
         bookmarked={m.bookmarked} replyTo={m.replyTo} reactions={showReactions ? m.reactions : undefined}
@@ -137,11 +165,19 @@ function MessageView({ message: m, index, renderMarkdown, renderThought, onSkipT
         afterTools={showApprovals ? m.approvals?.map((a, k) => <PermissionApprovalCard key={k} permissionRequest={a} />) : undefined}
         renderAnswer={t => (renderMarkdown ?? markdown)(t, m)}
         failed={failed} onRetry={m.onRetry}
+        from={m.from} delivery={m.delivery} privateNote={m.privateNote} form={m.form} system={m.system} follows={follows}
         sources={showSources && m.text && !m.streaming ? m.sources : undefined}
         waiting={Boolean(m.streaming && !(m.modelLoad?.status === 'loading' && m.modelLoad.steps.length) && !m.text && !m.thinking && !m.postToolThinking && !m.telemetry && !m.toolCalls?.some(c => c.status === 'running'))} waitingLabel={m.waitingLabel}
         telemetry={showTelemetry ? m.telemetry : undefined}
         speaker={showSpeaker && onSpeak && m.role === 'assistant' && m.text && !m.streaming && !failed ? { active: speaking, onToggle: () => onSpeak(m) } : undefined} />;
 }
+
+/** The words of a message, with the answers of a form: for the search and the clipboard. */
+export const messageWords = (m: ChatWindowMessage) => m.form ? [m.text || m.form.title, ...m.form.rows.map(row => `${row.label}: ${row.value}`)].join('\n') : m.text;
+
+/** `m` is a message of the same writer as the row before it. A note never joins a message that the visitor sees. */
+export const followsMessage = (before: ChatWindowMessage | undefined, m: ChatWindowMessage) => Boolean(before?.from && m.from && !before.system && !m.system
+    && before.role === m.role && before.from.kind === m.from.kind && before.from.name === m.from.name && !before.privateNote === !m.privateNote);
 
 const markdown = (text: string, _message?: ChatWindowMessage) => <MarkdownRenderer content={text} />;
 

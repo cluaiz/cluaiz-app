@@ -11,8 +11,10 @@ export interface TooltipProps {
     children: React.ReactNode;
     /** Main text. */
     title: string;
-    /** Second, muted line (for example a shortcut). */
-    subtitle?: string;
+    /** Second, muted line (for example a shortcut), or a few short rows. */
+    subtitle?: React.ReactNode;
+    /** Also shows it while the trigger has the keyboard focus; Escape hides it. Default: false. */
+    showOnFocus?: boolean;
     disabled?: boolean;
     /** Preferred side; it flips to the other side when there is no room. Default: top. */
     position?: TooltipPosition;
@@ -41,7 +43,7 @@ const PAD = 12;
  * A hover label with an optional second line, drawn in a portal and kept inside the window. It has the look of
  * every floating surface (--radius-surface, solid border, --shadow-md) one fill step up (--bg-tertiary).
  */
-export function Tooltip({ children, title, subtitle, disabled = false, position = 'top', delay = 0, arrow = true, offset = 8, className = '' }: TooltipProps) {
+export function Tooltip({ children, title, subtitle, showOnFocus = false, disabled = false, position = 'top', delay = 0, arrow = true, offset = 8, className = '' }: TooltipProps) {
     const [isVisible, setIsVisible] = useState(false);
     // The portal target (document.body) exists only in the browser. Server
     // renders and the first client render skip the portal; it mounts after hydration.
@@ -137,6 +139,9 @@ export function Tooltip({ children, title, subtitle, disabled = false, position 
             className={`relative inline-flex items-center align-middle cursor-pointer ${className}`}
             onMouseEnter={show}
             onMouseLeave={hide}
+            onFocus={showOnFocus ? event => { if (event.target.matches(':focus-visible')) show(); } : undefined}
+            onBlur={showOnFocus ? hide : undefined}
+            onKeyDown={showOnFocus ? event => { if (event.key === 'Escape') hide(); } : undefined}
         >
             {children}
 

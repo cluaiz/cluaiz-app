@@ -2,7 +2,7 @@ import React from 'react';
 import { MessageContextMenu } from './MessageContextMenu';
 import { GlobalChatContextMenu } from './GlobalChatContextMenu';
 import { ChatMessageSelectionBar, TextSelectionPopover } from './ChatSelectionTools';
-import type { ChatWindowMessage } from './ChatWindowMessages';
+import { messageWords, type ChatWindowMessage } from './ChatWindowMessages';
 import { RotateCcw, Volume2 } from '../icon/lucide';
 import { chatPart, resolveChatMenuItems, type ChatMenuItems } from './chatItems';
 import { CHAT_PANEL_IDS, ChatWindowPanelDialogs, hasChatPanel, type ChatPanelId, type ChatWindowPanels } from './ChatWindowPanels';
@@ -122,7 +122,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
         if (!msgMenu || !target) return;
         const act = action as ChatMessageAction, i = msgMenu.index;
         if (readOnly && act !== 'copy' && act !== 'select') return;
-        if (act === 'copy') void navigator.clipboard?.writeText(target.text);
+        if (act === 'copy') void navigator.clipboard?.writeText(messageWords(target));
         if (act === 'select') { setSelecting(true); setSelected([i]); }
         p.onMessageAction?.(act, target, i);
         setMsgMenu(null);
@@ -156,7 +156,7 @@ export function useChatWindowMenus(p: ChatWindowMenuProps, messages: ChatWindowM
             onAsk={p.onAskSelection ?? ask} onClose={() => setTextMenu(null)}
             customizeActions={p.selectionMenuItems ? d => resolveChatMenuItems(d, p.selectionMenuItems, textMenu.text, textMenu.messageIndex) : undefined} />}
     </>;
-    const selectionBar = showSelectionBar && selecting ? <ChatMessageSelectionBar selectedIndices={selected} messages={messages}
+    const selectionBar = showSelectionBar && selecting ? <ChatMessageSelectionBar selectedIndices={selected} messages={messages.map(m => ({ text: messageWords(m) }))}
         readOnly={readOnly || !p.onDeleteMessages} onClear={() => { setSelecting(false); setSelected([]); }}
         onDeleteIndices={indices => p.onDeleteMessages?.(indices)} /> : undefined;
 

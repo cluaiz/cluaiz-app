@@ -51,6 +51,7 @@ const fields: ControlField[] = [
     { name: 'queueCard', kind: 'boolean', default: false },
     { name: 'failedAnswer', kind: 'boolean', default: false },
     { name: 'compactionRow', kind: 'boolean', default: false },
+    { name: 'people', kind: 'boolean', default: false },
     { name: 'engineOffline', kind: 'boolean', default: false },
     { name: 'empty', kind: 'boolean', default: false },
     { name: 'placeholder', kind: 'text', default: 'Ask AI...' },
@@ -96,7 +97,7 @@ const MENUS = new Set(['menuItems', 'messageMenuItems', 'userMessageMenuItems', 
 /** Props written with their value from the controls. */
 const LITERAL = ['modelPlacement', 'background', 'placeholder', 'readOnly', 'isPrivate', 'searchShortcut', 'attachMode', 'accept', 'privateToggleWhen', 'showPaneToggle'];
 const SAMPLE: Record<string, string> = {
-    messages: 'messages', streaming: 'streaming', models: '{ currentModel, local, cloud, onPick }', tools: '{ skills, plugins, mcp }',
+    typing: '{ kind, name? } | null', messages: 'messages', streaming: 'streaming', models: '{ currentModel, local, cloud, onPick }', tools: '{ skills, plugins, mcp }',
     context: '{ used, total }', contextDetails: '{ model, breakdown }', attachments: 'stagedFiles', queue: 'queue', voiceActive: 'recording', voiceLevel: 'level', call: 'call', jobs: 'agents',
     editing: 'editing', replyingTo: 'replyingTo', offline: 'offline', paneOpen: 'paneOpen',
 };

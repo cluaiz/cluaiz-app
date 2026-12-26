@@ -6,6 +6,7 @@ import { LottieEmoji, EmojiMeta } from '../emoji';
 import { AssistantMessage, AssistantMessageFooter, AssistantMessageText } from './AssistantMessage';
 import { AttachmentStagingDeck, type AttachmentPreviewAsset, type StagedAttachment } from './AttachmentStagingDeck';
 import { ChatErrorCard } from './ChatErrorCard';
+import { ChatPersonMessage, type ChatPersonFields } from './ChatPersonMessage';
 import { CollapsibleUserMessage } from './CollapsibleUserMessage';
 import { formatDisplayTime, formatSecondsOnly, getEmojiCodepoint } from './formatters';
 import type { MessageTelemetryProps } from './MessageTelemetry';
@@ -15,7 +16,8 @@ import { ToolCallAccordion, type ToolCallData } from './ToolCallAccordion';
 import { MessageBookmarkBadge, UserMessageBubble } from './UserMessageBubble';
 import { WaitingIndicator } from './WaitingIndicator';
 
-export interface ChatMessageBubbleProps {
+/** With `from`, `form` or `system` it is a message between people (ChatPersonMessage). Without them nothing of it is drawn. */
+export interface ChatMessageBubbleProps extends ChatPersonFields {
     id?: string;
     index: number;
     role: 'user' | 'assistant';
@@ -106,6 +108,9 @@ export function ChatMessageBubble(p: ChatMessageBubbleProps) {
     const reactions = p.reactions?.length ? <ChatReactions reactions={p.reactions} /> : null;
     const contextMenu = (e: React.MouseEvent) => { if (!selectable) onContextMenu?.(e, index); };
     const renderAnswer = p.renderAnswer ?? plain;
+    const files = p.attachments && p.attachments.length > 0 && <div className="w-full max-w-full overflow-hidden">
+        <AttachmentStagingDeck attachments={p.attachments} onPreview={p.onPreviewAttachment} />
+    </div>;
 
     const body = () => {
         if (!p.failed) return text ? <AssistantMessageText data-speech-root onMouseUp={onMouseUp}
@@ -133,10 +138,11 @@ export function ChatMessageBubble(p: ChatMessageBubbleProps) {
         )}
 
         <div className={`flex-1 min-w-0 flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
-            {isUser ? <div className="flex flex-col items-end self-end max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] w-fit min-w-0 max-w-full gap-1.5 group/bubble select-text">
-                {p.attachments && p.attachments.length > 0 && <div className="w-full max-w-full overflow-hidden">
-                    <AttachmentStagingDeck attachments={p.attachments} onPreview={p.onPreviewAttachment} />
-                </div>}
+            {p.from || p.form || p.system ? <ChatPersonMessage side={isUser ? 'right' : 'left'} text={text} renderText={renderAnswer} time={time} from={p.from} delivery={p.delivery}
+                privateNote={p.privateNote} form={p.form} system={p.system} follows={p.follows} waiting={p.waiting} failed={p.failed} onRetry={p.onRetry} bookmarked={bookmarked}
+                replyTo={replyTo} reactions={reactions} files={files} selectable={selectable} onContextMenu={contextMenu} onMouseUp={onMouseUp} />
+            : isUser ? <div className="flex flex-col items-end self-end max-w-[92%] @lg/chat:max-w-[85%] @2xl/chat:max-w-[75%] w-fit min-w-0 max-w-full gap-1.5 group/bubble select-text">
+                {files}
                 {text ? <UserMessageBubble onContextMenu={contextMenu} selectable={selectable} bookmarked={bookmarked} replyTo={replyTo} time={time} reactions={reactions}>
                     <CollapsibleUserMessage text={text} renderContent={p.renderUserText ?? plain} onMouseUp={onMouseUp} />
                 </UserMessageBubble> : <div className="flex items-center justify-end gap-xs px-sm py-0.5 rounded-full bg-[var(--bg-secondary)] font-[family-name:var(--font-family)] text-2xs text-[var(--text-muted)] select-none ml-auto"

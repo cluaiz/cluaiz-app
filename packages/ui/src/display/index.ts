@@ -1,4 +1,5 @@
 export * from './Accordion';
+export * from './Avatar';
 export * from './Badge';
 export * from './Card';
 export * from './DateDivider';
@@ -6,6 +7,10 @@ export * from './Tag';
 export * from './ContextChip';
 export * from './ChatRibbon';
 export * from './StepChain';
+export * from './FactList';
+export * from './TimeLine';
+export * from './BarList';
+export * from './BarChart';
 export * from './CardGrid';
 export * from './cardOrder';
 export * from './AreaStrip';

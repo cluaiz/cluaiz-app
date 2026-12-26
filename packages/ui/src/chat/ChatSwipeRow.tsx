@@ -59,6 +59,9 @@ export interface ChatSwipeRowProps {
     onMenu?(event: React.MouseEvent): void;
 }
 
+/** Closes the row that is open to a side now: there is one at a time, as in the lists of a phone */
+let closeOpened: (() => void) | null = null;
+
 const START_WIDTH = 42, END_WIDTH = 40;
 const TONE = {
     plain: 'bg-[var(--bg-tertiary)] hover:bg-[color-mix(in_srgb,var(--text-muted)_20%,var(--bg-tertiary))] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
@@ -95,10 +98,17 @@ export function ChatSwipeRow(p: ChatSwipeRowProps) {
     }, [p.editing, p.title]);
     const saveTitle = () => p.onSaveTitle?.(editTitle.trim() || p.title);
 
+    const latestSnap = useRef<(target: number) => void>(() => {});
     const snapTo = (target: number) => {
         animate(x, target, { type: 'spring', stiffness: 450, damping: 32, mass: 0.8 });
         setIsOpened(target !== 0);
+        if (target === 0 && closeOpened === closeMine) closeOpened = null;
     };
+    const [closeMine] = useState(() => () => latestSnap.current(0));
+    latestSnap.current = snapTo;
+    /** This row moves: another one that is open closes */
+    const takeTurn = () => { if (closeOpened !== closeMine) closeOpened?.(); closeOpened = closeMine; };
+    useEffect(() => () => { if (closeOpened === closeMine) closeOpened = null; }, [closeMine]);
     const onDragEnd = (_: unknown, { velocity }: PanInfo) => {
         setIsDragging(false);
         const at = x.get();
@@ -132,7 +142,7 @@ export function ChatSwipeRow(p: ChatSwipeRowProps) {
                 dragConstraints={{ left: -toEnd, right: toStart }}
                 dragElastic={0.12}
                 style={{ x }}
-                onDragStart={() => setIsDragging(true)}
+                onDragStart={() => { takeTurn(); setIsDragging(true); }}
                 onDragEnd={onDragEnd}
                 onClick={open}
                 onContextMenu={event => {

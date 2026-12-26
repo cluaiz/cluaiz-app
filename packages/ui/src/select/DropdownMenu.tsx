@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { Icons as AnimatedIcons, useIconHover } from '../icon/animated';
@@ -104,8 +104,10 @@ export const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProp
 ) {
     const context = useContext(DropdownContext);
     const { ref: iconRef, triggerProps } = useIconHover();
+    // Only an animated icon can play on hover; the hook throws at every hover when it holds anything else, such as an SVG
+    const holdIcon = useCallback((held: any) => { iconRef.current = typeof held?.startAnimation === 'function' ? held : null; }, [iconRef]);
     const drawn = renderIcon(icon);
-    const iconNode = React.isValidElement(drawn) ? React.cloneElement(drawn as React.ReactElement<any>, { ref: iconRef }) : drawn;
+    const iconNode = React.isValidElement(drawn) ? React.cloneElement(drawn as React.ReactElement<any>, { ref: holdIcon }) : drawn;
     const itemRole = role ?? (selected !== undefined ? 'menuitemcheckbox' : 'menuitem');
     const roleProps = itemRole === 'option' ? { 'aria-selected': Boolean(selected) }
         : itemRole === 'menuitemcheckbox' || itemRole === 'menuitemradio' ? { 'aria-checked': Boolean(selected) } : {};

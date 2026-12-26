@@ -10,7 +10,11 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "paths": {
-      "@cluaiz/ui/icon/lucide": ["../packages/ui/src/icon/lucide.ts"]
+      "@cluaiz/ui/chat": ["../packages/ui/src/chat/index.ts"],
+      "@cluaiz/ui/display": ["../packages/ui/src/display/index.ts"],
+      "@cluaiz/ui/table": ["../packages/ui/src/table/index.ts"],
+      "@cluaiz/ui/icon/lucide": ["../packages/ui/src/icon/lucide.ts"],
+      "@cluaiz/page-builder": ["../packages/page-builder/src/index.ts"]
     },
     "resolveJsonModule": true,
     "isolatedModules": true,

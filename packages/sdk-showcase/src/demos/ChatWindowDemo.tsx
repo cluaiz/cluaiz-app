@@ -35,6 +35,8 @@ export interface ChatWindowDemoProps {
     failedAnswer: boolean;
     /** A compaction card row between the messages. */
     compactionRow: boolean;
+    /** A chat between a website visitor, the AI and a team in place of the AI chat. */
+    people: boolean;
     /** The Engine offline line with Retry in the composer. */
     engineOffline: boolean;
     /** Start the fake voice recording (no microphone). */
@@ -109,15 +111,29 @@ const agentTalk = (job: ChatJob): ChatWindowMessage[] => {
 const WAITING: Record<ChatWindowDemoProps['waitingCall'], ChatPendingApproval[]> = { none: [], sentence: [{ id: 'w1', toolName: 'web_fetch', parameters: { url: 'https://example.com/notes/pricing' } }],
     arguments: [{ id: 'w2', toolName: 'run_command', parameters: { command: 'npm run build -- --mode production', cwd: 'C:/work/site', timeout_ms: 60000 } }] };
 
+const AI = { kind: 'ai', name: 'Assistant' } as const, ASHA = { kind: 'team', name: 'Asha' } as const, VISITOR = { kind: 'visitor' } as const;
+/** Each part of a chat between people once. */
+const PEOPLE: ChatWindowMessage[] = [
+    { id: 'p1', role: 'assistant', from: VISITOR, text: 'Hello, can I visit the flat this week?', time: '10:02' },
+    { id: 'p2', role: 'user', from: AI, text: 'Yes. These days are free:\n\n- **Thursday**, 11:00 to 13:00\n- **Friday**, 16:00 to 18:00\n\nFill in the form and the visit is booked.', time: '10:02', delivery: 'read' },
+    { id: 'p3', role: 'assistant', from: VISITOR, text: '', form: { title: 'Book a visit', rows: [{ label: 'Name', value: 'Ravi Kumar' }, { label: 'Day', value: 'Friday, 16:30' }, { label: 'Anything we should know?', value: '' }] }, time: '10:04' },
+    { id: 'p4', role: 'assistant', system: true, text: 'Asha joined. The AI is paused.' },
+    { id: 'p5', role: 'user', from: ASHA, privateNote: true, text: 'Asked about the same flat last month.', time: '10:05' },
+    { id: 'p6', role: 'user', from: ASHA, text: 'Hi Ravi, Friday 16:30 works.', time: '10:06', delivery: 'read' },
+    { id: 'p7', role: 'user', from: ASHA, text: 'Please bring an ID card.', time: '10:06', delivery: 'delivered' },
+    { id: 'p8', role: 'assistant', from: VISITOR, text: 'Is there parking?', replyTo: { from: 'Asha', text: 'Hi Ravi, Friday 16:30 works.' }, time: '10:07' },
+    { id: 'p9', role: 'user', from: ASHA, text: 'Yes, behind the house.', time: '10:08', failed: true, onRetry() {} },
+];
+
 const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 /** The SDK ChatWindow with sample data: send a message and the answer streams in with thinking, a tool call and sources. */
 export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const { answer, thinking, streamSpeed, modelPlacement, background, placeholder, isPrivate, empty,
-        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, engineOffline, recording, callPhase, callHandsFree, callNote, agents, agentOpen, waitingCall, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
+        stagedFile, editCard, replyCard, queueCard, failedAnswer, compactionRow, people, engineOffline, recording, callPhase, callHandsFree, callNote, agents, agentOpen, waitingCall, searchShortcut, customMenus, accept, withModels, withTools, withContext, withCallbacks, ...flags } = props;
     const on = <T,>(value: T) => withCallbacks ? value : undefined;
     const [paneOpen, setPaneOpen] = useState(false);
-    const seed = (): ChatWindowMessage[] => empty ? [] : [
+    const seed = (): ChatWindowMessage[] => empty ? [] : people ? PEOPLE : [
         { id: 'u1', role: 'user', text: 'What does the chat use to draw a message?', time: now(), date: Date.now(),
             attachments: [{ id: 'f1', name: 'notes.md', kind: 'document', size: 2048, type: 'text/markdown' }], reactions: ['👍', '🔥'] },
         { id: 'a1', role: 'assistant', text: answer, time: now(), date: Date.now(), thinking, thinkingDuration: '1.2',
@@ -156,7 +172,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     const session = useChatSession(sample, seed(), incognito);
     const { messages, reset, edit, reply } = session;
     const streaming = session.props.streaming;
-    useEffect(() => { reset(seed()); }, [empty, failedAnswer, compactionRow, answer, thinking]);
+    useEffect(() => { reset(seed()); }, [empty, failedAnswer, compactionRow, people, answer, thinking]);
     useEffect(() => { setOffline(engineOffline); }, [engineOffline]);
     useEffect(() => { setIncognito(isPrivate); }, [isPrivate]);
     useEffect(() => { edit(editCard ? { messageIndex: 0, text: 'What does the chat use to draw a message?' } : null); }, [editCard]);
@@ -216,7 +232,7 @@ export function ChatWindowDemo(props: ChatWindowDemoProps) {
     return <div className="w-full h-[640px] overflow-hidden flex flex-col">
         {notice && <div role="status">{notice}</div>}
         <ChatAgentPictures id={agents}><div className="flex-1 min-h-0 flex overflow-hidden">
-        <ChatWindow className="flex-1 min-w-0 h-full" {...flags} {...(withCallbacks ? session.props : {})} messages={[...messages, ...agentRows]} composerRef={composer}
+        <ChatWindow typing={people ? { kind: 'visitor' } : undefined} className="flex-1 min-w-0 h-full" {...flags} {...(withCallbacks ? session.props : {})} messages={[...messages, ...agentRows]} composerRef={composer}
             searchShortcut={searchShortcut} paneOpen={paneOpen} onPaneToggle={on(() => setPaneOpen(o => !o))}
             background={background} modelPlacement={modelPlacement} placeholder={placeholder} isPrivate={incognito}
             queue={queue.length ? queue : undefined}

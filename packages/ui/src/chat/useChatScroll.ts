@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 /** The parts of a message whose growth keeps the list pinned to the bottom while an answer streams. */
-export interface ChatScrollMessage { id?: string; /** The row it is drawn in, when its id changes, e.g. once it is saved. */ rowKey?: string; role?: string; text?: string; thinking?: string; postToolThinking?: string }
+export interface ChatScrollMessage { id?: string; /** The row it is drawn in, when its id changes, e.g. once it is saved. */ rowKey?: string; role?: string; /** Who wrote it, in a chat between people. */ from?: { kind: string }; text?: string; thinking?: string; postToolThinking?: string }
 
 /** What a message is known by; without an id, its place. */
 const keysOf = (messages: ChatScrollMessage[]) => messages.map((message, at) => message.rowKey ?? message.id ?? `#${at}`);
@@ -32,6 +32,8 @@ export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseCha
     const prevContentLengthRef = useRef(0);
 
     const [unreadCount, setUnreadCount] = useState(0);
+    /** Which messages came while the reader was further up. */
+    const unreadKeysRef = useRef(new Set<string>());
     const [isAtBottom, setIsAtBottom] = useState(true);
     const [showScrollButton, setShowScrollButton] = useState(false);
     const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -99,7 +101,7 @@ export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseCha
         if (scrollState.atBottom !== isCloseToBottom) {
             scrollState.atBottom = isCloseToBottom;
             setIsAtBottom(isCloseToBottom);
-            if (isCloseToBottom) setUnreadCount(0);
+            if (isCloseToBottom) { unreadKeysRef.current.clear(); setUnreadCount(0); }
         }
         if (scrollState.showButton !== showButton) {
             scrollState.showButton = showButton;
@@ -149,27 +151,31 @@ export const useChatScroll = ({ messages, isStreaming = false, listKey }: UseCha
         if (messages.length === 0) return;
 
         const isNewMessage = messages.length > prevMsgLengthRef.current;
-        const msgDiff = messages.length - prevMsgLengthRef.current;
         prevMsgLengthRef.current = messages.length;
         // Behind the last message that was here before: older messages that are loaded come before it, and the last one
         // may be gone, e.g. the card of an agent whose result is there now
         const keys = keysOf(messages);
-        const added = messages.slice(keys.reduce((last, key, at) => prevKeysRef.current.has(key) ? at : last, -1) + 1);
+        const firstAdded = keys.reduce((last, key, at) => prevKeysRef.current.has(key) ? at : last, -1) + 1, added = messages.slice(firstAdded);
         prevKeysRef.current = new Set(keys);
 
         if (!isNewMessage) return;
 
-        if (!isAtBottom && added.some(message => message.role === 'user')) {
+        if (!isAtBottom && added.some(message => message.role === 'user' && message.from?.kind !== 'ai')) {
             scrollStateRef.current.atBottom = true;
             setIsAtBottom(true);
             scrollToBottom(true);
+            unreadKeysRef.current.clear();
             setUnreadCount(0);
         } else if (isAtBottom) {
             scrollToBottom();
             setTimeout(() => scrollToBottom(), 100);
+            unreadKeysRef.current.clear();
             setUnreadCount(0);
         } else {
-            setUnreadCount(prev => prev + msgDiff);
+            // Older messages that were loaded are not new; one that has gone, such as an agent's card, is not waiting any more
+            const here = new Set(keys);
+            unreadKeysRef.current = new Set([...unreadKeysRef.current].filter(key => here.has(key)).concat(keys.slice(firstAdded)));
+            setUnreadCount(unreadKeysRef.current.size);
         }
     }, [messages, isAtBottom, scrollToBottom]);
 

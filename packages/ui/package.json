@@ -131,6 +131,11 @@
       "import": "./dist/select.js",
       "default": "./src/select/index.ts"
     },
+    "./table": {
+      "types": "./dist/types/packages/ui/src/table/index.d.ts",
+      "import": "./dist/table.js",
+      "default": "./src/table/index.ts"
+    },
     "./theme": {
       "types": "./dist/types/packages/ui/src/theme/index.d.ts",
       "import": "./dist/theme.js",

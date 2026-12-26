@@ -69,6 +69,8 @@ export interface ChatWindowComposerHandle {
 
 export interface ChatWindowComposerProps {
     placeholder?: string;
+    /** The placeholder stays in the empty field while it has the focus. Default false. */
+    placeholderOnFocus?: boolean;
     /**
      * Send: the text and its extras. Return false (or a promise of false) when it was not sent: the message stays in the
      * field, or comes back into it when the field was cleared or the message came from the queue. Anything else clears
@@ -185,12 +187,10 @@ export interface ChatWindowComposerProps {
     showSend?: boolean;
     /** Voice calls: the round button is Call while there is nothing to send, and a running call is the top part of the box. */
     call?: ChatCall;
-    /** Agents that work beside this chat: an item of the tool row with a list of what each one does. A question of an agent stands on the box. */
+    /** Agents that work beside this chat, and those that are done: an item of the tool row with a list of what each one does. A question of an agent stands on the box. */
     jobs?: ChatJob[];
     onOpenJob?(id: string): void;
     onStopJob?(id: string): void;
-    /** The list was closed when all of them were finished. */
-    onDismissJobs?(): void;
     /** What an agent did until now, for its row in the list. */
     loadJobSteps?: ChatAgentsMenuProps['loadSteps'];
     /** How full the context is: a ring in the tool row, with its details. */
@@ -236,14 +236,14 @@ type Queued = ChatQueuedPrompt & { extra: ChatSendExtra };
  * model filter, project-path chips, the queue while an answer streams, edit back into the field, dictation into
  * the field, approval cards. Every value the host does not control is kept here.
  */
-export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent, queueFor, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
+export function ChatWindowComposer({ placeholder = 'Ask AI...', placeholderOnFocus, onSend, onUnsent, queueFor, onStop, streaming = false, disabled = false, isPrivate, floating, onTextChange, composerRef,
     mentionItems, slashItems, onSlashPick, renderChip, showAttach, attachMenu, tools, attachMenuItems, onBrowseTools, thinkMode: thinkValue, onThinkModeChange, showSettings, showUpload, onUpload, onFiles, accept, multiple = true,
     attachMode = 'menu', modelInputs, recordingNote, showUploadInfo = true, onFilesRejected, allowBlockedFiles, onPasteLargeText, textOnly,
     toolLogo = defaultToolLogo,
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
     attachments, onRemoveAttachment, onExpandPastedText, onUpdateAttachmentContent, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
-    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call, jobs, onOpenJob, onStopJob, onDismissJobs, loadJobSteps, context,
+    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call, jobs, onOpenJob, onStopJob, loadJobSteps, context,
     approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, approvalFrom, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
     queueWhileStreaming = true, queue, onEnqueue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
@@ -522,7 +522,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
                 onInput: () => { if (voiceActive) onVoiceCancel?.(); },
                 onPaste: () => { if (voiceActive) onVoiceCancel?.(); },
             }}
-            input={<InlinePromptInput ref={input} placeholder={isOffline ? '' : placeholder} mentionItems={mentions} renderChip={renderChip}
+            input={<InlinePromptInput ref={input} placeholder={isOffline ? '' : placeholder} placeholderOnFocus={placeholderOnFocus} mentionItems={mentions} renderChip={renderChip}
                 onMentionPick={item => toggleSkill(item.name)} slashItems={slashItems} onSlashPick={onSlashPick}
                 onTextChange={value => { setTextState(value); setSkills(own => own.filter(name => value.includes(`@[${name}]`))); onTextChange?.(value); typing.current.energy = Math.min(1.6, typing.current.energy + 0.25); typing.current.strokes = Math.min(4, typing.current.strokes + 1); }}
                 onSubmit={() => send()}
@@ -552,7 +552,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', onSend, onUnsent
             effort={chatPart(showEffort, onEffortChange) && <ChatEffortPopover effortRef={effortRef} effort={effort ?? ownEffort} effortConfig={effortConfig} isOpen={effortOpen}
                 onToggle={() => { setEffortOpen(o => !o); setAttachOpen(false); }} onClose={() => setEffortOpen(false)}
                 onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
-            agents={jobs && jobs.length > 0 && <ChatAgentsMenu jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDismiss={onDismissJobs} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} loadSteps={loadJobSteps} />}
+            agents={jobs && jobs.length > 0 && <ChatAgentsMenu jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} loadSteps={loadJobSteps} />}
             context={context && <ChatContextRing {...context} />}
             voice={calling ? <ChatCallButtons call={call!} canSend={canSend} sendDisabled={sendDisabled} onSend={() => send()} /> : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
