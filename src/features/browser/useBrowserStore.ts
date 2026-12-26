@@ -82,10 +82,12 @@ export const useBrowserStore = create<BrowserStoreState>((set, get) => ({
             }));
         }
 
+        // The pane stands beside the main chat (that of a linked IDE project also in the Library). On any other page, and
+        // under Settings, the link would open out of sight.
+        if (layout.activeView !== 'chat' && !(linkedIde && layout.activeView === 'library')) layout.setActiveView('chat');
+        if (layout.settingsOpen) document.dispatchEvent(new CustomEvent('close-settings'));
+
         if (!linkedIde) {
-            if (layout.activeView === 'library') {
-                layout.setActiveView('chat');
-            }
             // Ensure right-side split pane is open when no IDE project is open
             if (layout.splitPaneWidth >= 100) {
                 layout.setSplitPaneWidth(50);
