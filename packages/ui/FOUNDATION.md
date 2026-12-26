@@ -175,15 +175,16 @@ they now stop with Reduce motion. The motion, border, state and layer classes li
 (moved from the showcase on 2026-12-12). Radius uses Tailwind's own `rounded-sm` ... `rounded-full`, which read the
 `--radius-*` tokens; `rounded-[var(--radius-lg)]` became `rounded-lg` and bare `rounded` (a fixed 0.25rem that
 ignored the theme) became `rounded-sm` (299 changes).
-Press (2026-12-12): everything that is clicked (buttons, links, menu items, options, tabs, checkboxes, dropdown and
-picker triggers, any `cursor-pointer` element) shrinks to `--press-scale` (97% wide, 92% tall) while held and springs back with
-`--ease-spring`. One rule at the end of `tokens.css` does it, in `@layer base` inside `:where()`, so any class on the
-element wins; it uses the `scale` property, so it adds to translate, rotate, framer-motion and drag transforms.
-Switches (own spring), text fields, full-screen layers (`fixed`, `inset-0`), disabled items and `data-no-press` are
-left out. The 16px Checkbox shrinks to 90%, because 97% of 16px cannot be seen. `transition-colors`, `-opacity` and
+Press: a real button (`button`, `role="button"`, `Button`, `IconButton`) gets a little smaller while held, `--press-scale` (98.5%, the same in
+both directions), and goes back with `--ease-spring`. Wide triggers of a dropdown and `data-press="sm"` take `--press-scale-sm` (99.5%). Nothing
+else moves: tabs, links, menu, list and sidebar rows, cards, checkboxes, radios and full-screen layers answer with their colour
+only. Until 2026-12-26 everything that can be clicked got 3% narrower and 8% lower; a row of a list looked squashed and the page restless.
+A button with `text-left` counts as a row. `data-press` gives the press to another element, `data-no-press` takes it away. One rule at the end of
+`tokens.css` does it, in `@layer base` inside `:where()`, so any class on the element wins; it uses the `scale` property, so it adds
+to translate, rotate, framer-motion and drag transforms. Switches have their own spring. The 16px Checkbox shrinks to 90%, because the press of a button cannot be seen on 16px. `transition-colors`, `-opacity` and
 `-shadow` get `scale` added to their list, and the component classes (`.ui-btn`, `.ui-icon-btn`, sidebar rows, tabs,
 segmented items, `state-layer`, `motion-hover`) list it too, so the press eases instead of jumping. The old presses
-(`.ui-btn` 98%, rail and send button 95%, `motion-press` squash 97% by 92%) now use the same value. Fixed durations
+(`.ui-btn`, the send button, `motion-press`) use the same value. Fixed durations
 moved to the names the same day: the CSS files (`0.15s`, `0.2s`, `0.3s`, `120ms` to `240ms`), Tailwind
 `duration-75` to `-700` and `ease-in` / `-out` / `-in-out` (50 uses), and framer-motion menus, dialogs and tooltips
 (`motionDuration` / `motionEase`, 22 uses). Hover on a row with no fill of its own moved from
@@ -205,7 +206,7 @@ hand-built tab rows in the App. Only `variant` changes the look; the item is the
 | Track radius | segment: `--radius-md`, the radius of the buttons beside it, and its items `--radius-md - --space-1` (inner = outer - padding, section 6); its items' side padding is the size's padding minus `--space-1`, so a label is as far from the track's edge as a button's label (owner, 2026-12-22: a 14px outer corner and 12px item padding looked too round and too loose next to 10px buttons); track: `--radius-full` with full-pill items |
 | Height | the md size is `--control-h-md`, the height of every other md control; a segment or track row is that height including its track |
 | Hover | `--state-hover` background and `--text-primary` text (underline and segment: text only). Never a white fill |
-| Pressed | `--state-pressed`, plus the global press (section 10) |
+| Pressed | `--state-pressed`; no press animation (section 10) |
 | Disabled | `--opacity-disabled`, not-allowed pointer, no hover; arrow keys skip it |
 | Shadow | none |
 | Motion | colours over `--motion-fast` / `--ease-standard` |

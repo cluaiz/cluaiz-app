@@ -875,7 +875,6 @@
 
 .ui-sidebar-rail-item:hover,
 .ui-sidebar-rail-item.ui-sidebar-active { background-color: var(--bg-tertiary); }
-.ui-sidebar-rail-item:active { scale: var(--press-scale); }
 
 .ui-sidebar-mark {
   position: absolute;
@@ -1916,13 +1915,10 @@ span.ui-tag-main { cursor: default; }
 .motion-hover { transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard), scale var(--motion-slow) var(--ease-spring); }
 .motion-hover:hover { background-color: var(--state-hover); color: var(--text-primary); }
 
-/* Press: the ToggleSwitch press feel, on every clickable thing through the global rule at the end of this file.
-   While held the element squashes a little (narrower by 3%, lower by 8%, --press-scale) and springs back on
-   release with --ease-spring over --motion-slow. It uses the scale property, not transform, so it adds to a
-   Tailwind translate, a framer-motion transform or a drag offset instead of replacing them. will-change and
-   backface-visibility keep the element on its own layer so text does not shimmer while it scales.
-   motion-press is the same press for an element the global rule does not reach (a plain div with no pointer).
-   Wide elements take the small press, --press-scale-sm (half): see the press rules at the end of this file. */
+/* Press for an element the global rule at the end of this file does not reach (a button drawn as a plain div): it
+   gets a little smaller, by --press-scale, and goes back on release with --ease-spring over --motion-slow. It uses the
+   scale property, not transform, so it adds to a Tailwind translate, a framer-motion transform or a drag offset
+   instead of replacing them. will-change and backface-visibility keep the text from shimmering while it scales. */
 .motion-press { transition: scale var(--motion-slow) var(--ease-spring); will-change: scale; backface-visibility: hidden; }
 .motion-press:not(:disabled, [aria-disabled='true']):active { scale: var(--press-scale); }
 
@@ -2033,31 +2029,28 @@ span.ui-tag-main { cursor: default; }
   backdrop-filter: blur(var(--blur-bar));
 }
 
-/* --- Press on action buttons only (owner, 2026-12-12; narrowed 2026-12-14) ---
-   Buttons, links, tabs, checkboxes, dropdown and picker triggers squash to --press-scale (the ToggleSwitch press) while held and spring back on release. The rules sit in @layer base
-   inside :where(), so any Tailwind class on the element (active:scale-100, scale-*, transition-*) wins.
-   Left out: rows inside a menu or list (role menu or listbox: a picked row closes the menu, it is not an action
-   button), plain elements that only carry cursor-pointer (a waveform, a card, a message row), switches (ToggleSwitch has its own spring), sliders (the press would squash the bars while dragging), text fields, full-screen layers (fixed, inset-0) and
-   anything marked data-no-press. Disabled things do not press. */
-:root, .cluaiz-showcase, [class*="theme-"] { --press-scale: 0.97 0.92; --press-scale-sm: 0.985 0.96; }
+/* --- Press, on real buttons only ---
+   A button gets 1.5% smaller while it is held, the same in both directions, so its text keeps its shape. On a 100px button
+   that is less than 1px at each edge: it can be felt and does not move the page. Before it was 3% narrower and 8% lower,
+   on everything that can be clicked, and a list looked as if it jumped.
+   No press: tabs, links, menu and list rows (a button with text-left is a row), checkboxes, radios, switches, sliders,
+   cards, sidebar rows and full-screen layers. They answer with their colour (--state-hover, --state-pressed, --state-selected).
+   Wide triggers of a dropdown and data-press="sm" take --press-scale-sm. data-press (any value) gives the press to an
+   element that is not a button; data-no-press takes it away. The rules sit in @layer base inside :where(), so any class
+   on the element (active:scale-100, scale-*, transition-*) wins. */
+:root, .cluaiz-showcase, [class*="theme-"] { --press-scale: 0.985; --press-scale-sm: 0.995; }
 @layer base {
-  :where(button, [role='button'], [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href],
-         label:has(> input[type='checkbox']), input[type='button'], input[type='submit'], input[type='reset']) {
+  :where(button, [role='button'], input[type='button'], input[type='submit'], input[type='reset'], [data-press]) {
     transition: scale var(--motion-slow) var(--ease-spring);
   }
-  :where(button, [role='button'], [role='tab'], [role='checkbox'], [role='radio'], summary, select, a[href],
-         label:has(> input[type='checkbox']), input[type='button'], input[type='submit'], input[type='reset']):where(:not(:disabled,
-         [aria-disabled='true'], [role='switch'], [role='slider'], [data-no-press], [role='menu'] *, [role='listbox'] *, [data-ui-menu] *, .ui-dd-panel *, .fixed, .inset-0, textarea, [contenteditable='true'],
-         input:not([type='button'], [type='submit'], [type='reset'])):active) {
+  :where(button, [role='button'], input[type='button'], input[type='submit'], input[type='reset']):where(:not(:disabled,
+         [aria-disabled='true'], [role='tab'], [role='radio'], [role='checkbox'], [role='switch'], [role='slider'], [role='option'],
+         [role^='menuitem'], [role='treeitem'], [data-no-press], [role='menu'] *, [role='listbox'] *, [data-ui-menu] *, .ui-dd-panel *,
+         .text-left, .underline, .ui-sidebar-row, .ui-sidebar-rail-item, .ui-card, .ui-selcard, .fixed, .inset-0)):active {
     scale: var(--press-scale);
   }
-  /* Two press sizes, nothing else (owner, 2026-12-14). Default --press-scale is for small things: buttons, tabs,
-     icons. Wide things take --press-scale-sm, half of it: dropdown triggers, clickable cards, sidebar rows and
-     anything marked data-press="sm". On a 350px dropdown trigger the default squash moved the edges by 10px and
-     read as a zoom. data-press (any value) also gives the press to an element the rule above does not reach. */
   :where([data-press]):where(:not(:disabled, [aria-disabled='true']):active) { scale: var(--press-scale); }
-  :where(.ui-dd-trigger, .ui-card[data-interactive], .ui-selcard, .ui-sidebar-row, [data-press='sm']):where(:not(:disabled,
-         [aria-disabled='true']):active) {
+  :where(.ui-dd-trigger, [data-press='sm']):where(:not(:disabled, [aria-disabled='true']):active) {
     scale: var(--press-scale-sm);
   }
 }
