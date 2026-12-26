@@ -129,6 +129,7 @@ test('deleting names the chats or the filter with the ones taken off, and says w
     assert.deepEqual(await source.deleteChats(target), { deleted: 2, failed: [{ id: 'c', reason: 'It is being answered.' }] });
     assert.deepEqual(asked[0].slice(0, 2), ['widgets.conversations_delete', { target }]);
     assert.ok(asked[0][2]! > 60_000, 'many chats take longer than a usual question');
+    assert.ok(asked[0][2]! >= 100_000 / 72 * 1000, 'and 100,000 are waited for, at the slowest speed that was measured: 72 a second');
     await assert.rejects(source.deleteChats({ ids: ['a'] }), (error: Error) => !(error instanceof NotSupported), 'an answer that says nothing is no success, and not an older server');
     assert.deepEqual([await source.canDeleteChats(), await source.canDeleteChats()], [false, true]);
 });
