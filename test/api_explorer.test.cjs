@@ -168,6 +168,7 @@ test('real Explorer components render native model selection and the payload-typ
         ...common, 'react-dom':{createPortal:children=>children}, 'framer-motion':require('framer-motion'),
         '../icon/animated':icons, './dropdownPlace':place,
         '../motion':load('packages/ui/src/motion/tokens.ts', {}),
+        '../overlay/closeStack':load('packages/ui/src/overlay/closeStack.ts', common),
     };
     const sdkDropdown = load('packages/ui/src/select/Dropdown.tsx', {
         ...dropdownParts,
