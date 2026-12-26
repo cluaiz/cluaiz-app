@@ -43,7 +43,7 @@ function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = fal
     const [span, setSpan] = useState<Span>({ kind: 'days', days: 30 }), [page, setPage] = useState<string | null>(startPage ?? null), [round, setRound] = useState(0), [choosing, setChoosing] = useState(startLevel);
     const [sampleSettings, setSampleSettings] = useState(source.sampleAnalytics?.read()), kept = sampleSettings ?? saved;
     const now = useNow(source), today = new Date(now).toDateString(), days = useMemo(() => daysOf(span, now), [span, today]); // eslint-disable-line react-hooks/exhaustive-deps
-    const { data, error, loading } = useAnalytics(source, requestOf(days, page === null ? ALL : ONE, page ?? undefined), round), settings = kept ?? (data && !source.sample ? USUAL_ANALYTICS : null), live = useLive(source, data?.level === 'live' && page === null);
+    const { data, page: about, error, loading } = useAnalytics(source, requestOf(days, page === null ? ALL : ONE, page ?? undefined), round), settings = kept ?? (data && !source.sample ? USUAL_ANALYTICS : null), live = useLive(source, data?.level === 'live' && page === null);
     const box = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < 640;
     useEffect(() => { scroller.current?.scrollTo(0, 0); }, [page]);
     const save = async (next: AnalyticsSettings) => {
@@ -52,7 +52,7 @@ function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = fal
     };
     const level = data?.level ?? settings?.level, choose = settings ? () => setChoosing(true) : undefined, title = page === null ? 'Analytics' : data?.pages?.find(one => one.page === page)?.title ?? page;
     // A page that was open before belongs to other numbers until its own are here
-    const mine = data && (page === null ? data.sections === undefined : data.path === undefined) ? data : null;
+    const mine = about === (page ?? undefined) ? data : null;
 
     return <>
         <PageBar title={<span dir="auto">{title}</span>} onBack={page === null ? undefined : () => setPage(null)} backLabel="All pages" actions={<>{source.sample && <Badge size="sm" tone="warning">{narrow ? 'Sample' : 'Sample data'}</Badge>}

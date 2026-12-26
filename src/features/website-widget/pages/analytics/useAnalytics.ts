@@ -10,14 +10,15 @@ export function requestOf(days: { from: string; to: string }, parts: AnalyticsPa
     return { from_ms: midnight(days.from), to_ms: midnight(dayAfter(midnight(days.to), 1)), before_ms: midnight(earlier({ ...days, filters: {} }).from), parts, limit: 100, ...(page !== undefined && { page }) };
 }
 
-export interface AnalyticsRead { data: Analytics | null; error?: Error; loading: boolean }
+export interface AnalyticsRead { data: Analytics | null; /** The page the numbers are about; undefined: the whole website */ page?: string; error?: Error; loading: boolean }
 /** One question for the whole page. The numbers of the days before stay while the new ones are read. */
 export function useAnalytics(source: WidgetSource, request: AnalyticsRequest, round: number): AnalyticsRead {
     const [state, setState] = useState<AnalyticsRead>({ data: null, loading: true }), key = JSON.stringify(request);
     useEffect(() => {
         const stop = new AbortController();
         setState(old => ({ ...old, loading: true }));
-        source.analytics(JSON.parse(key), stop.signal).then(data => { if (!stop.signal.aborted) setState({ data, loading: false }); }, error => { if (!stop.signal.aborted) setState({ data: null, error, loading: false }); });
+        const asked = JSON.parse(key) as AnalyticsRequest;
+        source.analytics(asked, stop.signal).then(data => { if (!stop.signal.aborted) setState({ data, page: asked.page, loading: false }); }, error => { if (!stop.signal.aborted) setState({ data: null, error, loading: false }); });
         return () => stop.abort();
     }, [source, key, round]);
     return state;
