@@ -270,7 +270,16 @@ export function ModelCatalogue({ store }: { store?: { search: string; installed:
       ? selectedModel
       : null;
 
+  const inventoryNote = !inventoryReady && <div className="flex flex-wrap items-center gap-md text-base text-[var(--text-secondary)]">
+    <p role={engineError ? 'alert' : 'status'}>{cleanEngineError || 'Checking installed models…'}</p>
+    {engineError && <Button variant="secondary" size="sm" onClick={() => setConnection(value => value + 1)}>Retry Engine connection</Button>}
+  </div>;
+  const installNote = installError && <p role="alert" className="text-base text-[var(--status-error)]">{installError}</p>;
+
   if (store && !family && !visibleSelectedModel) {
+    /* Installed models the public list does not have, such as a file of your own. They wait for that list to be read. */
+    const others = store.installed && !catalogue.busy ? installed.filter(entry => !models.some(m => m.repo === entry.huggingface_repo)
+      && [entry.name, entry.id].some(text => text?.toLowerCase().includes(store.search))) : [];
     const families = [...new Set(filtered.map(model => model.family))];
     const featured = families[0], model = filtered.find(item => item.family === featured);
     return <div className="w-full min-h-full space-y-xl p-xl">
@@ -285,7 +294,12 @@ export function ModelCatalogue({ store }: { store?: { search: string; installed:
         <div className="store-family-grid">{families.map(name => { const members = filtered.filter(item => item.family === name), first = members[0]; return <Card key={name} className="store-family-card" onClick={() => { setFamily(name); setView('models'); updateUrl(name, ''); }}>
           {first.logo && <img src={catalogueImage(first.logo)} alt="" />}<div><h3>{name}</h3><p>{members.length} models</p><p>{extractFamilyCapabilities(members).slice(0, 3).join(' · ')}</p></div><Button variant="outline" size="sm" tabIndex={-1}>Browse family</Button>
         </Card>; })}</div>
-      </section>{!catalogue.busy && !families.length && <p>No model families match these filters.</p>}
+      </section>
+      {store.installed && inventoryNote}
+      {installNote}
+      {others.length > 0 && <section aria-label="Other installed models" className="space-y-sm"><h2>Other installed models</h2>
+        {others.map(entry => <p key={entry.id}>{entry.name || entry.id}</p>)}</section>}
+      {!catalogue.busy && !families.length && !others.length && (!store.installed || inventoryReady) && <p>No model families match these filters.</p>}
     </div>;
   }
   return (
@@ -315,15 +329,8 @@ export function ModelCatalogue({ store }: { store?: { search: string; installed:
           <Button variant="secondary" size="sm" onClick={() => void catalogue.refresh()}>Try again</Button>
         </div>}
 
-        {!inventoryReady && <div className="flex flex-wrap items-center gap-md text-base text-[var(--text-secondary)]">
-          <p role={engineError ? 'alert' : 'status'}>{cleanEngineError || 'Checking installed models…'}</p>
-          {engineError && <Button variant="secondary" size="sm" onClick={() => setConnection(value => value + 1)}>Retry Engine connection</Button>}
-        </div>}
-        {installError && <p role="alert" className="text-base text-[var(--status-error)]">{installError}</p>}
-
-        {store?.installed && installed.filter(entry => !models.some(m => m.repo === entry.huggingface_repo)
-          && [entry.name, entry.id].some(text => text?.toLowerCase().includes(store.search)))
-          .map(entry => <p key={entry.id}>{entry.name || entry.id}</p>)}
+        {inventoryNote}
+        {installNote}
         <CatalogueImageFilters />
 
         {/* ------------------------------------------------------------------ */}

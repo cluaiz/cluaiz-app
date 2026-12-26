@@ -140,9 +140,9 @@ def run():
     repo_root = Path(__file__).resolve().parents[1]
     out_dir = repo_root / ".agent" / "store-models-proof-2026-12-25"
     out_dir.mkdir(parents=True, exist_ok=True)
-    theme_path = (repo_root / "src/store/ui/useThemeStore.ts").as_posix()
-    conn_path = (repo_root / "src/store/engine/useConnectionStore.ts").as_posix()
-    models_api_path = (repo_root / "src/api/engine/models/models.api.ts").as_posix()
+    theme_path = (repo_root / "src/store/ui/useThemeStore.ts").as_posix().lstrip("/")
+    conn_path = (repo_root / "src/store/engine/useConnectionStore.ts").as_posix().lstrip("/")
+    models_api_path = (repo_root / "src/api/engine/models/models.api.ts").as_posix().lstrip("/")
 
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch(channel="chrome")
@@ -164,13 +164,16 @@ def run():
                 settings.setLocalFontSize(scale);
             }""", [theme_path, theme, scale])
 
-        def patch_mock_installed():
+        def patch_mock_installed(installed=MOCK_INSTALLED):
             page.evaluate("""async ([connPath, apiPath, installed]) => {
                 const { useConnectionStore } = await import('/@fs/' + connPath);
                 useConnectionStore.setState({ host: '127.0.0.1', port: 8011, protocol: 'http' });
                 const { modelsApi } = await import('/@fs/' + apiPath);
-                modelsApi.getInstalled = async () => ({ count: installed.length, installed, models: installed });
-            }""", [conn_path, models_api_path, MOCK_INSTALLED])
+                modelsApi.getInstalled = async () => {
+                    if (!installed) throw new Error('The Engine did not answer');
+                    return { count: installed.length, installed, models: installed };
+                };
+            }""", [conn_path, models_api_path, installed])
 
         def seed_mock_cache():
             page.evaluate("""() => {
@@ -306,6 +309,48 @@ def run():
         expect(store.locator(".store-hero")).to_be_visible()
         assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         page.screenshot(path=str(out_dir / "store-viewport-400.png"))
+
+        page.set_viewport_size({"width": 1440, "height": 940})
+
+        # 10. The rail's Store button leaves an open family, and the page and the URL say the same
+        def open_store(installed):
+            page.goto("http://127.0.0.1:8011/", wait_until="commit")
+            expect(rail).to_be_visible(timeout=75000)
+            patch_mock_installed(installed)
+            rail.click()
+            expect(store).to_be_visible(timeout=75000)
+
+        open_store(MOCK_INSTALLED)
+        nav.get_by_role("tab", name="Models", exact=True).click()
+        store.locator(".store-family-card", has_text="Alpha").click()
+        expect(page.get_by_role("button", name="Back to All Families", exact=True)).to_be_visible()
+        rail.click()
+        expect(page).to_have_url(re.compile(r"/app-store[?]store=Models$"))
+        expect(store.locator(".store-family-card")).to_have_count(2)
+        expect(page.get_by_role("button", name="Back to All Families", exact=True)).to_have_count(0)
+        print("PASS: rail button leaves an open family", flush=True)
+
+        # 11. Installed names a model the public list does not have, and only there
+        own_model = {"id": "my-own-7b", "name": "My Own 7B", "huggingface_repo": "somebody/my-own-7b", "format": "gguf", "supported_tasks": ["chat"]}
+        open_store([own_model])
+        store.get_by_role("button", name="Installed", exact=True).click()
+        expect(store.get_by_text("My Own 7B", exact=True)).to_be_visible()
+        expect(store.get_by_text("No model families match these filters.")).to_have_count(0)
+        page.screenshot(path=str(out_dir / "installed-own-model.png"), full_page=True)
+        store.get_by_role("searchbox").fill("alpha")
+        expect(store.get_by_text("My Own 7B", exact=True)).to_have_count(0)
+        print("PASS: Installed names a model outside the public list", flush=True)
+
+        # 12. An Engine that does not answer is said, and is not shown as nothing installed
+        open_store(None)
+        store.get_by_role("button", name="Installed", exact=True).click()
+        expect(store.get_by_text("The Engine did not answer")).to_be_visible()
+        expect(store.get_by_text("No model families match these filters.")).to_have_count(0)
+        patch_mock_installed()
+        store.get_by_role("button", name="Retry Engine connection", exact=True).click()
+        expect(store.locator(".store-family-card")).to_have_count(1)
+        expect(store.get_by_text("The Engine did not answer")).to_have_count(0)
+        print("PASS: Installed says when the Engine does not answer", flush=True)
 
         print("BLOCKED_8000_COUNT:", len(blocked_8000), flush=True)
         print("PAGE_ERRORS:", page_errors, flush=True)

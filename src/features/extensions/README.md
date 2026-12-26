@@ -48,7 +48,9 @@ permission review, and installed app list. Models and packages are `ModelCatalog
 installs are the same code as in Models & Tools. The tab is `store` in the URL, an open family, model or package
 is `family`, `model` or `package`. The App removes these at its start on other pages than Models & Tools, so
 `AppStore` keeps the ones of a direct link and puts them back once. With Installed open, a link to a model that is
-not installed shows no model page. `store.css` and `store-art.png` hold the look. `test/store_browser.py` checks
+not installed shows no model page. Installed also names the models that the public list does not have, such as a file
+of your own, and says when the Engine does not answer, with a button to try again. The rail's store button leaves an
+open model page: `pushViewRoute` tells the page that the URL changed. `store.css` and `store-art.png` hold the look. `test/store_browser.py` checks
 the page in a browser with made-up models. App Studio links the devkit build
 flow, the component SDK reference, and package import. In developer builds,
 its Preview tab opens the existing built-HTML and grant flow. Links to the old

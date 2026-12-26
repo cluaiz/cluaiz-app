@@ -297,6 +297,8 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             window.history.replaceState({ isSettings: false, view }, '', targetUrl);
         } else {
             window.history.pushState({ isSettings: false, view }, '', targetUrl);
+            // The Store reads its place from the URL: without this an open Store stays on the model page it showed.
+            if (view === 'app-store') window.dispatchEvent(new Event('cluaiz:toolkit-url'));
         }
     } catch {}
 }
