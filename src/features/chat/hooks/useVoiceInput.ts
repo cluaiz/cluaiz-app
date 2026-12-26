@@ -16,6 +16,8 @@ interface VoiceInputOptions {
     shortcut: boolean;
     /** Speech only becomes text in the box, also when voice mode is chosen: a pause sends nothing */
     onlyText?: boolean;
+    /** Asked at the start: why the microphone cannot be used now, which goes to `onError` */
+    refusal?(): string | null;
     /** Voice mode: the user finished a turn; send it */
     onTurnEnd(text: string): void;
     /** Voice mode: the user spoke over the answer; stop it */
@@ -28,10 +30,13 @@ interface VoiceInputOptions {
  * Record: words are typed while you speak, stop when done. Voice mode: a pause sends the turn, the answer is
  * spoken, then the microphone listens again.
  */
-export function useVoiceInput({ isAnswering, shortcut, onlyText, onTurnEnd, onInterrupt, onError }: VoiceInputOptions) {
+export function useVoiceInput({ isAnswering, shortcut, onlyText, refusal, onTurnEnd, onInterrupt, onError }: VoiceInputOptions) {
     const [micSettings] = useState<MicSettings>(getStoredMicSettings);
     const mode = onlyText ? 'record' : micSettings.mode;
     const [level, setLevel] = useState(0);
+    /** From the press until the microphone is open or refused. The button opens with the press, and closes only when `voiceActive` ends. */
+    const [starting, setStarting] = useState(false);
+    const settle = () => { setTimeout(() => setStarting(false)); };
     const [heard, setHeard] = useState<string | undefined>(undefined);
     const setVoiceSession = useVoiceSessionStore(s => s.setActive);
 
@@ -86,7 +91,7 @@ export function useVoiceInput({ isAnswering, shortcut, onlyText, onTurnEnd, onIn
 
     useEffect(() => {
         setVoiceSession(dictation.active && mode === 'live_interaction');
-        if (!dictation.active) { setHeard(undefined); setLevel(0); }
+        if (dictation.active) setStarting(false); else { setHeard(undefined); setLevel(0); }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dictation.active, mode]);
 
@@ -101,14 +106,22 @@ export function useVoiceInput({ isAnswering, shortcut, onlyText, onTurnEnd, onIn
         if (fallbackRef.current) clearTimeout(fallbackRef.current);
         void dictation.stop();
         setLevel(0);
+        settle();
     };
-    const start = () => { if (!dictation.active) void dictation.start(mode === 'live_interaction' ? 'voice' : 'record'); };
+    const start = () => {
+        if (dictation.active) return;
+        setStarting(true);
+        const why = refusal?.();
+        if (why) { settle(); callbacks.current.onError(why); return; }
+        void dictation.start(mode === 'live_interaction' ? 'voice' : 'record');
+    };
     /** The user typed in the box: the microphone stops at once and nothing heard is typed any more */
     const cancel = () => {
         awaitingAnswerRef.current = false;
         if (fallbackRef.current) clearTimeout(fallbackRef.current);
         dictation.cancel();
         setLevel(0);
+        settle();
     };
 
     // The dictation shortcut starts or stops the microphone
@@ -127,7 +140,7 @@ export function useVoiceInput({ isAnswering, shortcut, onlyText, onTurnEnd, onIn
     }, [shortcut]);
 
     return {
-        voiceActive: dictation.active,
+        voiceActive: dictation.active || starting,
         voiceLevel: level,
         voiceText: heard,
         onVoiceStart: start,
