@@ -78,7 +78,7 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS`, `CardGrid`, `AreaStrip`, `NumberTable` |
+| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Avatar` (picture, letter or unknown person, online dot), `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS`, `PLAIN_RIBBON` (a tag without a colour), `FactList`, `TimeLine`, `BarList`, `BarChart`, `CardGrid`, `AreaStrip`, `NumberTable` |
 | `/code` | `CodeEditor` (plain and `diff` mode, plus `editorOptions`), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `EditorLoadingSkeleton`, `Skeleton`, `PageSkeleton` (variants `cards`, `docs`, `chat`, `list`, `workspace`, `media`, `document`), `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/file` | `flattenVisibleTree`, `visibleWindow`, `TREE_ROW_HEIGHT`, `TREE_OVERSCAN`, `TreeNodeLike`, `VisibleTreeRow` |
@@ -91,6 +91,7 @@ that folder only.
 | `/layout` | `AppFrame`, `PageBar`, `Sidebar`, `SidebarNav`, `ResizableSidebar`, `SplitView`, `ResizableDivider`, `TitleBar`, `StatusBar` |
 | `/chat` | `ChatWindow` (the App's whole chat window: header with model, search, filters, menu and close; messages; composer; context line), and its parts: `ChatWindowHeader`, `ChatSearchField`, `ChatWindowMessageView`, `ChatWindowComposer`, `ChatContextMeter`, `ChatScrollToBottomButton`, `ChatAudioDeck` (the Read aloud sound bar), `ChatSelectionBar`, `useChatRowKeys`, `ComposerFrame`, `ChatComposerContent`, `CollapsibleUserMessage`, `MessageTelemetry`, `WaitingIndicator` and the pickers. The App renders `ChatWindow` and keeps stores and Engine calls |
 | `/navigation` | `Tabs` (variants underline, pill, segment, sidebar, attached; the only tab component) |
+| `/table` | `DataTable`, `TableSelectionBar`, `DataBoard`, `TablePlace`, `PeriodFilter`, `TableExportDialog`, `useVirtualRows` for lists of any length. The App and the showcase read it, like `/chat` and `/display`, from the source through an alias |
 
 The root entry (`@cluaiz/ui`), `@cluaiz/ui/styles.css`, and every subpath export (`dist/<name>.js`
 with shared chunks) are built by `npm run build:extensions`.
@@ -144,7 +145,7 @@ component.
   a mix); without `onLookChange` there is no settings icon. `voiceLook()` makes a whole look from anything that was saved.
 - **Agents are drawn like the members of a group chat.** Each has a name and a face made from that name (`ChatAgentAvatar`), the same in the list, in
   the chat and in its profile. `ChatAgentPictures` gives each agent of a chat a colour and a head that no other one has (48 pairs); the host saves the choice, so a reload changes nothing. What an agent does now stands in the list of the tool row (`ChatAgentsMenu`),
-  which reads the steps of an open row with `loadJobSteps`; a question also stands on the box; the chat has its start and its result.
+  which reads the steps of an open row with `loadJobSteps` and stays when the work is over, so what an agent did can be read later; a question also stands on the box; the chat has its start and its result.
   A card for every agent on the box was taken out: it took the room of the messages. `ChatAgentProfile` holds its task,
   steps, result and a box for more work, beside the chat from 880 px on, else in a Drawer.
 - **A step and an approval are said in plain words** (`agentTools.ts`): "Reading example.com" while it runs, "Read example.com" after it.
@@ -226,7 +227,7 @@ component.
   column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
   30% of the window), side, peek, floating and Islands. The App's side only reads
   its layout store and panel style and passes them as props. `LabelModal` (`/overlay`) and `ChatRibbon` with `TAG_COLORS` (`/display`)
-  moved with `git mv` unchanged apart from imports. The nav `Sidebar` stays a separate component: it draws
+  moved with `git mv` unchanged apart from imports. Since 2026-12-25 a ribbon without `:colour` is quiet (token colours), and a coloured one takes black or white text, whichever has more contrast. The nav `Sidebar` stays a separate component: it draws
   items from data, while `ResizableSidebar` holds the App's own sidebar content. Checked: the App web
   build before and after gave the same sidebar pixels at 1440px, 900px and 420px, and a drag moved the width
   352 to 412 and stopped at 432 (30% of 1440).

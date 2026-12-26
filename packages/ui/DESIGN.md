@@ -258,6 +258,29 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   files, thinking, tool calls, Markdown, sources, speed line, reactions, Read aloud. Composer (`ChatWindowComposer`)
   with the context ring (`ChatContextRing`); a host's own composer gets the context line (`ChatContextMeter`) under it. Every part has a show* prop, on by default; `background` takes any CSS
   background; `header`, `messageList`, `composer`, `contextMeter`, `bottomBar` replace a part with your own node.
+- Messages between people (a website visitor, the AI, a team) go through the same `ChatWindow`: a message with `from`, `form` or `system` is a bubble
+  (`ChatPersonMessage`), one without them is drawn as before. Visitor left on `--bg-tertiary`; AI right on `--bg-secondary` with a border, its whole text as
+  Markdown, never folded; team right in `--chat-bubble-bg-my`. What people write is drawn as typed, never as Markdown: a visitor cannot put pictures or
+  dressed-up links in front of the team. The name stands over the first message of a writer. A `privateNote` has a dashed border and says so on each one.
+  `delivery` is a clock, one tick, two ticks, and two ticks with the word "Read"; a `failed` message says "Not sent" with Try again. `typing` puts three dots
+  behind the last message. The search and Copy take in the rows of a `form`. An answer of the AI does not scroll a team member down who reads further up.
+- `Avatar` (`/display`): a person, 18 / 24 / 32 / 36 / 64px. Picture, else the first letter, else the ghost of an unknown person. The online dot has its gap cut
+  out by a mask. Agents have `ChatAgentAvatar`.
+- `ChatSwipeRow`: one chat in a list of chats, the row of the App's chat list. It slides with the mouse or a finger: `startActions` lie behind the left end (42px
+  each), `endActions` behind the right end (40px each); an action with `tone="danger"` is a `HoldButton`. `leading`, `titleStart`, `marks`, `footer` and `corner` (on hover,
+  hidden during a slide) are the places for more. With `height` it is fixed and has no margin, for a list that draws only the rows on the screen; `focusable` puts it in the Tab order. One row is open at a time: opening another closes it.
+- `ChatListRow`: `ChatSwipeRow` for a chat with a person, always 59px with its gap (`CHAT_LIST_ROW_HEIGHT`). It adds the dot for online, ticks, who wrote last, how long the person waits
+  and what is unread. The menu button comes on hover; a right click, a long press and the menu key call the same `onMenu`. Parts the search found are marked with `hits`.
+  `id` puts `data-chat-row` on the row, so a page can give the focus back to it. A tag is a `ChatRibbon`: `--text-2xs`, no capitals, `PLAIN_RIBBON` token colours unless the
+  tag names a colour; then its text is black or white by real contrast. Of several tags the first is drawn, with "+1".
+- `ChatSelectionBar`: under a list while chats are selected: the number, "Select all", and up to four actions as icon over word in equal columns, so it holds at
+  a width of 260px. `note` says why an action is off; `busy` replaces the actions while the work goes on.
+- Red words and red fills with words take `DANGER_TEXT` and `DANGER_FILL` (`button/dangerColours.ts`), used by `HoldButton` and `ChatSelectionBar`: at least
+  4.5:1 in every theme. `--status-error` as the colour of words has 2.6:1 on the red face of a light theme.
+- `useChatRowKeys`: one Tab stop for a list of `ChatListRow` of any length (`tabStop` on the row); arrows, Page Up and Down, Home and End move the focus, also
+  to rows that are not drawn yet. A slid row closes when selecting starts.
+- `LabelModal` (`/overlay`): the label dialog. Its words say "label"; a label without a colour has the colour its ribbon has in the list (`ribbonColorOf`).
+- `ChatPersonLabel`: avatar, name and one quiet line. `sm` stands in the bar of a chat, `lg` in the middle on top of a details pane.
 - `ComposerFrame`: one row (no left toolbar parts: [+] [field] [voice] [Send]) is a pill (--composer-r = 0.75 x --control-h); split eases back to
   --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
   private chat). Used by `ChatWindowComposer`.
@@ -301,22 +324,12 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
 - `ChatContextRing`: the context as a ring in that row. Text colour up to 50%, then slowly `--status-warning` (75%), then `--status-error` (100%).
 - `ChatAgentAvatar`: a small face made from the agent's name, 18 / 24 / 32 / 40 / 64px. 12 colours, 4 heads, 4 tops, 3 eyes, 3 mouths. Only agents
   have faces, never the voice. An accent ring turns while the agent works; done, waiting, failed and stopped are a sign in the corner.
-- `ChatSwipeRow`: one chat in a list of chats, the row of the App's chat list. It slides with the mouse or a finger: `startActions` lie behind the left end (42px
-  each), `endActions` behind the right end (40px each); an action with `tone="danger"` is a `HoldButton`. `leading`, `titleStart`, `marks`, `footer` and `corner` (on hover,
-  hidden during a slide) are the places for more. With `height` it is fixed and has no margin, for a list that draws only the rows on the screen; `focusable` puts it in the Tab order. One row is open at a time: opening another closes it.
-- `ChatListRow`: `ChatSwipeRow` for a chat with a person, always 59px with its gap (`CHAT_LIST_ROW_HEIGHT`). It adds the dot for online, ticks, who wrote last, how long the person waits
-  and what is unread. The menu button comes on hover; a right click, a long press and the menu key call the same `onMenu`. Parts the search found are marked with `hits`.
-  `id` puts `data-chat-row` on the row, so a page can give the focus back to it. A tag is a `ChatRibbon`: `--text-2xs`, no capitals, `PLAIN_RIBBON` token colours unless the
-  tag names a colour; then its text is black or white by real contrast. Of several tags the first is drawn, with "+1".
-- `ChatSelectionBar`: under a list while chats are selected: the number, "Select all", and up to four actions as icon over word in equal columns, so it holds at
-  a width of 260px. `note` says why an action is off; `busy` replaces the actions while the work goes on.
-- Red words and red fills with words take `DANGER_TEXT` and `DANGER_FILL` (`button/dangerColours.ts`), used by `HoldButton` and `ChatSelectionBar`: at least
-  4.5:1 in every theme. `--status-error` as the colour of words has 2.6:1 on the red face of a light theme.
-- `useChatRowKeys`: one Tab stop for a list of `ChatListRow` of any length (`tabStop` on the row); arrows, Page Up and Down, Home and End move the focus, also
-  to rows that are not drawn yet. A slid row closes when selecting starts.
-- `LabelModal` (`/overlay`): the label dialog. Its words say "label"; a label without a colour has the colour its ribbon has in the list (`ribbonColorOf`).
-- `ChatAgentsMenu`: the agents at work as an item of the tool row (faces and number), and the list it opens: name, time, task, what it does now,
-  its steps. There is no progress bar, because no progress is known. The agent whose question stands on the box is first and has the answer buttons here too.
+  `quiet` (in a stack, or beside the word of the state): no sign on the face, and a slow ring in the face's light colour. `over` ("+2"): the face lies
+  blurred (0.6px) under a layer of its own dark colour, a bit stronger behind the text. The text has at least 4.5:1 on each of the 12 colours, in each theme.
+- `ChatAgentsMenu`: the agents of the chat, at work or finished, as an item of the tool row, and the list it opens: name, state, time, task, what it does now,
+  its steps. The item is a stack without words: 24px faces, each 6px over the one before with a 2px gap cut out of the lower one (a mask, so it has the
+  colour of what lies behind), three clear faces and the next one under "+N". Who works comes first. A red dot says that something failed; when nobody works the
+  faces are less saturated. The pointer or keyboard focus shows a card with the counts and up to five names and states; not while the list is open. There is no progress bar, because no progress is known. The agent whose question stands on the box is first and has the answer buttons here too.
 - `ChatJobCards`: the question of an agent on top of the box, seen without a click. `useOneQuestion` keeps it until it is answered; a newer one waits behind it.
 - `ChatJobResultCard`: an agent in the chat: face and name on top, its task under them, then the text over the whole width.
 - `ChatAgentProfile`: `w-md` (28rem) panel with a left border, or a Drawer.
@@ -401,6 +414,58 @@ tokens.css; the rules are FOUNDATION.md section 11.
 go under them. `selected` shows the accent border, the 10% accent fill and a check mark. Alone it is a
 toggle button (`aria-pressed`); inside a `role="radiogroup"` pass `role="radio"` and it uses
 `aria-checked`. `monoTitle` gives the port presets' monospace title. Look: `ui-selcard` in tokens.css.
+
+## DataTable
+
+`DataTable` (`@cluaiz/ui/table`) is the one table for lists of any length. Only the rows on the screen (and 12 beside them) are in the page.
+It knows nothing about the records: columns are data (`id`, `label`, `width`, `minWidth?`, `maxWidth?`, `align?`, `sortable?`, `resizable?`,
+`title?`, `render(row)`), rows come from `rowCount`, `getRow(index)` and `rowKey(row)`. A row that is not loaded is drawn as grey bars, and
+`onNeedRows(start, end)` asks the host for it. Sorting, searching and paging are the host's: `sort` with `onSortChange`, and `listKey`, whose
+new value scrolls to the first row.
+
+- Rows are `--control-h-md` high (`size="sm"`: `--control-h-sm`), one line of `--text-sm` each; the header has `--bg-secondary`. The header and
+  the first column stay in place. When the first column would cover more than half of the table it scrolls with the others.
+- Columns share the room that is left until the user sets a width: drag the edge of a header, double click it to reset, or Shift with the left
+  and right arrow keys on the header. A resize changes CSS variables of the root, so no row draws again.
+- It is an ARIA grid with one Tab stop. Arrow keys, Home, End, Page Up and Page Down move the active cell (with Ctrl: first and last row), Enter opens the
+  row or sorts, Space selects, Shift with Space or a click selects a range, Ctrl+A selects the loaded rows.
+- `selection` is `{ mode: 'rows', keys }` or `{ mode: 'matching', except }`. The second means everything the search matches, rows that are not
+  loaded included, so the keys are never listed. `TableSelectionBar` says which of the two it is. Draw it in place of the row of tools and at
+  the same height: if it pushed the table down, the next click would hit another row.
+- `layout="list"` is for a narrow screen: rows of one and a half `--control-h-md` with room for two lines, and no header in sight.
+- `error` wins over `loading` (grey rows), which wins over `empty`. Look: `ui-table*` in tokens.css.
+
+`PeriodFilter` chooses a time (recent, a month, own dates); `periodRange` turns it into two moments for a server. `TablePlace` is the line under a long table: which rows are
+seen, of how many, and the way to both ends. `DataTable` tells it with `onSeen`.
+`TableExportDialog` asks for the format (Excel, CSV, JSON), the rows and the columns, reads page by page with progress and Cancel, and shows the check only at the end. `tableFile` writes the
+file without a dependency: text that a table program would run as a formula gets a leading `'` in CSV and is plain text in Excel. `askFilePlace` opens the save window of the system, else it hands a download over.
+
+`useVirtualRows` is the same row window for a list that is not a table. A browser cuts elements at about 33 million px, which is 800,000 rows.
+
+## DataBoard
+
+`DataBoard` (`@cluaiz/ui/table`) shows cards in columns, for example leads by stage. Each column is a list of its own (`count`, `getItem`,
+`onNeedItems`, `total`, `loading`, `error`) with its own scroll, and only the cards in sight are in the page. All cards are `--board-card-h` high, room for three
+lines; `renderItem` draws the inside. A card moves by dragging, or with the keys: Space lifts it, left and right choose the column, Space puts
+it down, Escape cancels; a line at the bottom says so while a card is lifted. The host moves the card in `onMove(item, to, from)`; without
+`onMove` nothing can be moved. Each column is a listbox and the board is one Tab stop. A touch screen has no dragging, so the page that opens
+a card also needs another way to choose the column, such as a Dropdown. Look: `ui-board*` in tokens.css.
+
+## FactList and TimeLine
+
+Labels and times are `--text-secondary`: they are read, not hints.
+
+`FactList` (`@cluaiz/ui/display`) is label and value, one pair in a row, for the facts of a person, a lead or a file. Long values wrap; a value
+that is not there says `emptyText` ("Not given"). `TimeLine` (`@cluaiz/ui/display`) is what happened, one after the other: `text`, `time`, `detail?`
+and `tone?` for the point. It draws the items in the order it gets them. A tone is never the only sign; the text says it too.
+
+## BarList and BarChart
+
+One measure in `--accent-color`. `BarList` (`@cluaiz/ui/display`) is lying bars on a `--bg-tertiary` track, each with its label and number; `max` is a
+full bar. `BarChart` (`@cluaiz/ui/display`) is standing bars over time: the line above names the highest bar, the others are at 45%, and the pointer
+or the arrow keys choose another. The number is always in words too, so nobody has to read a height.
+
+`placeholderOnFocus` of `ChatWindowComposer` and `InlinePromptInput` keeps the hint until something is typed, for a hint about a key such as `/`.
 
 ## CardGrid, AreaStrip and NumberTable
 

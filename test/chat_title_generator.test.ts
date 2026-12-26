@@ -129,8 +129,10 @@ test('maybeGenerateChatTitle guarantees non-empty title even for greeting with e
 });
 
 test('resolveRibbonColor supports preset names and arbitrary custom hex colours with contrast', () => {
-    assert.deepEqual(resolveRibbonColor('urgent'), { bg: '#ef4444', text: '#fff' });
-    assert.deepEqual(resolveRibbonColor('#ff00aa'), { bg: '#ff00aa', text: '#fff' });
+    // The text is whichever of black and white stands out more: 5.6:1 and 5.9:1 here, white would have 3.8:1 and 3.5:1
+    assert.deepEqual(resolveRibbonColor('urgent'), { bg: '#ef4444', text: '#000' });
+    assert.deepEqual(resolveRibbonColor('#ff00aa'), { bg: '#ff00aa', text: '#000' });
+    assert.deepEqual(resolveRibbonColor('#1d4ed8'), { bg: '#1d4ed8', text: '#fff' });
     assert.deepEqual(resolveRibbonColor('#ffff00'), { bg: '#ffff00', text: '#000' });
     assert.deepEqual(parseRibbonTag('Custom:#12ab34'), { name: 'Custom', colorKey: '#12ab34' });
 });

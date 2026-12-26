@@ -261,12 +261,12 @@ look alike: `neutral` (`--text-secondary`), `accent` (`--accent-color`), `succes
 | Height | `sm` 16px (`--icon-md`), `md` 20px (`--icon-lg`) | `sm` 24px, `md` 28px (`--control-h-xs`) |
 | Text | `--text-2xs` / `--text-xs`, weight 600, no uppercase | `--text-xs` / `--text-sm`, weight 500 |
 | Radius | `--radius-sm` | `--radius-md` (a control, section 6) |
-| Rest | `soft`: 14% tint of the tone; `solid`: the tone as fill with `--bg-primary` text; `outline`: a 45% tone edge | `--bg-secondary`, 1px `--border-color`, `--text-secondary` |
+| Rest | `soft`: 14% tint of the tone; `solid`: the tone as fill with `--bg-primary` text, black on the `--status-*` colours; `outline`: a 45% tone edge | `--bg-secondary`, 1px `--border-color`, `--text-secondary` |
 | Hover | none | `--state-hover`, `--text-primary` |
 | Selected | none | 14% tint of the tone over `--bg-secondary`, 55% tone edge, `--text-primary` (neutral selects in the accent) |
 | Extras | `icon` (`--icon-xs`), `dot` | `icon` (`--icon-sm`, tone colour), `dot`, `onRemove` (remove button; Backspace / Delete), `disabled` |
 
-Tone text on a tint is the tone mixed 70% into `--text-primary`, so it reads on light and dark themes. The CSS is the
+Tone text on a tint is the tone mixed 45% into `--text-primary`, which keeps at least 4.5:1 on light and dark themes. The CSS is the
 `ui-badge` and `ui-tag` block in `tokens.css` (moved from `src/styles/components.css`, where the cyber and pixel
 badges were removed). The old variants map as: `default` to `variant="solid" tone="accent"`, `secondary` to the
 default soft neutral, `destructive` to `tone="danger"`; Tag `active` became `selected`.

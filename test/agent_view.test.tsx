@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { askWords, stepWords } from '../packages/ui/src/chat/agentTools';
 import { FACE, initials, pickPicture } from '../packages/ui/src/chat/agentPictures';
 import { ChatApprovalAsk } from '../packages/ui/src/chat/ChatApprovalCards';
+import { ChatAgentsMenu } from '../packages/ui/src/chat/ChatAgentsMenu';
+import { jobsTitle, type ChatJob } from '../packages/ui/src/chat/ChatJobCards';
 import { ChatAgentPictures, ChatAgentAvatar } from '../packages/ui/src/chat/ChatAgentAvatar';
 import { ChatCallBar, type ChatCall } from '../packages/ui/src/chat/ChatCallView';
 import { ChatCallButtons } from '../packages/ui/src/chat/ChatCallControls';
@@ -63,6 +65,28 @@ test('agents of one chat have different pictures, and keep them', () => {
     const saved = Object.fromEntries(names.map((name, index) => [name, pictures[index]]));
     assert.deepEqual(Object.fromEntries(drawn(saved, [...names].reverse())), saved);
     assert.deepEqual(drawn({}, ['Researcher', 'Translator', 'Researcher']).filter(item => item[0] === 'Researcher').map(item => item[1]), [pictures[0], pictures[0]]);
+});
+
+test('the agents of a chat: the button stays when their work is over, with three clear faces at most, the next one under a number, and no words', () => {
+    const jobs = (...states: ChatJob['status'][]): ChatJob[] => states.map((status, at) => ({ id: `${at}`, title: 'Task', agent: `Agent ${at}`, status }));
+    for (const [states, words, faces, more] of [[['working'], '1 agent working', 1, ''], [['working', 'done', 'waiting', 'failed', 'working'], '2 agents working, 1 needs your answer, 1 done, 1 failed', 4, '+2'],
+        [['waiting', 'waiting'], '2 agents need your answer', 2, ''], [['done'], '1 agent done', 1, ''], [['done', 'done', 'failed', 'stopped'], '2 agents done, 1 failed, 1 stopped', 4, '+1'],
+        [['failed'], '1 agent failed', 1, ''], [Array(12).fill('done'), '12 agents done', 4, '+9'], [Array(103).fill('done'), '103 agents done', 4, '99+']] as [ChatJob['status'][], string, number, string][]) {
+        assert.equal(jobsTitle(jobs(...states)), words);
+        const button = /<button.*?<\/button>/s.exec(renderToStaticMarkup(<ChatAgentsMenu jobs={jobs(...states)} />))?.[0] ?? '';
+        assert.ok(button.includes(`aria-label="${words}"`), words);
+        assert.deepEqual([button.match(/data-agent-avatar/g)?.length, button.replace(/<[^>]*>/g, '')], [faces, more], words);
+    }
+    // The number lies on the face of the next agent, and only that face is blurred
+    const stack = (list: ChatJob[]) => (/<button.*?<\/button>/s.exec(renderToStaticMarkup(<ChatAgentsMenu jobs={list} />))?.[0] ?? '').split('data-agent-avatar="').slice(1).map(part => [part.slice(0, part.indexOf('"')), part.includes('blur-')]);
+    const five = jobs('done', 'done', 'done', 'done', 'done');
+    assert.deepEqual(stack(five), [['Agent 0', false], ['Agent 1', false], ['Agent 2', false], ['Agent 3', true]]);
+    assert.deepEqual(stack(five.map((job, at) => at === 3 ? { ...job, agent: 'Newcomer' } : job)).at(-1), ['Newcomer', true]);
+    assert.equal(jobsTitle(jobs('done', 'working', 'stopped', 'working'), true), '2 working, 1 done, 1 stopped');
+    // A ring for work, a dot for a failure, no sign over a face; the words name every state
+    const looks = (['working', 'waiting', 'done', 'failed', 'stopped'] as const).map(status => { const drawn = renderToStaticMarkup(<ChatAgentsMenu jobs={jobs(status)} />); return [drawn.includes('stroke-dasharray'), drawn.includes('data-agents-failed'), drawn.includes('lucide-'), /aria-label="([^"]+)"/.exec(drawn)?.[1]]; });
+    assert.deepEqual(looks, [[true, false, false, '1 agent working'], [false, false, false, '1 agent needs your answer'], [false, false, false, '1 agent done'], [false, true, false, '1 agent failed'], [false, false, false, '1 agent stopped']]);
+    assert.equal(renderToStaticMarkup(<ChatAgentsMenu jobs={[]} />), '');
 });
 
 test('the letters of a name', () => {
