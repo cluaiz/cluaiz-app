@@ -22,6 +22,9 @@ user sees of a call is `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them wit
 | `freeToType.ts` | Whether a typed or repeated message may go into the open chat now, the wait for spoken words, and what the user is told |
 | `../hooks/useCallKeys.ts` | The dictation shortcut (microphone off and on), Escape (stops the answer; with the keyboard in the chat it first closes the settings of the voice, then makes the large form small) |
 
+On macOS the system asks before a program opens the microphone, with the text `NSMicrophoneUsageDescription` of `app/src-tauri/Info.plist`. Tauri puts that
+file into the macOS App only; Windows and Linux builds do not read it. It serves dictation too. `node --test test/macos_permissions.test.mjs` checks it.
+
 The states of the strip are in `utils/callState.ts`; what is checked before `voice.start` is in `utils/callRefusal.ts`.
 
 ## Decisions
@@ -264,6 +267,7 @@ contract and timing without models. How to run: `test/README.md`.
 
 | Item | Why it is open |
 |---|---|
+| The question for the microphone on a real Mac | Not seen yet. A signed macOS build with the hardened runtime also needs the entitlement `com.apple.security.device.audio-input`; the release is not signed now |
 | The echo in WebView2 on Windows | Measured only in Chromium on Linux; the check by hand above is for it |
 | A user with many pauses who begins in the first moment of an answer | Not heard within 3 s in about 6 of 60 made-up cases; nothing is known of the echo then |
 | A quiet user against a strong echo | Heard in 20 to 26 of 39 at an echo of 0.3 and more. Better needs the echo itself taken out of the signal, not only its loudness compared |
