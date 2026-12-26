@@ -11,5 +11,6 @@ export {
     RefreshCw, Repeat, Reply, RotateCcw, RotateCw, Rows3, Scan, Search, Send, Settings2, Shield, ShieldAlert, ShieldCheck,
     SlidersHorizontal, Smartphone, Smile, Sparkles, Square, Star, Sun, Table, Tablet, Telescope, Terminal, Trash2, Ungroup,
     Video, Volume2, VolumeX, Wand2, WifiOff, Workflow, X, Zap, ZoomIn, ZoomOut,
+    Building2, Mail, MessageCircle,
 } from 'lucide-react';
 export type { LucideIcon, LucideProps } from 'lucide-react';
