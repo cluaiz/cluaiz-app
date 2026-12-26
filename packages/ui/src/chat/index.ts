@@ -27,6 +27,8 @@ export * from './ChatContextMeter';
 export * from './ChatWindowHeader';
 export * from './ChatWindowMessages';
 export * from './ChatListRow';
+export * from './ChatSelectionBar';
+export * from './useChatRowKeys';
 export * from './ChatPersonLabel';
 export * from './ChatWindowComposer';
 export * from './ChatWindow';

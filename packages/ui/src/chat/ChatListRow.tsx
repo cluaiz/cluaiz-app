@@ -34,6 +34,8 @@ export interface ChatListRowProps {
     archived?: boolean;
     /** This chat is open. */
     active?: boolean;
+    /** False: Tab passes this row, and the arrow keys come to it. See `useChatRowKeys`. Default true. */
+    tabStop?: boolean;
     /** Selection mode: a click selects. */
     selectable?: boolean;
     selected?: boolean;
@@ -66,7 +68,7 @@ function ribbonOf([first, ...others]: string[]): string[] {
 export function ChatListRow(p: ChatListRowProps) {
     const [Tick, tickWord] = DELIVERY_SIGNS[p.delivery ?? 'sent'], unread = p.unread ?? 0;
     return <div style={{ height: CHAT_LIST_ROW_HEIGHT }}>
-        <ChatSwipeRow id={p.id ?? ''} height={CARD} focusable title={p.title} time={p.time} tags={ribbonOf(p.tags ?? [])} dimmed={p.archived} active={p.active} selectable={p.selectable} selected={p.selected}
+        <ChatSwipeRow id={p.id ?? ''} height={CARD} focusable tabStop={p.tabStop} title={p.title} time={p.time} tags={ribbonOf(p.tags ?? [])} dimmed={p.archived} active={p.active} selectable={p.selectable} selected={p.selected}
             startActions={p.startActions} endActions={p.endActions} onOpen={p.onOpen} onToggle={p.onOpen} onMenu={p.onMenu && (event => p.onMenu?.({ x: event.clientX, y: event.clientY }))}
             titleStart={p.online && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--status-success)]" title="Online"><span className="sr-only">Online</span></span>}
             text={<span className={unread ? 'font-medium text-[var(--text-primary)]' : undefined}>

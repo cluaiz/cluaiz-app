@@ -54,6 +54,8 @@ export interface ChatSwipeRowProps {
     height?: number;
     /** The row can be reached with the Tab key and opened with Enter or Space. */
     focusable?: boolean;
+    /** False: the row takes the focus, but Tab passes it. For a list with one Tab stop (`useChatRowKeys`). Default true. */
+    tabStop?: boolean;
     onOpen(): void;
     onToggle?(): void;
     onMenu?(event: React.MouseEvent): void;
@@ -109,6 +111,8 @@ export function ChatSwipeRow(p: ChatSwipeRowProps) {
     /** This row moves: another one that is open closes */
     const takeTurn = () => { if (closeOpened !== closeMine) closeOpened?.(); closeOpened = closeMine; };
     useEffect(() => () => { if (closeOpened === closeMine) closeOpened = null; }, [closeMine]);
+    // Nothing slides while chats are being selected, so a row that is open to a side closes and shows its tick
+    useEffect(() => { if (p.selectable && x.get() !== 0) latestSnap.current(0); }, [p.selectable, x]);
     const onDragEnd = (_: unknown, { velocity }: PanInfo) => {
         setIsDragging(false);
         const at = x.get();
@@ -149,8 +153,9 @@ export function ChatSwipeRow(p: ChatSwipeRowProps) {
                     if (p.onMenu && !p.selectable && !isOpened && Math.abs(x.get()) < 5) { event.preventDefault(); p.onMenu(event); }
                 }}
                 {...(p.focusable && {
-                    role: 'button', tabIndex: 0, 'aria-current': p.active || undefined, 'aria-pressed': p.selectable ? Boolean(p.selected) : undefined,
-                    onKeyDown: (event: React.KeyboardEvent) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); open(event); } },
+                    role: 'button', tabIndex: p.tabStop === false ? -1 : 0, 'aria-current': p.active || undefined, 'aria-pressed': p.selectable ? Boolean(p.selected) : undefined,
+                    // A key that is still held from a dialog before must not open the row
+                    onKeyDown: (event: React.KeyboardEvent) => { if (!event.repeat && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); open(event); } },
                 })}
                 data-chat-row={p.id}
                 data-no-press=""

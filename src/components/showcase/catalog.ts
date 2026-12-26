@@ -41,7 +41,7 @@ export const COMPONENT_GROUPS: ComponentNavGroup[] = [
         items: [
             { id: 'dialog', label: 'Dialog', path: 'packages/ui/src/overlay/Dialog.tsx', description: 'The one modal window; a destructive confirm is tone="danger".' },
             { id: 'portmodal', label: 'PortConfirmModal', path: 'src/components/ui/modal/PortConfirmModal.tsx', description: 'Engine gateway port reconfiguration dialog.' },
-            { id: 'labelmodal', label: 'LabelModal', path: 'packages/ui/src/overlay/LabelModal.tsx', description: 'Color ribbon manager and tag pool creator.' }
+            { id: 'labelmodal', label: 'LabelModal', path: 'packages/ui/src/overlay/LabelModal.tsx', description: 'The dialog that puts labels on a chat and makes new ones.' }
         ]
     },
     {

@@ -63,13 +63,15 @@ export function parseRibbonTag(tag: string): { name: string; colorKey: string } 
     };
 }
 
+/** The colours of a tag wherever it is drawn: its own, or the quiet ones of the theme when nobody gave it a colour. */
+export const ribbonColorOf = (tag: string): { bg: string; text: string } => (tag.includes(':') ? resolveRibbonColor(parseRibbonTag(tag).colorKey) : PLAIN_RIBBON);
+
 /** The ribbon on a chat card's top-left corner: the first tag. `name:colour` is drawn in that colour, a plain `name` in the colours of the theme. */
 export function ChatRibbon({ tags }: ChatRibbonProps) {
     const activeTag = Array.isArray(tags) ? tags[0] : tags;
     if (!activeTag) return null;
 
-    const { name, colorKey } = parseRibbonTag(activeTag);
-    const colors = activeTag.includes(':') ? resolveRibbonColor(colorKey) : PLAIN_RIBBON;
+    const { name } = parseRibbonTag(activeTag), colors = ribbonColorOf(activeTag);
 
     return (
         <div className="absolute left-0 top-0 z-sticky pointer-events-none">

@@ -308,6 +308,11 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   and what is unread. The menu button comes on hover; a right click, a long press and the menu key call the same `onMenu`. Parts the search found are marked with `hits`.
   `id` puts `data-chat-row` on the row, so a page can give the focus back to it. A tag is a `ChatRibbon`: `--text-2xs`, no capitals, `PLAIN_RIBBON` token colours unless the
   tag names a colour; then its text is black or white by real contrast. Of several tags the first is drawn, with "+1".
+- `ChatSelectionBar`: under a list while chats are selected: the number, "Select all", and up to four actions as icon over word in equal columns, so it holds at
+  a width of 260px. `note` says why an action is off; `busy` replaces the actions while the work goes on.
+- `useChatRowKeys`: one Tab stop for a list of `ChatListRow` of any length (`tabStop` on the row); arrows, Page Up and Down, Home and End move the focus, also
+  to rows that are not drawn yet. A slid row closes when selecting starts.
+- `LabelModal` (`/overlay`): the label dialog. Its words say "label"; a label without a colour has the colour its ribbon has in the list (`ribbonColorOf`).
 - `ChatAgentsMenu`: the agents at work as an item of the tool row (faces and number), and the list it opens: name, time, task, what it does now,
   its steps. There is no progress bar, because no progress is known. The agent whose question stands on the box is first and has the answer buttons here too.
 - `ChatJobCards`: the question of an agent on top of the box, seen without a click. `useOneQuestion` keeps it until it is answered; a newer one waits behind it.

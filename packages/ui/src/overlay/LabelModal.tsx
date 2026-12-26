@@ -5,7 +5,7 @@ import { Button, IconButton } from '../button';
 import { Input } from '../input';
 import { Check, Plus, Tag as TagIcon, X } from '../icon';
 import { ColorField, normaliseHex } from '../picker/ColorPicker';
-import { parseRibbonTag, PLAIN_RIBBON, resolveRibbonColor, TAG_COLORS } from '../display/ChatRibbon';
+import { parseRibbonTag, resolveRibbonColor, ribbonColorOf, TAG_COLORS } from '../display/ChatRibbon';
 
 export interface LabelModalProps {
     isOpen: boolean;
@@ -17,9 +17,9 @@ export interface LabelModalProps {
     activeTags?: string[];
 }
 
-const MAX_RIBBONS = 30;
+const MAX_LABELS = 30;
 
-/** Ribbon colours offered, in this order; the colour values are ChatRibbon's TAG_COLORS */
+/** Label colours offered, in this order; the colour values are ChatRibbon's TAG_COLORS */
 const COLORS = [
     { name: 'urgent', label: 'Urgent' },
     { name: 'warning', label: 'Warning' },
@@ -38,7 +38,7 @@ function cn(...classes: (string | boolean | undefined | null)[]) {
 }
 
 /**
- * The ribbon pool of the chat list: search, apply, delete and create coloured ribbons (up to 30). Pure: the tags
+ * The labels of the chat list: search, apply, delete and create coloured labels (up to 30). Pure: the tags
  * come in as `name:colour` strings and every change goes out through onApply, onCreate and onDelete.
  */
 export function LabelModal({
@@ -64,7 +64,7 @@ export function LabelModal({
         return acc;
     }, []);
 
-    const isPoolFull = uniqueTags.length >= MAX_RIBBONS;
+    const isPoolFull = uniqueTags.length >= MAX_LABELS;
     const filteredTags = uniqueTags.filter(tag =>
         parseRibbonTag(tag).name.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -95,8 +95,8 @@ export function LabelModal({
     return (
         <Dialog open={isOpen} onClose={onClose} size="sm"
             icon={<TagIcon />}
-            title={view === 'LIST' ? 'Ribbon pool' : 'Create ribbon'}
-            description={view === 'LIST' ? `Select or search ribbons · ${uniqueTags.length}/${MAX_RIBBONS}` : 'A coloured label for chats'}
+            title={view === 'LIST' ? 'Labels' : 'New label'}
+            description={view === 'LIST' ? `Choose or search labels · ${uniqueTags.length} of ${MAX_LABELS}` : 'A coloured label for chats'}
             onSubmit={view === 'ADD' ? handleSave : undefined}
             actions={view === 'ADD' ? [
                 { label: uniqueTags.length > 0 ? 'Back' : 'Cancel', variant: 'secondary', onClick: () => uniqueTags.length > 0 ? setView('LIST') : onClose() },
@@ -116,8 +116,7 @@ export function LabelModal({
                     {/* Scrollable Label Pool */}
                     <div className="h-[220px] overflow-y-auto pr-xs space-y-1.5 custom-scrollbar">
                         {filteredTags.length > 0 ? filteredTags.map((tag, idx) => {
-                            const { name, colorKey } = parseRibbonTag(tag);
-                            const color = tag.includes(':') ? resolveRibbonColor(colorKey) : PLAIN_RIBBON;
+                            const { name } = parseRibbonTag(tag), color = ribbonColorOf(tag);
 
                             const isActive = activeTags.some(t => parseRibbonTag(t).name.toLowerCase() === name.toLowerCase());
 
@@ -128,14 +127,18 @@ export function LabelModal({
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: idx * 0.015 }}
                                     className={cn(
-                                        "group relative flex items-center w-full rounded-[var(--radius-md)] px-md py-sm transition-colors overflow-hidden cursor-pointer border",
+                                        "group relative flex items-center w-full rounded-[var(--radius-md)] px-md py-sm transition-colors overflow-hidden cursor-pointer border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-color)]",
                                         isActive
                                             ? "bg-[var(--bg-tertiary)] border-[var(--accent-color)]"
                                             : "bg-[var(--bg-primary)] hover:bg-[var(--bg-tertiary)] border-[var(--border-subtle)] hover:border-[var(--border-color)]"
                                     )}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-pressed={isActive}
                                     onClick={() => handleApplyExisting(tag)}
+                                    onKeyDown={event => { if (event.target === event.currentTarget && !event.repeat && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); handleApplyExisting(tag); } }}
                                 >
-                                    <span className="w-1.5 h-5 shrink-0 rounded-[var(--radius-full)] mr-md" style={{ background: color.bg }} />
+                                    <span className="w-1.5 h-5 shrink-0 rounded-[var(--radius-full)] mr-md" style={{ background: color.bg, boxShadow: 'inset 0 0 0 1px var(--border-color)' }} />
 
                                     <div className="text-left flex-1 min-w-0">
                                         <div className="text-sm font-medium text-[var(--text-primary)] truncate">{name}</div>
@@ -143,7 +146,7 @@ export function LabelModal({
 
                                     <div className="flex items-center gap-xs">
                                         {isActive && (
-                                            <Check size={14} style={{ color: color.bg }} />
+                                            <Check size={14} className="text-[var(--text-primary)]" aria-hidden="true" />
                                         )}
 
                                         {onDelete && (
@@ -156,8 +159,8 @@ export function LabelModal({
                                                     onDelete(tag);
                                                     setPoolLimitNotice(false);
                                                 }}
-                                                className="opacity-0 group-hover:opacity-100 hover:text-[var(--status-error)]"
-                                                title="Delete from pool"
+                                                className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 hover:text-[var(--status-error)]"
+                                                title="Delete this label"
                                             >
                                                 <X />
                                             </IconButton>
@@ -168,7 +171,7 @@ export function LabelModal({
                         }) : (
                             <div className="py-2xl text-center space-y-sm">
                                 <div className="text-[var(--text-muted)] font-medium text-sm">
-                                    {searchTerm ? "No matching ribbons" : "No custom ribbons yet"}
+                                    {searchTerm ? "No label with this name" : "No labels yet"}
                                 </div>
                                 <Button
                                     type="button"
@@ -185,7 +188,7 @@ export function LabelModal({
 
                     {poolLimitNotice && (
                         <p className="text-xs text-[var(--status-warning)] text-center">
-                            Ribbon pool is full ({MAX_RIBBONS}/{MAX_RIBBONS}). Delete one before adding another.
+                            There is room for {MAX_LABELS} labels. Delete one before you add another.
                         </p>
                     )}
 
@@ -206,15 +209,15 @@ export function LabelModal({
                         }}
                     >
                         {isPoolFull ? <X size={14} /> : <Plus size={14} />}
-                        <span>{isPoolFull ? `Pool Full (${MAX_RIBBONS}/${MAX_RIBBONS})` : "Add New Ribbon"}</span>
+                        <span>{isPoolFull ? `All ${MAX_LABELS} labels are used` : "New label"}</span>
                     </Button>
                 </div>
             ) : (
                 <div className="space-y-lg">
                     <div className="space-y-1.5">
-                        <label htmlFor="ribbon-name" className="text-xs font-semibold text-[var(--text-secondary)]">Name</label>
+                        <label htmlFor="label-name" className="text-xs font-semibold text-[var(--text-secondary)]">Name</label>
                         <Input
-                            id="ribbon-name"
+                            id="label-name"
                             autoFocus
                             type="text"
                             value={tagName}
@@ -227,7 +230,7 @@ export function LabelModal({
                     {/* Colour presets + SDK ColorField rainbow wheel (matches ThemePreviewCard) */}
                     <div className="space-y-sm">
                         <span className="text-xs font-semibold text-[var(--text-secondary)]">Colour</span>
-                        <div className="flex items-center justify-between gap-xs" role="radiogroup" aria-label="Ribbon colour">
+                        <div className="flex items-center justify-between gap-xs" role="radiogroup" aria-label="Label colour">
                             {COLORS.map((color) => {
                                 const isSelected = selectedColorKey === color.name;
                                 return (
@@ -253,7 +256,7 @@ export function LabelModal({
                                 value={resolvedSelected.bg}
                                 onChange={(hex) => setSelectedColorKey(hex)}
                                 swatches={PRESET_SWATCHES}
-                                aria-label="Any ribbon colour"
+                                aria-label="Any label colour"
                                 trigger={
                                     <button
                                         type="button"
@@ -269,11 +272,11 @@ export function LabelModal({
                         </div>
                     </div>
 
-                    {/* Live preview of the ribbon as it will look on a chat */}
+                    {/* Live preview of the label as it will look on a chat */}
                     <div className="flex items-center gap-sm rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-md py-sm">
                         <span className="text-xs text-[var(--text-muted)]">Preview</span>
                         <span
-                            className="ml-auto max-w-[180px] truncate rounded-[var(--radius-sm)] px-sm py-0.5 text-xs font-bold uppercase tracking-wide"
+                            className="ml-auto max-w-[180px] truncate rounded-[var(--radius-sm)] px-sm py-0.5 text-xs font-semibold"
                             style={{ background: resolvedSelected.bg, color: resolvedSelected.text }}
                         >
                             {tagName.trim() || selectedPreset?.label || resolvedSelected.bg.toUpperCase()}

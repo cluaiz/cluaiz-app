@@ -5,7 +5,7 @@ import { Dropdown, DropdownItem, type DropdownIcon } from '../select';
 
 /** A row of the header's "..." menu, or a separator line. */
 export type ChatWindowMenuItem =
-    | { id: string; label: React.ReactNode; icon?: DropdownIcon; danger?: boolean; onSelect(): void }
+    | { id: string; label: React.ReactNode; icon?: DropdownIcon; danger?: boolean; /** Off; `hint` can say why. */ disabled?: boolean; hint?: string; onSelect(): void }
     | { separator: true; id?: string };
 
 export interface ChatWindowHeaderProps {
@@ -82,7 +82,7 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
                 <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56 !border-0">
                     {menuItems.map((item, i) => 'separator' in item
                         ? <div key={item.id ?? `sep-${i}`} role="separator" className="ui-dd-separator" />
-                        : <DropdownItem key={item.id} danger={item.danger} icon={item.icon} onClick={() => { setMenu(false); item.onSelect(); }}>{item.label}</DropdownItem>)}
+                        : <DropdownItem key={item.id} danger={item.danger} disabled={item.disabled} hint={item.hint} icon={item.icon} onClick={() => { setMenu(false); item.onSelect(); }}>{item.label}</DropdownItem>)}
                 </Dropdown>
             </>}
             {end}

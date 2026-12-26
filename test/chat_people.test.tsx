@@ -5,9 +5,11 @@ import { ChatWindow } from '../packages/ui/src/chat/ChatWindow';
 import { followsMessage, messageWords, type ChatWindowMessage } from '../packages/ui/src/chat/ChatWindowMessages';
 import { ChatWindowMessageView } from '../packages/ui/src/chat/ChatWindowMessages';
 import { ChatListRow, type ChatListRowProps } from '../packages/ui/src/chat/ChatListRow';
+import { ChatSelectionBar } from '../packages/ui/src/chat/ChatSelectionBar';
+import { rowAfterKey } from '../packages/ui/src/chat/useChatRowKeys';
 import { ChatPersonLabel } from '../packages/ui/src/chat/ChatPersonLabel';
 import { Avatar } from '../packages/ui/src/display/Avatar';
-import { ChatRibbon, TAG_COLORS } from '../packages/ui/src/display/ChatRibbon';
+import { ChatRibbon, PLAIN_RIBBON, TAG_COLORS, ribbonColorOf } from '../packages/ui/src/display/ChatRibbon';
 
 const html = (message: Partial<ChatWindowMessage>, follows?: boolean) => renderToStaticMarkup(<ChatWindowMessageView index={0} follows={follows} message={{ id: 'm', role: 'assistant', text: 'Hello', ...message }} />);
 /** What can be read, with the words for a screen reader. */
@@ -122,4 +124,24 @@ test('the name of a person has the full line height, so that the signs over and 
     const label = renderToStaticMarkup(<ChatPersonLabel title="सुनीता" note="Online" />), name = /<span dir="auto" class="([^"]*)"/.exec(label)![1];
     assert.match(name, /truncate/);
     assert.doesNotMatch(name, /leading-(tight|none|snug)/);
+});
+
+test('a list can have one Tab stop, and the keys stay inside it', () => {
+    assert.match(listRow(), /tabindex="0"/i);
+    assert.match(listRow({ tabStop: false }), /data-chat-row="s1"/);
+    assert.doesNotMatch(listRow({ tabStop: false }), /tabindex="0"/i);
+    assert.deepEqual([rowAfterKey('ArrowDown', 4, 6, 3), rowAfterKey('ArrowDown', 5, 6, 3), rowAfterKey('ArrowUp', 0, 6, 3), rowAfterKey('PageDown', 0, 100, 10), rowAfterKey('End', 0, 6, 3), rowAfterKey('Home', 5, 6, 3)], [5, 5, 0, 9, 5, 0]);
+    assert.deepEqual([rowAfterKey('a', 1, 6, 3), rowAfterKey('ArrowDown', -1, 0, 3)], [null, null]);
+});
+
+test('the bar for selected chats has a word for each action, says why one is off, and only says what it does while it works', () => {
+    const bar = (more = {}) => renderToStaticMarkup(<ChatSelectionBar text="3 selected" allLabel="Select all 312" onEnd={() => {}} note="Delete: only for admins." actions={[{ id: 'a', label: 'Archive', icon: 'i', onAct() {} }, { id: 'd', label: 'Delete', icon: 'i', danger: true, disabled: true, onAct() {} }]} {...more} />);
+    assert.match(words(bar()), /3 selected Select all 312 i Archive i Delete Delete: only for admins\./);
+    assert.equal((bar().match(/ disabled=""/g) ?? []).length, 1);
+    assert.doesNotMatch(bar({ busy: 'Deleting 312 chats…' }), /<button/);
+    assert.match(words(bar({ busy: 'Deleting 312 chats…' })), /Deleting 312 chats…/);
+});
+
+test('a tag has one colour, wherever it is drawn', () => {
+    assert.deepEqual([ribbonColorOf('VIP'), ribbonColorOf('VIP:hot')], [PLAIN_RIBBON, TAG_COLORS.hot]);
 });

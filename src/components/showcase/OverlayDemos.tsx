@@ -90,7 +90,7 @@ return <>
                                 <p className="text-xs text-[var(--text-muted)]">Interactive tag ribbons pool manager.</p>
                             </div>
                             <Button variant="secondary" size="sm" onClick={() => setIsLabelModalOpen(true)}>
-                                Open Ribbon Manager
+                                Open labels
                             </Button>
                             <LabelModal
                                 isOpen={isLabelModalOpen}
