@@ -91,7 +91,7 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
 }
 
 /** One chat, as Work's project chats open theirs: the store switches to it, then the window is drawn */
-function OpenChat({ chatId, projectId, children }: { chatId: string | null; projectId?: string; children: ReactNode }) {
+export function OpenChat({ chatId, projectId, children }: { chatId: string | null; projectId?: string; children: ReactNode }) {
     const [shown, setShown] = useState(false);
     useEffect(() => {
         let alive = true;

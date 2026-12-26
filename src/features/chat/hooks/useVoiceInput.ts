@@ -14,6 +14,8 @@ interface VoiceInputOptions {
     isAnswering: boolean;
     /** The dictation shortcut starts and stops the microphone */
     shortcut: boolean;
+    /** Speech only becomes text in the box, also when voice mode is chosen: a pause sends nothing */
+    onlyText?: boolean;
     /** Voice mode: the user finished a turn; send it */
     onTurnEnd(text: string): void;
     /** Voice mode: the user spoke over the answer; stop it */
@@ -26,9 +28,9 @@ interface VoiceInputOptions {
  * Record: words are typed while you speak, stop when done. Voice mode: a pause sends the turn, the answer is
  * spoken, then the microphone listens again.
  */
-export function useVoiceInput({ isAnswering, shortcut, onTurnEnd, onInterrupt, onError }: VoiceInputOptions) {
+export function useVoiceInput({ isAnswering, shortcut, onlyText, onTurnEnd, onInterrupt, onError }: VoiceInputOptions) {
     const [micSettings] = useState<MicSettings>(getStoredMicSettings);
-    const mode = micSettings.mode;
+    const mode = onlyText ? 'record' : micSettings.mode;
     const [level, setLevel] = useState(0);
     const [heard, setHeard] = useState<string | undefined>(undefined);
     const setVoiceSession = useVoiceSessionStore(s => s.setActive);

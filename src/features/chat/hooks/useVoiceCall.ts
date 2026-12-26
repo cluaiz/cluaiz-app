@@ -90,7 +90,8 @@ export function useVoiceCall({ chatId, setup, deaf = false, handsFree = true, on
         if (refusal) return refuse(refusal);
         if (gone()) { player.close(); return; }
         const { chatModel, sttModel, ttsModel } = latest.current;
-        const settings = callSettings({ chat: chatModel!, stt: sttModel!, tts: ttsModel! });
+        const settings = callSettings({ chat: chatModel!, stt: sttModel!, tts: ttsModel! }), instruction = latest.current.instruction?.();
+        if (instruction) settings.spoken_instruction = instruction;
         // An Engine whose calls give no work to agents refuses the field
         let agents = true;
         if (work.current.approvalMode) {

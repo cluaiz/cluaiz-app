@@ -311,3 +311,14 @@ test('another reason is shown as the Engine said it; an Engine that tells nothin
     assert.equal(quiet.call.note, null);
     quiet.unmount();
 });
+
+test('a call about something gets that at its start, as it is then, and it is in no chat', async () => {
+    let about = 'before';
+    const a = app(engine, 'chat-a', { instruction: () => about });
+    about = 'The visitor asks for Pune';
+    a.call.onStart();
+    await a.phase('ready');
+    assert.equal(engine.last('voice.start').settings.spoken_instruction, 'The visitor asks for Pune');
+    assert.ok(!JSON.stringify(engine.asked.filter(one => one.method.startsWith('sessions.'))).includes('Pune'));
+    a.unmount();
+});

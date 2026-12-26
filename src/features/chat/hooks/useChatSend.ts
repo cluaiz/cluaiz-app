@@ -19,6 +19,7 @@ import { createDraftChat } from '../utils/draftChat';
 import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { endedTools } from '../utils/endedTools';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
+import { withSubject, type ChatSubject } from '../utils/chatSubject';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' } | null;
 interface SendState {
@@ -30,6 +31,7 @@ interface SendState {
     privateMode?: PrivateChatMode;
     messages: ChatMessage[];
     telemetry: ReturnType<typeof useChatTelemetry>;
+    subject?: ChatSubject;
 }
 
 let creatingChat = false;
@@ -40,7 +42,7 @@ const DRAW_MS = 80;
 const SAVE_MS = 2000;
 
 /** Owns one chat request's progress, error recovery and conversation updates. */
-export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, privateMode = 'personalized', messages, telemetry }: SendState) {
+export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, privateMode = 'personalized', messages, telemetry, subject }: SendState) {
     const { startStreaming, endStreaming, recordToken, recordToolExecution, setBreakdown, syncSessionTokens } = telemetry;
     const [processing, setProcessing] = useState<{ sessionId: string; label: string; loadingModel?: string } | null>(null);
     const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void) => {
@@ -248,7 +250,8 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const effectivePrivateMode: PrivateChatMode = currentSession?.privateMode ?? privateMode;
             const unpersonalized = isPrivateSession && effectivePrivateMode === 'unpersonalized';
             const chatOptions = {
-                ...options,
+                // Also for a second try, which comes without the options of the first
+                ...withSubject(options, subject),
                 ...(unpersonalized ? { system_prompt: undefined } : {}),
                 model: currentModelName,
                 session_id: isPrivateSession ? undefined : sessionId,

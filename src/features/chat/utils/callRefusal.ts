@@ -8,6 +8,8 @@ export interface CallSetup {
     sttModel?: string | null;
     ttsModel?: string | null;
     isCloud(model: string): boolean;
+    /** How to answer in this call and what it is about, in place of the Engine's own style. At most 2,048 characters. It is not written to the chat. */
+    instruction?(): string;
 }
 
 export interface CallChecks {

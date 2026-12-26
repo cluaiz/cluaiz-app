@@ -36,6 +36,7 @@ import { useVoiceLookStore } from '../../../store/ui/useVoiceLookStore';
 import { useJobStore } from '../jobs/jobStore';
 import { useChatJobs } from '../jobs/useChatJobs';
 import { useVoiceCall } from './useVoiceCall';
+import { SUBJECT_APPROVAL, type ChatSubject } from '../utils/chatSubject';
 import { useProfileAccess } from '../../profile/ProfileAccessState';
 import { useChatPreviewOptions, type ChatPreviewOptionsRef } from './useChatPreviewOptions';
 
@@ -54,6 +55,8 @@ interface Options {
     previewOptionsRef?: ChatPreviewOptionsRef;
     /** The composer handle (clear on a new chat, voice turns, "add to chat") */
     composerRef: React.RefObject<ChatWindowComposerHandle | null>;
+    /** What this chat is about; a call gets it at its start */
+    subject?: ChatSubject;
 }
 
 const ACCESS_PENDING = 'Checking chat access…';
@@ -67,7 +70,7 @@ type ToolList = { id: string; name: string; icon_svg?: string | null }[];
  * It draws nothing itself. `freeToType` is the call's check before a message, for the ones that skip the composer,
  * `engineReady` starts an Engine that is off for them, and `allowed` waits until it is known that the user may write.
  */
-export function useChatComposerProps({ textOnly, privateChat, streaming, onStop, send, mayWrite, previewOptionsRef, composerRef }: Options) {
+export function useChatComposerProps({ textOnly, privateChat, streaming, onStop, send, mayWrite, previewOptionsRef, composerRef, subject }: Options) {
     const permissions = useEngineStore(s => s.permissions);
     const isEngineOnline = useEngineStore(s => Boolean(s.permissions) && s.fetchStatus !== 'error');
     const { ready, ...offline } = useEngineReconnect();
@@ -241,10 +244,10 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         if (pending) toast.info(ACCESS_PENDING);
         return !pending;
     };
-    const voiceCall = useVoiceCall({ chatId, mayStart: mayCall, deaf: streaming, onJob: jobs.poke, approvalMode: controls.approvalMode, tell: text => toast.info(text), setup: {
+    const voiceCall = useVoiceCall({ chatId, mayStart: mayCall, deaf: streaming, onJob: jobs.poke, approvalMode: subject ? SUBJECT_APPROVAL : controls.approvalMode, tell: text => toast.info(text), setup: {
         privateChat, chatModel: cloudModel?.model || localModel,
         sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
-        isCloud: id => isProviderModel(id, providers),
+        isCloud: id => isProviderModel(id, providers), instruction: subject?.spoken,
     } });
     // A typed message is answered in the chat: the Engine speaks the answers to spoken words only
     const call = !streaming ? voiceCall : { ...voiceCall,
@@ -339,7 +342,7 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         budgetMessage: (booster?.reasoning_budget_message ?? '').trim(),
         // Saved setting; empty = nothing is written when the thinking budget runs out
         onBudgetMessageChange: text => change(() => updateBooster?.('reasoning_budget_message', text === '' ? null : ` ${text}`)),
-        showApproval: !textOnly,
+        showApproval: !textOnly && !subject,
         approval: controls.approvalMode ?? '',
         onApprovalChange: mode => updateControls(chatId, { approvalMode: mode || undefined }),
         showEffort: !textOnly,

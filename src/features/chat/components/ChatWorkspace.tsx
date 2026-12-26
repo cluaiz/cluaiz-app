@@ -51,7 +51,8 @@ import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { useBrowserStore } from '../../browser';
 import { useSystemEventsStore } from '../../../store/engine/useSystemEventsStore';
 import { chatLoadLabel } from '../utils/chatLoadLabel';
-import { ChatAgentPictures, ChatWindow } from '@cluaiz/ui/chat';
+import { ChatAgentPictures, ChatWindow, isCallLive } from '@cluaiz/ui/chat';
+import { withSubject, type ChatSubject } from '../utils/chatSubject';
 
 /** The user message's Markdown: inherits the bubble's colour, compact paragraphs and lists. */
 const USER_MARKDOWN = 'user-message-markdown w-full text-inherit leading-relaxed break-words [overflow-wrap:anywhere] max-w-full [&_*]:text-inherit [&_p]:text-inherit [&_p]:my-0 [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_ul]:text-inherit [&_ul]:my-xs [&_ul]:list-disc [&_ul]:pl-lg [&_ol]:text-inherit [&_ol]:my-xs [&_ol]:list-decimal [&_ol]:pl-lg [&_li]:text-inherit [&_blockquote]:border-l-2 [&_blockquote]:border-current [&_blockquote]:opacity-90 [&_blockquote]:my-xs [&_blockquote]:pl-sm [&_code]:bg-[var(--bg-primary)] [&_code]:text-inherit [&_code]:px-xs [&_code]:py-0.5 [&_code]:rounded-sm [&_pre]:bg-[var(--bg-primary)] [&_pre]:p-sm [&_pre]:rounded-md';
@@ -70,7 +71,7 @@ const WORKSPACE_MIN_PX = 320;
 const SPLIT_DIVIDER_PX = 8;
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
-export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot, slashItems, onSlashPick }: {
+export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot, slashItems, onSlashPick, subject, startCall, onCallStart, onCalling }: {
     workspace?: React.ReactNode;
     chatBinding?: ExtensionChatBinding | null;
     projectChat?: boolean;
@@ -79,6 +80,13 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     /** The "/" list of the message box, and what a pick does */
     slashItems?: MentionItem[];
     onSlashPick?: (item: MentionItem, composer: ChatWindowComposerHandle | null) => void;
+    /** What this chat is about, for a chat beside a page: it goes with each question and with a call */
+    subject?: ChatSubject;
+    /** Start a call as soon as the chat is open; `onCallStart` says that it was asked for */
+    startCall?: boolean;
+    onCallStart?: () => void;
+    /** A call uses the microphone, or does no more */
+    onCalling?: (calling: boolean) => void;
 } = {}) {
     const isBoundChat = chatBinding !== undefined;
     const { splitPaneWidth, setSplitPaneWidth, splitReversed: defaultSplitReversed, toggleSplitReversed, workspaceMaximized, activeChatData } = useLayoutStore();
@@ -388,7 +396,7 @@ main().catch(console.error);`);
     // A long reply can exceed the viewport; reveal on any overlap, without animating live text.
 
     const { handleSendMessage: sendMainMessage, handleRetryMessage, processing } = useChatSend({
-        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, privateMode: privateModeNow, messages, telemetry
+        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, privateMode: privateModeNow, messages, telemetry, subject
     });
     const activeProcessingLabel = useSystemEventsStore(state => processing?.sessionId === activeSessionId && processing
         ? chatLoadLabel(processing.label, processing.loadingModel, state.activeLoad)
@@ -480,7 +488,16 @@ main().catch(console.error);`);
     }, [windowMessages, writtenId, voiceMode, isBoundChat, openAudioDeck]);
 
     const { composerProps, engineReady, freeToType, allowed, agentView } = useChatComposerProps({ textOnly: isBoundChat, privateChat: privateNow, streaming: streamingHere, onStop: () => void handleStopStreaming(),
-        send: handleSendMessage, mayWrite: async () => { await accessAnswered(); return !isProfileViewer(useProfileAccess.getState().identity, org); }, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef });
+        send: handleSendMessage, mayWrite: async () => { await accessAnswered(); return !isProfileViewer(useProfileAccess.getState().identity, org); }, previewOptionsRef: isBoundChat ? undefined : previewOptionsRef, composerRef, subject });
+    const calling = isCallLive(composerProps.call?.phase), begin = useRef(() => {});
+    begin.current = () => { if (!calling) composerProps.call?.onStart(); onCallStart?.(); };
+    // Not within the mount: React mounts twice while developing, and the first unmount would end the call
+    useEffect(() => {
+        if (!startCall) return;
+        const soon = setTimeout(() => begin.current());
+        return () => clearTimeout(soon);
+    }, [startCall]);
+    useEffect(() => { onCalling?.(calling); return () => onCalling?.(false); }, [calling]); // eslint-disable-line react-hooks/exhaustive-deps
     useCallSounds(activeSessionId, composerProps.call, composerProps.jobs);
     // The failed message is found again after the wait: spoken words may have come behind it
     retryRef.current = async failed => {
@@ -492,7 +509,7 @@ main().catch(console.error);`);
     };
     const headerProps = useChatHeaderProps();
     const { panels, openPanel } = useChatPanels({ enabled: !isBoundChat, chatId: activeSessionId, privateChat: privateNow,
-        workspacePath: memoryWorkspace, messages, draftText: inputValue, getRequestOptions: () => previewOptionsRef.current?.() });
+        workspacePath: memoryWorkspace, messages, draftText: inputValue, getRequestOptions: () => withSubject(previewOptionsRef.current?.(), subject) });
 
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
