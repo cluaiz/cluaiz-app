@@ -3,6 +3,7 @@
 @source "..";
 @source "../../packages/ui/src";
 @source "../../packages/preview/src";
+@source "../../packages/page-builder/src";
 @source "../../packages/sdk-showcase/src";
 
 /* ==========================================================================

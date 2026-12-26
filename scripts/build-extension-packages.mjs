@@ -31,7 +31,7 @@ const peerExternals = [
 const uiSubpaths = [
     'button', 'choice', 'code', 'display', 'effects', 'emoji', 'feedback', 'file', 'form', 'hooks',
     'icon', 'input', 'layout', 'markdown', 'menu', 'motion', 'navigation', 'overlay',
-    'picker', 'select', 'theme', 'utils',
+    'picker', 'select', 'table', 'theme', 'utils',
 ];
 await bundle({
     entryPoints: {
@@ -184,7 +184,7 @@ for (const source of cepProgram.getSourceFiles()) {
 }
 
 // Build thin split SDK packages (wrap compiled @cluaiz/ui and @cluaiz/extension-sdk with zero duplication)
-const wrapperPackages = ['icon', 'emoji', 'picker', 'editor', 'content', 'file', 'chat', 'connect', 'preview'];
+const wrapperPackages = ['icon', 'emoji', 'picker', 'editor', 'content', 'file', 'chat', 'connect', 'preview', 'page-builder'];
 for (const pkgName of wrapperPackages) {
     const pkgDir = path.join(root, 'packages', pkgName);
     const pkgMeta = JSON.parse(await fs.readFile(path.join(pkgDir, 'package.json'), 'utf8'));
@@ -203,7 +203,7 @@ for (const pkgName of wrapperPackages) {
     }
     await bundle({
         entryPoints, bundle: true, format: 'esm', platform: 'browser', jsx: 'automatic',
-        external: ['react', 'react/*', 'react-dom', 'react-dom/*', '@cluaiz/ui', '@cluaiz/ui/*', '@cluaiz/extension-sdk', '@cluaiz/extension-sdk/*'],
+        external: ['react', 'react/*', 'react-dom', 'react-dom/*', 'lucide-react', '@cluaiz/ui', '@cluaiz/ui/*', '@cluaiz/extension-sdk', '@cluaiz/extension-sdk/*'],
         outdir: pkgOut, logLevel: 'warning',
     });
     const wrapperProg = ts.createProgram(tsEntries, {
@@ -225,4 +225,4 @@ for (const pkgName of wrapperPackages) {
     }
 }
 
-console.log('Built SDK ESM/types with author CLI and preview, all @cluaiz/ui subpaths, @cluaiz/cep, 9 split packages, shared CSS and devkit preview. No packages published.');
+console.log('Built SDK ESM/types with author CLI and preview, all @cluaiz/ui subpaths, @cluaiz/cep, 10 split packages, shared CSS and devkit preview. No packages published.');

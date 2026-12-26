@@ -20,6 +20,7 @@
     "packages/chat",
     "packages/connect",
     "packages/preview",
+    "packages/page-builder",
     "packages/cluaiz"
   ],
   "scripts": {
