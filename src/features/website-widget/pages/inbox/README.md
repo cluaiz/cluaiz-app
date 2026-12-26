@@ -9,7 +9,9 @@ The team reads and answers the chats of the website here. The data comes from `.
 |---|---|
 | `InboxPage.tsx` | the page: which chat is open, changes, keys, selection, the three panes and how many fit |
 | `ChatListPane.tsx` | search, views, filters and the rows that are on the screen |
-| `ChatPane.tsx` | one open chat in `ChatWindow` of `@cluaiz/ui/chat`. Its message box is one element, `composer`, that calls `log.send`; a newer box takes its place there |
+| `ChatPane.tsx` | one open chat in `ChatWindow` of `@cluaiz/ui/chat`. It gives `ReplyBox` the message box's place |
+| `ReplyBox.tsx`, `dictationProblem.ts` | the message box of the App for a reply, with dictation; the line that says who the text goes to; why speaking does not work, in words |
+| `AiPanel.tsx`, `useAiHelp.ts`, `aiHelp.ts` | the App's own chat with the AI beside the visitor's chat, where its drafts go, and what the AI is told |
 | `PersonPane.tsx` | the details: what is stored about the visitor, labels, notes |
 | `labels.ts`, `LabelParts.tsx` | which tags are one label, the label dialog of the App for one or many chats, the dot and the tag of a label |
 | `notes.ts`, `useNotes.ts`, `NotesPart.tsx` | the notes of a chat: read out of the messages, added with `widgets.note` |
@@ -32,6 +34,14 @@ The team reads and answers the chats of the website here. The data comes from `.
 | A chat can have several labels; the ribbon shows the first and "+1" | The App's list replaces the label. Here tags also come from the team and the AI, and a click must not remove those |
 | The details open only by a click on the person (or N for a note), and another chat begins without them | On a wide page they were open at the start and took the room of the chat |
 | Notes are in the details, with their own method. The message box can only write to the visitor | A switch "Reply / Private note" on the same box made it unclear what was sent, and a slip could send a note to the visitor |
+| The AI is the App's `ChatWorkspace` in a side panel, with its model picker, dictation and calls | An own small AI box would miss each later change of the App's chat |
+| Two boxes, each with its reader over it: "Reply to <name>" and "Only you and the AI" | One box with a switch had the same danger as the private note: a text for the AI could go to the visitor |
+| The AI writes the exact reply in a block named `reply`. Only this goes into the reply box, and only Send (or Enter) in that box sends | The words around the draft are for the team. When a model writes no block, "Use as reply" takes its answer |
+| A draft does not replace words the person typed: "Replace my text" or "Keep mine" | A draft that nobody changed is replaced by the next one |
+| Each visitor chat has its own AI chat, kept on this device (`website-widget-ai-chats`, the last 300). Another visitor ends a call | A draft for one visitor cannot come into the box of another |
+| The AI gets the last messages of the chat, without the notes | A note could come out in a reply |
+| Every tool of this AI chat asks first, and the choice is not shown | The visitor's words are from a stranger and could ask the AI to do something |
+| Problems with speaking are a line over the box and keep the text | A toast covered the microphone |
 | Notes are looked for in the last 500 messages, then a button looks further back | The server has no method that gives only the notes |
 | The filters that are on stand under the tabs as tags that can be removed one by one | A number on the filter button did not say what was filtered |
 | No bubble, message box or row is drawn here | They are `ChatWindow`, `ChatWindowComposer`, `ChatListRow` and `ChatPersonLabel` of the SDK, so a change such as voice reaches every chat |
@@ -44,7 +54,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | An empty Inbox has a button to Installation | Without the widget on a website no chat can come |
 | A change shows before the server answered | `PagedList.change` takes it back when the server refuses |
 | Opening a chat by hand marks it as read; the one that is open at the start is not marked | Nobody has looked at it yet |
-| All, Waiting, Unread, Mine and AI are tabs; Favourites, Archived and Blocked are in the filter menu | Eight tabs did not fit beside the App's sidebar, so Mine and AI were behind "More". A chosen one of the three shows as a tab |
+| All, Waiting, Unread, Mine and AI are tabs; Favourites, Archived and Blocked are in the filter menu | Eight tabs did not fit beside the App's sidebar, so Mine and AI were behind "More". The list begins at 392px, where all five fit; a narrower one puts the last behind "More". A chosen one of the three shows as a tab |
 | Archive says so and has Undo | The key E takes the open chat away; without a word it looked lost |
 | Back on a phone gives the focus and the place to the row that was open | The list is drawn again, and the keys would start at the top |
 | A viewer gets no menu buttons on rows, and rows do not slide | Every entry changes something |
@@ -56,6 +66,8 @@ The team reads and answers the chats of the website here. The data comes from `.
 
 `node --test test/widget_inbox.test.ts` for texts, dates, sides and filters; problems in words and which views show are there too; the list and the messages are in `test/widget_data_*.test.ts`, rows and ribbons in `test/chat_people.test.tsx`, what counts as unread in `test/chat_scroll.test.cjs`. The page was
 used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. On 2026-12-26 the shared row was used with the mouse and a finger, with labels, filters, details and notes, at 1440, 1024 and 400 px; at most 30 rows were in the page while scrolling to row 7,000. Used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
+
+Writing and speaking with the AI was used in Chrome on 2026-12-26 with sample chats: a question, the draft, own words kept, sending, another visitor, no model, no speech model, a blocked microphone, an Engine that stops, dictation from a recording, and a call against `test/helpers/fakeVoiceEngine.ts`. The answers and the recognised words were made up, so how well a model writes the block is not measured.
 
 ## When something fails
 
@@ -69,6 +81,8 @@ Inbox is open. The first question for news does not wait, later ones do. When th
 |---|---|
 | Changing the name or colour of a label for all chats in one step | `widgets.update` can add and remove tags; a method that renames one does not exist |
 | Only the notes of a chat, and changing or deleting one | a method for notes on the server |
+| The AI chat of a visitor on every device of the team | a place for its id on the server |
+| Drafts and calls with real models | a run with a chat model and speech models |
 | Files, quoting a message, reactions, typing sign | `widgets.reply` with `reply_to` and `attachments`, `widgets.react`, `widgets.typing` |
 | Edit a visitor's details; join and split histories | `widgets.person_update`, `person_merge`, `person_split` |
 | `../InboxPage.tsx` and `../inboxLogic.ts` are the former page; only `test/website_widget_board.test.ts` reads them | a decision to remove them with their tests |

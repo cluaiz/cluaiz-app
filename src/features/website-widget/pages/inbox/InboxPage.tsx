@@ -7,13 +7,14 @@ import { CheckSquare, RefreshCw, X } from '@cluaiz/ui/icon';
 import { PageBar } from '@cluaiz/ui/layout';
 import { ActionListMenu } from '@cluaiz/ui/menu';
 import { Drawer } from '@cluaiz/ui/overlay';
-import type { ChatChange, ChatRow } from '../../data/chatRecords.ts';
+import type { ChatChange, ChatMessage, ChatRow } from '../../data/chatRecords.ts';
 import type { WidgetSource } from '../../data/source.ts';
 import { AskAi } from '../../shared/AskAi';
 import { NotConnected } from '../../shared/NotConnected';
 import { TWO_PANES } from '../../shared/room.ts';
 import { problemText } from '../../shared/problemText.ts';
 import type { SavedReply } from '../../studio/types';
+import { AiPanel } from './AiPanel';
 import { ChatListPane } from './ChatListPane';
 import { ChatPane } from './ChatPane';
 import { hasDraft, type Drafts } from './drafts.ts';
@@ -26,6 +27,7 @@ import { nameOf } from './inboxText.ts';
 import { PersonPane } from './PersonPane';
 import { SavedReplies } from './SavedReplies';
 import { useChatList, useInboxKeys, useListState, useNow, useSource, useWidth } from './useInbox.ts';
+import { useAiHelp } from './useAiHelp.ts';
 import { useOpenChat } from './useOpenChat.ts';
 import { usePicked } from './usePicked.ts';
 
@@ -63,7 +65,9 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
     const shownWidth = width ? Math.max(LIST_WIDTH.least, Math.min(listWidth, Math.floor(width * LIST_WIDTH.share))) : listWidth;
     const searchBox = useRef<HTMLInputElement>(null), writeBox = useRef<ChatWindowComposerHandle | null>(null), scroller = useRef<HTMLDivElement>(null), drafts = useRef<Drafts>(new Map()).current;
     const { open, openId, setOpened, readAgain, refresh, live, news, counts, change, hold } = useOpenChat(source, list, now, scroller);
-    const person = open !== null && personOf === open.session_id, setPerson = (on: boolean) => setPersonOf(on && open ? open.session_id : null);
+    const ai = useAiHelp(open, writeBox, drafts), person = open !== null && personOf === open.session_id && !ai.open, setPerson = (on: boolean) => { if (on) ai.close(); setPersonOf(on && open ? open.session_id : null); };
+    /** The messages of the open chat, for the AI */
+    const talk = useRef<readonly ChatMessage[]>([]);
     const labelled = labelling && labelling !== 'picked' ? list.latest(labelling) : null, labels = useLabels(counts.tag ?? {}, [...(open?.tags ?? []), ...(labelled?.tags ?? [])]);
     const changeOne = (row: ChatRow, wanted: ChatChange, quiet?: boolean) => change({ ids: [row.session_id] }, id => id === row.session_id, wanted, quiet);
 
@@ -73,6 +77,8 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
         if (narrow) left.current = { id: row.session_id, top: scroller.current?.scrollTop ?? 0 };
         setOpened(row);
         setPersonOf(null);
+        // On a small page the panel would lie over the chat that was just opened
+        if (!wide) ai.close();
         if (row.unread_operator_count && !readOnly) void changeOne(row, { read: true }, true);
     };
     const asked = useRef<string | undefined>(undefined);
@@ -152,6 +158,7 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
     const pick = (next: InboxChoice) => { setChoice(next); picked.end(); };
     const missing = (state.phase === 'unsupported' || state.phase === 'error') && choice.view === 'all' && !isNarrowed(choice), showList = !narrow || !open, showChat = !narrow || open !== null;
     const details = open && <PersonPane key={open.session_id} source={source} row={open} me={me} now={now} news={news} drafts={drafts} noteFocus={noteFocus} readOnly={readOnly} onChange={wanted => void changeOne(open, wanted)} onLabel={() => setLabelling(open)} onOpenLead={onOpenLead} />;
+    const helper = open && ai.open && <AiPanel key={open.session_id} row={open} talk={talk} talking={ai.talking} onTalkStart={ai.talkStarted} onCalling={ai.setCalling} onDraft={ai.draft} onShowReply={wide ? undefined : () => { ai.close(); requestAnimationFrame(() => writeBox.current?.focus()); }} />;
     return <>
         {showList && <PageBar title="Inbox" actions={<>{!missing && <>
             {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
@@ -168,7 +175,7 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
                 {!narrow && <ListDivider width={shownWidth} onWidth={setListWidth} />}
                 {showChat && <section aria-label="Chat" className="min-h-0 min-w-0 flex-1">
                     {open ? <ChatPane key={open.session_id} source={source} row={open} me={me} myName={userName} now={now} readOnly={readOnly} drafts={drafts} news={news} replies={replies}
-                        onManageReplies={readOnly ? undefined : () => setEditing(true)} onHold={async on => { if (await hold(on) && on) requestAnimationFrame(() => writeBox.current?.focus()); }} onPerson={() => setPerson(!person)} personOpen={person} onBack={narrow ? () => { setOpened(null); setPersonOf(null); } : undefined} writeBox={writeBox}
+                        onManageReplies={readOnly ? undefined : () => setEditing(true)} onHold={async on => { if (await hold(on) && on) requestAnimationFrame(() => writeBox.current?.focus()); }} onPerson={() => setPerson(!person)} personOpen={person} onBack={narrow ? () => { setOpened(null); setPersonOf(null); } : undefined} writeBox={writeBox} help={ai.help} talk={talk}
                         onSent={row => { if (row) list.put(row); else void readAgain(open.session_id); }}
                         menu={readOnly ? [] : chatActions(open).map(({ id, label, icon: Icon, danger }) => ({ id, label, danger, icon: Icon && <Icon size={14} />, onSelect: () => act(open, id) }))} />
                         : state.phase === 'ready' && state.count > 0 && <NoChat waiting={counts.view?.needs_person ?? 0} onShow={() => pick({ ...EVERYTHING, view: 'needs_person' })} />}
@@ -178,6 +185,11 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
                         <IconButton size="sm" iconSize={16} aria-label="Close the details" onClick={() => setPerson(false)}><X /></IconButton></div>
                     <div className="min-h-0 flex-1 overflow-y-auto">{details}</div></aside>
                     : <Drawer open={person} onClose={() => setPerson(false)} title="Details" size="sm">{details}</Drawer>)}
+                {helper && (wide ? <aside aria-label="Reply with AI" className="flex w-[340px] shrink-0 flex-col border-l border-[var(--border-color)]">
+                    <div className="flex h-[var(--control-h-lg)] shrink-0 items-center justify-between gap-sm border-b border-[var(--border-color)] pl-md pr-sm"><h2 className="m-0 text-sm font-semibold text-[var(--text-primary)]">Reply with AI</h2>
+                        <IconButton size="sm" iconSize={16} aria-label="Close the chat with the AI" onClick={ai.close}><X /></IconButton></div>
+                    <div className="flex min-h-0 flex-1 flex-col">{helper}</div></aside>
+                    : <Drawer open onClose={ai.close} title="Reply with AI" size="md"><div className="flex h-full min-h-0 flex-col">{helper}</div></Drawer>)}
             </>}
         </div>
         {menu && <ActionListMenu isOpen x={menu.x} y={menu.y} showClose={false} title={nameOf(menu.row).text} actions={chatActions(list.latest(menu.row))} onAction={id => act(list.latest(menu.row), id)} onClose={() => setMenu(null)} />}

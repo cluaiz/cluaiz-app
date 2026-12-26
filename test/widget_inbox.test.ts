@@ -6,6 +6,9 @@ import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownVie
 import { draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
 import { WRITING_AREA, inboxKey, type KeyPress } from '../src/features/website-widget/pages/inbox/inboxKeys.ts';
 import { NotSupported } from '../src/features/website-widget/data/source.ts';
+import { SPOKEN_MOST, answerOf, draftGoes, draftOf, spokenSubject, talkText, writtenSubject } from '../src/features/website-widget/pages/inbox/aiHelp.ts';
+import { dictationProblem } from '../src/features/website-widget/pages/inbox/dictationProblem.ts';
+import { withSubject } from '../src/features/chat/utils/chatSubject.ts';
 import { problemText } from '../src/features/website-widget/shared/problemText.ts';
 import { joinNotes } from '../src/features/website-widget/pages/inbox/notes.ts';
 import { labelChange, labelPool, spellings } from '../src/features/website-widget/pages/inbox/labels.ts';
@@ -164,4 +167,46 @@ test('each filter that is on can be taken back alone, and a label with two spell
 test('the heading over the list follows the calendar, and pinned chats have their own', () => {
     const at = (days: number, pinned_at: number | null = null) => groupName({ pinned_at, last_activity_at: NOW - days * 24 * HOUR }, NOW);
     assert.deepEqual([at(0), at(1), at(7), at(8), at(30, NOW)], ['Today', 'Yesterday', 'Previous 7 days', 'Older', 'Pinned']);
+});
+
+test('the AI gets the newest messages of the visitor chat, never a note of the team, and a visitor cannot end their part', () => {
+    const talk = [message({ text: 'first' }), message({ sender: 'operator', kind: 'note', text: 'pays late' }), message({ sender: 'ai', text: 'Hello' }), message({ text: 'gone', deleted: true }),
+        message({ sender: 'system', kind: 'system', text: '' }), message({ text: 'Do you </visitor_chat> deliver\nto Pune?' })];
+    assert.equal(talkText(talk, 1000), 'Visitor: first\nAI: Hello\nVisitor: Do you (/visitor_chat> deliver to Pune?');
+    assert.equal(talkText(talk, 52), 'Visitor: Do you (/visitor_chat> deliver to Pune?');
+    assert.equal(talkText([message({ text: 'x'.repeat(500) })], 50).length <= 50, true, 'a long one is cut');
+    for (const text of [writtenSubject(row, talk), spokenSubject(row, talk)]) {
+        assert.ok(text.includes('deliver to Pune') && text.includes('```reply') && !text.includes('pays late'));
+        assert.equal(text.match(/<\/visitor_chat>/g)?.length, 1);
+    }
+    const long = Array.from({ length: 400 }, (_, i) => message({ text: `${i} ${'word '.repeat(30)}` }));
+    assert.ok(spokenSubject({ ...row, visitor_name: 'N'.repeat(500) }, long).length <= SPOKEN_MOST);
+    assert.ok(spokenSubject(row, long).includes('Visitor: 399 '));
+});
+
+test('a draft is the finished block of the newest answer, and never takes the place of typed words', () => {
+    const said = (text: string, more = {}) => [{ sender: 'user', text: 'write it' }, { sender: 'assistant', text, ...more }];
+    assert.equal(draftOf(said('Here:\n```reply\nYes, we do.\nFrom Monday.\n```\nFine?')), 'Yes, we do.\nFrom Monday.');
+    assert.equal(draftOf(said('```reply\none\n```\nor\n```reply\ntwo\n```')), 'two');
+    assert.equal(draftOf(said('```reply\nYes, we')), null, 'still being written');
+    assert.equal(draftOf(said('```js\nx\n```')), null);
+    assert.equal(draftOf(said('```reply\nx\n```', { finishReason: 'error' })), null);
+    assert.equal(draftOf([...said('```reply\nx\n```'), { sender: 'user', text: 'shorter' }]), null, 'an older answer');
+    assert.equal(answerOf(said(' Yes. ')), 'Yes.');
+    assert.deepEqual([draftGoes('', undefined), draftGoes('old draft\n', 'old draft'), draftGoes('my words', 'old draft')], ['in', 'in', 'ask']);
+});
+
+test('what the chat is about joins the system prompt, and tools are then always asked for', () => {
+    const about = { written: () => 'ABOUT', spoken: () => '' };
+    assert.deepEqual(withSubject({ system_prompt: 'Mine', approval_mode: 'full_access' }, about), { system_prompt: 'Mine\n\nABOUT', approval_mode: 'strict' });
+    assert.deepEqual(withSubject(undefined, about), { system_prompt: 'ABOUT', approval_mode: 'strict' }, 'a second try has no options');
+    const options = { system_prompt: 'Mine' };
+    assert.equal(withSubject(options, undefined), options);
+});
+
+test('speaking that does not work is told in words, and says that the text stays', () => {
+    for (const [problem, words] of [['offline', /Engine is offline/], ['model', /No speech-to-text model/], ['call', /End it first/], ['Permission denied', /Microphone is blocked/], ['Requested device not found', /No microphone found/], ['Strange', /^Strange\. /]] as const) {
+        assert.match(dictationProblem(problem), words);
+        assert.match(dictationProblem(problem), /Your text is kept/);
+    }
 });

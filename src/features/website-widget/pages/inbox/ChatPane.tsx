@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, IconButton } from '@cluaiz/ui/button';
-import { ChatPersonLabel, ChatWindow, ChatWindowComposer, type ChatWindowComposerHandle, type ChatWindowMenuItem, type MentionItem } from '@cluaiz/ui/chat';
+import { ChatPersonLabel, ChatWindow, type ChatWindowComposerHandle, type ChatWindowMenuItem, type MentionItem } from '@cluaiz/ui/chat';
 import { EmptyState, Skeleton, Spinner, toast } from '@cluaiz/ui/feedback';
-import { ChevronLeft, MessageSquare, WifiOff } from '@cluaiz/ui/icon';
-import type { ChatRow } from '../../data/chatRecords.ts';
+import { ChevronLeft, MessageSquare, Sparkles, WifiOff } from '@cluaiz/ui/icon';
+import type { ChatMessage, ChatRow } from '../../data/chatRecords.ts';
 import { MessageLog } from '../../data/messageLog.ts';
 import type { WidgetSource } from '../../data/source.ts';
 import type { SavedReply } from '../../studio/types';
 import { problemText } from '../../shared/problemText.ts';
 import { draftPlace, keepUnsent, type Drafts } from './drafts.ts';
-import { WRITING_AREA } from './inboxKeys.ts';
 import { agoWords, isOnline, nameOf, pageName, whoAnswers, windowMessages } from './inboxText.ts';
+import { ReplyBox, type ReplyHelp } from './ReplyBox';
 
 const MANAGE = 'manage-saved-replies';
 
@@ -33,10 +33,14 @@ export interface ChatPaneProps {
     personOpen: boolean;
     onBack?(): void;
     writeBox: React.RefObject<ChatWindowComposerHandle | null>;
+    /** What the AI does for the reply */
+    help: ReplyHelp;
+    /** The messages that are read, for the chat with the AI */
+    talk: React.RefObject<readonly ChatMessage[]>;
 }
 
 /** One open chat: the App's own chat window with the messages of the visitor, the AI and the team. Give it the chat's id as `key`. */
-export function ChatPane({ source, row, me, myName, now, readOnly, drafts, news, replies, onManageReplies, menu, onHold, onSent, onPerson, personOpen, onBack, writeBox }: ChatPaneProps) {
+export function ChatPane({ source, row, me, myName, now, readOnly, drafts, news, replies, onManageReplies, menu, onHold, onSent, onPerson, personOpen, onBack, writeBox, help, talk }: ChatPaneProps) {
     const id = row.session_id, sent = useRef(onSent), left = useRef(false);
     sent.current = onSent;
     const [log] = useState(() => new MessageLog({
@@ -57,6 +61,7 @@ export function ChatPane({ source, row, me, myName, now, readOnly, drafts, news,
         return () => { left.current = true; log.stop(); keepUnsent(drafts, id, log.state().outgoing.filter(one => one.state === 'failed')); };
     }, [log]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { if (news) void log.loadNewer(); }, [log, news]);
+    useEffect(() => { talk.current = state.messages; return () => { talk.current = []; }; }, [talk, state.messages]);
 
     const day = new Date(now).toDateString();
     const messages = useMemo(() => windowMessages(state.messages, state.outgoing, myName, now, one => void log.retry(one)), [state.messages, state.outgoing, myName, day, log]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,12 +94,9 @@ export function ChatPane({ source, row, me, myName, now, readOnly, drafts, news,
         menuItems={[...(state.more ? [{ id: 'whole', label: 'Load all, to search', onSelect: () => void (async () => { while (log.state().more && !log.state().olderError && log.state().phase === 'ready') await log.loadOlder(); })() }] : []), ...menu]}
         emptyState={<EmptyState icon={<MessageSquare />} title="No messages yet" />}
         readOnly={!answers.mine || readOnly}
-        readOnlyLabel={<span className="flex flex-wrap items-center justify-center gap-sm">{answers.text}{!readOnly && !answers.other && <Button size="sm" variant="outline" disabled={holding} onClick={() => hold(true)}>Take over to reply</Button>}</span>}
+        readOnlyLabel={<span className="flex flex-wrap items-center justify-center gap-sm">{answers.text}{!readOnly && !answers.other && <Button size="sm" variant="outline" disabled={holding} onClick={() => hold(true)}>Take over to reply</Button>}{!readOnly && !answers.other && !help.open && <Button size="sm" variant="ghost" title="Write with the AI about this chat. The visitor does not see it." onClick={help.onAsk}><Sparkles size={14} aria-hidden="true" />Ask AI</Button>}</span>}
         // What is written here goes to the visitor and nowhere else; notes are in the details
-        composer={answers.mine && !readOnly ? <div {...{ [WRITING_AREA]: '' }}>
-            <ChatWindowComposer key={place} composerRef={setBox} placeholderOnFocus placeholder="Write a reply, or / for a saved one"
-                onSend={text => { if (text.trim()) void log.send(text.trim(), false); }} onTextChange={text => { if (text) drafts.set(place, text); else drafts.delete(place); }}
-                slashItems={saved} onSlashPick={item => { if (item.id === MANAGE) onManageReplies?.(); else writeBox.current?.insertText(replies.find(reply => reply.id === item.id)?.body ?? ''); }}
-                textOnly showAttach={false} showEffort={false} showApproval={false} showSettings={false} showVoice={false} />
-        </div> : undefined} />;
+        composer={answers.mine && !readOnly ? <ReplyBox key={place} to={title} box={writeBox} setBox={setBox} saved={saved} help={help}
+            onSaved={item => { if (item.id === MANAGE) onManageReplies?.(); else writeBox.current?.insertText(replies.find(reply => reply.id === item.id)?.body ?? ''); }}
+            onSend={text => void log.send(text, false)} onText={text => { if (text) drafts.set(place, text); else drafts.delete(place); }} /> : undefined} />;
 }

@@ -1,0 +1,39 @@
+import { useEffect, useState, type RefObject } from 'react';
+import type { ChatWindowComposerHandle } from '@cluaiz/ui/chat';
+import { toast } from '@cluaiz/ui/feedback';
+import type { ChatRow } from '../../data/chatRecords.ts';
+import { useWidgetNavStore } from '../../widgetNavStore';
+import { draftGoes } from './aiHelp.ts';
+import { draftPlace, type Drafts } from './drafts.ts';
+import type { ReplyHelp } from './ReplyBox';
+
+/** The chat with the AI beside the open chat, and where its drafts go. A draft goes into the reply box or waits; nothing here sends. */
+export function useAiHelp(row: ChatRow | null, box: RefObject<ChatWindowComposerHandle | null>, drafts: Drafts) {
+    const [on, setOn] = useState(false), [talking, setTalking] = useState(false), [calling, setCalling] = useState(false);
+    /** By chat: the draft that was put into its box, and one that waits for a yes */
+    const [placed, setPlaced] = useState<Record<string, string>>({}), [offers, setOffers] = useState<Record<string, string | undefined>>({});
+    const id = row?.session_id ?? '', sidebar = useWidgetNavStore(state => state.sidebarMode);
+    // The App has one open chat at a time: the one in the sidebar and this one take turns
+    useEffect(() => { if (sidebar === 'chat') setOn(false); }, [sidebar]);
+    const show = (talk: boolean) => { useWidgetNavStore.getState().setSidebarMode('menu'); setOn(true); setTalking(talk); };
+    const close = () => { setOn(false); setTalking(false); };
+    const offer = (text?: string) => setOffers(all => ({ ...all, [id]: text }));
+
+    const put = (text: string) => {
+        let there = text;
+        if (box.current) { box.current.setText(text); there = box.current.getText(); }
+        else {
+            drafts.set(draftPlace(id, 'reply'), text);
+            toast.info('The draft waits for this chat. Take the chat over to read and send it.');
+        }
+        setPlaced(all => ({ ...all, [id]: there }));
+        offer();
+    };
+    const draft = (text: string) => {
+        const typed = box.current ? box.current.getText() : drafts.get(draftPlace(id, 'reply')) ?? '';
+        if (typed.trim() === text.trim()) return;
+        if (draftGoes(typed, placed[id]) === 'in') put(text); else offer(text);
+    };
+    const help: ReplyHelp = { open: on, calling, onAsk: () => show(false), onTalk: () => show(true), draft: placed[id], offer: offers[id], onTakeOffer: () => put(offers[id] ?? ''), onDropOffer: () => offer() };
+    return { open: on, close, talking, talkStarted: () => setTalking(false), setCalling, draft, help };
+}
