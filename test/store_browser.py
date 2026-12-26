@@ -195,6 +195,7 @@ def run():
         assert page.get_by_role("button", name="Models & Tools", exact=True).first.bounding_box()["y"] < rail.bounding_box()["y"] < apps.bounding_box()["y"]
         expect(store.get_by_role("button", name="Open featured Project")).to_be_visible()
         expect(store.get_by_role("article")).to_have_count(3)
+        expect(store.get_by_role("button", name="Open Project", exact=True)).to_have_text("Open")
         page.screenshot(path=str(out_dir / "store-1440-dark.png"))
         print("PASS: Store Discover 1440 dark", flush=True)
 
@@ -242,6 +243,7 @@ def run():
         # 6. Models family cards + working filter dropdown (1440 dark + 400 dark/light)
         nav.get_by_role("tab", name="Models", exact=True).click()
         expect(store.locator(".store-family-card")).to_have_count(2)
+        expect(store.locator(".store-family-card", has_text="Beta Vision").get_by_text("1 model", exact=True)).to_be_visible()
         page.screenshot(path=str(out_dir / "models-1440-dark.png"))
         # Filter by provider BetaOrg -> only 1 family card!
         store.get_by_role("button", name="Filters", exact=True).click()

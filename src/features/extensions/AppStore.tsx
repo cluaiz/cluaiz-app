@@ -118,7 +118,7 @@ export function AppStore() {
                             <span className="store-icon" data-app={entry.id}><Icon className="w-8 h-8" /></span><div className="min-w-0 flex-1"><strong>{entry.id === 'cluaiz.notebook' ? 'Project' : entry.name}</strong><p>{art?.label}</p></div>
                             {entry.contributes.views.map(view => <Button key={view.id} variant="outline" size="sm"
                                 aria-label={`Open ${entry.id === 'cluaiz.notebook' ? 'Project' : view.title}`} onClick={() => launch(entry.id, view.id)}>
-                                {entry.contributes.views.length === 1 ? (entry.id === 'cluaiz.notebook' ? 'Project' : 'Open') : view.title}</Button>)}
+                                {entry.contributes.views.length === 1 ? 'Open' : view.title}</Button>)}
                         </Card>;
                     })}
                     {bundled.length === 0 && <p className="text-sm text-[var(--text-secondary)]">No bundled apps match your search.</p>}
