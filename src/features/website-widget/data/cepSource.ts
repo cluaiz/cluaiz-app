@@ -14,6 +14,8 @@ const METHOD_MISSING = new Set([-32601, -32007]);
 const MANY_WAIT_MS = 10 * 60_000;
 /** Deleting is slower: the server took 169 to 320 s for 23,000 chats, so 100,000 are up to 23 minutes */
 const DELETE_WAIT_MS = 30 * 60_000;
+/** The server holds the question for news as long as it was told to. The usual limit of 10 s ended it before that */
+const NEWS_SPARE_MS = 10_000;
 
 /** "The server cannot do this" gets its own error. Every other error (no right, conflict, no connection) stays what it is. */
 export function readRefusal(method: string, error: unknown): unknown {
@@ -135,7 +137,7 @@ export function createCepSource(call: CepCall): WidgetSource {
             return { ...answer, now: part<number>('widgets.analytics_live', answer, 'now', value => typeof value === 'number') } as unknown as AnalyticsLive;
         },
         events: async (after, wait_ms, signal) => {
-            const answer = await ask('widgets.events', { after, wait_ms }, signal);
+            const answer = await ask('widgets.events', { after, wait_ms }, signal, wait_ms + NEWS_SPARE_MS);
             return { events: rowsOf<WidgetEvent>('widgets.events', answer, 'events'), cursor: Number(answer.cursor ?? after), reset: answer.reset === true };
         },
     };

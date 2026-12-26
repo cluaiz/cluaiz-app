@@ -134,6 +134,13 @@ test('deleting names the chats or the filter with the ones taken off, and says w
     assert.deepEqual([await source.canDeleteChats(), await source.canDeleteChats()], [false, true]);
 });
 
+test('the question for news waits longer than the server holds it', async () => {
+    const limits: (number | undefined)[] = [];
+    const source = createCepSource((async (_method: string, _params: object, options?: { timeoutMs?: number }) => { limits.push(options?.timeoutMs); return { events: [], cursor: 7, reset: true }; }) as CepCall);
+    assert.deepEqual(await source.events(3, 25_000), { events: [], cursor: 7, reset: true });
+    assert.ok(limits[0]! > 25_000, 'else a quiet server looks like a lost connection');
+});
+
 test('an older server and a refusal of the server are told apart when chats are to be deleted', async () => {
     const refuse = (error: object) => createCepSource((async () => { throw error; }) as CepCall).deleteChats({ ids: ['a'] });
     await assert.rejects(refuse({ code: -32601, message: 'unknown method' }), NotSupported);

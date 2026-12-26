@@ -113,7 +113,8 @@ export function ChatListPane({ source, list, choice, onChoice, counts, labels, m
         <div className="relative min-h-0 flex-1">
             {news && state.phase === 'ready' && <div className="absolute inset-x-0 top-xs z-sticky flex justify-center"><Button size="sm" onClick={() => { list.showNew(); scroller.current?.scrollTo({ top: 0 }); }}>
                 <ArrowUp size={14} />{state.fresh ? `${state.fresh}${state.freshIsLeast ? ' or more' : ''} new` : 'New order'}</Button></div>}
-            <div ref={scroller} className="custom-scrollbar h-full overflow-y-auto px-sm py-xs" aria-busy={state.phase === 'loading' || state.waiting || undefined} {...keys.listProps}>
+            {/* `isolate`: a row has a layer of its own, as high as that of the button for new chats, and lay over it */}
+            <div ref={scroller} className="custom-scrollbar isolate h-full overflow-y-auto px-sm py-xs" aria-busy={state.phase === 'loading' || state.waiting || undefined} {...keys.listProps}>
                 {state.phase === 'loading' && Array.from({ length: 8 }, (_, i) => <RowSkeleton key={i} />)}
                 {state.phase === 'unsupported' && <EmptyState icon={<WifiOff />} title="Not possible with this server" description={problemText(state.error)} action={everything} />}
                 {state.phase === 'error' && <EmptyState icon={<WifiOff />} title="The chats could not be read" description={problemText(state.error)} action={<Button size="sm" variant="outline" onClick={() => list.start()}>Try again</Button>} />}

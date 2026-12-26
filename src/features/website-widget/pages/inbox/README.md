@@ -70,7 +70,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | No bubble, message box or row is drawn here | They are `ChatWindow`, `ChatWindowComposer`, `ChatListRow` and `ChatPersonLabel` of the SDK, so a change such as voice reaches every chat |
 | `toWindowMessage` is the only place that turns a server message into one of the window | One place to change when a field is added |
 | The search in a chat appears when all its messages are loaded | The window searches the messages it has. For a long chat the menu has "Load all, to search"; a search over a part would look like a full one |
-| New chats raise a button and do not move the list | Otherwise a click opens the wrong chat |
+| New chats raise a button and do not move the list. The rows are in a layer below it (`isolate`) | Otherwise a click opens the wrong chat. The first row covered the button, so nobody saw that there were new chats |
 | The panes follow the width of the page, not of the window | The App's sidebar takes a part of the window. Under 640 px (`../../shared/room.ts`) one pane, from 1,040 px three |
 | One-letter keys rest while the focus is in a box, or while unsent text of this chat stands in one | An "e" of a word archived the chat |
 | Another page opens the Inbox with a view, a label and days (`startWith`). Days without a name in the filter stand as a tag of their own | "Waiting" on the Overview opened every chat |
