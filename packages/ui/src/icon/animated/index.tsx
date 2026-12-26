@@ -60,7 +60,6 @@ import checkmarkAnimation from 'react-useanimations/lib/checkmark';
 import clipboardAnimation from 'react-useanimations/lib/clipboard';
 import codeAnimation from 'react-useanimations/lib/code';
 import copyAnimation from 'react-useanimations/lib/copy';
-import downloadAnimation from 'react-useanimations/lib/download';
 import editAnimation from 'react-useanimations/lib/edit';
 import edit3Animation from 'react-useanimations/lib/edit3';
 import exploreAnimation from 'react-useanimations/lib/explore';
@@ -375,7 +374,8 @@ export const Share2 = createUseAnimationIcon(shareAnimation);
 export const Info = createUseAnimationIcon(infoAnimation);
 export const Help = createUseAnimationIcon(helpAnimation);
 export const HelpCircle = createUseAnimationIcon(helpAnimation);
-export const Download = createUseAnimationIcon(downloadAnimation);
+// Stays still: its animation ended in a check, so a pointer over the button looked like a finished download
+export const Download = wrapLucideIcon(LucideIcons.Download);
 export const UploadCloud = createUseAnimationIcon(uploadCloudAnimation);
 export const Star = createUseAnimationIcon(starAnimation);
 export const Sun = createUseAnimationIcon(sunAnimation);
