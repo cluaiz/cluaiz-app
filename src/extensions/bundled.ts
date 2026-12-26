@@ -24,9 +24,9 @@ workspaceExtensions.registerBundled({
 });
 
 workspaceExtensions.registerBundled({
-    manifest: { hub_type: 'extension', id: 'cluaiz.website-widget', name: 'Website Chat Widget', version: '0.1.0',
+    manifest: { hub_type: 'extension', id: 'cluaiz.website-widget', name: 'Website Widget', version: '0.1.0',
         host_api: 1, capabilities: ['storage.read', 'storage.write'],
-        contributes: { views: [{ id: 'main', title: 'Website Chat Widget', slot: 'workspace' }] } },
+        contributes: { views: [{ id: 'main', title: 'Website Widget', slot: 'workspace' }] } },
     grants: ['storage.read', 'storage.write'],
     load: async () => {
         const { WebsiteWidgetWorkspace } = await import('../features/website-widget/WebsiteWidgetWorkspace');

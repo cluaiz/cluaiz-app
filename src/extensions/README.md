@@ -56,7 +56,7 @@ from these controlled checks. See [native credentials](../../app/src-tauri/src/f
 - **Runtime:** reviewed bundled modules, plus explicitly approved local UI packages through the separate isolated document host. The bundled registry never imports downloaded JavaScript, raw TypeScript, remote modules or native binaries. [Local package lifecycle](packages/README.md) owns installed UI documents.
 - **Compatibility:** private `host_api: 1` contract. This is not a published stable third-party SDK. Browser, Tauri and mobile use the same TS source; executed platform evidence is recorded separately.
 - **Existing screens:** Notebook and Library mount through this owner and keep their current routes, design and existing data stores. They have not been turned into separately downloadable packages.
-- **Website Chat Widget:** the bundled App Store workspace uses SDK storage for
+- **Website Widget:** the bundled App Store workspace uses SDK storage for
   appearance settings and connects to existing Work and Profile views.
   [Widget workspace](../features/website-widget/README.md)
 
