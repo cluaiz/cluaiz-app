@@ -175,6 +175,15 @@ class SoundManager {
     }
 
     /**
+     * An alert of a page, such as a visitor of the website who waits. The App's own switch for sounds, its quiet hours and "background only" count;
+     * `urgent` is the one thing that comes through the last two
+     */
+    playAlert(soundId: string, urgent = false): void {
+        if (!useNotificationStore.getState().soundEnabled || (!urgent && this.muted())) return;
+        void this.playSound(soundId, 1.0);
+    }
+
+    /**
      * Play preview sound in Settings (audition any sound ID)
      */
     playPreview(soundId: string): void {

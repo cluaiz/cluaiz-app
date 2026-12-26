@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { AlertPlace } from './alerts/alertWatch.ts';
 import type { WidgetStudioConfig } from './studio/types';
 
 export type WidgetPageId =
@@ -21,7 +22,7 @@ export const WIDGET_PAGES: ReadonlyArray<{ id: WidgetPageId; label: string; summ
     { id: 'analytics', label: 'Analytics', summary: 'Visits, pages, sources, and where attention goes on the website.' },
     { id: 'reports', label: 'Reports', summary: 'Own reports from blocks, with filters, print, and export.' },
     { id: 'studio', label: 'Widget Studio', summary: 'Launcher, chat window, knowledge, behavior, and installation.' },
-    { id: 'settings', label: 'Settings', summary: 'Settings of the whole workspace.' },
+    { id: 'settings', label: 'Settings', summary: 'Pause, time zone, alerts, saved replies, labels, privacy, and limits.' },
 ];
 
 export const WIDGET_STUDIO_TABS: ReadonlyArray<{ id: StudioTabId; label: string; summary: string }> = [
@@ -70,6 +71,9 @@ interface WidgetNavState {
     widgetId: string;
     linkedProjectName: string | null;
     liveConfig: WidgetStudioConfig | null;
+    /** A place that an alert asked for; the workspace opens it and forgets it */
+    asked: AlertPlace | null;
+    ask: (place: AlertPlace | null) => void;
     setPage: (page: WidgetPageId) => void;
     setStudioTab: (tab: StudioTabId) => void;
     setCrmTab: (tab: CrmTabId) => void;
@@ -91,6 +95,8 @@ export const useWidgetNavStore = create<WidgetNavState>(set => ({
     widgetId: 'default-widget',
     linkedProjectName: null,
     liveConfig: null,
+    asked: null,
+    ask: asked => set({ asked }),
     setPage: page => {
         writePageToUrl(page);
         set({ page });
