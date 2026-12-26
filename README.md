@@ -140,6 +140,7 @@ for API documentation generation, or set `CLUAIZ_ENGINE_SOURCE` to that checkout
 git clone https://github.com/cluaiz/cluaiz-app
 cd cluaiz-app
 npm install
+npm run build:extensions   # builds the SDK packages that the App imports
 
 npm run dev:desktop     # the desktop App, with hot reload
 npm run dev:web         # the same screens in a browser, over HTTP

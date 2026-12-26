@@ -8,6 +8,12 @@ on:
 permissions:
   contents: write
 
+env:
+  # The Engine whose Markdown fills the API Explorer (scripts/sync-api-docs.mjs reads docs/ and the pages it links to).
+  # The Engine is not built or shipped here. Set it to the commit of the Engine release that this App release goes with;
+  # it must be on main of cluaiz/cluaiz.
+  ENGINE_COMMIT: 96dc2e847041f437134247499724de7dc24ac0d0
+
 jobs:
   bundle:
     strategy:
@@ -30,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: cluaiz/cluaiz
-          ref: a92a1ec128a3d295aaf426b470c9235611bb7f65
+          ref: ${{ env.ENGINE_COMMIT }}
           path: engine-reference
           # The API catalog validates documentation links into test/benchmarks too.
           persist-credentials: false
@@ -48,6 +54,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils rpm
       - run: npm ci
+      # The App imports @cluaiz/ui and the other packages from their dist folders, which are not in Git.
+      - run: npm run build:extensions
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
