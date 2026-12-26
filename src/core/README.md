@@ -60,7 +60,7 @@ unchanged; phones and tablets get their own flow.
 
 | Class | Width | Layout |
 | --- | --- | --- |
-| phone | under 640px | One pane: the list (icon rail and sidebar panel, full width) or the page with a Back bar (MobilePageBar). Settings covers the rail and shows its menu, then one page with Back. |
+| phone | under 640px | One pane: the list (icon rail and sidebar panel, full width) or the page with a Back bar (MobilePageBar), which names the open page or extension. Settings covers the rail and shows its menu, then one page with Back. |
 | tablet | 640px to 1023px | The rail stays; the sidebar panel opens over the page as a drawer (logo, Search, APIs or Toolkit opens it; a tap beside it closes it). |
 | desktop | 1024px and up | As before. |
 
