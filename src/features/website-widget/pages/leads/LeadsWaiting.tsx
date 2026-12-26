@@ -17,7 +17,7 @@ export function LeadsWaiting() {
         <PageBar title="Leads" />
         <div ref={box} role="status" aria-label="Loading leads" className="flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex min-h-12 shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md py-sm"><Shape className="w-32" /><Shape className="min-w-0 max-w-sm flex-1" />
-                {!narrow && <div className="ml-auto flex gap-sm"><Shape className="w-20" /><Shape className="w-24" /><Shape className="w-32" /></div>}</div>
+                {!narrow && <div className="ml-auto flex gap-sm"><Shape className="w-28" /><Shape className="w-24" /><Shape className="w-8" /><Shape className="w-36" /><Shape className="w-8" /></div>}</div>
             <div className="flex shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md py-xs">{['w-10', 'w-20', 'w-24', 'w-14'].map(one => <Shape key={one} className={one} />)}</div>
             <DataTable<Lead> aria-label="Leads" layout={narrow ? 'list' : 'table'} columns={narrow ? narrowColumns(null, []) : tableColumns(null, [], null, 0)} rowCount={0} getRow={NO_ROW} rowKey={keyOf} loading />
         </div>

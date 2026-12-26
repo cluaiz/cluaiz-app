@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Lead, LeadForm } from '../src/features/website-widget/data/leadRecords.ts';
 import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
 import { ALL_FORMS, EVERY_LEAD, boardStages, dayAfter, daysTo, filterFields, inStage, isNarrowed, leadsQuery, timeIn, toggleFilter, turned } from '../src/features/website-widget/pages/leads/leadsQuery.ts';
-import { eventText, followText, ownerText, stageTone } from '../src/features/website-widget/pages/leads/leadsText.ts';
+import { chatNumber, eventText, followText, ownerText, stageTone } from '../src/features/website-widget/pages/leads/leadsText.ts';
 import { problemText } from '../src/features/website-widget/shared/problemText.ts';
 import { exportName, fileColumns, readLeads, scopeOf } from '../src/features/website-widget/pages/leads/exportLeads.ts';
 import { tableFile } from '../packages/ui/src/table/tableFile.ts';
@@ -117,4 +117,11 @@ test('the last rows are read by turning the order round, and back', () => {
     assert.deepEqual(turned({ field: 'name', dir: 'asc' }), { field: 'name', dir: 'desc' });
     const lead = { created_at: 1, last_activity_at: 2 } as Lead;
     assert.deepEqual([timeIn(null, lead), timeIn({ field: 'created_at', dir: 'asc' }, lead), timeIn({ field: 'name', dir: 'asc' }, lead)], [2, 1, null]);
+});
+
+test('a WhatsApp link is made only from a number with its country code', () => {
+    assert.equal(chatNumber('+91 98765-43210'), '919876543210');
+    assert.equal(chatNumber('0091 9876543210'), '919876543210');
+    assert.equal(chatNumber('9876543210'), null);
+    assert.equal(chatNumber('+12'), null);
 });

@@ -49,3 +49,9 @@ export function eventText(event: LeadEvent, forms: readonly LeadForm[], me: stri
         default: return { text: event.text || String(event.kind).replace(/_/g, ' ') };
     }
 }
+
+/** The number as a WhatsApp link wants it: digits with the country code. null when the number was given without one, because a guess would open the chat of somebody else. */
+export function chatNumber(phone: string): string | null {
+    const digits = phone.replace(/\D/g, ''), full = phone.trim().startsWith('+') ? digits : digits.startsWith('00') ? digits.slice(2) : '';
+    return full.length >= 8 && full.length <= 15 ? full : null;
+}

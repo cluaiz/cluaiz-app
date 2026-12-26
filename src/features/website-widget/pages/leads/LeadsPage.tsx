@@ -158,10 +158,10 @@ function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, r
                             sort={choice.sort && { column: choice.sort.field, direction: choice.sort.dir }} onSortChange={({ column, direction }) => pick({ sort: { field: column, dir: direction } })} selection={narrow ? undefined : selection} onSelectionChange={setSelection}
                             selectLabel={one => `Select ${leadName(one).text}`} activeKey={openId} listKey={JSON.stringify(query)} onOpen={one => setOpened({ kind: 'lead', lead: one })} empty={empty} onReset={() => setChoice(EVERY_LEAD)}
                             placeNote={one => { const at = timeIn(choice.sort, one); return at === null ? null : `${choice.sort?.field === 'created_at' ? 'came in' : 'last active'} ${dayName(at, now).replace(/^(Today|Yesterday)$/, word => word.toLowerCase())}`; }} atEnd={before !== null && before === JSON.stringify(turned(choice.sort))} onTurn={() => { setBefore(before !== null && before === JSON.stringify(turned(choice.sort)) ? null : JSON.stringify(choice.sort)); turn(); }} ways={ways} />}
-                    {wide && detail && <aside aria-label="Details" className="flex w-[360px] shrink-0 flex-col border-l border-[var(--border-color)]">
+                    {wide && detail && <aside aria-label="Details" className="flex w-[400px] shrink-0 flex-col border-l border-[var(--border-color)]">
                         <div className="flex h-10 shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md"><h2 className="m-0 min-w-0 flex-1 truncate text-base font-semibold text-[var(--text-primary)]">{title}</h2><IconButton size="sm" aria-label="Close the details" onClick={close}><X size={16} /></IconButton></div>
-                        <div className="min-h-0 flex-1 overflow-y-auto">{detail}</div></aside>}
-                    {!wide && <Drawer open={detail !== null} onClose={close} title={title}><div className="-m-lg">{detail}</div></Drawer>}
+                        <div className="min-h-0 flex-1">{detail}</div></aside>}
+                    {!wide && <Drawer open={detail !== null} onClose={close} title={title}><div className="-m-lg h-[calc(100%+2*var(--space-lg))]">{detail}</div></Drawer>}
                 </div>
                 <FilterSheet open={sheet && narrow} onClose={() => setSheet(false)} choice={choice} onChoice={setChoice} fields={fields} total={shownTotal} />
                 <TableExportDialog<Lead> open={scopes !== null} onClose={() => setScopes(null)} title="Export leads" fileName={exportName(form, dayAfter(now, 0))} sheetName={form?.name ?? 'Leads'} words={['lead', 'leads']}

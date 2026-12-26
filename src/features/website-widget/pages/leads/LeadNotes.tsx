@@ -28,9 +28,9 @@ export function LeadNotes({ source, leadId, me, now, readOnly, round }: { source
         } catch (error) { toast.error(problemText(error)); }
         finally { setSending(false); }
     };
-    if (failed instanceof NotSupported) return <Part title="Notes"><p className="m-0 text-sm text-[var(--text-secondary)]">This server does not keep notes about a lead yet.</p></Part>;
-    if (readOnly && !notes.length && !failed) return null;
-    return <Part title="Notes"><div className="space-y-md">
+    if (failed instanceof NotSupported) return <Part><p className="m-0 text-sm text-[var(--text-secondary)]">This server does not keep notes about a lead yet.</p></Part>;
+    if (readOnly && !notes.length && !failed) return <Part><p className="m-0 text-sm text-[var(--text-secondary)]">No note yet.</p></Part>;
+    return <Part><div className="space-y-md">
         {!readOnly && <div className="space-y-sm">
             <TextArea aria-label="New note" placeholder="Write a note for your team" rows={3} value={text} onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) void add(); }} />
             {text.trim() && <Button size="sm" disabled={sending} onClick={() => void add()}>Save note</Button>}</div>}
