@@ -446,6 +446,14 @@ committed.
   bookmarks in localStorage; those were dropped so there is one bookmark list. Old `isStarred` values in
   saved chats are not read.
 
+## Saving what an answer holds
+
+`utils/saveAnswer.ts` saves the pages, drawings and documents of an answer when it ends, never when a chat is opened. The key is the
+message id and the line of the block, so two windows save it once. A block that was still open counts only when the model ended by itself.
+When the user asked with an item open, the first block of the same kind becomes a version of it. A temporary chat saves nothing.
+An answer that ends while the App is closed is not saved by itself: its view has Save. `utils/openChatAt.ts` opens a chat at one message.
+Tested in `test/artifacts_save.test.ts`.
+
 ## Pending
 
 | Item | Why it is open |

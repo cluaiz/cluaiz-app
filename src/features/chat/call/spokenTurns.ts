@@ -2,6 +2,8 @@ import { chatRecordsApi } from '../../../api/engine/chat/chatHistory.api';
 import { errorMessage } from '../../../api/client/errors';
 import { isTransient } from './openCall';
 import { put, readLog, show, telling, textOf as storedText, toMessage, type LoggedRow } from './loggedRows';
+import type { OpenArtifact } from '../../../store/chat/useArtifactStore';
+import { answerEnded, openWhileAsking } from '../../../store/chat/answerEnd';
 import { temporaryRowId } from '../../../store/chat/temporaryRow';
 import { useChatStore, type ChatMessage } from '../../../store/chat/useChatStore';
 
@@ -10,6 +12,8 @@ interface Turn {
     said: string;
     /** The row that shows the question until the logged one takes its place. */
     asked: string;
+    /** The page or document that was open beside the chat when the user asked. */
+    open?: OpenArtifact | null;
     /** The report of a job instead of a question: the job's result stands in the log where a question stands. */
     job?: { task: string; status?: string; /** The row that shows the result until the turn is certain. */ id: string; /** The logged result. */ row?: LoggedRow & { text: string } };
     /** The voice spoke by itself. The Engine logs that with the next question or at the end of the call, so it waits beside the other turns. */
@@ -101,7 +105,7 @@ export class SpokenTurns {
         this.hearing(said);
         const asked = this.hearingRow ?? temporaryRowId();
         this.hearingRow = null;
-        this.turns.push({ said, asked, sentences: [], live: temporaryRowId() });
+        this.turns.push({ said, asked, open: openWhileAsking(this.chatId), sentences: [], live: temporaryRowId() });
         this.poke();
     }
     /** An agent's result is told now. */
@@ -164,6 +168,11 @@ export class SpokenTurns {
         while (this.running && this.away < 2) await Promise.race([this.running, wait(200)]);
     }
 
+    /** Saves the pages and documents of a spoken answer, once its logged row is in the chat. */
+    private keep(id: string, asked: Turn['open']): void {
+        setTimeout(() => answerEnded(this.chatId, id, asked));
+    }
+
     private poke(): void {
         this.poked = true;
         this.wake();
@@ -207,7 +216,7 @@ export class SpokenTurns {
             const text = this.textOf(turn), row = text && rows.find(row => row.said && !row.gone && !this.own.has(row.id) && row.seq >= this.read && typeof row.text === 'string' && (row.text === text || (turn.over === 'stopped' && row.text && text.startsWith(row.text.trim()))));
             if (!row) continue;
             this.own.add(row.id);
-            await show(this.chatId, { ...row, text: row.text as string }, turn.live, () => { turn.placed = true; }, this.behind(turn));
+            await show(this.chatId, { ...row, text: row.text as string }, turn.live, id => { turn.placed = true; this.keep(id, turn.open); }, this.behind(turn));
             this.leave(turn);
         }
         for (;;) {
@@ -242,7 +251,7 @@ export class SpokenTurns {
                 await show(this.chatId, job.row!, job.id);
             }
             const text = reply?.role === 'assistant' ? await this.answerOf(reply.text, turn) : '';
-            if (reply && text) await show(this.chatId, { ...reply, text }, turn.live, id => { turn.placed = true; if (this.isNow(turn)) this.marked(id); }, this.behind(turn));
+            if (reply && text) await show(this.chatId, { ...reply, text }, turn.live, id => { turn.placed = true; if (this.isNow(turn)) this.marked(id); this.keep(id, turn.open); }, this.behind(turn));
             if (reply) this.read = reply.role === 'assistant' ? reply.seq + 1 : reply.seq;
             this.leave(turn);
         }

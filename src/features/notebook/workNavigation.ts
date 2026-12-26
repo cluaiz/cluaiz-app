@@ -5,6 +5,14 @@ const [VIEW, PROJECT, AREA, FOLDER, FILE] = WORK_QUERY_PARAMS;
 /** The fixed Personal view: Personal's agent files, with folders and files inside it like a project */
 export const PERSONAL_VIEW = 'personal';
 
+/** The Artifacts page, and `artifact:<id>` for one item that is open on it */
+export const ARTIFACTS_VIEW = 'artifacts';
+const ARTIFACT = 'artifact:';
+export const artifactView = (id: string | null) => id ? ARTIFACT + id : ARTIFACTS_VIEW;
+/** The open item, null for the list, undefined for any other view */
+export const artifactOfView = (viewId: string): string | null | undefined =>
+    viewId === ARTIFACTS_VIEW ? null : viewId.startsWith(ARTIFACT) ? viewId.slice(ARTIFACT.length) || null : undefined;
+
 export interface WorkRoute {
     viewId: string;
     projectId?: string;

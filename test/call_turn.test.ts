@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { app, mic, newWindow, speaker, until } from './helpers/callHarness';
 import { FakeVoiceEngine } from './helpers/fakeVoiceEngine';
 import { useChatStore } from '../src/store/chat/useChatStore';
+import { keepAnswers } from '../src/store/chat/answerEnd';
 
 let engine: FakeVoiceEngine;
 beforeEach(() => { engine = new FakeVoiceEngine(); newWindow(); Object.assign(speaker, { played: 0, stopped: 0, speed: 20 }); });
@@ -220,4 +221,21 @@ test('text after the last spoken sentence grows the answer without sound', async
     assert.deepEqual(shown(), [['user', 'Tell me'], ['assistant', 'One. Two. Three.\n\n| a |']]);
     assert.equal(speaker.played, 960);
     a.unmount();
+});
+
+for (const kind of ['new', 'typed'] as const) test(`a spoken answer is told once to who saves what it holds, with the id it has in the chat (${kind})`, async () => {
+    if (kind === 'typed') typed();
+    engine.turns = [{ said: 'First', answer: 'Answer one' }, { said: 'Second', answer: 'Answer two' }];
+    const told: unknown[][] = [], open_ = { id: 'x' } as any;
+    const end = keepAnswers({ asked: () => open_, ended: async (chat, id, asked) => { told.push([chat, useChatStore.getState().sessions[chat].messages.find(message => message.id === id)?.text, asked === open_]); } });
+    try {
+        const a = await open(kind === 'new' ? null : 'chat-a'), id = useChatStore.getState().activeSessionId ?? 'chat-a';
+        if (kind === 'new') { a.props.chatId = id; a.render(); }
+        const chat = a.props.chatId!;
+        for (const size of [2, 4]) { await say(a); await a.phase('ready'); await until(() => shown(chat).length === size); }
+        await a.call.settled();
+        await new Promise(done => setTimeout(done, 50));
+        assert.deepEqual(told, [[chat, 'Answer one', true], [chat, 'Answer two', true]]);
+        a.unmount();
+    } finally { end(); }
 });

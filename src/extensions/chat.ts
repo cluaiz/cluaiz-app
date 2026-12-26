@@ -7,6 +7,7 @@ import type { ExtensionTextRequest, ExtensionStreamListener, ExtensionChatHandle
     ExtensionChatOptions, ExtensionChatSnapshot } from './client';
 export type { ExtensionChatHandle, ExtensionChatOptions, ExtensionChatSnapshot } from './client';
 import { errorMessage } from '../api/client/errors';
+import { answerEnded, openWhileAsking } from '../store/chat/answerEnd';
 import { chatStorageManager } from '../services/storage/ChatStorageManager';
 
 export interface ExtensionChatServices {
@@ -74,6 +75,7 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
             const store = ready(signal);
             if (store.streamingSessionId) throw new Error('Another chat is answering; wait for it or stop its request.');
             store.setStreamingSession(handle.id);
+            const askedFrom = openWhileAsking(handle.id);
             const stamp = Date.now();
             const time = new Date(stamp).toLocaleTimeString();
             let settled = false;
@@ -120,6 +122,7 @@ export function createExtensionChatServices(identity: Readonly<{ id: string; ins
                     if (session?.extensionId === identity.id) {
                         if (failed && !session.isIncognito) await chatStorageManager.saveMessages(handle.id, session.messages);
                         else await store.finalizeAssistantMessage(handle.id, turnIds[1]);
+                        answerEnded(handle.id, turnIds[1], askedFrom);
                     }
                 } finally {
                     if (useChatStore.getState().streamingSessionId === handle.id) store.setStreamingSession(null);

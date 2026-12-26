@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { client } from '../src/api/client/client';
 import { chatApi } from '../src/api/engine/chat/chat.api';
 import { useChatStore } from '../src/store/chat/useChatStore';
+import { keepAnswers } from '../src/store/chat/answerEnd';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { createExtensionSession } from '../src/extensions/sdk';
 import { extensionServices } from '../src/extensions/services';
@@ -444,3 +445,23 @@ test('a saved chat with unavailable history refuses sending instead of replacing
     } finally { current.dispose(); }
 });
 
+test('an answer of an extension chat is told once to who saves what it holds, a failed one too; a saver that fails does not touch it', async t => {
+    await setup(t);
+    let fails = false;
+    t.mock.method(chatApi, 'streamCompletion', async (_payload, options) => { await tick(); options?.onToken?.('Answer'); if (fails) throw new Error('broken'); });
+    const told: unknown[][] = [], end = keepAnswers({ asked: () => null, ended: async (chat, id) => {
+        const message = useChatStore.getState().sessions[chat].messages.find(row => row.id === id);
+        told.push([chat, message?.sender, message?.finishReason]);
+        throw new Error('not saved');
+    } });
+    const current = session();
+    try {
+        const handle = await current.sdk.chat.create().result;
+        await current.sdk.chat.send(handle, request, () => {}).result;
+        fails = true;
+        await assert.rejects(current.sdk.chat.send(handle, request, () => {}).result, /broken/);
+        await tick();
+        assert.deepEqual(told, [[handle.id, 'assistant', 'stop'], [handle.id, 'assistant', 'error']]);
+        assert.equal(useChatStore.getState().streamingSessionId, null);
+    } finally { current.dispose(); end(); }
+});

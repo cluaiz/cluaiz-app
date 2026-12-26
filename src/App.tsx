@@ -35,6 +35,7 @@ import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { watchEngine } from './store/engine/engineWatch';
 import { startApprovalExpiry } from './features/chat/approvals';
 import { startWidgetAlerts } from './features/website-widget/alerts/startWidgetAlerts';
+import { startSavingAnswers } from './features/chat/utils/saveAnswer';
 import { ToastContainer, toast } from '@cluaiz/ui/feedback';
 import { ZoomPopup } from './components/ui/ZoomControl';
 import { LaunchSplash } from './components/ui/LaunchSplash';
@@ -156,6 +157,7 @@ function MainAppContent() {
     };
 
     useEffect(() => startApprovalExpiry(), []);
+    useEffect(() => startSavingAnswers(), []);
     useEffect(() => startWidgetAlerts(), []);
 
     // Synchronize browser URL when activeView changes after user interaction

@@ -65,6 +65,10 @@ When Code is enabled, Project chats can open an existing chat or start a new
 one alongside the IDE for the same project. Opening a regular chat hides the
 IDE. Tasks and Artifacts can be assigned to projects for organization.
 
+With an Engine that keeps artifacts, Artifacts is a page of its own under Views (`workView=artifacts`, one item
+`workView=artifact:<id>`), pinned items stand below it, and it is not listed under Modes. The page is
+`features/library/components/ArtifactsPage.tsx`. An older Engine keeps the mode in the list.
+
 An empty project card shows Add a description beneath the name. Clicking it
 opens the card editor and focuses the description. Read or edit saved
 descriptions on the card or in the Details pane
@@ -157,4 +161,6 @@ in the browser. The View button uses the icon for the selected layout.
 | Pending | Dependency |
 | --- | --- |
 | Rich Markdown editing and DOCX preview for disk files | Work editor and preview integration |
-| Tasks and Artifacts work surfaces | Task records and artifact editing and publishing |
+| Tasks work surface | Task records |
+| Artifacts of one project on its page | A tab on the project page |
+| Editing and publishing artifacts | Not designed |

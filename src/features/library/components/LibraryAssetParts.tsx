@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { useIconHover } from '@cluaiz/ui/icon';
 import { FileIcon } from 'react-material-icon-theme';
@@ -47,6 +47,7 @@ export function filterLibraryAssets(all: LibraryAsset[], category: LibraryCatego
         result = result.filter((a) =>
             a.name.toLowerCase().includes(q) ||
             a.extension.toLowerCase().includes(q) ||
+            Boolean(a.project?.toLowerCase().includes(q)) ||
             a.usages.some((u) => u.sessionTitle.toLowerCase().includes(q)));
     }
     return [...result].sort((a, b) => {
@@ -87,6 +88,30 @@ export function downloadAsset(asset: LibraryAsset) {
         if (!asset.previewUrl) URL.revokeObjectURL(href);
     }
 }
+
+/** The picture of an asset; one that must be read first waits until it is near the screen. */
+const AssetPicture: React.FC<{ asset: LibraryAsset; className: string }> = ({ asset, className }) => {
+    const { previewUrl, thumb } = asset;
+    const [read, setRead] = useState<string>();
+    const place = useRef<HTMLSpanElement>(null), reader = useRef(thumb);
+    reader.current = thumb;
+    // A list that is made again brings a new `thumb` for the same picture, which must not be read again
+    const readable = !previewUrl && Boolean(thumb);
+    useEffect(() => {
+        if (!readable || !place.current) return;
+        let gone = false, address: string | undefined;
+        const near = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            near.disconnect();
+            reader.current?.().then(found => { if (gone) URL.revokeObjectURL(found); else setRead(address = found); }, () => { /* The file type is shown */ });
+        }, { rootMargin: '200px' });
+        near.observe(place.current);
+        return () => { gone = true; near.disconnect(); setRead(undefined); if (address) URL.revokeObjectURL(address); };
+    }, [readable, asset.id]);
+    const source = previewUrl ?? read;
+    return source ? <img src={source} alt={asset.name} className={className} onError={event => { event.currentTarget.style.display = 'none'; }} />
+        : <span ref={place}><FileIcon fileName={asset.name} fileExtension={asset.extension || 'file'} size={26} /></span>;
+};
 
 /** One All / Media / Files tab button with its count. */
 export const CategoryTabButton: React.FC<{
@@ -191,6 +216,17 @@ export const LibrarySortButton: React.FC<{ value: LibrarySortOption; onChange: (
     );
 };
 
+/** The rows of a menu that opens with its first row in focus, so the arrow keys and Enter work: the Dropdown does that only for `options`. */
+export const MenuRows: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const place = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // The panel is hidden until it has its place
+        const frame = requestAnimationFrame(() => place.current?.querySelector<HTMLElement>('.ui-dd-item')?.focus({ preventScroll: true }));
+        return () => cancelAnimationFrame(frame);
+    }, []);
+    return <div ref={place} className="contents">{children}</div>;
+};
+
 /** The "..." menu of one asset (card and table share it). */
 interface AssetActionMenuProps {
     asset: LibraryAsset;
@@ -202,6 +238,8 @@ interface AssetActionMenuProps {
     onDownload: () => void;
     onJumpToChat: (sessionId: string) => void;
     onDelete: () => void;
+    /** Rows in place of the usual ones */
+    rows?: React.ReactNode;
     variant?: 'overlay' | 'default';
 }
 
@@ -215,6 +253,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
     onDownload,
     onJumpToChat,
     onDelete,
+    rows,
     variant = 'overlay',
 }) => {
     const triggerRef = useRef<HTMLButtonElement>(null);
@@ -247,6 +286,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
             </Button>
 
             <Dropdown open={isOpen} onOpenChange={open => { if (!open) onClose(); }} anchorRef={triggerRef} align="end">
+                <MenuRows>{rows ?? <>
                 <DropdownItem
                     icon={<Icons.Lucide.Eye className="w-3.5 h-3.5" />}
                     onClick={onPreview}
@@ -305,10 +345,17 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                 >
                     Delete
                 </DropdownItem>
+                </>}</MenuRows>
             </Dropdown>
         </div>
     );
 };
+
+/** The star and the pin before a name. */
+const AssetMarks: React.FC<{ asset: LibraryAsset }> = ({ asset }) => <>
+    {asset.pinned && <Icons.Lucide.Pin className="mr-1 inline h-3 w-3 align-[-1px] text-[var(--text-muted)]" aria-label="Pinned" />}
+    {asset.starred && <Icons.Lucide.Star className="mr-1 inline h-3 w-3 align-[-1px] fill-current text-[var(--text-muted)]" aria-label="Starred" />}
+</>;
 
 /** One asset as a card: thumbnail or file icon, name, date, category and a "..." menu. */
 interface AssetCardProps {
@@ -321,6 +368,7 @@ interface AssetCardProps {
     onDownload: () => void;
     onJumpToChat: (sessionId: string) => void;
     onDelete: () => void;
+    menuRows?: React.ReactNode;
 }
 
 export const AssetCard: React.FC<AssetCardProps> = ({
@@ -333,8 +381,9 @@ export const AssetCard: React.FC<AssetCardProps> = ({
     onDownload,
     onJumpToChat,
     onDelete,
+    menuRows,
 }) => {
-    const isMedia = asset.category === 'media' && Boolean(asset.previewUrl);
+    const isMedia = asset.category === 'media' && Boolean(asset.previewUrl || asset.thumb);
 
     return (
         <div
@@ -354,6 +403,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                     onDownload={onDownload}
                     onJumpToChat={onJumpToChat}
                     onDelete={onDelete}
+                    rows={menuRows}
                 />
             </div>
 
@@ -364,14 +414,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 title="Click to preview"
             >
                 {isMedia ? (
-                    <img
-                        src={asset.previewUrl}
-                        alt={asset.name}
-                        className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-slow"
-                        onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = 'none';
-                        }}
-                    />
+                    <AssetPicture asset={asset} className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-slow" />
                 ) : (
                     <div className="flex flex-col items-center justify-center gap-sm p-md text-center">
                         <div className="drop-shadow-md group-hover:scale-110 transition-transform duration-normal">
@@ -409,12 +452,12 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                     onClick={onPreview}
                     title={asset.name}
                 >
-                    {asset.name}
+                    <AssetMarks asset={asset} />{asset.name}
                 </div>
                 <div className="flex items-center justify-between text-2xs text-[var(--text-muted)] font-mono">
-                    <span>{formatDate(asset.latestTimestamp)}</span>
-                    <span className="uppercase text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
-                        {asset.category}
+                    <span className="min-w-0 truncate">{asset.project ? `${asset.project} · ` : ''}{formatDate(asset.latestTimestamp)}</span>
+                    <span className="ml-xs shrink-0 uppercase text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
+                        {asset.label ?? asset.category}
                     </span>
                 </div>
             </div>
@@ -428,6 +471,8 @@ export interface AssetActions {
     onDownload: (asset: LibraryAsset) => void;
     onJumpToChat: (sessionId: string) => void;
     onDelete: (asset: LibraryAsset) => void;
+    /** The rows of the "..." menu, in place of the usual ones */
+    menu?: (asset: LibraryAsset) => React.ReactNode;
 }
 
 /** Responsive grid of asset cards. */
@@ -448,6 +493,7 @@ export const AssetGrid: React.FC<{ assets: LibraryAsset[]; actions: AssetActions
                     onDownload={run(() => actions.onDownload(asset))}
                     onJumpToChat={(sessionId) => { setOpenActionId(null); actions.onJumpToChat(sessionId); }}
                     onDelete={run(() => actions.onDelete(asset))}
+                    menuRows={actions.menu?.(asset)}
                 />
             ))}
         </div>
@@ -493,12 +539,8 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             onClick={() => actions.onPreview(asset)}
                                             title="Click to preview"
                                         >
-                                            {asset.category === 'media' && asset.previewUrl ? (
-                                                <img
-                                                    src={asset.previewUrl}
-                                                    alt={asset.name}
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow"
-                                                />
+                                            {asset.category === 'media' && (asset.previewUrl || asset.thumb) ? (
+                                                <AssetPicture asset={asset} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow" />
                                             ) : (
                                                 <FileIcon
                                                     fileName={asset.name}
@@ -513,7 +555,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                                 onClick={() => actions.onPreview(asset)}
                                                 title={asset.name}
                                             >
-                                                {asset.name}
+                                                <AssetMarks asset={asset} />{asset.name}
                                             </span>
                                             <div className="flex items-center gap-sm mt-0.5 sm:hidden text-2xs text-[var(--text-muted)] font-mono">
                                                 <span>{formatBytes(asset.size)}</span>
@@ -527,7 +569,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 {/* 2. Category Pill (hidden on <640px) */}
                                 <td className="py-md px-lg hidden sm:table-cell">
                                     <span className="px-sm py-0.5 text-2xs font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-[var(--radius-md)] font-bold">
-                                        {asset.category}
+                                        {asset.label ?? asset.category}
                                     </span>
                                 </td>
 
@@ -601,6 +643,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                         onDownload={() => { setOpenActionId(null); actions.onDownload(asset); }}
                                         onJumpToChat={(sessionId) => { setOpenActionId(null); actions.onJumpToChat(sessionId); }}
                                         onDelete={() => { setOpenActionId(null); actions.onDelete(asset); }}
+                                        rows={actions.menu?.(asset)}
                                     />
                                 </td>
                             </tr>

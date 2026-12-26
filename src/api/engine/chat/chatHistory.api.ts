@@ -20,6 +20,25 @@ export interface SessionHeader {
     app?: Record<string, unknown> | null;
 }
 
+/** A file the user sent in a chat. Its bytes: `ref` with `getBlob`, or `url`; with neither they are inside the message. */
+export interface SentFile {
+    session_id: string;
+    message_id: string;
+    name: string;
+    type: string;
+    size: number;
+    date: string;
+    ref?: string;
+    url?: string;
+}
+export interface SentFilesPage {
+    files: SentFile[];
+    total: number;
+    next?: string | null;
+    /** Some chats are not read yet: ask again */
+    building: boolean;
+}
+
 /** A session the chat list shows: a header with no kind is a chat */
 export const isChat = (header: SessionHeader) => !header.kind || header.kind === 'chat';
 
@@ -41,6 +60,9 @@ export const chatRecordsApi = {
         callCep<{ messages: ChatMessage[]; total: number }>('sessions.messages', { session_id, limit, offset }, options),
     write: (session_id: string, messages: ChatMessage[], replace: boolean, write_id: string, options?: RequestOptions) =>
         callCep<{ written: number; total: number }>('sessions.put_messages', { session_id, messages, replace, write_id }, options),
+    /** The files sent in every chat, newest first, without reading the messages */
+    files: (params: { limit?: number; after?: string; project_id?: string; query?: string; type?: string }, signal?: AbortSignal) =>
+        callCep<SentFilesPage>('sessions.files', params, { signal, timeoutMs: 30_000 }),
     putBlob: (session_id: string, base64: string) =>
         callCep<{ ref: string; size: number }>('sessions.put_blob', { session_id, base64 }),
     getBlob: (session_id: string, ref: string) =>

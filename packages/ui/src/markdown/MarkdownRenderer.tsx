@@ -7,6 +7,7 @@ import { IconButton } from '../button';
 import { Dialog } from '../overlay';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
+import { readPre } from './codeBlocks';
 
 /** A file or folder reference found in the Markdown text. */
 export interface MarkdownReference {
@@ -302,13 +303,9 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
     const components = React.useMemo(() => ({
         // react-markdown 10 has no `inline` prop: every fence comes through `pre`, so blocks are decided here.
         pre({ node, children }: any) {
-            const code = node?.children?.[0];
-            if (code?.tagName !== 'code') return <pre>{children}</pre>;
-            const classes = ([] as string[]).concat(code.properties?.className ?? []).join(' ');
-            const language = /language-([^\s]+)/.exec(classes)?.[1] ?? '';
-            const text = (code.children ?? []).map((child: any) => child.value ?? '').join('').replace(/\n$/, '');
-            if (language.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(text) : <MermaidDiagram content={text} />;
-            const block = { language, value: text };
+            const block = readPre(node);
+            if (!block) return <pre>{children}</pre>;
+            if (block.language.toLowerCase() === 'mermaid') return renderMermaid ? renderMermaid(block.value) : <MermaidDiagram content={block.value} />;
             return renderCodeBlock ? renderCodeBlock({ ...block, line: node.position?.start.line }) : <CodeBlock {...block} />;
         },
         code({ className: _codeClassName, children, node: _node, ...props }: any) {

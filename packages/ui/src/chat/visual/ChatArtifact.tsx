@@ -21,12 +21,14 @@ export interface ChatArtifactCardProps {
     onOpen: (artifact: ChatArtifact, writing: boolean) => void;
     /** Called with the newer text while the card is `open` and the model still writes */
     onGrow?: (artifact: ChatArtifact, writing: boolean) => void;
+    /** A short word behind the kind and the lines, such as "Saved"; shown when the text is complete */
+    note?: string;
     /** Shown when the block is plain code after all */
     fallback: React.ReactNode;
 }
 
 /** A page, drawing or document of an answer as one card with its name; a click opens it. */
-export const ChatArtifactCard: React.FC<ChatArtifactCardProps> = ({ language, value, open = false, onOpen, onGrow, fallback }) => {
+export const ChatArtifactCard: React.FC<ChatArtifactCardProps> = ({ language, value, open = false, onOpen, onGrow, note, fallback }) => {
     const { text, done } = useWritten(value);
     // Once opened it stays a card: back as plain code it could not tell the open view its last text
     const opened = useRef(false), held = useRef<ChatArtifact | null>(null);
@@ -46,7 +48,7 @@ export const ChatArtifactCard: React.FC<ChatArtifactCardProps> = ({ language, va
             <Icon className="h-5 w-5 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">{artifact.title}</span>
-                <span className="block truncate text-xs tabular-nums text-[var(--text-muted)]">{done ? WORDS[artifact.kind] : 'Writing'} · {artifact.lines} {artifact.lines === 1 ? 'line' : 'lines'}</span>
+                <span className="block truncate text-xs tabular-nums text-[var(--text-muted)]">{done ? WORDS[artifact.kind] : 'Writing'} · {artifact.lines} {artifact.lines === 1 ? 'line' : 'lines'}{done && note ? ` · ${note}` : ''}</span>
             </span>
             {done ? <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] group-hover:text-[var(--text-primary)]" aria-hidden="true" />
                 : <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--text-muted)] motion-reduce:animate-none" aria-hidden="true" />}
@@ -58,7 +60,12 @@ export interface ChatArtifactViewProps {
     artifact: ChatArtifact;
     /** The model still writes it: its text is shown, and the preview waits for the end */
     writing?: boolean;
-    onClose: () => void;
+    /** The X at the right end */
+    onClose?: () => void;
+    /** The back arrow, for a view that fills its page */
+    onBack?: () => void;
+    /** More buttons of the bar, before the X */
+    actions?: React.ReactNode;
     maximized?: boolean;
     onToggleMaximized?: () => void;
     /** Draws the text; default: plain text */
@@ -70,7 +77,7 @@ export interface ChatArtifactViewProps {
 }
 
 /** An artifact with its preview, its text, copy and download. Fills the pane or dialog it stands in. */
-export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress }) => {
+export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, onBack, actions, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress }) => {
     const { kind, title, file, text } = artifact;
     const [picked, setPicked] = useState<'preview' | 'code' | null>(null);
     const [copied, setCopied] = useState(false);
@@ -88,7 +95,7 @@ export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, wr
     </div>;
     return (
         <section aria-label={title} data-chat-artifact-view={kind} className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[var(--bg-primary)]">
-            <PageBar className="bg-[var(--bg-secondary)]" icon={<Icon className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />} title={title}
+            <PageBar className="bg-[var(--bg-secondary)]" onBack={onBack} icon={<Icon className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />} title={title}
                 actions={<div className="flex items-center gap-xs">
                     <Tabs size="xs" variant="segment" overflow={false} aria-label="View" value={view} onChange={setPicked}
                         items={[{ id: 'preview', label: 'Preview', disabled: writing && kind !== 'document' }, { id: 'code', label: 'Code' }]} />
@@ -99,7 +106,8 @@ export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, wr
                     {onToggleMaximized && <IconButton size="sm" onClick={onToggleMaximized} aria-label={maximized ? 'Restore size' : 'Maximize'} title={maximized ? 'Restore size' : 'Maximize'}>
                         {maximized ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
                     </IconButton>}
-                    <IconButton size="sm" onClick={onClose} aria-label="Close" title="Close"><X aria-hidden="true" /></IconButton>
+                    {actions}
+                    {onClose && <IconButton size="sm" onClick={onClose} aria-label="Close" title="Close"><X aria-hidden="true" /></IconButton>}
                 </div>} />
             {running && wanted.length > 0 && (
                 <div role="note" className="flex shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md py-xs text-xs text-[var(--text-secondary)]">

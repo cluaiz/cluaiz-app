@@ -20,7 +20,7 @@ import { accessAnswered, isProfileViewer, useProfileAccess } from '../../profile
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { readProjectPreview } from '../../../components/connected/RichHoverCard';
 import { MessageText, ThoughtText } from './GrowingMarkdown';
-import { ArtifactHome } from '../../../components/connected/Artifact';
+import { ArtifactChat, ArtifactHome } from '../../../components/connected/Artifact';
 import { useArtifactStore } from '../../../store/chat/useArtifactStore';
 import { useViewport } from '../../../core/viewport';
 import { JobDrawer } from '../jobs/JobDrawer';
@@ -543,7 +543,7 @@ main().catch(console.error);`);
 
     return (
         <ChatAgentPictures id={activeSessionId ?? ''} saved={savedPictures} onSave={savePictures}>
-        <ArtifactHome.Provider value={artifactHome}>
+        <ArtifactHome.Provider value={artifactHome}><ArtifactChat.Provider value={activeSessionId}>
         <div ref={containerRef} className={`flex-1 flex overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'} ${isDragging ? '[&_iframe]:pointer-events-none' : ''}`}>
 
             {/* The chat pane is @cluaiz/ui ChatWindow. The App passes data and callbacks only: the stores' messages,
@@ -685,7 +685,7 @@ main().catch(console.error);`);
             />
 
         </div>
-        </ArtifactHome.Provider>
+        </ArtifactChat.Provider></ArtifactHome.Provider>
         </ChatAgentPictures>
     );
 }

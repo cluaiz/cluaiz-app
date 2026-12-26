@@ -1,24 +1,30 @@
-<!-- name: Library: files and images from your chats
-description: How the Library of the Cluaiz App lists the files and images from your chats, and how to filter and delete them. -->
+<!-- name: Library: what the AI made and the files you sent
+description: How the Library of the Cluaiz App lists what the AI made and the files you sent, and how to filter, open and delete them. -->
 
-# Library: files and images from your chats
+# Library: what the AI made and the files you sent
 
-The **Library** (the picture icon in the rail) collects the images, videos, code files and documents you
-attached in any chat, so you can find them again without searching through chats.
+The **Library** (the picture icon in the rail) collects what the AI made and the files you sent in any chat, so you can find
+them again without searching through chats.
 
 ![Opening the Library and switching between the Media and Files filters](../assets/library/library.gif "The Library")
 
-- The filters at the top: **All**, **Media** (images and videos) and **Files** (documents and code).
-- **Sort** changes the order, for example **Newest First**.
-- You can show the items as a grid or as a table.
-- Click an item to preview it.
-- Delete removes an item from the Library **and from the chats it was attached to**. When it was attached in
-  more than one chat, the question says how many.
+- What the AI makes in a chat (web pages, drawings and documents) is saved when its answer ends. The card in the
+  chat then says **Saved**, and the item is listed here beside the files you sent.
+- The tabs at the top: **All**, **Documents**, **Pictures**, **Pages** and **Data**. The menu at the right shows only
+  what the AI made, what you sent, what is starred, or **Trash**.
+- **Sort** changes the order, for example **Newest First**. Items are shown as a grid or as a table.
+- Click an item to open it. Its **...** menu has Open chat, Rename, Star, Pin, Download, Versions and Move to Trash.
+- **Versions** keeps each earlier state: open it, restore it, or make it an item of its own.
+- **Move to Trash** can be undone; **Delete forever** in Trash cannot.
+- Deleting a file you sent also takes it out of **the chats it was sent in**. When there is more than one, the
+  question says how many.
 
-When the Library is empty it says "Your Library is empty" and **Go to Chat** takes you back. Files appear
-here on their own when you attach them in a chat (see [Attach a file](../chat/chat.md#attach-a-file)).
+**Artifacts**, in Projects, is the same list with only what the AI made. A pinned item also stands in the side bar there.
+
+A temporary chat saves nothing. When the connected Engine does not keep artifacts, the Library lists only the files of
+your chats, with the filters **All**, **Media** and **Files**.
 
 How not to use it:
 
-- The Library is not a file manager for your whole computer. It only shows what was attached in chats.
-- Delete only what you no longer need in your chats: deleting here also takes the file out of those chats.
+- The Library is not a file manager for your whole computer. It only shows what was made or sent in chats.
+- Delete a sent file only when you no longer need it in your chats: deleting it here also takes it out of them.

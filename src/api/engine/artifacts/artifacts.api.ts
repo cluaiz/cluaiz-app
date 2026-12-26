@@ -1,0 +1,71 @@
+import { callCep } from '../../client/cep';
+
+export type ArtifactType = 'page' | 'drawing' | 'document' | 'picture' | 'table' | 'slides' | 'file';
+
+/** Something the AI made, as `artifacts.list` gives it. */
+export interface ArtifactItem {
+    id: string;
+    title: string;
+    type: ArtifactType;
+    extension: string;
+    size: number;
+    /** The number of its newest version */
+    version: number;
+    project_id?: string | null;
+    session_id?: string | null;
+    message_id?: string | null;
+    created: string;
+    /** The time of its newest content */
+    updated: string;
+    starred: boolean;
+    pinned: boolean;
+    /** When it was put in Trash */
+    deleted?: string | null;
+}
+
+export interface ArtifactVersion {
+    number: number;
+    created: string;
+    size: number;
+    extension: string;
+    session_id?: string | null;
+    message_id?: string | null;
+}
+
+export interface ArtifactContent {
+    artifact: ArtifactItem;
+    versions: ArtifactVersion[];
+    text?: string;
+    data_base64?: string;
+}
+
+export interface ArtifactSave {
+    session_id: string;
+    key: string;
+    title: string;
+    type: ArtifactType;
+    extension: string;
+    text: string;
+    message_id?: string;
+    /** The item the user had open */
+    id?: string;
+}
+
+export const artifactsApi = {
+    /** Whether this Engine keeps artifacts and this sign-in may use them. Throws when it gave no answer to that. */
+    available: () => callCep<{ methods?: { name?: string }[] }>('rpc.discover', { group: 'artifacts' })
+        .then(found => Boolean(found?.methods?.some(method => method?.name === 'artifacts.list'))),
+    save: (save: ArtifactSave) => callCep<{ artifact: ArtifactItem; saved: 'new' | 'version' | 'same' }>('artifacts.save', save, { timeoutMs: 30_000 }),
+    list: (params: { limit?: number; after?: string; trash?: boolean }) =>
+        callCep<{ artifacts: ArtifactItem[]; total: number; next?: string | null }>('artifacts.list', params, { timeoutMs: 30_000 }),
+    get: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version }, { timeoutMs: 30_000 }),
+    /** The item and its versions without the content */
+    describe: (id: string) => callCep<ArtifactContent>('artifacts.get', { id, content: false }),
+    update: (id: string, change: { title?: string; starred?: boolean; pinned?: boolean }) => callCep<ArtifactItem>('artifacts.update', { id, ...change }),
+    /** To Trash; `forever` removes one that is in Trash */
+    remove: (id: string, forever = false) => callCep<{ id: string; deleted: string | null }>('artifacts.delete', { id, forever }),
+    /** Out of Trash; with `version` that content becomes the newest version */
+    restore: (id: string, version?: number) => callCep<ArtifactItem>('artifacts.restore', { id, version }),
+    /** One version becomes an item of its own */
+    separate: (id: string, version: number) => callCep<{ artifact: ArtifactItem; from: ArtifactItem }>('artifacts.separate', { id, version }),
+};

@@ -14,7 +14,8 @@ text; nothing here asks for a tool call or JSON. What the model is taught is the
 | `ChatChart.tsx` | The chart with its table and copy buttons |
 | `useWritten.ts` | The text of a block that may still be written, in steps |
 | `artifact.ts` | Finds pages, drawings and documents; builds the closed frame |
-| `ChatArtifact.tsx` | The card in the answer and the view with Preview, Code, Copy, Download |
+| `answerArtifacts.ts` | Every page, drawing and document of a whole answer, with the line of its block, read as the Markdown renderer reads it (`markdown/codeBlocks.ts`) |
+| `ChatArtifact.tsx` | The card in the answer (`note`: a word such as Saved) and the view with Preview, Code, Copy, Download, and the caller's `actions` and `onBack` |
 | `PageFrame.tsx` | Runs a page or drawing in the closed address of the App, else in a frame made here, and says when it is open |
 
 The App connects them in `src/components/connected/MarkdownCodeBlock.tsx` and `Artifact.tsx`; the open artifact is in

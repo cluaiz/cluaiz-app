@@ -1,52 +1,35 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
-import { useIconHover } from '@cluaiz/ui/icon';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import { artifactsOffered, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { pushChatRoute, pushViewRoute } from '../../../core/router';
 import { useLibraryAssets } from '../hooks/useLibraryAssets';
 import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
-import { WorkspaceEditorPane, CODE_WORKSPACE_ENABLED } from '../../workspace';
-import { ResizableDivider } from '@cluaiz/ui/layout';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { Dropdown } from '@cluaiz/ui/select';
-import { Tooltip } from '@cluaiz/ui/feedback';
-import { toast } from '@cluaiz/ui/feedback';
+import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
-import { Input } from '@cluaiz/ui/input';
 import {
     AssetGrid,
     AssetTable,
     LibraryCategoryTabs,
-    LibrarySortButton,
-    LibraryViewToggle,
-    SORT_OPTIONS,
     downloadAsset,
     type AssetActions,
 } from './LibraryAssetParts';
+import { LibraryLayout } from './LibraryLayout';
+import { LibraryPage } from './LibraryPage';
 
-// 💎 Interactive Header Branding with Parent Hover Animation
-const LibraryHeaderBranding: React.FC<{ count: number }> = ({ count }) => {
-    const { ref: iconRef, triggerProps } = useIconHover();
-    return (
-        <div {...triggerProps} className="flex items-center gap-2.5 shrink-0 group cursor-pointer">
-            <div className="w-9 h-9 rounded-[var(--radius-lg)] bg-[var(--accent-color)]/10 border border-[var(--accent-color)]/25 flex items-center justify-center text-[var(--accent-color)] shadow-xs shrink-0 group-hover:scale-105 transition-transform">
-                <Icons.Image ref={iconRef} className="w-5 h-5 text-[var(--accent-color)]" />
-            </div>
-            <div className="flex items-center gap-sm min-w-0">
-                <h1 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] tracking-tight whitespace-nowrap">
-                    Library
-                </h1>
-                <span className="text-2xs font-mono font-bold px-sm py-0.5 rounded-full bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 uppercase tracking-wider shrink-0 hidden xs:inline-block">
-                    {count} {count === 1 ? 'Asset' : 'Assets'}
-                </span>
-            </div>
-        </div>
-    );
+/** The Library with an Engine that keeps artifacts and an index of the sent files; with an older one, what the chats hold. */
+export const LibraryHub: React.FC = () => {
+    const offered = useArtifactItems(state => state.offered), epoch = useArtifactItems(state => state.epoch);
+    const [asked, setAsked] = useState(-1);
+    useEffect(() => { void artifactsOffered().then(() => setAsked(epoch)); }, [epoch]);
+    if (offered) return <LibraryPage />;
+    return offered === false || asked === epoch ? <ChatFilesLibrary /> : <PageSkeleton variant="cards" count={8} label="Loading the Library" />;
 };
 
-export const LibraryHub: React.FC = () => {
+const ChatFilesLibrary: React.FC = () => {
     const {
         assets,
         counts,
@@ -59,57 +42,9 @@ export const LibraryHub: React.FC = () => {
         deleteAsset
     } = useLibraryAssets();
 
-    const {
-        splitPaneWidth: savedSplitPaneWidth,
-        setSplitPaneWidth,
-        splitReversed,
-        toggleSplitReversed,
-        workspaceMaximized,
-        setPreviewModalAsset
-    } = useLayoutStore();
-
-    // A width saved while the code workspace was on must not open it while it is hidden.
-    const splitPaneWidth = CODE_WORKSPACE_ENABLED ? savedSplitPaneWidth : 100;
-    const isSplitOpen = splitPaneWidth < 100;
-    const isWorkspaceMaximized = workspaceMaximized && isSplitOpen;
-
-    const containerRef = useRef<HTMLDivElement>(null);
-    const headerMenuRef = useRef<HTMLButtonElement>(null);
-    const [isDragging, setIsDragging] = useState(false);
+    const setPreviewModalAsset = useLayoutStore(state => state.setPreviewModalAsset);
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-    const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
     const [assetToDelete, setAssetToDelete] = useState<LibraryAsset | null>(null);
-
-    // Split pane drag resize listener (when workspace is open)
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!isDragging || !containerRef.current) return;
-            const containerRect = containerRef.current.getBoundingClientRect();
-            const relativeX = e.clientX - containerRect.left;
-            const percentage = (relativeX / containerRect.width) * 100;
-
-            const targetWidth = splitReversed ? 100 - percentage : percentage;
-            if (targetWidth >= 20 && targetWidth <= 80) {
-                setSplitPaneWidth(targetWidth);
-            }
-        };
-
-        const handleMouseUp = () => {
-            setIsDragging(false);
-            document.body.style.cursor = 'default';
-        };
-
-        if (isDragging) {
-            document.addEventListener('mousemove', handleMouseMove);
-            document.addEventListener('mouseup', handleMouseUp);
-            document.body.style.cursor = 'col-resize';
-        }
-
-        return () => {
-            document.removeEventListener('mousemove', handleMouseMove);
-            document.removeEventListener('mouseup', handleMouseUp);
-        };
-    }, [isDragging, splitReversed, setSplitPaneWidth]);
 
     const handleBackToChat = () => {
         useLayoutStore.getState().setActiveView('chat');
@@ -158,79 +93,10 @@ export const LibraryHub: React.FC = () => {
     };
 
     return (
-        <div
-            ref={containerRef}
-            className={`flex-1 flex w-full h-full min-w-0 overflow-hidden relative ${splitReversed ? 'flex-row-reverse' : 'flex-row'
-                }`}
-            style={{ fontFamily: 'var(--font-family)' }}
-        >
-            {/* Primary Library Area */}
-            <div
-                style={isWorkspaceMaximized ? undefined : { width: splitPaneWidth < 100 ? `${splitPaneWidth}%` : '100%' }}
-                className={`${isWorkspaceMaximized ? 'hidden' : 'flex'} h-full flex-col min-w-0 overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] select-none`}
-            >
-                {/* Top Workspace Header Bar */}
-                <header className="h-16 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/80 backdrop-blur-md px-md sm:px-xl flex items-center justify-between gap-sm flex-shrink-0 z-20 min-w-0">
-                    {/* Left: Library Branding (No Back Button) */}
-                    <LibraryHeaderBranding count={counts.all} />
-
-                    {/* Center: Large Prominent Search Bar */}
-                    <div className="flex-1 max-w-sm sm:max-w-md mx-sm sm:mx-lg min-w-[90px]">
-                        <Input
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search media, code, documents..."
-                            leftIcon={<Icons.Search className="w-3.5 h-3.5" />}
-                            clearable
-                            onClear={() => setSearchQuery('')}
-                            clearLabel="Clear search"
-                        />
-                    </div>
-
-                    {/* Right Controls: Direct controls on wide space, 3-dots on narrow/split space */}
-                    <div className="flex items-center gap-1.5 shrink-0">
-                        {!isSplitOpen ? (
-                            <>
-                                <LibraryViewToggle className="hidden sm:flex" value={viewMode} onChange={setViewMode} />
-                                <LibrarySortButton className="hidden sm:block" value={sortOption} onChange={setSortOption} />
-                            </>
-                        ) : null}
-
-                        {/* 3-dots Menu Button: Active in split pane or on mobile (< 640px) */}
-                        <div className={`relative ${!isSplitOpen ? 'sm:hidden' : 'block'}`}>
-                            <Tooltip title="View & Sort options" position="bottom">
-                                <Button variant="bare"
-                                    ref={headerMenuRef}
-                                    type="button"
-                                    onClick={() => setIsHeaderMenuOpen((prev) => !prev)}
-                                    className="h-9 w-9 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-                                >
-                                    <Icons.MoreVertical className="w-4 h-4 text-[var(--text-muted)]" />
-                                </Button>
-                            </Tooltip>
-
-                            <Dropdown open={isHeaderMenuOpen} onOpenChange={setIsHeaderMenuOpen} anchorRef={headerMenuRef} align="end" options={[
-                                { type: 'section', label: 'View Layout' },
-                                { value: 'grid', label: 'Grid View', icon: Icons.LayoutGrid, selected: viewMode === 'grid', onSelect: () => setViewMode('grid') },
-                                { value: 'list', label: 'List View', icon: Icons.List, selected: viewMode === 'list', onSelect: () => setViewMode('list') },
-                                { type: 'section', label: 'Sort By' },
-                                ...SORT_OPTIONS.map(opt => ({ value: `sort-${opt.id}`, label: opt.label, icon: opt.icon, selected: sortOption === opt.id, onSelect: () => setSortOption(opt.id) })),
-                            ]} />
-                        </div>
-                    </div>
-                </header>
-
-                {/* Subheader: Category Segmented Tabs */}
-                <div className="px-md sm:px-xl py-sm border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)]/30 flex items-center justify-between gap-sm flex-shrink-0">
-                    <LibraryCategoryTabs counts={counts} value={activeCategory} onChange={setActiveCategory} />
-
-                    <div className="text-sm text-[var(--text-muted)] font-mono shrink-0 hidden sm:block">
-                        Showing {assets.length} of {counts.all}
-                    </div>
-                </div>
-
-                {/* Main Content Area: Responsive Fluid Grid */}
-                <div className="flex-1 overflow-y-auto p-xl">
+        <>
+            <LibraryLayout title="Library" icon={Icons.Image} count={counts.all} units={['Asset', 'Assets']} placeholder="Search media, code, documents..."
+                searchQuery={searchQuery} setSearchQuery={setSearchQuery} viewMode={viewMode} setViewMode={setViewMode} sortOption={sortOption} setSortOption={setSortOption}
+                tabs={<LibraryCategoryTabs counts={counts} value={activeCategory} onChange={setActiveCategory} />} status={`Showing ${assets.length} of ${counts.all}`}>
                     {assets.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full min-h-[380px] text-center p-2xl">
                             <div className="w-16 h-16 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-center text-[var(--accent-color)] mb-lg shadow-[var(--shadow-sm)]">
@@ -267,35 +133,7 @@ export const LibraryHub: React.FC = () => {
                     ) : (
                         <AssetTable assets={assets} actions={assetActions} />
                     )}
-                </div>
-            </div>
-
-            {/* Right: Workspace Split Pane (Only visible when user explicitly opens it) */}
-            {splitPaneWidth < 100 && (
-                <>
-                    {!isWorkspaceMaximized && (
-                        <ResizableDivider
-                            onMouseDown={(e) => {
-                                e.preventDefault();
-                                setIsDragging(true);
-                            }}
-                            centerAction={{
-                                icon: <Icons.ArrowLeftRight className="w-3.5 h-3.5" />,
-                                tooltip: splitReversed ? "Swap Layout (Library on Left)" : "Swap Layout (Library on Right)",
-                                onClick: () => toggleSplitReversed()
-                            }}
-                        />
-                    )}
-
-
-                    <div
-                        style={{ width: isWorkspaceMaximized ? '100%' : `${100 - splitPaneWidth}%` }}
-                        className="h-full flex flex-col bg-[var(--bg-secondary)] overflow-hidden z-sticky"
-                    >
-                        <WorkspaceEditorPane />
-                    </div>
-                </>
-            )}
+            </LibraryLayout>
 
             {/* Delete confirm */}
             <Dialog open={Boolean(assetToDelete)} size="sm" tone="danger"
@@ -313,6 +151,6 @@ export const LibraryHub: React.FC = () => {
                     { label: 'Cancel', onClick: () => setAssetToDelete(null) },
                     { label: 'Delete', danger: true, onClick: confirmDelete },
                 ]} />
-        </div>
+        </>
     );
 };

@@ -15,6 +15,8 @@ export interface ActiveEngineLoad {
 interface SystemEventsState {
   activeLoad: ActiveEngineLoad | null;
   loadEvents: readonly SystemEventRecord[];
+  /** The newest changes of saved artifacts (`artifact.*`) */
+  artifactEvents: readonly SystemEventRecord[];
   lastSeq: number;
   securityAlert: SystemEventRecord | null;
   running: boolean;
@@ -98,6 +100,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
   return {
     activeLoad: null,
     loadEvents: [],
+    artifactEvents: [],
     lastSeq: 0,
     securityAlert: null,
     running: false,
@@ -113,11 +116,12 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       let nextLoad = get().activeLoad;
       let nextSeq = get().lastSeq;
       let securityAlert = get().securityAlert;
-      const loadEvents: SystemEventRecord[] = [];
+      const loadEvents: SystemEventRecord[] = [], artifactEvents: SystemEventRecord[] = [];
       for (const event of events) {
         if (event.seq <= nextSeq) continue;
         nextSeq = event.seq;
         if (event.name === 'security.alert') securityAlert = event;
+        if (event.name.startsWith('artifact.')) artifactEvents.push(event);
         if (isLoadEvent(event)) {
           nextLoad = reduceLoadEvent(nextLoad, event);
           loadEvents.push(event);
@@ -129,7 +133,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       } else if (nextLoad?.status === 'loaded') {
         scheduleClear();
       }
-      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents, securityAlert });
+      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents, securityAlert, ...(artifactEvents.length ? { artifactEvents } : {}) });
     },
 
     startWatching: () => {

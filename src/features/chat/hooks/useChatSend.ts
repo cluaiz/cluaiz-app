@@ -18,6 +18,7 @@ import { soundOptions } from '../utils/modelSound';
 import { createDraftChat } from '../utils/draftChat';
 import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { endedTools } from '../utils/endedTools';
+import { answerEnded, openWhileAsking } from '../../../store/chat/answerEnd';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 import { withSubject, type ChatSubject } from '../utils/chatSubject';
 
@@ -99,6 +100,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             date: now.getTime()
         });
         const userId = useChatStore.getState().sessions[sessionId]?.messages.slice(-1)[0]?.id;
+        const askedFrom = openWhileAsking(sessionId);
 
         // The model this request runs on, the same one the composer sends: a provider's model or the Engine's chat model.
         const currentModelName = options?.model || chatRequestModel(useEngineStore.getState().permissions?.chat_models?.text);
@@ -454,6 +456,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                         : {}),
                 }));
                 currentStore.finalizeAssistantMessage(sessionId, assistantId);
+                answerEnded(sessionId, assistantId, askedFrom);
                 if (answer.finishReason !== 'error' && answer.text?.trim()) {
                     void maybeGenerateChatTitle({ sessionId, model: currentModelName });
                 }
