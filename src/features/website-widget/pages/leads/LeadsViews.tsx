@@ -23,7 +23,7 @@ export function LeadsViews({ choice, onChoice, formsKnown, own }: Omit<FilterPro
 
 function SaveView({ onSave }: { onSave: (name: string) => void }) {
     const [name, setName] = useState('');
-    return <Dropdown trigger={<Button size="sm" variant="ghost"><Plus size={14} aria-hidden="true" />Save as view</Button>} popupRole="dialog" align="end" aria-label="Save as view">
+    return <Dropdown trigger={<Button size="sm" variant="ghost" title="Kept on this computer"><Plus size={14} aria-hidden="true" />Save as view</Button>} popupRole="dialog" align="end" aria-label="Save as view">
         {({ close }) => <form className="flex w-64 items-center gap-sm p-sm" onSubmit={event => { event.preventDefault(); if (!name.trim()) return; onSave(name.trim()); setName(''); close(); }}>
             <Input autoFocus sizeVariant="sm" wrapperClassName="min-w-0 flex-1" aria-label="Name of the view" placeholder="Name of the view" maxLength={40} value={name} onChange={event => setName(event.target.value)} />
             <Button type="submit" size="sm" disabled={!name.trim()}>Save</Button></form>}
