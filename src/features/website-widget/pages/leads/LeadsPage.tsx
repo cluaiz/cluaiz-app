@@ -11,6 +11,7 @@ import type { FormAttempt, Lead, LeadChange, LeadForm } from '../../data/leadRec
 import type { WidgetSource } from '../../data/source.ts';
 import { stageOf } from '../../data/leadStages.ts';
 import { visitorName } from '../../data/visitorName.ts';
+import { AskAi } from '../../shared/AskAi';
 import { NotConnected } from '../../shared/NotConnected';
 import { problemText } from '../../shared/problemText.ts';
 import { TWO_PANES } from '../../shared/room.ts';
@@ -106,9 +107,10 @@ function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, r
         : <EmptyState icon={<Users />} title="No leads yet" description={form ? `Nobody has sent the form “${form.name}” yet.` : 'A visitor who leaves a contact in the chat or sends a form is shown here.'} />;
 
     return <>
-        <PageBar title="Leads" actions={!missing && <>
+        <PageBar title="Leads" actions={<>
             {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
-            {!live && <IconButton size="sm" aria-label="Look for new leads" title="Look for new leads. This server does not send news by itself." onClick={again}><RefreshCw size={16} /></IconButton>}</>}>
+            {!missing && !live && <IconButton size="sm" aria-label="Look for new leads" title="Look for new leads. This server does not send news by itself." onClick={again}><RefreshCw size={16} /></IconButton>}
+            <AskAi /></>}>
             <span role="status" className="text-sm tabular-nums text-[var(--text-secondary)]">{shownTotal !== null && !missing ? shownTotal.toLocaleString() : ''}</span></PageBar>
         <div ref={box} className="flex min-h-0 min-w-0 flex-1 flex-col">
             {missing ? <NotConnected what="Leads" failed={state?.phase === 'error'} error={state?.error} onAgain={() => { list?.start(); if (formsFailed) onFormsAgain(); }} onOpenInstall={onOpenInstall} /> : <>

@@ -46,7 +46,7 @@ Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,Report
 `app/vite.config.ts`. `studio/window/pageBuilderHost.tsx` turns the widget's settings into its props and is the only place that knows both.
 `LiveWidgetPreview` and `PreviewViews` draw pages with the same package. Its pictures come from `studio/widgetAssets.ts` through
 `PageAssetsProvider` in `WebsiteWidgetWorkspace.tsx`. The saved pages in `widget.json` are the package's `BuilderPage[]`.
-`shared/` holds what the pages use together: `problemText.ts`, `serverProblem.ts` (what is wrong with the server, and what to do), `NotConnected.tsx`, `room.ts` (from which width a page has two panes). `virtualRows.ts` is no
+`shared/` holds what the pages use together: `problemText.ts`, `serverProblem.ts` (what is wrong with the server, and what to do), `NotConnected.tsx`, `room.ts` (from which width a page has two panes), `AskAi.tsx` (the button that opens the AI chat in the sidebar; the last thing at the right end of every page bar: `<PageBar actions={<>{others}<AskAi /></>} />`). `virtualRows.ts` is no
 longer used by the App; the rows come from `useVirtualRows` of `@cluaiz/ui/table`.
 
 `studio/LiveWidgetPreview.tsx` floats directly over the Widget Studio content
