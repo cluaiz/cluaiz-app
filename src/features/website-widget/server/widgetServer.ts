@@ -1,7 +1,7 @@
 import type { AnalyticsSettings } from '../data/analyticsRecords.ts';
 import { readRefusal, type CepCall } from '../data/cepSource.ts';
 import { NotSupported } from '../data/source.ts';
-import { keepsLook, readWidget, type Fields, type ServerWidget } from './widgetConfig.ts';
+import { keepsLook, readWidget, sameSettings, type Fields, type ServerWidget } from './widgetConfig.ts';
 
 /** `checking`: not asked yet. `empty`: the server can hold widgets and has none. `problem`: see `error`. */
 export type ServerPhase = 'checking' | 'problem' | 'empty' | 'ready';
@@ -23,6 +23,9 @@ export interface SaveAsk {
     pictures: string[];
     readPictures(names: string[]): Promise<Record<string, string>>;
 }
+
+/** One setting that is written at once: how to find it in the configuration, and the configuration with the new value */
+export interface SettingChange { read(config: Fields): unknown; write(config: Fields): Fields }
 
 const codeOf = (error: unknown) => (error as { code?: unknown } | null)?.code;
 const wasChanged = (error: unknown) => codeOf(error) === -32005;
@@ -115,22 +118,36 @@ export class WidgetServer {
         }
     }
 
+    /** Writes only the setting of the website numbers. See `saveSetting`. */
+    saveAnalytics(analytics: AnalyticsSettings): Promise<boolean> {
+        return this.rewrite(on => ({ ...on.config, analytics: { ...zoneFor(on), ...on.config.analytics as Fields | null | undefined, ...analytics } }));
+    }
+
     /**
-     * Writes only the setting of the website numbers. Other edits of this computer stay unsaved, and those of somebody else stay as they
-     * are. True: the version this computer worked on is still the newest one. False: somebody saved in between, and `newer` has theirs.
+     * Writes one setting on the version that the page read. Other edits of this computer stay unsaved, and those of somebody else stay as
+     * they are. When somebody else changed the same setting in between, theirs stays and this throws.
+     * True: the version this computer worked on is still the newest one. False: somebody saved in between, and `newer` has theirs.
      */
-    async saveAnalytics(analytics: AnalyticsSettings): Promise<boolean> {
-        const base = this.now.widget;
-        if (!base || this.now.saving) throw new Error(base ? 'Another save is running. Try again in a moment.' : 'There is no widget on the server yet.');
-        const kept = (on: ServerWidget) => on.config.analytics as Fields | null | undefined, write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...zoneFor(on), ...kept(on), ...analytics } }, pictures: [], readPictures: async () => ({}) }, on);
+    saveSetting(change: SettingChange): Promise<boolean> {
+        return this.rewrite(on => change.write(on.config), change.read);
+    }
+
+    private async rewrite(make: (on: ServerWidget) => Fields, read?: SettingChange['read']): Promise<boolean> {
+        const base = this.now.widget, seen = this.now.newer ?? base;
+        if (!base || !seen || this.now.saving) throw new Error(base ? 'Another save is running. Try again in a moment.' : 'There is no widget on the server yet.');
+        const write = (on: ServerWidget) => this.write({ config: make(on), pictures: [], readPictures: async () => ({}) }, on);
         const live = async () => {
             const found = (await this.list()).find(one => one.id === base.id);
             if (!found) throw new Error('The widget is not on the server any more.');
+            if (read && !sameSettings(read(found.config), read(seen.config))) {
+                this.stale(found);
+                throw new Error('Somebody else changed this setting. You see theirs now.');
+            }
             return found;
         };
         this.set({ saving: true });
         try {
-            let on = base.version === undefined ? await live() : base, saved: ServerWidget;
+            let on = seen.version === undefined ? await live() : seen, saved: ServerWidget;
             try { saved = await write(on); } catch (error) {
                 if (!wasChanged(error)) throw error;
                 on = await live();
@@ -138,7 +155,21 @@ export class WidgetServer {
             }
             const mine = on === base || (base.version === undefined && on.updated_at === base.updated_at);
             if (mine) this.hold(saved); else this.stale(saved);
+            // An older server leaves out what it does not know, and says nothing
+            if (read && !sameSettings(read(saved.config), read(make(on)))) throw new Error('The connected server cannot keep this setting yet.');
             return mine;
+        } finally { this.set({ saving: false }); }
+    }
+
+    /** Takes the widget off the server. Its chats and leads stay, and so does the draft of this computer. */
+    async deleteWidget(): Promise<void> {
+        const { widget, saving } = this.now;
+        if (!widget || saving) throw new Error(widget ? 'A save is running. Try again in a moment.' : 'There is no widget on the server.');
+        this.set({ saving: true });
+        try {
+            await this.ask('widgets.delete', { widget_id: widget.id });
+            const widgets = this.now.widgets.filter(one => one.id !== widget.id);
+            this.set({ phase: widgets.length ? 'ready' : 'empty', widgets, widget: null, newer: null, saveError: undefined });
         } finally { this.set({ saving: false }); }
     }
 

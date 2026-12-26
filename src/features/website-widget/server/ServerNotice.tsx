@@ -14,10 +14,12 @@ export interface ServerNoticeProps {
     onChooseProject(): void;
     /** On Installation it always says where the widget is; elsewhere only what needs an answer */
     always?: boolean;
+    /** The page writes its own settings at once, so only the design of Widget Studio is not saved */
+    onSettings?: boolean;
 }
 
 /** Where the widget is and what to do next. It is the one place that offers to make it, to try again and to settle two versions. */
-export function ServerNotice({ view, readOnly, hasProject, onChooseProject, always = false }: ServerNoticeProps) {
+export function ServerNotice({ view, readOnly, hasProject, onChooseProject, always = false, onSettings = false }: ServerNoticeProps) {
     const { state, same, kept } = view, { widget, saving } = state;
     const save = (label: string) => hasProject
         ? <Button size="sm" disabled={readOnly || saving} onClick={() => void view.save()}>{saving ? 'Saving…' : label}</Button>
@@ -26,7 +28,7 @@ export function ServerNotice({ view, readOnly, hasProject, onChooseProject, alwa
     const barSaves = widget !== null && hasProject;
     const again = <Button size="sm" variant="outline" onClick={view.again}>Try again</Button>;
 
-    if (state.newer) return <Notice alert title="Somebody else changed this widget" text="Your changes were not saved. If you open the other version, yours is kept as a copy on this computer."
+    if (state.newer) return <Notice alert title="Somebody else changed this widget" text={`${onSettings ? 'This page shows the newest settings. Your changes in Widget Studio are not saved.' : 'Your changes were not saved.'} If you open the other version, yours is kept as a copy on this computer.`}
         actions={<><Button size="sm" disabled={saving} onClick={() => void view.showTheirs()}>Open the other version</Button><Button size="sm" variant="outline" disabled={saving || readOnly} onClick={() => void view.saveMine()}>Save mine instead</Button></>} />;
     if (state.saveError) return <Notice alert title="The widget was not saved" text={refusalText(state.saveError)} actions={barSaves ? undefined : save('Try again')} />;
     if (kept) return <Notice title="You see the version from the server" text={<>This computer had a draft that was not saved there. It is kept in <code className="[overflow-wrap:anywhere]">{kept.path}</code></>}

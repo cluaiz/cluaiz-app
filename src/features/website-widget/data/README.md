@@ -40,6 +40,7 @@ list.row(index);                                                   // undefined:
 | A change on its way is drawn over the row, not written into it | After an error only the drawing goes. Keeping a copy to put back would also undo what arrived in between |
 | A deleted row (`drop`) stays away from answers whose reading began before; a later reading that has it shows it again | An old page would bring a deleted chat back, and hiding it for good would hide a chat that is there |
 | `updateChats` and `updateLeads` wait up to 10 minutes, `deleteChats` up to 30; `canDeleteChats` asks the server which methods it has | Many chats take the server a while: 23,000 were deleted in 169 to 320 s (`cluaiz/test/cloud/runs/2026-12-26-run179-widget-chat-delete`), so 100,000 take up to 23 minutes. The server goes on when nobody waits |
+| `exportVisitor` gives `null` and `deleteVisitor` `false` when the server has no chat of the visitor | The server finds a person by the chat. "Deleted" would be untrue for a lead that is left |
 | When every row that was read has left the list and there are more, `change` and `drop` read it from the start | The pages are read by scrolling, and nothing scrolls in an empty list |
 | New rows only raise a number (`fresh`) | A list that moves under the pointer opens the wrong chat |
 | `NotSupported` is a state of its own | An older server that refuses a parameter must not look like "no chats". An answer without `next_cursor` or `version` counts as an older server |

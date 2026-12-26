@@ -6,7 +6,7 @@ import { readAssetsAsData, setServerPictures } from '../studio/widgetAssets';
 import { externalizeInlineImages, type WidgetJsonDocument } from '../studio/widgetFileStore';
 import { readAddress } from './addresses.ts';
 import { fromServer, isSaved, pictureNames, sameSettings, toServerConfig, type ServerWidget, type WidgetDraft } from './widgetConfig.ts';
-import { WidgetServer, type ServerState } from './widgetServer.ts';
+import { WidgetServer, type ServerState, type SettingChange } from './widgetServer.ts';
 
 /** The page that owns the draft on this computer (`widget.json`) */
 export interface DraftHost {
@@ -42,6 +42,10 @@ export interface WidgetServerView {
     save(): Promise<void>;
     /** Only this setting; the edits of the Studio stay as they are, saved or not */
     saveAnalytics(settings: AnalyticsSettings): Promise<void>;
+    /** One setting of the page Settings, at once. `inDraft` makes the same change in the draft, when the Studio has the setting too */
+    saveSetting(change: SettingChange, inDraft?: (doc: WidgetJsonDocument) => WidgetJsonDocument): Promise<void>;
+    /** Takes the widget off the server. The draft of this computer stays. */
+    deleteWidget(): Promise<void>;
     again(): void;
     choose(id: string): void;
     /** After somebody else's save */
@@ -133,15 +137,20 @@ export function useWidgetServer(host: DraftHost): WidgetServerView {
         setKept(null);
     }
 
+    /** After a setting was written without the draft: the draft stands on the same settings as before, only the number of the version is new */
+    async function written(write: () => Promise<boolean>, inDraft: (doc: WidgetJsonDocument) => WidgetJsonDocument = doc => doc): Promise<void> {
+        const before = server.state().widget, unsaved = !before || !isSaved(draftOf(latest.current.current()), before, read), mine = await write(), saved = server.state().widget, { newer } = server.state();
+        // Nothing of this computer is waiting to be saved, so there is no choice between two versions
+        if (!mine && newer && !unsaved) { try { await take(newer, false); server.takeNewer(); } catch (error) { server.refuse(error); } return; }
+        const now = latest.current.current(), next = inDraft(now), marked = mine && before && saved && now.server?.id === saved.id && now.server.stamp === stampOf(before);
+        if (marked || next !== now) latest.current.show({ ...next, ...(marked && { server: markOf(saved) }) });
+    }
+
     return {
         state, same, kept, nothingYet, serverAddress, save, again: ask,
-        saveAnalytics: async settings => {
-            const before = server.state().widget;
-            if (!await server.saveAnalytics(settings) || !before) return;
-            const saved = server.state().widget, now = latest.current.current();
-            // The draft stands on the same settings as before; only the number of the version is new
-            if (saved && now.server?.id === saved.id && now.server.stamp === stampOf(before)) latest.current.show({ ...now, server: markOf(saved) });
-        },
+        saveAnalytics: settings => written(() => server.saveAnalytics(settings)),
+        saveSetting: (change, inDraft) => written(() => server.saveSetting(change), inDraft),
+        deleteWidget: () => server.deleteWidget(),
         choose: id => { settled.current = null; server.choose(id); },
         showTheirs: async () => {
             const theirs = server.state().newer;

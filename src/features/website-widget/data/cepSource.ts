@@ -108,6 +108,8 @@ export function createCepSource(call: CepCall): WidgetSource {
         release: async session_id => complete((await ask('widgets.release', { session_id })).conversation),
         reply: async (session_id, content, client_message_id) => complete((await ask('widgets.reply', { session_id, content, client_message_id })).conversation),
         note: async (session_id, text) => part<ChatMessage>('widgets.note', await ask('widgets.note', { session_id, text }), 'message'),
+        exportVisitor: async visitor_id => part<Fields | null>('widgets.visitor_export', await ask('widgets.visitor_export', { visitor_id }), 'bundle', value => value === null || isFields(value)),
+        deleteVisitor: async visitor_id => part<boolean>('widgets.visitor_delete', await ask('widgets.visitor_delete', { visitor_id }, undefined, MANY_WAIT_MS), 'deleted', value => typeof value === 'boolean'),
 
         leads: (request, signal) => page<Lead>('widgets.leads', { ...chosen(request), ...dated(request) }, request, 'leads', 'id', signal),
         leadCounts: (query, by, signal) => counts('widgets.lead_counts', { ...chosen(query), ...zone() }, by, signal),

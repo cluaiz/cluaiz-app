@@ -26,6 +26,13 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
         signal?.throwIfAborted();
         return answer();
     };
+    /** The rows of one visitor. A lead stays when only the chat was deleted. */
+    const ofVisitor = async (id: string) => {
+        const found: { chats: ChatRow[]; leads: Lead[] } = { chats: [], leads: [] };
+        await chats.scan(row => { if (row.visitor_id === id) found.chats.push(row); });
+        await leads.scan(row => { if (row.visitor_id === id) found.leads.push(row); });
+        return found;
+    };
     const hold = (id: string, mode: ChatRow['mode'], who: string | null) => {
         const row = chats.row(id);
         if (row.assignee_user_id && row.assignee_user_id !== ME) throw new Error(`${row.assignee_name} has this chat.`);
@@ -88,6 +95,16 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
             return chats.set({ ...row, last_message: message, last_activity_at: message.created_at, unread_operator_count: 0 });
         }),
         note: (id, text) => way(() => write(id, { kind: 'note', text })),
+        // As the server: without the chat the visitor is not known any more
+        exportVisitor: id => way(async () => { const { chats: conversations, leads: left } = await ofVisitor(id); return conversations.length ? { visitor: { id }, conversations, leads: left } : null; }),
+        deleteVisitor: id => way(async () => {
+            const found = await ofVisitor(id);
+            if (!found.chats.length) return false;
+            for (const { session_id } of found.chats) written.delete(session_id);
+            await chats.remove({ ids: found.chats.map(row => row.session_id) });
+            await leads.remove({ ids: found.leads.map(row => row.id) });
+            return true;
+        }),
 
         leads: (request, signal) => way(() => leads.page(request, signal), signal),
         leadCounts: (query, by, signal) => way(async () => {

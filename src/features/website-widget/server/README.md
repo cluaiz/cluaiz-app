@@ -29,6 +29,10 @@ The Studio keeps every change in `widget.json` on this computer. A website shows
 | The server's own address is always added to `allowed_origins`, and shown as its own row | The chat window is a page of the server and writes to it with that origin |
 | The public address is stored in `design.app.server_address`; without one the address of the App is used, with a note that it works only on this computer | The App cannot know the public address, and an invented one would be pasted into a website. It never changes the App's own connection |
 | The level of Analytics is saved at once by `saveAnalytics`, on the newest version of the server and without the draft; it adds the time zone of the browser when neither the setting nor the office hours have one | It is a setting of the server. With Save, half finished edits of the Studio would go to the website with it |
+| `saveSetting` writes one setting of the Settings page at once, on the version that was read, without the draft. After a refusal it reads again and writes once more, unless somebody changed the same setting: then theirs stays and the page says so | With Save, half finished edits of the Studio would go along. Writing over the same setting would remove a choice nobody saw |
+| When somebody else saved in between and this computer has nothing unsaved, their version is taken without a question | There is nothing to choose between |
+| A setting that is missing in the answer of the server is an error, not "saved" | An older server leaves out what it does not know and says nothing |
+| `deleteWidget` leaves the draft on this computer | The widget can be made again from it |
 | Pictures are sent apart, and only those the server does not have | The settings are read for every message of a visitor |
 | The server's rules are not repeated here. Its message is shown, with words for its field names | Two copies of a rule drift apart |
 
@@ -41,6 +45,7 @@ node node_modules/esbuild/bin/esbuild test/widget_server_config.test.tsx --bundl
   --banner:js="import{createRequire as __c}from'module';const require=__c(import.meta.url);" \
   --outfile=node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs
 node node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs   # 11 tests: every setting there and back, wrong values, forms, the server's checks on every element and template
+node --test test/widget_settings.test.ts           # one setting at a time, a conflict, an older server, delete
 ```
 
 2026-12-26: all pass. The pages were also used in Chrome against a stand-in server with these shapes, not yet against the real one.
@@ -59,4 +64,3 @@ node node_modules/.cache/cluaiz-tests/widget_server_config.test.mjs   # 11 tests
 | Rules for the AI are stored in `behavior`; the server's AI does not read them | `cluaiz-widget/server/host` |
 | Saved replies are in `widget.json`, not in `widgets.canned_*` | `pages/inbox/SavedReplies.tsx` |
 | Own CSS, "Show on URLs", "Hide on URLs" and webhook actions are stored and not used on the website | `cluaiz-widget/docs/server-methods.md` |
-| A widget cannot be deleted in the App | `widgets.delete` |

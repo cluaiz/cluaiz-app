@@ -31,6 +31,10 @@ export interface WidgetSource {
     /** `clientMessageId` stays the same for a second try, so a message is never sent twice */
     reply(sessionId: string, content: string, clientMessageId: string): Promise<ChatRow | null>;
     note(sessionId: string, text: string): Promise<ChatMessage>;
+    /** Everything the server has about one visitor; null when it has nothing. Only for an admin */
+    exportVisitor(visitorId: string): Promise<Record<string, unknown> | null>;
+    /** Deletes the chat, contact, leads and notes of one visitor for good. False: there was nothing (any more). Only for an admin */
+    deleteVisitor(visitorId: string): Promise<boolean>;
 
     leads(request: PageRequest<LeadView>, signal?: AbortSignal): Promise<PageAnswer<Lead>>;
     leadCounts(query: CountQuery<LeadView>, by: ('form' | 'view' | 'stage')[], signal?: AbortSignal): Promise<Counts<'form' | 'view' | 'stage'>>;
