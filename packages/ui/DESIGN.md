@@ -301,6 +301,13 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
 - `ChatContextRing`: the context as a ring in that row. Text colour up to 50%, then slowly `--status-warning` (75%), then `--status-error` (100%).
 - `ChatAgentAvatar`: a small face made from the agent's name, 18 / 24 / 32 / 40 / 64px. 12 colours, 4 heads, 4 tops, 3 eyes, 3 mouths. Only agents
   have faces, never the voice. An accent ring turns while the agent works; done, waiting, failed and stopped are a sign in the corner.
+- `ChatSwipeRow`: one chat in a list of chats, the row of the App's chat list. It slides with the mouse or a finger: `startActions` lie behind the left end (42px
+  each), `endActions` behind the right end (40px each); an action with `tone="danger"` is a `HoldButton`. `leading`, `titleStart`, `marks`, `footer` and `corner` (on hover,
+  hidden during a slide) are the places for more. With `height` it is fixed and has no margin, for a list that draws only the rows on the screen; `focusable` puts it in the Tab order.
+- `ChatListRow`: `ChatSwipeRow` for a chat with a person, always 59px with its gap (`CHAT_LIST_ROW_HEIGHT`). It adds the dot for online, ticks, who wrote last, how long the person waits
+  and what is unread. The menu button comes on hover; a right click, a long press and the menu key call the same `onMenu`. Parts the search found are marked with `hits`.
+  `id` puts `data-chat-row` on the row, so a page can give the focus back to it. A tag is a `ChatRibbon`: `--text-2xs`, no capitals, `PLAIN_RIBBON` token colours unless the
+  tag names a colour; then its text is black or white by real contrast. Of several tags the first is drawn, with "+1".
 - `ChatAgentsMenu`: the agents at work as an item of the tool row (faces and number), and the list it opens: name, time, task, what it does now,
   its steps. There is no progress bar, because no progress is known. The agent whose question stands on the box is first and has the answer buttons here too.
 - `ChatJobCards`: the question of an agent on top of the box, seen without a click. `useOneQuestion` keeps it until it is answered; a newer one waits behind it.
