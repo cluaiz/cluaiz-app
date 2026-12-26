@@ -28,7 +28,7 @@ The Studio keeps every change in `widget.json` on this computer. A website shows
 | Settings that the App does not edit (limits, retention, model, unknown keys) are sent back as they came | A save replaces the whole configuration |
 | The server's own address is always added to `allowed_origins`, and shown as its own row | The chat window is a page of the server and writes to it with that origin |
 | The public address is stored in `design.app.server_address`; without one the address of the App is used, with a note that it works only on this computer | The App cannot know the public address, and an invented one would be pasted into a website. It never changes the App's own connection |
-| The level of Analytics is saved at once by `saveAnalytics`, on the newest version of the server and without the draft | It is a setting of the server. With Save, half finished edits of the Studio would go to the website with it |
+| The level of Analytics is saved at once by `saveAnalytics`, on the newest version of the server and without the draft; it adds the time zone of the browser when none is set | It is a setting of the server. With Save, half finished edits of the Studio would go to the website with it |
 | Pictures are sent apart, and only those the server does not have | The settings are read for every message of a visitor |
 | The server's rules are not repeated here. Its message is shown, with words for its field names | Two copies of a rule drift apart |
 

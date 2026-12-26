@@ -32,7 +32,7 @@ function Filters({ choice, labels, onChoice }: { choice: InboxChoice; labels: La
         { type: 'section', label: 'Show' },
         ...MORE_VIEWS.map(({ id, label }) => ({ value: `view-${id}`, label, icon: VIEW_ICONS[id], selected: choice.view === id, onSelect: () => onChoice({ ...choice, view: choice.view === id ? 'all' : id }) })),
         { type: 'section', label: 'Last message' },
-        ...SINCE.map(({ id, label }) => ({ value: `since-${id}`, label, icon: id === 'any' ? Clock : CalendarDays, selected: choice.since === id, onSelect: () => onChoice({ ...choice, since: id as Since }) })),
+        ...SINCE.map(({ id, label }) => ({ value: `since-${id}`, label, icon: id === 'any' ? Clock : CalendarDays, selected: !choice.period && choice.since === id, onSelect: () => onChoice({ ...choice, since: id as Since, period: undefined }) })),
         { type: 'section', label: 'Visitor' },
         { value: 'unknown', label: 'No name, phone or email', icon: Ghost, selected: choice.unknown, keepOpen: true, onSelect: () => onChoice({ ...choice, unknown: !choice.unknown }) },
         ...(labels.pool.length ? [{ type: 'section' as const, label: 'Labels' }, ...labels.pool.map(tag => ({
@@ -66,7 +66,7 @@ export interface ChatListPaneProps {
 export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, openId, onOpen, onOpenInstall, onMenu, onSlide, isSelected, searchBox, scroller }: ChatListPaneProps) {
     const state = useListState(list), waitingRows = state.ended || state.pageError ? 0 : 3;
     const { start, end, before, after } = useVirtualRows(scroller, state.phase === 'ready' ? state.count + waitingRows : 0, CHAT_LIST_ROW_HEIGHT);
-    const question = JSON.stringify([choice.view, choice.search, choice.tags, choice.unknown, choice.since]), asked = useRef(question);
+    const question = JSON.stringify([choice.view, choice.search, choice.tags, choice.unknown, choice.since, choice.period]), asked = useRef(question);
     useEffect(() => { if (asked.current !== question) { asked.current = question; scroller.current?.scrollTo({ top: 0 }); } }, [question, scroller]);
     useEffect(() => { if (state.phase === 'ready') list.want(start, Math.max(start, end - 1)); }, [list, state.phase, state.count, start, end]);
     const everything = <Button size="sm" variant="outline" onClick={() => onChoice(EVERYTHING)}>Show all chats</Button>;
@@ -95,7 +95,7 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
             items={shownViews(choice.view).map(({ id, label }) => ({ id, label, icon: VIEW_ICONS[id], badge: COUNTED.has(id) && counts.view?.[id] ? counts.view[id].toLocaleString(undefined, { notation: 'compact' }) : undefined }))} />
         {chosen.length > 0 && <div role="group" aria-label="Filters that are on" className="flex shrink-0 flex-wrap items-center gap-xs px-lg py-xs">
             {chosen.map(({ id, label, tag, without }) => (tag ? <LabelTag key={id} tag={tag} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)} />
-                : <Tag key={id} size="sm" icon={id === 'since' ? <CalendarDays /> : <Ghost />} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)}>{label}</Tag>))}
+                : <Tag key={id} size="sm" icon={id === 'since' || id === 'period' ? <CalendarDays /> : <Ghost />} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)}>{label}</Tag>))}
             <Button size="sm" variant="ghost" onClick={() => onChoice({ ...EVERYTHING, view: choice.view, search: choice.search })}>Clear</Button></div>}
         {state.phase === 'ready' && (group || isNarrowed(choice)) && <div className="flex shrink-0 items-center justify-between gap-sm px-[18px] pb-xs pt-sm text-xs text-[var(--text-secondary)]">
             <span className="font-semibold tracking-wide">{group}</span>

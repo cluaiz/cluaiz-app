@@ -9,7 +9,7 @@ import { SAMPLE_NOW } from '../src/features/website-widget/data/sampleRows.ts';
 import { NotSupported, type WidgetSource } from '../src/features/website-widget/data/source.ts';
 import { attention, shownPages } from '../src/features/website-widget/pages/analytics/analyticsText.ts';
 import { compareText, durationText, isWhole, missingText, numberText } from '../src/features/website-widget/pages/reports/blockText.ts';
-import { MEASURES, groupName, measureOf } from '../src/features/website-widget/pages/reports/measures.ts';
+import { MEASURES, groupName, measureOf, placed, type Target } from '../src/features/website-widget/pages/reports/measures.ts';
 import { NotCounted, NotKept, Reader, inSteps, readBlock } from '../src/features/website-widget/pages/reports/reader.ts';
 import { fileRows } from '../src/features/website-widget/pages/reports/reportFile.ts';
 import { MOST_BLOCKS, daysOf, makeBlock, readReport, spanOf, startingReports } from '../src/features/website-widget/pages/reports/reportShape.ts';
@@ -115,6 +115,46 @@ test('what the server does not count says so and is never a zero', async () => {
     assert.equal(missingText(new Error('gone')).again, true);
 });
 
+test('a number opens the list of what it counts, with its days and its form', async () => {
+    const period = { kind: 'days', days: 7 } as const, day = { kind: 'dates', from: '2026-12-01', to: '2026-12-01' } as const;
+    assert.deepEqual(placed(measureOf('waiting_now').target!, {}), { to: 'inbox', view: 'needs_person' });
+    assert.deepEqual(placed(measureOf('chats').target!, { period, form: 'f' }), { to: 'inbox', period }, 'chats have no form');
+    assert.deepEqual(placed(measureOf('won').target!, { period, form: 'f' }), { to: 'leads', view: 'won', period, form: 'f' });
+    assert.deepEqual(placed({ to: 'inbox', period: day }, { period }), { to: 'inbox', period: day }, 'the day of a row stays');
+    const source = createSampleSource({ size: 3000 }), reader = new Reader(source, source.sampleUser!), span = { from: '2026-12-20', to: '2026-12-25' };
+    const targets = async (...block: Parameters<typeof makeBlock>) => (await readBlock(reader, makeBlock(...block), span, {})).rows!.map(row => row.target as Target);
+    assert.deepEqual((await targets('open_now', 'holder')).map(one => one.to === 'inbox' && one.view), ['ai', 'mine', 'needs_person']);
+    assert.deepEqual((await targets('won', 'person')).map(one => one.to === 'leads' && one.filters), [{ owner_user_id: ['me'] }, undefined, { owner_user_id: ['empty'] }]);
+    assert.ok((await targets('chats', 'tag')).every(one => one.to === 'inbox' && one.tag));
+    const weeks = inSteps(['2026-01-01', '2026-01-02', '2026-01-03'].map(id => ({ id, label: '', value: 1, target: { to: 'inbox' as const, period: { kind: 'dates' as const, from: id, to: id } } })), 100);
+    assert.deepEqual(weeks[0].target, { to: 'inbox', period: { kind: 'dates', from: '2026-01-01', to: '2026-01-03' } }, 'a week opens all its days');
+});
+
+test('the way of a visitor and the visitors are one question on every page', async () => {
+    const source = createSampleSource({ size: 3000 }), reader = new Reader(source, 'me'), all = { ...DAYS, filters: {} };
+    const way = await readBlock(reader, makeBlock('way', 'step'), DAYS, {}), visitors = await readBlock(reader, makeBlock('visitors'), DAYS, {});
+    assert.deepEqual(way.rows!.map(row => row.value), (await reader.analytics('path', all)).path!.map(one => one.count));
+    assert.equal(visitors.value, (await reader.analytics('totals', all)).totals!.visitors!.value);
+    // A server that also had steps in its report would have been a second answer
+    const two = new Reader(only({ report: async () => ({ steps: [{ id: 'visited', count: 1 }] }), analytics: async () => ({ level: 'basic', sampled_percent: 100, dropped: 0, without_consent: 0, not_kept: [], path: [{ step: 'visited', count: 40 }] }) }), null);
+    assert.equal((await readBlock(two, makeBlock('way', 'step'), DAYS, {})).rows![0].value, 40);
+});
+
+test('the sample counts the same chats and leads in a report and on the Analytics page', async () => {
+    const reader = new Reader(createSampleSource({ size: 3000 }), 'me'), days = { from: '2026-12-20', to: '2026-12-25' };
+    const { totals, path } = { ...await reader.analytics('totals', { ...days, filters: {} }), ...await reader.analytics('path', { ...days, filters: {} }) }, { numbers } = await reader.report({ ...days, filters: {} });
+    assert.deepEqual([totals?.chats, totals?.leads, path?.find(one => one.step === 'won')?.count], [numbers?.chats, numbers?.leads, numbers?.won.value]);
+});
+
+test('a page has its title where it is known, and its address where two pages share one', async () => {
+    const page = (address: string, title?: string) => ({ page: address, title, views: 1, visitors: 1, opened_widget: 0, chats: 0, leads: 0 });
+    const analytics = async () => ({ level: 'basic' as const, sampled_percent: 100, dropped: 0, without_consent: 0, not_kept: [], pages: [page('/', 'Home'), page('/a', 'Flat'), page('/b', 'Flat')] });
+    const report = async () => ({ pages: [{ page_url: 'https://shop.example/', leads: 2 }, { page_url: '/b', leads: 1 }, { page_url: '/new', leads: 1 }] });
+    const named = async (source: WidgetSource) => (await readBlock(new Reader(source, null), makeBlock('leads', 'page'), DAYS, {})).rows!.map(row => [row.label, row.full]);
+    assert.deepEqual(await named(only({ report, analytics })), [['Home', 'https://shop.example/'], ['/b', '/b'], ['/new', '/new']]);
+    assert.deepEqual((await named(only({ report, analytics: async () => { throw new NotSupported('widgets.analytics'); } })))[0][0], '/', 'an older server has no titles');
+});
+
 test('questions without an answer: the most frequent first, with the total of all', async () => {
     const unanswered = Array.from({ length: 8 }, (_, at) => ({ question: `q${at}`, count: at + 1, last_at: 0 })), measure = measureOf('unanswered');
     const data = await readBlock(new Reader(only({ report: async () => ({ unanswered, unanswered_total: 4000 }) }), null), makeBlock('unanswered'), DAYS, {});
@@ -187,7 +227,15 @@ test('pages are sorted and found; the part that is looked at the longest is name
     assert.deepEqual(shownPages(pages, '', { column: 'views', direction: 'desc' }).map(one => one.page), ['/a', '/b', '/c']);
     assert.deepEqual(shownPages(pages, 'CHAIR', { column: 'page', direction: 'asc' }).map(one => one.page), ['/c']);
     const { items, most } = attention([{ page: '/', section: 'Top', seen: 10, seconds_in_sight: 4, clicks: 1 }, { page: '/', section: 'Prices', seen: 5, seconds_in_sight: 20, clicks: 0 }]);
-    assert.deepEqual([items.map(one => one.label), most, items[1].detail], [['Top', 'Prices'], 'Prices', 'Seen by 50%, 0 clicks']);
+    assert.deepEqual([items.map(one => one.label), most, items[0].detail], [['Prices', 'Top'], 'Prices', 'Seen by 50%, 0 clicks'], 'the longest first, whatever the server sends');
+});
+
+test('a level that is saved without a time zone gets the one of this computer', async () => {
+    let sent: { config: { analytics: { time_zone?: string } } } | undefined;
+    const bare = { ...stored(3), config: { id: 'w', analytics: { level: 'basic' } } }, server = new WidgetServer((async (method: string, params: typeof sent) => { if (method === 'widgets.list') return { widgets: [bare] }; sent = params; return { widget: bare }; }) as CepCall);
+    await server.open({ id: 'w' });
+    await server.saveAnalytics(USUAL_ANALYTICS);
+    assert.equal(sent?.config.analytics.time_zone, Intl.DateTimeFormat().resolvedOptions().timeZone);
 });
 
 const stored = (version: number, more = {}) => ({ id: 'w', project_id: 'p', version, updated_at: version, config: { id: 'w', identity: { name: 'Kept' }, analytics: { level: 'basic', time_zone: 'Asia/Kolkata' }, ...more } });

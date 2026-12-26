@@ -113,7 +113,9 @@ export class WidgetServer {
     async saveAnalytics(analytics: AnalyticsSettings): Promise<boolean> {
         const base = this.now.widget;
         if (!base || this.now.saving) throw new Error(base ? 'Another save is running. Try again in a moment.' : 'There is no widget on the server yet.');
-        const write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...(on.config.analytics as Fields | null | undefined), ...analytics } }, pictures: [], readPictures: async () => ({}) }, on);
+        // Without it a day of the server begins at midnight UTC, which is half past five in the morning in India
+        const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const kept = (on: ServerWidget) => on.config.analytics as Fields | null | undefined, write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...kept(on), ...analytics, time_zone: kept(on)?.time_zone ?? time_zone } }, pictures: [], readPictures: async () => ({}) }, on);
         const live = async () => {
             const found = (await this.list()).find(one => one.id === base.id);
             if (!found) throw new Error('The widget is not on the server any more.');

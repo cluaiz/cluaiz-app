@@ -38,13 +38,15 @@ const columnOf = (column: LeadColumn): DataColumn<Lead> => ({
     render: lead => { const answer = cellOf(lead, column); return answer ? <span title={column.draw === 'long_text' ? answer.text : undefined}>{answerNode(lead, column)}</span> : NONE; },
 });
 
-/** The form decides the columns: name and stage, then its own questions, then what every lead has, and last the questions that are not asked any more */
-export function tableColumns(form: LeadForm | null, forms: readonly LeadForm[], me: string | null, now: number, formsKnown = true): DataColumn<Lead>[] {
+/** `byTime`: the leads of some days were asked for, so "Came in" stands beside the name, where it is in sight. The form decides the columns: name and stage, then its own questions, then what every lead has, and last the questions that are not asked any more */
+export function tableColumns(form: LeadForm | null, forms: readonly LeadForm[], me: string | null, now: number, formsKnown = true, byTime = false): DataColumn<Lead>[] {
     const formOf = (lead: Lead) => form ?? forms.find(one => one.id === lead.form_id) ?? null;
     const own = form ? ownColumns(form) : [], has = (draw: string) => own.some(column => column.draw === draw);
     const text = (id: 'phone' | 'email', label: string, width: number): DataColumn<Lead> => ({ id, label, width, sortable: id === 'email', render: lead => lead[id] ?? NONE });
+    const came: DataColumn<Lead> = { id: 'created_at', label: 'Came in', width: 130, sortable: true, render: lead => ago(lead.created_at, now) };
     return [
         { id: 'name', label: 'Name', width: 190, minWidth: 120, sortable: true, render: lead => leadName(lead).text },
+        ...(byTime ? [came] : []),
         { id: 'stage', label: 'Stage', width: 140, sortable: true, render: lead => <StageBadge id={lead.stage} form={formOf(lead)} /> },
         ...own.filter(column => !column.earlier).map(columnOf),
         ...(form ? [] : [{ id: 'form_id', label: 'Form', width: 160, sortable: true, render: (lead: Lead) => (lead.form_id ? formName(forms, lead.form_id, formsKnown) : 'From the chat') }]),
@@ -52,7 +54,7 @@ export function tableColumns(form: LeadForm | null, forms: readonly LeadForm[], 
         ...(has('email') ? [] : [text('email', 'Email', 200)]),
         { id: 'next_follow_up', label: 'Follow-up', width: 130, sortable: true, render: lead => <FollowUp day={lead.next_follow_up} now={now} /> },
         { id: 'owner_user_id', label: 'Owner', width: 130, render: lead => (lead.owner_user_id ? ownerText(lead.owner_user_id, me) : NONE) },
-        { id: 'created_at', label: 'Came in', width: 130, sortable: true, render: lead => ago(lead.created_at, now) },
+        ...(byTime ? [] : [came]),
         { id: 'last_activity_at', label: 'Last activity', width: 130, sortable: true, render: lead => ago(lead.last_activity_at, now) },
         ...own.filter(column => column.earlier).map(columnOf),
     ];
@@ -68,15 +70,15 @@ export function attemptColumns(forms: readonly LeadForm[], now: number): DataCol
     ];
 }
 
-/** Two lines for a phone: who, then the first two answers */
-export function narrowColumns(form: LeadForm | null, forms: readonly LeadForm[]): DataColumn<Lead>[] {
+/** Two lines for a phone: who, then the first two answers. `cameAt`: the present time, when the leads of some days were asked for; then the second line says when each came. */
+export function narrowColumns(form: LeadForm | null, forms: readonly LeadForm[], cameAt: number | null = null): DataColumn<Lead>[] {
     const about = (lead: Lead): ReactNode[] => {
         const from = form ?? forms.find(one => one.id === lead.form_id);
         const own = from ? ownColumns(from).filter(column => column.draw !== 'phone' && column.draw !== 'yes_no').map(column => answerNode(lead, column)).filter(Boolean) : [];
         return own.length ? own.slice(0, 2).flatMap((one, i) => (i ? [', ', <span key={i}>{one}</span>] : [<span key={i}>{one}</span>])) : [lead.phone ?? lead.email ?? 'From the chat'];
     };
     return [
-        { id: 'name', label: 'Lead', width: 200, render: lead => <><span className="block truncate text-base">{leadName(lead).text}</span><span className="block truncate font-normal text-[var(--text-secondary)]">{about(lead)}</span></> },
+        { id: 'name', label: 'Lead', width: 200, render: lead => <><span className="block truncate text-base">{leadName(lead).text}</span><span className="block truncate font-normal text-[var(--text-secondary)]">{cameAt !== null && `Came in ${ago(lead.created_at, cameAt)}, `}{about(lead)}</span></> },
         { id: 'stage', label: 'Stage', width: 120, align: 'end', render: lead => <StageBadge id={lead.stage} form={form ?? forms.find(one => one.id === lead.form_id) ?? null} /> },
     ];
 }

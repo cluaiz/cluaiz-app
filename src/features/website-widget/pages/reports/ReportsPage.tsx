@@ -13,10 +13,11 @@ import { Dropdown } from '@cluaiz/ui/select';
 import { PeriodFilter, TableExportDialog, periodText } from '@cluaiz/ui/table';
 import type { WidgetSource } from '../../data/source.ts';
 import { AskAi } from '../../shared/AskAi';
+import { NotConnected } from '../../shared/NotConnected';
 import { problemText } from '../../shared/problemText.ts';
 import { useNow, useSource, useWidth } from '../inbox/useInbox.ts';
 import { useForms } from '../leads/useLeads.ts';
-import { BlockCard } from './BlockCard';
+import { BlockCard, type ReadEnd } from './BlockCard';
 import { BlockEditor } from './BlockEditor';
 import { PrintReport } from './PrintReport';
 import { ReportFilters, useFilterChoices } from './ReportFilters';
@@ -35,6 +36,7 @@ export interface ReportsPageProps {
     onOpen(target: Target): void;
     /** Where the level of the website analytics is chosen */
     onOpenLevel(): void;
+    onOpenInstall(): void;
 }
 
 export function ReportsPage(props: ReportsPageProps) {
@@ -52,12 +54,17 @@ export function useReader(source: WidgetSource, me: string | null, round: number
 
 const EMPTY = 'empty';
 
-function Reports({ source, userId, keepIn, onOpen, onOpenLevel }: ReportsPageProps & { source: WidgetSource }) {
+function Reports({ source, userId, keepIn, onOpen, onOpenLevel, onOpenInstall }: ReportsPageProps & { source: WidgetSource }) {
     const { reports, change } = useBook(keepIn), [openId, setOpenId] = useState(() => reports[0]?.id ?? ''), [editing, setEditing] = useState(false), [undo, setUndo] = useState<ReportDoc[]>([]);
     const [block, setBlock] = useState<{ block: Block; isNew: boolean } | null>(null), [asking, setAsking] = useState<'new' | 'rename' | 'delete' | 'export' | 'print' | null>(null), [round, setRound] = useState(0);
     const now = useNow(source), reader = useReader(source, source.sampleUser ?? userId ?? null, round), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < 640;
     const report = reports.find(one => one.id === openId) ?? reports[0] ?? null, days = useMemo(() => (report ? daysOf(report.span, now) : daysOf({ kind: 'days', days: 30 }, now)), [report, new Date(now).toDateString()]); // eslint-disable-line react-hooks/exhaustive-deps
     const { forms } = useForms(source), choices = useFilterChoices(reader, days, forms);
+
+    // When no block could be read, the server is the reason, and that is said once and not in every block
+    const asked = JSON.stringify([report?.id, round, days, report?.filters]), [ends, setEnds] = useState<{ asked: string; of: Record<string, { end: ReadEnd; error?: unknown }> }>({ asked: '', of: {} });
+    const mark = (id: string, end: ReadEnd, error?: unknown) => setEnds(old => ({ asked, of: { ...(old.asked === asked ? old.of : {}), [id]: { end, error } } }));
+    const known = ends.asked === asked && report ? report.blocks.map(one => ends.of[one.id]) : [], broken = !editing && known.length > 0 && known.every(one => one && one.end !== 'read') ? known.find(one => one.end === 'failed') : undefined;
 
     const open = (id: string, edit = false) => { setOpenId(id); setEditing(edit); setUndo([]); };
     const put = (next: ReportDoc, step = false) => { if (step && report) setUndo(old => [...old.slice(-30), report]); change(reports.map(one => (one.id === next.id ? next : one))); };
@@ -86,6 +93,7 @@ function Reports({ source, userId, keepIn, onOpen, onOpenLevel }: ReportsPagePro
                 <IconButton size="sm" aria-label="New report" title="New report" onClick={() => setAsking('new')}><Plus aria-hidden="true" /></IconButton></div>}
             {!report ? <div className="flex flex-1 items-center justify-center"><EmptyState icon={<FileChartColumn />} title="No reports" description="Make one of your own, or bring back the ones for the start." action={<div className="flex flex-wrap justify-center gap-sm"><Button size="sm" onClick={() => setAsking('new')}>New report</Button>
                 <Button size="sm" variant="outline" onClick={() => { const all = startingReports(); change(all); open(all[0].id); }}>Bring them back</Button></div>} /></div>
+                : broken ? <NotConnected what="Reports" failed error={broken.error as Error} onAgain={() => setRound(at => at + 1)} onOpenInstall={onOpenInstall} />
                 : <div className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
                     <div className="flex flex-wrap items-center gap-sm">
                         <PeriodFilter label="Time of the report" now={now} value={report.span} onChange={period => put({ ...report, span: spanOf(period) }, editing)} />
@@ -94,7 +102,7 @@ function Reports({ source, userId, keepIn, onOpen, onOpenLevel }: ReportsPagePro
                         : <CardGrid key={report.id} aria-label={report.name} editing={editing} items={report.blocks.map(one => ({ ...one, label: blockTitle(one) }))} onItemsChange={items => put({ ...report, blocks: items.map(({ label: _label, ...one }) => one) }, true)}
                             tools={one => <><IconButton size="xs" aria-label={`Change ${one.label}`} title="Change" onClick={() => { const { label: _label, ...plain } = one; setBlock({ block: plain, isNew: false }); }}><Pencil aria-hidden="true" /></IconButton>
                                 <IconButton size="xs" aria-label={`Copy ${one.label}`} title="Copy" onClick={() => { const at = report.blocks.findIndex(known => known.id === one.id), blocks = [...report.blocks]; blocks.splice(at + 1, 0, { ...blocks[at], id: newId() }); put({ ...report, blocks }, true); }}><Copy aria-hidden="true" /></IconButton></>}>
-                            {one => <BlockCard block={one} reader={reader} days={days} filters={report.filters} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={() => setRound(at => at + 1)} />}
+                            {one => <BlockCard block={one} reader={reader} days={days} filters={report.filters} span={report.span} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={() => setRound(at => at + 1)} onRead={(end, error) => mark(one.id, end, error)} />}
                         </CardGrid>}
                     <p className="m-0 text-xs text-[var(--text-secondary)]">Your reports are kept on this computer. Other people of your team do not see them.</p>
                 </div></div>}

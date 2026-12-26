@@ -50,9 +50,9 @@ the cards of the Overview (`../overview/README.md`).
 | `answered_by`, `ai_rate`, `solved_by_ai`, `handed_over`, `first_answer` | `answered_by`: `who`; the others: `none` | `widgets.report` |
 | `unanswered` | `question` | `widgets.report` (`unanswered`, and `unanswered_total` for the total) |
 | `visits`, `page_views`, `chat_opened` | `none`, `time`; `visits` also `source`, `device`, `place`; the others also `page` | `widgets.analytics` |
-| `visitors` | `none` | `widgets.report` |
+| `visitors` | `none` | `widgets.analytics` (`totals.visitors`) |
 | `time_in_sight`, `scroll`, `left_here` | `page`; `time_in_sight` also `none` | `widgets.analytics` |
-| `way`, `visit_length` | `step`; `length`, `pages` | `widgets.report` or `widgets.analytics`; `widgets.analytics` |
+| `way`, `visit_length` | `step`; `length`, `pages` | `widgets.analytics` |
 | `form_sent`, `form_opened`, `form_left` | `form`; `form_left`: `field` | `widgets.report` |
 
 ## Decisions
@@ -62,6 +62,9 @@ the cards of the Overview (`../overview/README.md`).
 | Blocks from a fixed list of measures, no formulas | Every number is one that the server really counts, and has one sentence that says what it is. A formula would allow numbers that mean nothing |
 | A block that the server does not count stays, and says why | A block that is missing without a word looks like a fault, a 0 would be wrong |
 | One question for all blocks that need the same answer | Leads, Won and Won of all leads all stand in one answer of `widgets.report`; it is asked once |
+| "Visitors" and "The way of a visitor" have one source, `widgets.analytics`, on every page | `widgets.report` has fields with the same names that count other things (people the widget was shown to), so two pages showed two numbers under one title. A server that does not count visits has no such block |
+| A number opens the list of what it counts: the same view, days, label, form, stage and owner. `placed` in `measures.ts` adds the days and the form | Before, "Open all" of the waiting chats opened every chat |
+| A page is named by its title, and by its address when the server has no title | "/flats/2bhk" means nothing to most readers. The titles come from `widgets.analytics` and are asked for once |
 | Bars of parts of one whole are drawn against 100% | Against the largest part, 51% would fill the row and look like everything. Tags and questions are no parts of one whole, so there the largest is the full bar |
 | Charts over time begin at 0 | A cut axis makes a small change look big |
 | Unanswered questions: the five most frequent, with the words "not all" | A list of thousands cannot be worked through in a report |
@@ -78,7 +81,7 @@ a newer server. Not yet against a real server that counts visits.
 
 ## When something fails
 
-A block that cannot be read says so and has its own Try again; the others stay. While another period is read, the old numbers stay. A kept report that
+A block that cannot be read says so and has its own Try again; the others stay. When no block can be read, one message stands in place of all of them, with Try again and Installation. While another period is read, the old numbers stay. A kept report that
 cannot be read is left out; when nothing can be read, the starting reports come back.
 
 ## Pending
@@ -88,5 +91,7 @@ cannot be read is left out; when nothing can be read, the starting reports come 
 | A report written by the AI in the side chat: the shape and `readReport` are ready, there is no way in yet | `ReportsPage.tsx`, the side chat |
 | Reports for the whole team | a place on the server |
 | Leads by each member: today it is you, others, nobody | `splits` of `widgets.report` |
-| Numbers open the list of chats or leads by its view, not with the same days and stage | `measures.ts` (`target`), Inbox and Leads |
+| The page filter of a report is not carried to Leads and the Inbox, and a stage only with one chosen form, because each form has its own stages | `measures.ts` (`placed`), Inbox and Leads |
+| Handed over, answered by a person and the first answer open all chats of the days: the Inbox has no view for them | `measures.ts`, Inbox |
+| The server counts a chat on the day of its first message, the Inbox filters by the last one, so the two can differ a little | a filter on the server |
 | `ReportParts.tsx`, `useReport.ts`, `../ReportsPage.tsx`, `../OverviewPage.tsx` are not opened by the App any more; tests read some of them | a decision to remove them |

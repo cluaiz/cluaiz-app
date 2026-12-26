@@ -37,6 +37,8 @@ export interface LeadsPageProps {
     startLeadId?: string;
     /** The view to begin with, for example from the Overview */
     startView?: PageView;
+    /** With these days, this form and these filters, as far as they are known */
+    startWith?: Partial<Pick<LeadsChoice, 'form' | 'period' | 'filters'>>;
     /** The signed-in member, for "You" and "Owner: me" */
     userId?: string;
     readOnly?: boolean;
@@ -50,14 +52,14 @@ export function LeadsPage(props: LeadsPageProps) {
 const EMPTY: Record<string, number> = {};
 type Opened = { kind: 'lead'; lead: Lead } | { kind: 'attempt'; attempt: FormAttempt };
 
-function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, readOnly = false, onOpenChat, onOpenInstall, startLeadId, startView }: LeadsPageProps & { source: WidgetSource; forms: LeadForm[]; formsKnown: boolean; formsFailed: boolean; onFormsAgain(): void }) {
+function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, readOnly = false, onOpenChat, onOpenInstall, startLeadId, startView, startWith }: LeadsPageProps & { source: WidgetSource; forms: LeadForm[]; formsKnown: boolean; formsFailed: boolean; onFormsAgain(): void }) {
     const me = source.sampleUser ?? userId ?? null, now = useNow(source), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < TWO_PANES, wide = width >= 1000;
-    const [choice, setChoice] = useState<LeadsChoice>(() => ({ ...EVERY_LEAD, view: startView ?? 'all', form: startLeadId || startView ? ALL_FORMS : forms.find(form => !form.removed)?.id ?? ALL_FORMS })), [showAs, setShowAs] = useState<ShowAs>('table');
+    const [choice, setChoice] = useState<LeadsChoice>(() => ({ ...EVERY_LEAD, view: startView ?? 'all', form: startLeadId || startView ? ALL_FORMS : forms.find(form => !form.removed)?.id ?? ALL_FORMS, ...startWith })), [showAs, setShowAs] = useState<ShowAs>('table');
     const [opened, setOpened] = useState<Opened | null>(null), [selection, setSelection] = useState<TableSelection>(NO_SELECTION), [round, setRound] = useState(0);
     const form = forms.find(one => one.id === choice.form) ?? null, unfinished = choice.view === 'unfinished', board = showAs === 'board' && form !== null && !unfinished && !narrow;
     const today = new Date(now).toDateString();
     const own = useSavedViews(), [seenTags, setSeenTags] = useState<readonly string[]>([]), [sheet, setSheet] = useState(false), [scopes, setScopes] = useState<ExportScope<Lead>[] | null>(null);
-    const fields = useMemo(() => filterFields(form, now, [...new Set([...seenTags, ...(choice.filters.tags ?? [])])].sort()), [form, today, seenTags, choice.filters.tags]); // eslint-disable-line react-hooks/exhaustive-deps
+    const fields = useMemo(() => filterFields(form, now, [...new Set([...seenTags, ...(choice.filters.tags ?? [])])].sort(), me), [form, today, seenTags, choice.filters.tags, me]); // eslint-disable-line react-hooks/exhaustive-deps
     const came = useMemo(() => periodRange(choice.period, now), [choice.period, today]); // eslint-disable-line react-hooks/exhaustive-deps
     // The tags seen so far are part of the filters; a new one must not read the list again
     const made = leadsQuery(choice, fields, came), madeKey = JSON.stringify(made), query = useMemo(() => made, [madeKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,7 +69,7 @@ function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, r
     const formCounts = useLeadCounts(source, useMemo(() => leadsQuery({ ...choice, form: ALL_FORMS, filters: {}, view: unfinished ? 'all' : choice.view }, [], came), [choice, unfinished, came]), 'form', round);
     const stageCounts = useLeadCounts(source, board ? query : null, 'stage', round);
     const [kept, keep] = useColumnChoice(choice.form), narrowed = isNarrowed(choice);
-    const columns = useMemo(() => (narrow ? narrowColumns(form, forms) : tableColumns(form, forms, me, now, formsKnown)), [narrow, form, forms, formsKnown, me, now]);
+    const columns = useMemo(() => (narrow ? narrowColumns(form, forms, came ? now : null) : tableColumns(form, forms, me, now, formsKnown, came !== null)), [narrow, form, forms, formsKnown, me, now, came]);
     const unfinishedColumns = useMemo(() => (narrow ? narrowAttempts(forms, now) : attemptColumns(forms, now)), [narrow, forms, now]);
 
     useEffect(() => {
@@ -165,7 +167,7 @@ function Leads({ source, forms, formsKnown, formsFailed, onFormsAgain, userId, r
                 </div>
                 <FilterSheet open={sheet && narrow} onClose={() => setSheet(false)} choice={choice} onChoice={setChoice} fields={fields} total={shownTotal} />
                 <TableExportDialog<Lead> open={scopes !== null} onClose={() => setScopes(null)} title="Export leads" fileName={exportName(form, dayAfter(now, 0))} sheetName={form?.name ?? 'Leads'} words={['lead', 'leads']}
-                    scopes={scopes ?? []} columns={fileOf} shownColumns={tableColumns(form, forms, me, now, formsKnown).map(column => column.id).filter(id => !kept.hidden.includes(id))} problemText={problemText} /></>}
+                    scopes={scopes ?? []} columns={fileOf} shownColumns={tableColumns(form, forms, me, now, formsKnown, came !== null).map(column => column.id).filter(id => !kept.hidden.includes(id))} problemText={problemText} /></>}
         </div>
     </>;
 }

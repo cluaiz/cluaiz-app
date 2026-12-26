@@ -27,6 +27,8 @@ the server itself. `../LeadsPage.tsx` only passes this page on to the workspace.
 |---|---|
 | Columns, filters and stages come from the form | A clinic asks for a day, a shop for an order number. A list of columns here would fit one of them |
 | Stage stands right after the name | It is what a person looks for in a row. Behind the answers it was out of sight for a long form |
+| "Came in" stands right after the name when leads are filtered by time | At the end of a long form it was out of sight, and the filter looked wrong |
+| An export names a lead without a name as the list does; times are those of the user (`YYYY-MM-DD HH:MM` in CSV, a real date in Excel) | An empty name looked like a lost value, and UTC times were 5:30 hours off in India. JSON keeps UTC, because programs read it |
 | "All leads" has no board and no stage filter | Each form has its own stages |
 | An unfinished form has its own columns and no stage | It is not a lead: nothing was sent, and what was typed is not kept |
 | The bar for selected leads replaces the tools at the same height | A bar that pushes the table down puts another row under the pointer |

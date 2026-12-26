@@ -98,12 +98,12 @@ function Overview({ source, userId, keepIn, paused = false, todo = [], onOpen, o
                     tools={card => ('block' in card ? <><IconButton size="xs" aria-label={`Change ${card.label}`} title="Change" onClick={() => setBlock({ block: card.block, isNew: false })}><Pencil aria-hidden="true" /></IconButton>
                         <IconButton size="xs" aria-label={`Copy ${card.label}`} title="Copy" disabled={full} onClick={() => { const cards = [...layout.cards]; cards.splice(cards.findIndex(one => one.id === card.id) + 1, 0, blockCard({ ...card.block, id: newId() })); setCards(cards); }}><Copy aria-hidden="true" /></IconButton></> : null)}>
                     {card => {
-                        if ('block' in card) return <BlockCard block={card.block} reader={readerOf(card.block)} days={days} filters={{}} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={again} onMissing={isMissing => mark(card.id, isMissing)} />;
-                        const chats = { me, now, onOpenChat, onOpenAll: () => onOpen({ to: 'inbox' }) }, leads = { forms, now, onOpenLead };
+                        if ('block' in card) return <BlockCard block={card.block} reader={readerOf(card.block)} days={days} filters={{}} span={layout.span} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={again} onRead={end => mark(card.id, end === 'missing')} />;
+                        const chats = { me, now, onOpenChat }, leads = { forms, now, onOpenLead };
                         switch (card.list) {
-                            case 'waiting': return <ChatsCard {...chats} title={card.label} read={waiting} none="Nobody waits for a person." />;
-                            case 'follow_ups': return <LeadsCard {...leads} title={me ? 'Your follow-ups' : card.label} read={due} none="No follow-up is due." onOpenAll={() => onOpen({ to: 'leads', view: 'follow_up_due' })} />;
-                            case 'latest_chats': return <LatestChats {...chats} title={card.label} source={source} round={work} />;
+                            case 'waiting': return <ChatsCard {...chats} title={card.label} read={waiting} none="Nobody waits for a person." onOpenAll={() => onOpen({ to: 'inbox', view: 'needs_person' })} />;
+                            case 'follow_ups': return <LeadsCard {...leads} title={me ? 'Your follow-ups' : card.label} read={due} none="No follow-up is due." onOpenAll={() => onOpen({ to: 'leads', view: 'follow_up_due', ...(me && { filters: { owner_user_id: ['me'] } }) })} />;
+                            case 'latest_chats': return <LatestChats {...chats} title={card.label} source={source} round={work} onOpenAll={() => onOpen({ to: 'inbox' })} />;
                             case 'latest_leads': return <LatestLeads {...leads} title={card.label} source={source} round={work} onOpenAll={() => onOpen({ to: 'leads', view: 'all' })} />;
                         }
                     }}

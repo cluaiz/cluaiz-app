@@ -3,7 +3,7 @@ import type { Filter, ListQuery } from '../../data/page.ts';
 import { labelName, sameLabel, spellings } from './labels.ts';
 
 export type Since = 'any' | 'today' | 'week' | 'month';
-export interface InboxChoice { view: ChatView; search: string; tags: string[]; unknown: boolean; since: Since }
+export interface InboxChoice { view: ChatView; search: string; tags: string[]; unknown: boolean; since: Since; /** The days of a number on another page, when `since` has no name for them */ period?: { from: number; to?: number; label: string } }
 export const EVERYTHING: InboxChoice = { view: 'all', search: '', tags: [], unknown: false, since: 'any' };
 
 export const VIEWS: readonly { id: ChatView; label: string }[] = [
@@ -31,12 +31,13 @@ export function withLabel(choice: InboxChoice, label: string, known: readonly st
 export function chosenFilters(choice: InboxChoice): { id: string; label: string; tag?: string; without: InboxChoice }[] {
     return [
         ...(choice.since !== 'any' ? [{ id: 'since', label: SINCE.find(one => one.id === choice.since)!.label, without: { ...choice, since: 'any' as const } }] : []),
+        ...(choice.period ? [{ id: 'period', label: choice.period.label, without: { ...choice, period: undefined } }] : []),
         ...(choice.unknown ? [{ id: 'unknown', label: 'No name or contact', without: { ...choice, unknown: false } }] : []),
         ...chosenLabels(choice.tags).map(tag => ({ id: `label-${labelName(tag)}`, label: labelName(tag), tag, without: withLabel(choice, tag, []) })),
     ];
 }
 
-export const filterCount = (choice: InboxChoice): number => chosenLabels(choice.tags).length + Number(choice.unknown) + Number(choice.since !== 'any');
+export const filterCount = (choice: InboxChoice): number => chosenLabels(choice.tags).length + Number(choice.unknown) + Number(choice.since !== 'any') + Number(choice.period !== undefined);
 /** Anything beside the view was chosen */
 export const isNarrowed = (choice: InboxChoice): boolean => filterCount(choice) > 0 || choice.search.trim() !== '';
 
@@ -46,5 +47,6 @@ export function chatQuery(choice: InboxChoice, now: number): ListQuery<ChatView>
     if (choice.tags.length) filters.push({ field: 'tags', op: 'in', values: choice.tags });
     if (choice.unknown) for (const field of ['visitor_name', 'visitor_phone', 'visitor_email']) filters.push({ field, op: 'filled', value: false });
     if (days) { const from = new Date(now); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - days + 1); filters.push({ field: 'last_activity_at', op: 'range', from: from.getTime() }); }
+    if (choice.period) { const { label: _label, ...range } = choice.period; filters.push({ field: 'last_activity_at', op: 'range', ...range }); }
     return { view: choice.view, filters, search: choice.search, sort: null };
 }

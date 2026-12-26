@@ -29,12 +29,12 @@ export function shownPages(pages: readonly PageCount[], search: string, { column
 /** A column in which no page has a number is not sent by this website */
 export const hasColumn = (pages: readonly PageCount[], column: 'seconds_in_sight' | 'scroll_percent' | 'left_here'): boolean => pages.some(one => Boolean(one[column]));
 
-/** The parts of a page, and the one that is looked at the longest */
+/** The parts of a page, the one that is looked at the longest first. The server orders by the sum of all visitors, and the page shows the average, so it is ordered here. */
 export function attention(sections: readonly SectionCount[]): { items: { id: string; label: string; value: number; text: string; detail: string }[]; most: string | null } {
-    const all = Math.max(0, ...sections.map(one => one.seen)), top = sections.reduce<SectionCount | null>((best, one) => (one.seconds_in_sight > (best?.seconds_in_sight ?? 0) ? one : best), null);
+    const all = Math.max(0, ...sections.map(one => one.seen)), sorted = [...sections].sort((a, b) => b.seconds_in_sight - a.seconds_in_sight), top = sorted[0]?.seconds_in_sight ? sorted[0] : null;
     return {
         most: top?.section ?? null,
-        items: sections.map(({ section, seen, seconds_in_sight, clicks }, at) => ({ id: `${at}-${section}`, label: section, value: seconds_in_sight, text: durationText(seconds_in_sight * 1000),
+        items: sorted.map(({ section, seen, seconds_in_sight, clicks }, at) => ({ id: `${at}-${section}`, label: section, value: seconds_in_sight, text: durationText(seconds_in_sight * 1000),
             detail: [`Seen by ${all > 0 ? Math.round((seen / all) * 100) : 0}%`, `${clicks.toLocaleString()} ${clicks === 1 ? 'click' : 'clicks'}`].join(', ') })),
     };
 }

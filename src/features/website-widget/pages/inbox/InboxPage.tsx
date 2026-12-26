@@ -7,7 +7,8 @@ import { CheckSquare, RefreshCw, X } from '@cluaiz/ui/icon';
 import { PageBar } from '@cluaiz/ui/layout';
 import { ActionListMenu } from '@cluaiz/ui/menu';
 import { Drawer } from '@cluaiz/ui/overlay';
-import type { ChatChange, ChatMessage, ChatRow } from '../../data/chatRecords.ts';
+import { ANY_TIME, periodRange, periodText, type Period } from '@cluaiz/ui/table';
+import type { ChatChange, ChatMessage, ChatRow, ChatView } from '../../data/chatRecords.ts';
 import type { WidgetSource } from '../../data/source.ts';
 import { AskAi } from '../../shared/AskAi';
 import { NotConnected } from '../../shared/NotConnected';
@@ -22,7 +23,7 @@ import { chatActions } from './chatActions.ts';
 import { BlockDialog, KeysDialog, LIST_WIDTH, ListDivider, NoChat, PickedBar } from './InboxParts';
 import { LabelDialog, useLabels } from './LabelParts';
 import { labelChange, sameLabel } from './labels.ts';
-import { EVERYTHING, chatQuery, isNarrowed, type InboxChoice } from './inboxQuery.ts';
+import { EVERYTHING, SINCE, chatQuery, isNarrowed, type InboxChoice } from './inboxQuery.ts';
 import { nameOf } from './inboxText.ts';
 import { PersonPane } from './PersonPane';
 import { SavedReplies } from './SavedReplies';
@@ -42,6 +43,15 @@ export interface InboxPageProps {
     onOpenInstall(): void;
     /** Open this chat, for example from a lead */
     startChatId?: string;
+    /** Begin with this view, label and days, for example from a number of the Overview */
+    startWith?: InboxStart;
+}
+export interface InboxStart { view?: ChatView; tag?: string; period?: Period }
+
+/** The days get the name of the filter "Last message" when it has one */
+function choiceOf({ view = 'all', tag, period = ANY_TIME }: InboxStart, now: number): InboxChoice {
+    const since = period.kind === 'days' ? SINCE.find(one => one.days === period.days)?.id : undefined, range = since ? null : periodRange(period, now);
+    return { ...EVERYTHING, view, tags: tag ? [tag] : [], since: since ?? 'any', ...(range && { period: { ...range, label: periodText(period) } }) };
 }
 
 export function InboxPage(props: InboxPageProps) {
@@ -49,9 +59,9 @@ export function InboxPage(props: InboxPageProps) {
     return source ? <Inbox {...props} source={source} /> : <PageBar title="Inbox" />;
 }
 
-function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onOpenLead, onOpenInstall, startChatId }: InboxPageProps & { source: WidgetSource }) {
+function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onOpenLead, onOpenInstall, startChatId, startWith }: InboxPageProps & { source: WidgetSource }) {
     const me = source.sampleUser ?? userId, now = useNow(source), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < TWO_PANES, wide = width >= 1040;
-    const [choice, setChoice] = useState<InboxChoice>(EVERYTHING), day = new Date(now).toDateString();
+    const [choice, setChoice] = useState<InboxChoice>(() => (startWith ? choiceOf(startWith, now) : EVERYTHING)), day = new Date(now).toDateString();
     const query = useMemo(() => chatQuery(choice, now), [choice, day]); // eslint-disable-line react-hooks/exhaustive-deps
     const list = useChatList(source, query), state = useListState(list);
     /** The chat whose details are open: only a click opens them, and another chat begins without them */

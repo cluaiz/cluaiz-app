@@ -1,5 +1,5 @@
 import type { Analytics, AnalyticsLive, AnalyticsPart, AnalyticsRequest, AnalyticsSettings, PageCount, TotalId } from './analyticsRecords.ts';
-import type { ReportNumber } from './leadRecords.ts';
+import type { Report, ReportNumber } from './leadRecords.ts';
 import { DAY, MINUTE, SAMPLE_NOW, pick } from './sampleRows.ts';
 
 /** All of this is made up. One chat every five minutes, as in the sample chats; the other numbers are a share of it. */
@@ -38,10 +38,13 @@ function visitsIn(from: number, to: number): number {
     }
     return Math.round(sum);
 }
+type Counted = { visits: number; page_views: number; opened_widget: number; chats: number; leads: number };
+const counted = (row: Counted, records: Report['numbers'], time: 'value' | 'before'): Counted => { const chats = records?.chats[time], leads = records?.leads[time]; return chats == null || leads == null ? row : { ...row, opened_widget: Math.min(row.visits, Math.round(chats * 1.4)), chats, leads }; };
 const count = (from: number, to: number) => { const visits = visitsIn(from, to), chats = chatsIn(from, to); return { visits, page_views: Math.round(visits * 2.9), opened_widget: Math.min(visits, Math.round(chats * 1.4)), chats, leads: Math.round(chats * 0.99) }; };
 
-export function sampleAnalytics({ from_ms: from, to_ms: to, before_ms: before, page, parts, limit = 100 }: AnalyticsRequest, { level, sample_percent }: AnalyticsSettings): Analytics {
-    const detail = level === 'detailed' || level === 'live', all = count(from, to), old = before === undefined ? null : count(before, from);
+/** `records`: the chats and leads that were really counted in the sample rows, so that they are the same here and in a report */
+export function sampleAnalytics({ from_ms: from, to_ms: to, before_ms: before, page, parts, limit = 100 }: AnalyticsRequest, { level, sample_percent }: AnalyticsSettings, records?: Report['numbers']): Analytics {
+    const detail = level === 'detailed' || level === 'live', all = counted(count(from, to), records, 'value'), old = before === undefined ? null : counted(count(before, from), records, 'before');
     const base: Analytics = { level, sampled_percent: detail ? sample_percent : 100, dropped: 0, without_consent: 0, not_kept: level === 'off' ? [...parts] : detail ? [] : NEEDS_DETAIL.filter(part => parts.includes(part)) };
     const wanted = (part: AnalyticsPart) => parts.includes(part) && !base.not_kept.includes(part);
     const known = page === undefined ? null : PAGES.find(one => one.page === page), part = page === undefined ? 1 : known?.views ?? 0, talk = page === undefined ? 1 : known?.chat ?? 0;
@@ -71,7 +74,7 @@ export function sampleAnalytics({ from_ms: from, to_ms: to, before_ms: before, p
     if (wanted('devices')) base.devices = DEVICES.map(([device, browser, visits]) => ({ device, browser, visits: Math.round(now.visits * visits) }));
     if (wanted('places')) base.places = PLACES.map(([place, visits]) => ({ place, visits: Math.round(now.visits * visits) }));
     if (wanted('sections')) base.sections = known ? known.sections.map(([section, seen, seconds, clicks]) => ({ page: known.page, section, seen: Math.round(now.page_views * seen), seconds_in_sight: seconds, clicks: Math.round(now.page_views * clicks) })) : [];
-    if (wanted('path')) base.path = [{ step: 'visited', count: now.visits }, { step: 'opened', count: now.opened_widget }, { step: 'wrote', count: now.chats }, { step: 'form_started', count: Math.round(now.leads * 0.88) }, { step: 'form_sent', count: Math.round(now.leads * 0.72) }, { step: 'won', count: Math.round(now.leads * 0.19) }];
+    if (wanted('path')) base.path = [{ step: 'visited', count: now.visits }, { step: 'opened', count: now.opened_widget }, { step: 'wrote', count: now.chats }, { step: 'form_started', count: Math.round(now.leads * 0.88) }, { step: 'form_sent', count: Math.round(now.leads * 0.72) }, { step: 'won', count: records?.won.value ?? Math.round(now.leads * 0.19) }];
     if (wanted('engagement')) { const groups = (of: typeof SECONDS) => of.map(([from, to, part]) => ({ from, to, count: Math.round(now.visits * part) })); base.engagement = { seconds_in_visit: groups(SECONDS), pages_in_visit: groups(VIEWS) }; }
     return base;
 }

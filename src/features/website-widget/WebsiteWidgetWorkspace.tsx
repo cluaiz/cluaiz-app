@@ -11,6 +11,7 @@ import { CluaizLogo } from '../../components/ui/CluaizLogo';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { PageBar } from '@cluaiz/ui/layout';
+import type { Period } from '@cluaiz/ui/table';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { PageAssetsProvider, type PageAssets } from '@cluaiz/page-builder';
 import type { ExtensionViewProps } from '../../extensions/registry';
@@ -52,7 +53,7 @@ import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/overview/OverviewPage';
 import { setupTodo } from './pages/overview/overviewText.ts';
 import { KnowledgePage, type ProjectWorkArea } from './pages/KnowledgePage';
-import { InboxPage } from './pages/inbox/InboxPage';
+import { InboxPage, type InboxStart } from './pages/inbox/InboxPage';
 import { LeadsPage } from './pages/LeadsPage';
 import type { PageView as LeadsView } from './pages/leads/leadsQuery.ts';
 import { InstallPage } from './pages/InstallPage';
@@ -185,19 +186,21 @@ function WidgetWorkspace({
     const [error, setError] = useState('');
     /** A lead's chat, opened from Leads. Leaving the Inbox forgets it, so the Inbox from the sidebar opens as always. */
     const [inboxChatId, setInboxChatId] = useState<string>();
-    /** What Leads begins with: the lead of a chat, or a view asked for on another page */
-    const [leadsStart, setLeadsStart] = useState<{ lead?: string; view?: LeadsView }>({});
+    /** What the Inbox begins with: the view, label and days of a number on another page */
+    const [inboxStart, setInboxStart] = useState<InboxStart>();
+    /** What Leads begins with: the lead of a chat, or a view asked for on another page, with its days, form and filters */
+    const [leadsStart, setLeadsStart] = useState<{ lead?: string; view?: LeadsView; with?: Partial<Pick<Extract<Target, { to: 'leads' }>, 'form' | 'period' | 'filters'>> }>({});
     /** What Analytics begins with: one page of the website, or the choice of the level */
-    const [analyticsStart, setAnalyticsStart] = useState<{ page?: string; level?: boolean }>({});
-    useEffect(() => { if (page !== 'inbox') setInboxChatId(undefined); if (page !== 'leads') setLeadsStart({}); if (page !== 'analytics') setAnalyticsStart({}); }, [page]);
-    const openLeads = (start: { lead?: string; view?: LeadsView }) => { setLeadsStart(start); setPage('leads'); };
-    const openAnalytics = (start: { page?: string; level?: boolean }) => { setAnalyticsStart(start); setPage('analytics'); };
+    const [analyticsStart, setAnalyticsStart] = useState<{ page?: string; level?: boolean; period?: Period }>({});
+    useEffect(() => { if (page !== 'inbox') { setInboxChatId(undefined); setInboxStart(undefined); } if (page !== 'leads') setLeadsStart({}); if (page !== 'analytics') setAnalyticsStart({}); }, [page]);
+    const openLeads = (start: typeof leadsStart) => { setLeadsStart(start); setPage('leads'); };
+    const openAnalytics = (start: typeof analyticsStart) => { setAnalyticsStart(start); setPage('analytics'); };
     /** Every number of the Overview and of a report leads to what it counts */
     const openTarget = (target: Target) => {
-        if (target.to === 'inbox') setPage('inbox');
-        else if (target.to === 'leads') openLeads({ view: target.view });
+        if (target.to === 'inbox') { setInboxStart(target); setPage('inbox'); }
+        else if (target.to === 'leads') { const { view, form, period, filters } = target; openLeads({ view, with: { ...(form && { form }), ...(period && { period }), ...(filters && { filters }) } }); }
         else if (target.to === 'knowledge') openStudioTab('knowledge');
-        else openAnalytics(target.to === 'page' ? { page: target.page } : {});
+        else openAnalytics({ period: target.period, ...(target.to === 'page' && { page: target.page }) });
     };
     const openChat = (sessionId: string) => { setInboxChatId(sessionId); setPage('inbox'); };
     const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
@@ -710,6 +713,7 @@ function WidgetWorkspace({
                             keepIn={keepIn}
                             onOpen={openTarget}
                             onOpenLevel={() => openAnalytics({ level: true })}
+                            onOpenInstall={() => openStudioTab('install')}
                         />
                     )}
                     {page === 'analytics' && (
@@ -719,6 +723,7 @@ function WidgetWorkspace({
                             readOnly={readOnly}
                             startPage={analyticsStart.page}
                             startLevel={analyticsStart.level}
+                            startPeriod={analyticsStart.period}
                             onOpenInstall={() => openStudioTab('install')}
                         />
                     )}
@@ -732,6 +737,7 @@ function WidgetWorkspace({
                             onOpenLead={lead => openLeads({ lead })}
                             onOpenInstall={() => openStudioTab('install')}
                             startChatId={inboxChatId}
+                            startWith={inboxStart}
                         />
                     )}
                     {page === 'leads' && (
@@ -742,6 +748,7 @@ function WidgetWorkspace({
                             onOpenChat={openChat}
                             startLeadId={leadsStart.lead}
                             startView={leadsStart.view}
+                            startWith={leadsStart.with}
                         />
                     )}
                     </>}

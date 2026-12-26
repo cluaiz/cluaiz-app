@@ -48,7 +48,7 @@ export interface PageCount {
 export interface SourceCount { source: string; medium?: string; visits: number; chats: number; leads: number }
 export interface DeviceCount { device: string; browser?: string; visits: number }
 export interface PlaceCount { place: string; visits: number }
-/** In the order of the page, from top to bottom. `seconds_in_sight` is the average of those who saw it. */
+/** The order of the server says nothing about the place on the page. `seconds_in_sight` is the average of those who saw it. */
 export interface SectionCount { page: string; section: string; seen: number; seconds_in_sight: number; clicks: number }
 /** How many visits were this long, or had so many pages; `to` is not in it any more, and null means no end */
 export interface VisitGroup { from: number; to: number | null; count: number }

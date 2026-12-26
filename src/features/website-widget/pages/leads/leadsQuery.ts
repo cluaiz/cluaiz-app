@@ -40,11 +40,11 @@ const days = (field: string, now: number): FilterChoice[] => [
 ];
 
 /** What can be filtered. The form decides it: each of its fields gives the choices that fit its kind. Stages belong to a form, so "All leads" has none. */
-export function filterFields(form: LeadForm | null, now: number, tags: readonly string[] = []): FilterField[] {
+export function filterFields(form: LeadForm | null, now: number, tags: readonly string[] = [], me: string | null = null): FilterField[] {
     const all: FilterField[] = [
         ...(form ? [{ field: 'stage', label: 'Stage', many: true, about: 'stage' as const, choices: oneOf('stage', stagesOf(form)) }] : []),
         { field: 'next_follow_up', label: 'Follow-up', many: false, about: 'follow_up', choices: [...days('next_follow_up', now), { id: 'empty', label: 'Not planned', filter: { field: 'next_follow_up', op: 'filled', value: false } }] },
-        { field: 'owner_user_id', label: 'Owner', many: false, about: 'owner', choices: [{ id: 'empty', label: 'Nobody', filter: { field: 'owner_user_id', op: 'filled', value: false } }] },
+        { field: 'owner_user_id', label: 'Owner', many: false, about: 'owner', choices: [...(me ? [{ id: 'me', label: 'You', filter: { field: 'owner_user_id', op: 'in' as const, values: [me] } }] : []), { id: 'empty', label: 'Nobody', filter: { field: 'owner_user_id', op: 'filled', value: false } }] },
         { field: 'tags', label: 'Tag', many: true, about: 'tags', choices: oneOf('tags', tags.map(tag => ({ id: tag, label: tag }))) },
         ...(form ? leadColumns(form) : []).map(({ id, label, filter, options, draw }): FilterField => {
             const about = { field: id, label, about: draw, asked: true };

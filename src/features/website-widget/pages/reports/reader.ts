@@ -4,6 +4,7 @@ import type { LeadForm, LeadView, Report } from '../../data/leadRecords.ts';
 import { stageOf } from '../../data/leadStages.ts';
 import type { Filter } from '../../data/page.ts';
 import type { Counts, WidgetSource } from '../../data/source.ts';
+import { pageName } from '../inbox/inboxText.ts';
 import { dayAfter } from '../leads/leadsQuery.ts';
 import { measureOf, type Answer, type Row, type SplitId, type Target, type Unit } from './measures.ts';
 import type { Block, BlockFilters } from './reportShape.ts';
@@ -20,6 +21,7 @@ export interface Ask {
     leadsNow(view: LeadView, asked: Asked): Promise<number>;
     chatsNow(view: ChatView): Promise<number>;
     chatsByTag(asked: Asked): Promise<Row[]>;
+    pageTitles(asked: Asked): Promise<ReadonlyMap<string, string>>;
 }
 
 /** The website's numbers have parts that only a higher level keeps */
@@ -32,6 +34,13 @@ export class NotCounted extends Error {
     /** The measure's own words for it */
     readonly says?: string;
     constructor(says?: string) { super(says ?? 'This server does not count this yet.'); this.name = 'NotCounted'; this.says = says; }
+}
+
+/** Address to title. Two pages with one title could not be told apart, so they keep their address. */
+export function titlesOf(pages: readonly { page: string; title?: string }[]): ReadonlyMap<string, string> {
+    const many = new Map<string, number>();
+    for (const { title } of pages) if (title) many.set(title, (many.get(title) ?? 0) + 1);
+    return new Map(pages.flatMap(({ page, title }) => (title && many.get(title) === 1 ? [[page, title] as const] : [])));
 }
 
 const midnight = (day: string): number => new Date(`${day}T00:00:00`).getTime();
@@ -86,6 +95,11 @@ export class Reader implements Ask {
     private leadCounts(view: LeadView, by: 'form' | 'stage' | 'view', filters: Filter[], form?: string): Promise<Counts<'form' | 'view' | 'stage'>> {
         return this.once(['leads', view, by, filters, form], signal => this.source.leadCounts({ view, filters, search: '', ...(form && { form_id: form }) }, [by], signal));
     }
+    /** The titles of the website's pages by their address, for numbers that come with the address only. Without them the address is shown. */
+    async pageTitles(asked: Asked): Promise<ReadonlyMap<string, string>> {
+        const { pages = [] } = await this.analytics('pages', { ...asked, filters: {} }).catch((): Partial<Analytics> => ({}));
+        return titlesOf(pages);
+    }
     private forms(): Promise<LeadForm[]> { return this.once(['forms'], signal => this.source.leadForms(signal)); }
 
     async leadsBy(by: 'form' | 'stage', view: LeadView, asked: Asked): Promise<Row[]> {
@@ -93,7 +107,7 @@ export class Reader implements Ask {
         const target: Target = { to: 'leads', view: view === 'won' ? 'won' : 'all' }, named = forms.find(one => one.id === form);
         // Without a form the stages of all forms are together, so each name is looked for in every form
         const stage = (id: string) => (named ? stageOf(id, named) : forms.map(one => stageOf(id, one)).find(one => one.label !== id) ?? stageOf(id)).label;
-        const rows = Object.entries(counts[by] ?? {}).map(([id, value]): Row => ({ id, value, target, label: by === 'form' ? forms.find(one => one.id === id)?.name ?? id : stage(id) }));
+        const rows = Object.entries(counts[by] ?? {}).map(([id, value]): Row => ({ id, value, target: by === 'form' ? { ...target, form: id } : named ? { ...target, filters: { stage: [id] } } : target, label: by === 'form' ? forms.find(one => one.id === id)?.name ?? id : stage(id) }));
         if (by === 'form') {
             const all = await this.leadCounts(view, 'view', [this.range(asked, 'created_at')]), chat = (all.view?.[view] ?? 0) - rows.reduce((sum, row) => sum + row.value, 0);
             if (chat > 0) rows.push({ id: 'chat', label: 'From the chat, no form', value: chat, target });
@@ -103,9 +117,11 @@ export class Reader implements Ask {
     private async leadNumber(view: LeadView, filters: Filter[], form?: string): Promise<number> { return (await this.leadCounts('all', 'view', filters, form)).view?.[view] ?? 0; }
     async leadsByPerson(view: LeadView, asked: Asked, anyTime = false): Promise<Row[]> {
         const time = anyTime ? [] : [this.range(asked, 'created_at')], { form } = asked.filters, person = 'owner_user_id', target: Target = { to: 'leads', view: view === 'won' || view === 'follow_up_due' ? view : 'all' };
+        // The names are those of the choices of the filter "Owner" in Leads
+        const of = (owner: string): Target => ({ ...target, filters: { [person]: [owner] } });
         const [all, nobody, mine] = await Promise.all([this.leadNumber(view, time, form), this.leadNumber(view, [...time, { field: person, op: 'filled', value: false }], form),
             this.me ? this.leadNumber(view, [...time, { field: person, op: 'in', values: [this.me] }], form) : Promise.resolve(null)]);
-        return [...(mine === null ? [] : [{ id: 'me', label: 'You', value: mine, target }]), { id: 'others', label: mine === null ? 'Somebody of the team' : 'Others of the team', value: all - nobody - (mine ?? 0), target }, { id: 'nobody', label: 'Nobody yet', value: nobody, target }];
+        return [...(mine === null ? [] : [{ id: 'me', label: 'You', value: mine, target: of('me') }]), { id: 'others', label: mine === null ? 'Somebody of the team' : 'Others of the team', value: all - nobody - (mine ?? 0), target }, { id: 'nobody', label: 'Nobody yet', value: nobody, target: of('empty') }];
     }
     leadsNow(view: LeadView, { filters }: Asked): Promise<number> { return this.leadNumber(view, [], filters.form); }
     async chatsNow(view: ChatView): Promise<number> {
@@ -114,7 +130,7 @@ export class Reader implements Ask {
     }
     async chatsByTag(asked: Asked): Promise<Row[]> {
         const range = this.range(asked, 'last_activity_at'), counts = await this.once(['tags', range], signal => this.source.chatCounts({ view: 'all', filters: [range], search: '' }, ['tag'], signal));
-        return Object.entries(counts.tag ?? {}).map(([id, value]): Row => ({ id, label: id, value, target: { to: 'inbox' } })).sort((a, b) => b.value - a.value);
+        return Object.entries(counts.tag ?? {}).map(([id, value]): Row => ({ id, label: id, value, target: { to: 'inbox', tag: id } })).sort((a, b) => b.value - a.value);
     }
 }
 
@@ -144,7 +160,11 @@ export function inSteps(rows: readonly Row[], days: number): Row[] {
     const steps = new Map<string, Row>();
     rows.forEach((row, at) => {
         const time = momentOf(row.id), month = new Date(time), id = days <= 186 ? String(Math.floor(at / 7)) : `${month.getFullYear()}-${month.getMonth()}`, step = steps.get(id);
-        if (step) step.value += row.value;
+        if (step) {
+            step.value += row.value;
+            if (step.target && 'period' in step.target && step.target.period?.kind === 'dates') step.target = { ...step.target, period: { ...step.target.period, to: row.id } };
+        }
+        // The list of a week or a month begins and ends with it
         else steps.set(id, { ...row, id, label: days <= 186 ? `Week of ${shortDay(time)}` : month.toLocaleDateString([], { month: 'short', year: 'numeric' }) });
     });
     return [...steps.values()];
@@ -160,6 +180,10 @@ export async function readBlock(ask: Ask, block: Pick<Block, 'measure' | 'split'
     const ignored = (['page', 'form'] as const).filter(one => wanted[one] && !follows.includes(one)), compare = block.compare && !measure.now;
     const now = await measure.read(ask, asked, split);
     if (!now) throw new NotCounted(measure.missing);
+    if (split === 'page' && 'rows' in now) {
+        const titles = await ask.pageTitles(asked);
+        now.rows = now.rows.map(row => ({ ...row, label: titles.get(pageName(row.label)) ?? pageName(row.label) }));
+    }
     const base = { unit: measure.unit, split, ignored };
     if ('value' in now) {
         // Most totals come with the number before; the others are asked for once more, with the days before

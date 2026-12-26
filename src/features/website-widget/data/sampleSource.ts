@@ -109,7 +109,10 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
         }),
 
         report: (request, signal) => way(() => sampleReport(request, chats, leads, signal), signal),
-        analytics: (request, signal) => way(() => sampleAnalytics(request, analytics), signal),
+        analytics: (request, signal) => way(async () => {
+            const day = (at: number) => new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+            return sampleAnalytics(request, analytics, (await sampleReport({ from: day(request.from_ms), to: day(request.to_ms - 1), time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, chats, leads, signal)).numbers);
+        }, signal),
         analyticsLive: signal => way(() => sampleLive(analytics, ++asked), signal),
         sampleAnalytics: { read: () => analytics, save: async settings => { analytics = settings; } },
         events: (after, waitFor, signal) => way(() => new Promise((done, stop) => {

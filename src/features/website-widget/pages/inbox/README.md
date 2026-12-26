@@ -53,6 +53,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | New chats raise a button and do not move the list | Otherwise a click opens the wrong chat |
 | The panes follow the width of the page, not of the window | The App's sidebar takes a part of the window. Under 640 px (`../../shared/room.ts`) one pane, from 1,040 px three |
 | One-letter keys rest while the focus is in a box, or while unsent text of this chat stands in one | An "e" of a word archived the chat |
+| Another page opens the Inbox with a view, a label and days (`startWith`). Days without a name in the filter stand as a tag of their own | "Waiting" on the Overview opened every chat |
 | "Open lead" opens the lead of this visitor | The list of all leads made the person search again |
 | An empty Inbox has a button to Installation | Without the widget on a website no chat can come |
 | A change shows before the server answered | `PagedList.change` takes it back when the server refuses |

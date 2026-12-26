@@ -22,6 +22,7 @@ A card is a short list or a block of the reports (`../reports/README.md`), so bo
 | Cards that this server does not count are hidden with one line and "Show them" | Six cards that say "not counted" hide those that help. The reports keep them, because there the user chose them |
 | Work is read again at most every 3 seconds, numbers at most every 60, and only after news | A busy website sends news all the time, and the numbers of 30 days are more work for the server |
 | The cards are kept on this computer, for each organisation and widget | The server has no place for them yet |
+| "Open all" and a click on a number open the list that was counted, with the same days (`openTarget` in `../../WebsiteWidgetWorkspace.tsx`) | The list of everything makes the user filter again, and its number is another one |
 
 ## Tested
 

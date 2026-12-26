@@ -4,6 +4,7 @@ import type { Lead, LeadForm, LeadView } from '../../data/leadRecords.ts';
 import { stageOf } from '../../data/leadStages.ts';
 import type { ListQuery } from '../../data/page.ts';
 import type { WidgetSource } from '../../data/source.ts';
+import { visitorName } from '../../data/visitorName.ts';
 import { formName, ownerText } from './leadsText.ts';
 
 /** The server gives at most this many rows for one question */
@@ -33,7 +34,8 @@ export function fileColumns(form: LeadForm | null, forms: readonly LeadForm[], m
     const formOf = (lead: Lead) => form ?? forms.find(one => one.id === lead.form_id) ?? null, answers = form ? leadColumns(form) : [], named = new Set(answers.map(column => column.label));
     const own = (label: string) => (named.has(label) ? `${label} (lead)` : label);
     return [
-        { id: 'name', label: own('Name'), value: lead => lead.name }, { id: 'stage', label: own('Stage'), value: lead => stageOf(lead.stage, formOf(lead)).label },
+        // As in the table: who left only a phone number is called by it
+        { id: 'name', label: own('Name'), value: lead => visitorName(lead).text }, { id: 'stage', label: own('Stage'), value: lead => stageOf(lead.stage, formOf(lead)).label },
         ...answers.map((column): FileColumn<Lead> => ({ id: column.id, label: column.label, value: lead => cellOf(lead, column)?.text })),
         // Without one form the questions differ from lead to lead, so they stand together in one cell
         ...(form ? [] : [{ id: 'answers', label: 'Answers', value: (lead: Lead) => lead.answers.filter(one => answerText(one.value)).map(one => `${one.label || one.field_id}: ${answerText(one.value)}`).join('\n') }]),

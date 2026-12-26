@@ -6,7 +6,7 @@ import { EmptyState, Skeleton } from '@cluaiz/ui/feedback';
 import { ChartLine, Gauge, Search } from '@cluaiz/ui/icon/lucide';
 import { Input } from '@cluaiz/ui/input';
 import { PageBar } from '@cluaiz/ui/layout';
-import { DataTable, PeriodFilter, type DataColumn } from '@cluaiz/ui/table';
+import { DataTable, PeriodFilter, type DataColumn, type Period } from '@cluaiz/ui/table';
 import { useThemeStore } from '../../../../store/ui/useThemeStore';
 import { USUAL_ANALYTICS, deviceName, placeName, type Analytics, type AnalyticsPart, type AnalyticsSettings, type PageCount, type TotalId } from '../../data/analyticsRecords.ts';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
@@ -15,6 +15,7 @@ import { NotConnected } from '../../shared/NotConnected';
 import { useNow, useSource, useWidth } from '../inbox/useInbox.ts';
 import { compareText, durationText, numberText } from '../reports/blockText.ts';
 import { groupName, stepName } from '../reports/measures.ts';
+import { titlesOf } from '../reports/reader.ts';
 import { daysOf, spanOf, type Span } from '../reports/reportShape.ts';
 import { share } from '../reports/reportText.ts';
 import { LevelDialog } from './LevelDialog';
@@ -29,6 +30,8 @@ export interface AnalyticsPageProps {
     /** Begin with this page of the website, or with the choice of the level */
     startPage?: string;
     startLevel?: boolean;
+    /** The days of the number that was pressed */
+    startPeriod?: Period;
     onOpenInstall(): void;
 }
 
@@ -39,8 +42,8 @@ export function AnalyticsPage(props: AnalyticsPageProps) {
 
 const ALL: AnalyticsPart[] = ['totals', 'by_time', 'pages', 'sources', 'devices', 'places', 'path', 'engagement'], ONE: AnalyticsPart[] = ['totals', 'by_time', 'pages', 'sections'];
 
-function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = false, startPage, startLevel = false, onOpenInstall }: AnalyticsPageProps & { source: WidgetSource }) {
-    const [span, setSpan] = useState<Span>({ kind: 'days', days: 30 }), [page, setPage] = useState<string | null>(startPage ?? null), [round, setRound] = useState(0), [choosing, setChoosing] = useState(startLevel);
+function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = false, startPage, startLevel = false, startPeriod, onOpenInstall }: AnalyticsPageProps & { source: WidgetSource }) {
+    const [span, setSpan] = useState<Span>(() => (startPeriod ? spanOf(startPeriod) : { kind: 'days', days: 30 })), [page, setPage] = useState<string | null>(startPage ?? null), [round, setRound] = useState(0), [choosing, setChoosing] = useState(startLevel);
     const [sampleSettings, setSampleSettings] = useState(source.sampleAnalytics?.read()), kept = sampleSettings ?? saved;
     const now = useNow(source), today = new Date(now).toDateString(), days = useMemo(() => daysOf(span, now), [span, today]); // eslint-disable-line react-hooks/exhaustive-deps
     const { data, page: about, error, loading } = useAnalytics(source, requestOf(days, page === null ? ALL : ONE, page ?? undefined), round), settings = kept ?? (data && !source.sample ? USUAL_ANALYTICS : null), live = useLive(source, data?.level === 'live' && page === null);
@@ -50,6 +53,7 @@ function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = fal
         if (source.sampleAnalytics) { await source.sampleAnalytics.save(next); setSampleSettings(next); } else await onSaveSettings(next);
         setRound(at => at + 1);
     };
+    const titles = useMemo(() => titlesOf(data?.pages ?? []), [data]);
     const level = data?.level ?? settings?.level, choose = settings ? () => setChoosing(true) : undefined, title = page === null ? 'Analytics' : data?.pages?.find(one => one.page === page)?.title ?? page;
     // A page that was open before belongs to other numbers until its own are here
     const mine = about === (page ?? undefined) ? data : null;
@@ -64,7 +68,7 @@ function AnalyticsView({ source, settings: saved, onSaveSettings, readOnly = fal
                 : data?.level === 'off' ? <div className="flex flex-1 items-center justify-center"><EmptyState icon={<Gauge />} title="Visits are not counted" description="The level of this widget is Off. Basic is enough for visits, pages and sources, and is very little work for the server." action={choose && <Button size="sm" onClick={choose}>Choose a level</Button>} /></div>
                     : <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" aria-busy={loading}><div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
                         <div className="flex flex-wrap items-center gap-md"><PeriodFilter label="Time" now={now} value={span} onChange={period => setSpan(spanOf(period))} />{mine && <Remarks data={mine} />}</div>
-                        {live && <LiveNow live={live} onOpenPage={setPage} />}
+                        {live && <LiveNow live={live} titles={titles} onOpenPage={setPage} />}
                         <Totals data={mine} />
                         {page === null ? <>
                             <Pages pages={mine?.pages ?? null} narrow={narrow} onOpen={setPage} />
@@ -107,10 +111,10 @@ function Part({ part, data, says, onChoose, children }: { part: AnalyticsPart; d
         : rows.length === 0 ? <p className="m-0 text-sm text-[var(--text-secondary)]">Nothing in this time.</p> : <div><BarList items={all ? rows : rows.slice(0, FEW)} max={max} />{rows.length > FEW && <Button className="mt-sm" size="sm" variant="ghost" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${rows.length}`}</Button>}</div>}</Titled>;
 }
 
-function LiveNow({ live: { now, pages }, onOpenPage }: { live: { now: number; pages: { page: string; visitors: number }[] }; onOpenPage(page: string): void }) {
+function LiveNow({ live: { now, pages }, titles, onOpenPage }: { titles: ReadonlyMap<string, string>; live: { now: number; pages: { page: string; visitors: number }[] }; onOpenPage(page: string): void }) {
     return <Card padding="md" role="region" aria-label="On the website now"><div className="flex flex-wrap items-center gap-x-xl gap-y-md">
         <div className="shrink-0"><span className="flex items-center gap-sm text-sm text-[var(--text-secondary)]"><span aria-hidden="true" className="size-2 rounded-full bg-[var(--status-success)]" />On the website now</span><span className="text-3xl font-semibold leading-tight tabular-nums text-[var(--text-primary)]">{now.toLocaleString()}</span></div>
-        <ul className="m-0 flex min-w-0 flex-1 list-none flex-wrap gap-sm p-0">{pages.slice(0, 6).map(one => <li key={one.page} className="min-w-0 max-w-full"><Button size="sm" variant="outline" className="max-w-full" onClick={() => onOpenPage(one.page)}><span className="truncate">{one.page}</span><b className="tabular-nums">{one.visitors.toLocaleString()}</b></Button></li>)}</ul>
+        <ul className="m-0 flex min-w-0 flex-1 list-none flex-wrap gap-sm p-0">{pages.slice(0, 6).map(one => <li key={one.page} className="min-w-0 max-w-full"><Button size="sm" variant="outline" className="max-w-full" title={one.page} onClick={() => onOpenPage(one.page)}><span dir="auto" className="truncate">{titles.get(one.page) ?? one.page}</span><b className="tabular-nums">{one.visitors.toLocaleString()}</b></Button></li>)}</ul>
     </div></Card>;
 }
 
@@ -160,6 +164,6 @@ function PageFacts({ one, loading }: { one: PageCount | null; loading: boolean }
 
 function Attention({ data, onChoose }: { data: Analytics | null; onChoose?: () => void }) {
     const { items, most } = attention(data?.sections ?? []);
-    return <Titled title={PART_NAMES.sections!} says={most ? <>The page from top to bottom. People look the longest at <b className="font-semibold text-[var(--text-primary)]">{most}</b>.</> : 'The page from top to bottom.'}>{!data ? <Skeleton className="h-64" /> : data.not_kept.includes('sections') ? <NotHere onChoose={onChoose} />
-        : items.length === 0 ? <p className="m-0 text-sm text-[var(--text-secondary)]">No part of this page was seen in this time.</p> : <><AreaStrip aria-label="Parts of the page, from top to bottom" items={items} /><p className="m-0 text-xs text-[var(--text-secondary)]">The stronger the colour, the longer it is looked at.</p></>}</Titled>;
+    return <Titled title={PART_NAMES.sections!} says={most ? <>People look the longest at <b className="font-semibold text-[var(--text-primary)]">{most}</b>. It stands first.</> : 'The parts that people look at the longest stand first.'}>{!data ? <Skeleton className="h-64" /> : data.not_kept.includes('sections') ? <NotHere onChoose={onChoose} />
+        : items.length === 0 ? <p className="m-0 text-sm text-[var(--text-secondary)]">No part of this page was seen in this time.</p> : <><AreaStrip aria-label="Parts of the page, the longest looked at first" items={items} /><p className="m-0 text-xs text-[var(--text-secondary)]">The stronger the colour, the longer it is looked at.</p></>}</Titled>;
 }
