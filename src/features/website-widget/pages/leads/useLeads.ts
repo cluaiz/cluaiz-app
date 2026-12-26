@@ -5,7 +5,7 @@ import { queryKey, type ListQuery } from '../../data/page.ts';
 import { PagedList } from '../../data/pagedList.ts';
 import type { Versioned } from '../../data/rowChanges.ts';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
-import { inStage, isInStage } from './leadsQuery.ts';
+import { inStage, isInStage, type LeadsChoice } from './leadsQuery.ts';
 
 export type LeadList = PagedList<Lead, ListQuery<LeadView>>;
 export type AttemptList = PagedList<FormAttempt, ListQuery>;
@@ -107,4 +107,16 @@ export function useColumnChoice(form: string): [ColumnChoice, (change: Partial<C
         return changed;
     }), [form]);
     return [choice, change];
+}
+
+export interface SavedView { id: string; name: string; choice: LeadsChoice }
+const VIEWS_IN = 'widget-leads-views';
+function keptViews(): SavedView[] {
+    try { const kept = JSON.parse(localStorage.getItem(VIEWS_IN) ?? '[]'); return Array.isArray(kept) ? kept.filter(one => one?.id && one.name && one.choice?.period) : []; } catch { return []; }
+}
+/** Views the user saved, kept on this computer: the server has no place for them */
+export function useSavedViews(): { views: SavedView[]; save: (name: string, choice: LeadsChoice) => void; remove: (id: string) => void } {
+    const [views, setViews] = useState(keptViews);
+    const keep = (next: SavedView[]) => { setViews(next); try { localStorage.setItem(VIEWS_IN, JSON.stringify(next)); } catch { /* it is kept until the page is closed */ } };
+    return { views, save: (name, choice) => keep([...views.filter(one => one.name !== name), { id: `own-${Date.now()}`, name, choice }]), remove: id => keep(views.filter(one => one.id !== id)) };
 }

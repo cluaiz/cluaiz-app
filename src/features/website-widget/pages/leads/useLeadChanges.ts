@@ -1,12 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
-import { saveFile } from '@cluaiz/ui/chat';
 import { tagsAfter } from '../../data/chatChanges.ts';
-import type { Lead, LeadChange, LeadForm, LeadView } from '../../data/leadRecords.ts';
-import type { ListQuery, Target } from '../../data/page.ts';
+import type { Lead, LeadChange } from '../../data/leadRecords.ts';
+import type { Target } from '../../data/page.ts';
 import type { WidgetSource } from '../../data/source.ts';
-import { csvName, readCsv, type Wanted } from './exportLeads.ts';
-import { dayAfter } from './leadsQuery.ts';
 import type { LeadList } from './useLeads.ts';
 
 const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -41,24 +38,4 @@ export function useLeadChanges(source: WidgetSource, onDone: () => void) {
         finally { setBusy(false); }
     };
     return { busy, changeOne, changeMany };
-}
-
-/** Writes leads to a CSV file. The message shows how far it is and can stop it. */
-export function useExport(source: WidgetSource): { exporting: boolean; run: (query: ListQuery<LeadView>, form: LeadForm | null, wanted: Wanted, now: number) => Promise<void> } {
-    const [exporting, setExporting] = useState(false), on = useRef(false);
-    const run = async (query: ListQuery<LeadView>, form: LeadForm | null, wanted: Wanted, now: number) => {
-        if (on.current) return;
-        on.current = true;
-        setExporting(true);
-        const stop = new AbortController(), of = wanted.count === null ? '' : ` of ${wanted.count.toLocaleString()}`;
-        const id = toast.loading('Reading the leads', { cancel: { label: 'Stop', onClick: () => stop.abort() } });
-        try {
-            const { text, count } = await readCsv(source, query, form, wanted, rows => toast.update(id, { message: `Reading the leads: ${rows.toLocaleString()}${of}` }), stop.signal);
-            saveFile(csvName(form, dayAfter(now, 0)), text, 'text/csv');
-            toast.update(id, { type: 'success', message: `${count.toLocaleString()} ${count === 1 ? 'lead' : 'leads'} exported.`, cancel: undefined, duration: 4000 });
-        } catch (error) {
-            toast.update(id, stop.signal.aborted ? { type: 'info', message: 'The export was stopped. No file was written.', cancel: undefined, duration: 4000 } : { type: 'error', message: `The leads were not exported. ${said(error)}`, cancel: undefined, duration: 8000 });
-        } finally { on.current = false; setExporting(false); }
-    };
-    return { exporting, run };
 }

@@ -52,6 +52,7 @@ export function tableColumns(form: LeadForm | null, forms: readonly LeadForm[], 
         ...(has('email') ? [] : [text('email', 'Email', 200)]),
         { id: 'next_follow_up', label: 'Follow-up', width: 130, sortable: true, render: lead => <FollowUp day={lead.next_follow_up} now={now} /> },
         { id: 'owner_user_id', label: 'Owner', width: 130, render: lead => (lead.owner_user_id ? ownerText(lead.owner_user_id, me) : NONE) },
+        { id: 'created_at', label: 'Came in', width: 130, sortable: true, render: lead => ago(lead.created_at, now) },
         { id: 'last_activity_at', label: 'Last activity', width: 130, sortable: true, render: lead => ago(lead.last_activity_at, now) },
         ...own.filter(column => column.earlier).map(columnOf),
     ];

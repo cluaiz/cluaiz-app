@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Lead, LeadForm } from '../src/features/website-widget/data/leadRecords.ts';
 import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
-import { ALL_FORMS, EVERY_LEAD, boardStages, dayAfter, daysTo, filterFields, inStage, isNarrowed, leadsQuery, toggleFilter } from '../src/features/website-widget/pages/leads/leadsQuery.ts';
+import { ALL_FORMS, EVERY_LEAD, boardStages, dayAfter, daysTo, filterFields, inStage, isNarrowed, leadsQuery, timeIn, toggleFilter, turned } from '../src/features/website-widget/pages/leads/leadsQuery.ts';
 import { eventText, followText, ownerText, stageTone } from '../src/features/website-widget/pages/leads/leadsText.ts';
 import { problemText } from '../src/features/website-widget/shared/problemText.ts';
-import { csvName, readCsv } from '../src/features/website-widget/pages/leads/exportLeads.ts';
+import { exportName, fileColumns, readLeads, scopeOf } from '../src/features/website-widget/pages/leads/exportLeads.ts';
+import { tableFile } from '../packages/ui/src/table/tableFile.ts';
+import { periodRange } from '../packages/ui/src/table/period.ts';
 
 const NOW = new Date(2026, 11, 25, 12).getTime();
 const CLINIC: LeadForm = { id: 'visit', name: 'Book a visit', removed: false, name_field_id: 'name', stages: [{ id: 'asked', label: 'Asked' }, { id: 'came', label: 'Came', outcome: 'won' }],
@@ -69,20 +71,50 @@ test('steps are sentences, and one that is not known is not left out', () => {
 });
 
 test('the export reads every page once, takes only the wanted leads and can be stopped', async () => {
-    const source = createSampleSource({ size: 1000 }), form = (await source.leadForms())[0], query = leadsQuery({ ...EVERY_LEAD, form: form.id }, []);
-    const total = (await source.leads({ ...query, cursor: null, limit: 1 })).total!, seen: number[] = [];
-    const all = await readCsv(source, query, form, { covers: () => true, count: total }, rows => seen.push(rows), new AbortController().signal);
-    assert.equal(all.count, total);
-    assert.equal(all.text.trimEnd().split('\r\n').length, total + 1);
-    assert.ok(all.text.startsWith('\uFEFF') && all.text.includes('Flat size'));
-    assert.ok(seen.length > 1);
+    const source = createSampleSource({ size: 3000 }), form = (await source.leadForms())[0], query = leadsQuery({ ...EVERY_LEAD, form: form.id }, []), go = new AbortController().signal;
+    const total = (await source.leads({ ...query, cursor: null, limit: 1 })).total!, everything = { covers: () => true, count: total };
+    const read = async (...ask: Parameters<typeof readLeads>) => { const pages: Lead[][] = []; for await (const page of readLeads(...ask)) pages.push(page); return pages; };
+    const pages = await read(source, query, everything, go), all = pages.flat();
+    assert.equal(all.length, total);
+    assert.equal(new Set(all.map(lead => lead.id)).size, total);
+    assert.ok(pages.length > 1);
+    const file = await tableFile('csv', fileColumns(form, [form], null, true), 'x');
+    for (const page of pages) await file.add(page);
+    const bytes = new Uint8Array(await (await file.end()).arrayBuffer()), text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
+    assert.equal(text.trimEnd().split('\r\n').length, total + 1);
+    assert.ok(text.startsWith('\uFEFF') && text.includes('Flat size'));
     const first = (await source.leads({ ...query, cursor: null, limit: 2 })).rows.map(row => row.id);
-    let pages = 0;
-    const some = await readCsv({ leads: (...ask) => { pages++; return source.leads(...ask); } }, query, form, { covers: id => first.includes(id), count: 2 }, () => undefined, new AbortController().signal);
-    assert.deepEqual([some.count, pages], [2, 1]);
+    let asked = 0;
+    const some = await read({ leads: (...ask) => { asked++; return source.leads(...ask); } }, query, { covers: id => first.includes(id), count: 2 }, go);
+    assert.deepEqual([some.flat().length, asked], [2, 1]);
     const stop = new AbortController();
-    await assert.rejects(readCsv(source, query, form, { covers: () => true, count: total }, () => stop.abort(), stop.signal));
+    await assert.rejects(async () => { for await (const _ of scopeOf(source, 'all', 'All', query, everything).rows(stop.signal)) stop.abort(); });
     const twice = { leads: async ({ cursor }: { cursor: string | null }) => ({ rows: [{ id: 'l1', answers: [], stage: 'new', created_at: NOW } as unknown as Lead], nextCursor: cursor ? null : '2', total: 1 }) };
-    assert.equal((await readCsv(twice as any, query, null, { covers: () => true, count: null }, () => undefined, new AbortController().signal)).count, 1);
-    assert.equal(csvName({ ...CLINIC, name: 'A/B: visit' }, '2026-12-25'), 'leads-A-B-visit-2026-12-25.csv');
+    assert.equal((await read(twice as any, query, { covers: () => true, count: null }, go)).flat().length, 1);
+    assert.equal(exportName({ ...CLINIC, name: 'A/B: visit' }, '2026-12-25'), 'leads-A-B-visit-2026-12-25');
+});
+
+test('a lead is one row of the file with every answer, also when a question has the name of a column', () => {
+    const lead = { id: 'l1', name: 'Riya', phone: '+91 1', stage: 'came', form_id: 'visit', tags: ['VIP', 'New'], created_at: NOW, last_activity_at: NOW, owner_user_id: 'me', answers: [{ field_id: 'name', label: 'Name', kind: 'text', value: 'Riya S' }, { field_id: 'first', label: 'First visit', kind: 'checkbox', value: true }] } as unknown as Lead;
+    const row = (form: LeadForm | null) => Object.fromEntries(fileColumns(form, [CLINIC], 'me', true).map(column => [column.label, column.value(lead)]));
+    const own = row(CLINIC);
+    assert.deepEqual([own['Name (lead)'], own.Name, own.Stage, own['First visit'], own.Owner, own.Tags], ['Riya', 'Riya S', 'Came', 'Yes', 'You', 'VIP, New']);
+    assert.equal(row(null).Answers, 'Name: Riya S\nFirst visit: Yes');
+});
+
+test('the time is one filter of the server, and an old month is found without reading what is newer', async () => {
+    const source = createSampleSource({ size: 100_000 }), range = periodRange({ kind: 'month', month: '2026-03' }, NOW), choice = { ...EVERY_LEAD, period: { kind: 'month' as const, month: '2026-03' } };
+    const query = leadsQuery(choice, [], range);
+    assert.deepEqual(query.filters, [{ field: 'created_at', op: 'range', ...range }]);
+    assert.equal(isNarrowed(choice), true);
+    const { rows, total } = await source.leads({ ...query, cursor: null, limit: 100 });
+    assert.ok(total! > 8000 && rows.every(lead => new Date(lead.created_at).getMonth() === 2));
+});
+
+test('the last rows are read by turning the order round, and back', () => {
+    assert.deepEqual(turned(null), { field: 'last_activity_at', dir: 'asc' });
+    assert.equal(turned(turned(null)), null);
+    assert.deepEqual(turned({ field: 'name', dir: 'asc' }), { field: 'name', dir: 'desc' });
+    const lead = { created_at: 1, last_activity_at: 2 } as Lead;
+    assert.deepEqual([timeIn(null, lead), timeIn({ field: 'created_at', dir: 'asc' }, lead), timeIn({ field: 'name', dir: 'asc' }, lead)], [2, 1, null]);
 });
