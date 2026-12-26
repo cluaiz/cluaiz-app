@@ -1,4 +1,5 @@
 import type { FileColumn } from '@cluaiz/ui/table';
+import { dayAfter } from '../leads/leadsQuery.ts';
 import { missingText } from './blockText.ts';
 import { measureOf, type Unit } from './measures.ts';
 import { readBlock, type Ask } from './reader.ts';
@@ -18,6 +19,13 @@ export const FILE_COLUMNS: FileColumn<FileRow>[] = [
 ];
 export const SHOWN_COLUMNS = ['block', 'by', 'name', 'value', 'before', 'unit', 'from', 'to', 'note'];
 
+/** A day as `2026-12-26`, so that a table program can sort it; weeks and months keep their name */
+function dateOf(id: string): string | null {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(id)) return id;
+    const at = Number(id);
+    return at > 1e11 ? `${dayAfter(at, 0)}${new Date(at).getHours() ? ` ${String(new Date(at).getHours()).padStart(2, '0')}:00` : ''}` : null;
+}
+
 /** A block that has no numbers gives one line with the reason, so that nobody takes a gap for a zero */
 export async function* fileRows(ask: Ask, report: Pick<ReportDoc, 'blocks' | 'filters'>, days: { from: string; to: string }, signal: AbortSignal): AsyncGenerator<FileRow[]> {
     for (const block of report.blocks) {
@@ -28,7 +36,7 @@ export async function* fileRows(ask: Ask, report: Pick<ReportDoc, 'blocks' | 'fi
             signal.throwIfAborted();
             const note = [measure.now && 'right now', ...data.ignored.map(one => `counts all ${one}s`)].filter(Boolean).join(', ');
             if (!data.rows) yield [{ ...base, value: plain(data.value, data.unit), before: plain(data.before, data.unit), note }];
-            else yield data.rows.length ? data.rows.map(row => ({ ...base, name: row.label, value: plain(row.value, data.unit), before: plain(row.before, data.unit), note })) : [{ ...base, note: 'Nothing in this time' }];
+            else yield data.rows.length ? data.rows.map(row => ({ ...base, name: block.split === 'time' ? dateOf(row.id) ?? row.label : row.label, value: plain(row.value, data.unit), before: plain(row.before, data.unit), note })) : [{ ...base, note: 'Nothing in this time' }];
         } catch (error) {
             signal.throwIfAborted();
             yield [{ ...base, note: missingText(error).text }];

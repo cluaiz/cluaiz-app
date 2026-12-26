@@ -50,6 +50,7 @@ import { WidgetPageBuilder } from './studio/window/pageBuilderHost';
 import type { InlineCardKey, PreviewHighlight, PreviewHighlightZone, WindowSubTabId } from './studio/window/windowTypes';
 import { LiveWidgetPreview } from './studio/LiveWidgetPreview';
 import { OverviewPage } from './pages/overview/OverviewPage';
+import { setupTodo } from './pages/overview/overviewText.ts';
 import { KnowledgePage, type ProjectWorkArea } from './pages/KnowledgePage';
 import { InboxPage } from './pages/inbox/InboxPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -606,6 +607,8 @@ function WidgetWorkspace({
     const sampleAsked = useSyncExternalStore(sampleShown.subscribe, sampleShown.get);
     const sample = import.meta.env.DEV && sampleAsked || previewAsked(window.location.search, import.meta.env.DEV);
     const chooseProject = () => openStudioTab('knowledge');
+    /** Reports and the cards of the Overview are kept for each widget */
+    const keepIn = `${orgId}:${server.state.widget?.id ?? 'widget'}`;
     const notice = (always: boolean) => <ServerNotice always={always} view={server} readOnly={readOnly} hasProject={Boolean(settings.projectId)} onChooseProject={chooseProject} />;
 
     return (
@@ -691,19 +694,20 @@ function WidgetWorkspace({
                     {page === 'overview' && (
                         <OverviewPage
                             userId={userId}
+                            keepIn={keepIn}
                             paused={activeStudioConfig.status !== 'active'}
-                            onOpenInbox={() => setPage('inbox')}
+                            todo={server.state.phase === 'checking' || server.state.phase === 'problem' ? [] : setupTodo({ project: Boolean(settings.projectId), websites: activeStudioConfig.behavior.allowedOrigins.length, active: activeStudioConfig.status === 'active', onServer: server.state.widget !== null }, openStudioTab)}
+                            onOpen={openTarget}
+                            onOpenLevel={() => openAnalytics({ level: true })}
                             onOpenChat={openChat}
                             onOpenLead={lead => openLeads({ lead })}
-                            onOpenLeads={view => openLeads({ view })}
-                            onOpenReports={() => setPage('reports')}
                             onOpenInstall={() => openStudioTab('install')}
                         />
                     )}
                     {page === 'reports' && (
                         <ReportsPage
                             userId={userId}
-                            keepIn={`${orgId}:${server.state.widget?.id ?? 'widget'}`}
+                            keepIn={keepIn}
                             onOpen={openTarget}
                             onOpenLevel={() => openAnalytics({ level: true })}
                         />

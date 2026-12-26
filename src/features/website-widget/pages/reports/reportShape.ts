@@ -38,7 +38,7 @@ export function makeBlock(measure: MeasureId, split?: SplitId, more: Partial<Omi
     const used = split ?? measureOf(measure).splits[0];
     return { id: newId(), measure, split: used, form: formsFor(used)[0], compare: used === 'none' && !measureOf(measure).now, size: usualSize(used), ...more };
 }
-export const splitTitle: Record<SplitId, string> = { none: 'Total', time: 'Day', hour: 'Hour of the day', page: 'Page', form: 'Form', stage: 'Stage', person: 'Person', source: 'Source', tag: 'Tag', device: 'Device', place: 'Place', step: 'Step', question: 'Question', field: 'Field', who: 'Who', length: 'Time on the website', pages: 'Pages opened' };
+export const splitTitle: Record<SplitId, string> = { none: 'Total', time: 'Day', hour: 'Hour of the day', page: 'Page', form: 'Form', stage: 'Stage', person: 'Person', source: 'Source', tag: 'Tag', device: 'Device', place: 'Place', step: 'Step', question: 'Question', field: 'Field', who: 'Who', length: 'Time on the website', pages: 'Pages opened', holder: 'Who has it' };
 const BY: Partial<Record<SplitId, string>> = { time: 'per day', hour: 'by hour', page: 'by page', form: 'by form', stage: 'by stage', person: 'by person', source: 'by source', tag: 'by tag', device: 'by device', place: 'by place', length: 'by time', pages: 'by pages' };
 export const blockTitle = ({ title, measure, split }: Pick<Block, 'title' | 'measure' | 'split'>): string => title?.trim() || [measureOf(measure).label, BY[split]].filter(Boolean).join(' ');
 

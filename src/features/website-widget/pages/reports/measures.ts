@@ -4,10 +4,10 @@ import type { PageView } from '../leads/leadsQuery.ts';
 import type { Ask, Asked } from './reader.ts';
 
 /** What a report can show. Only what the server of today or its contract for the website numbers gives; see the README for the sources. */
-export type SplitId = 'none' | 'time' | 'hour' | 'page' | 'form' | 'stage' | 'person' | 'source' | 'tag' | 'device' | 'place' | 'step' | 'question' | 'field' | 'who' | 'length' | 'pages';
+export type SplitId = 'none' | 'time' | 'hour' | 'page' | 'form' | 'stage' | 'person' | 'source' | 'tag' | 'device' | 'place' | 'step' | 'question' | 'field' | 'who' | 'length' | 'pages' | 'holder';
 /** `duration` is milliseconds */
 export type Unit = 'count' | 'percent' | 'duration';
-export type MeasureId = 'visits' | 'page_views' | 'chat_opened' | 'time_in_sight' | 'scroll' | 'left_here' | 'way' | 'visitors' | 'chats' | 'waiting_now' | 'unread' | 'answered_by' | 'ai_rate' | 'solved_by_ai' | 'handed_over'
+export type MeasureId = 'visits' | 'page_views' | 'chat_opened' | 'time_in_sight' | 'scroll' | 'left_here' | 'way' | 'visitors' | 'chats' | 'waiting_now' | 'unread' | 'open_now' | 'new_today' | 'answered_by' | 'ai_rate' | 'solved_by_ai' | 'handed_over'
     | 'first_answer' | 'unanswered' | 'visit_length' | 'leads' | 'won' | 'win_rate' | 'follow_ups' | 'form_sent' | 'form_opened' | 'form_left';
 export type Area = 'Sales' | 'Chats' | 'AI and team' | 'Website' | 'Forms';
 
@@ -43,7 +43,7 @@ export interface Measure {
     target?: Target;
 }
 
-const INBOX: Target = { to: 'inbox' }, LEADS: Target = { to: 'leads', view: 'all' }, WON: Target = { to: 'leads', view: 'won' }, DUE: Target = { to: 'leads', view: 'follow_up_due' }, ANALYTICS: Target = { to: 'analytics' };
+const INBOX: Target = { to: 'inbox' }, LEADS: Target = { to: 'leads', view: 'all' }, WON: Target = { to: 'leads', view: 'won' }, NEW: Target = { to: 'leads', view: 'new_today' }, DUE: Target = { to: 'leads', view: 'follow_up_due' }, ANALYTICS: Target = { to: 'analytics' };
 const page = () => ['page' as const], both = () => ['page' as const, 'form' as const], none = () => [];
 const plain = (number: ReportNumber | undefined): Answer | null => (number ? { value: number.value, before: number.before } : null);
 const list = <One>(from: readonly One[] | undefined, row: (one: One) => Row): Answer | null => (from ? { rows: from.map(row) } : null);
@@ -91,6 +91,7 @@ export const MEASURES: readonly Measure[] = [
         read: async (ask, asked, split) => (split === 'form' ? { rows: await ask.leadsBy('form', 'won', asked) } : split === 'person' ? { rows: await ask.leadsByPerson('won', asked) } : total('won')(ask, asked)) },
     { id: 'win_rate', label: 'Won of all leads', area: 'Sales', says: 'How many of 100 leads were won.', unit: 'percent', good: 'more', splits: ['none'], target: WON, follows: both,
         read: async (ask, asked) => { const { numbers } = await ask.report(asked); return share(numbers?.won, numbers?.leads); } },
+    { id: 'new_today', label: 'New leads today', area: 'Sales', says: 'Leads that came since midnight.', unit: 'count', now: true, splits: ['none'], target: NEW, follows: () => ['form'], read: async (ask, asked) => ({ value: await ask.leadsNow('new_today', asked) }) },
     { id: 'follow_ups', label: 'Follow-ups due', area: 'Sales', says: 'Leads whose next step is today or late.', unit: 'count', good: 'less', now: true, splits: ['none', 'person'], target: DUE, follows: () => ['form'],
         read: async (ask, asked, split) => (split === 'person' ? { rows: await ask.leadsByPerson('follow_up_due', asked, true) } : { value: await ask.leadsNow('follow_up_due', asked) }) },
 
@@ -108,6 +109,11 @@ export const MEASURES: readonly Measure[] = [
     { id: 'waiting_now', label: 'Waiting now', area: 'Chats', says: 'Visitors who wait for a person at this moment.', unit: 'count', good: 'less', now: true, splits: ['none'], target: INBOX, follows: none, read: async ask => ({ value: await ask.chatsNow('needs_person') }) },
     { id: 'unread', label: 'Unread chats', area: 'Chats', says: 'Chats with a message that nobody has read.', unit: 'count', good: 'less', now: true, splits: ['none'], target: INBOX, follows: none, read: async ask => ({ value: await ask.chatsNow('unread') }) },
 
+    { id: 'open_now', label: 'Who has the chats now', area: 'AI and team', says: 'The chats of this moment.', unit: 'count', now: true, splits: ['holder'], target: INBOX, follows: none,
+        read: async ask => {
+            const [ai, waiting, mine] = await Promise.all([ask.chatsNow('ai'), ask.chatsNow('needs_person'), ask.chatsNow('mine')]);
+            return { rows: [{ id: 'ai', label: 'The AI', value: ai, target: INBOX }, { id: 'mine', label: 'You', value: mine, target: INBOX }, { id: 'nobody', label: 'Waiting for a person', value: waiting, target: INBOX }] };
+        } },
     { id: 'answered_by', label: 'Who answered', area: 'AI and team', says: 'Chats that the AI finished alone, and those that went to a person.', unit: 'count', splits: ['who'], target: INBOX, follows: page,
         read: async (ask, asked) => { const { team } = await ask.report(asked); return team ? { rows: [{ id: 'ai', label: 'Solved by the AI alone', value: team.solved_by_ai, target: INBOX }, { id: 'person', label: 'Handed to a person', value: team.handed_over, target: INBOX }] } : null; } },
     { id: 'ai_rate', label: 'Solved by the AI', area: 'AI and team', says: 'How many of 100 chats needed no person.', unit: 'percent', good: 'more', splits: ['none'], target: INBOX, follows: page,

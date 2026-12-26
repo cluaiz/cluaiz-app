@@ -19,7 +19,7 @@ export function NumberTable({ columns, rows, className = '', ...props }: NumberT
     return (
         <div {...props} aria-label={undefined} className={`max-h-96 overflow-auto ${className}`}>
             <table aria-label={props['aria-label']} className="w-full border-collapse text-sm tabular-nums">
-                <thead><tr>{columns.map((name, at) => <th key={at} scope="col" className={`sticky top-0 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] py-[var(--space-1)] font-medium text-[var(--text-secondary)] ${at ? 'pl-[var(--space-3)] text-right' : 'text-left'}`}>{name}</th>)}</tr></thead>
+                <thead><tr>{columns.map((name, at) => <th key={at} scope="col" className={`sticky top-0 border-b border-[var(--border-color)] bg-[var(--bg-secondary)] py-[var(--space-1)] font-medium text-[var(--text-secondary)] ${at ? 'whitespace-nowrap pl-[var(--space-3)] text-right' : 'text-left'}`}>{name}</th>)}</tr></thead>
                 <tbody>{rows.map(({ id, cells, onOpen }) => <tr key={id} className="border-b border-[var(--border-color)] last:border-b-0">
                     {cells.map((cell, at) => at
                         ? <td key={at} className="py-[var(--space-2)] pl-[var(--space-3)] text-right align-top text-[var(--text-primary)]">{cell}</td>

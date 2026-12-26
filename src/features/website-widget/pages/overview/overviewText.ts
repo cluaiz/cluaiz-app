@@ -13,3 +13,16 @@ export function waitingTitle({ rows, total, nextCursor }: Pick<PageAnswer<unknow
     if (count === 0) return 'Nobody waits for a person';
     return count === 1 && !more ? '1 visitor waits for a person' : `${more ? 'More than ' : ''}${count.toLocaleString()} visitors wait for a person`;
 }
+
+export interface Todo { id: string; title: string; text: string; action: string; open(): void }
+type Tab = 'install' | 'knowledge';
+/** What is missing before a visitor can chat, in the order it is done. Empty: everything is there. */
+export function setupTodo({ project, websites, active, onServer }: { project: boolean; /** Websites that may show the widget */ websites: number; active: boolean; onServer: boolean }, open: (tab: Tab) => void): Todo[] {
+    const step = (id: string, missing: boolean, title: string, text: string, action: string, tab: Tab): Todo[] => (missing ? [{ id, title, text, action, open: () => open(tab) }] : []);
+    return [
+        ...step('knowledge', !project, 'Choose what the AI knows', 'A project with your files and notes gives the answers.', 'Open Knowledge', 'knowledge'),
+        ...step('website', !websites, 'Name your website', 'The server shows the widget only on websites you allow.', 'Open Installation', 'install'),
+        ...step('server', !onServer, 'Save the widget to your server', 'It is only on this computer yet.', 'Open Installation', 'install'),
+        ...step('active', !active, 'Switch the widget on', 'It is paused, so visitors do not see it.', 'Open Installation', 'install'),
+    ];
+}

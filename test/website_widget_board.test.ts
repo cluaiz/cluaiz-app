@@ -35,7 +35,7 @@ import {
 test('W1: sidebar pages appear in the exact required order', () => {
     assert.deepEqual(
         WIDGET_PAGES.map(p => p.label),
-        ['Overview', 'Inbox', 'Leads', 'Reports', 'Widget Studio', 'Settings'],
+        ['Overview', 'Inbox', 'Leads', 'Analytics', 'Reports', 'Widget Studio', 'Settings'],
     );
     // What the Studio holds has no second home in the sidebar
     const studio = new Set<string>(WIDGET_STUDIO_TABS.map(t => t.label));

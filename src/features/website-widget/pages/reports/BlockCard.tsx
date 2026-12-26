@@ -38,6 +38,8 @@ export interface BlockCardProps {
     onAgain(): void;
     /** For paper: nothing to press, and every row is there */
     paper?: boolean;
+    /** The server does not count this, or it is counted after all */
+    onMissing?(missing: boolean): void;
 }
 
 const ROWS = 7;
@@ -76,10 +78,12 @@ function Bars({ block, data, paper, onOpen }: { block: Block; data: BlockData; p
 }
 
 /** One block of a report or of the Overview: a number, a chart or a table, and what is wrong when there is none */
-export function BlockCard({ block, reader, days, filters, onOpen, onOpenLevel, onAgain, paper = false }: BlockCardProps) {
+export function BlockCard({ block, reader, days, filters, onOpen, onOpenLevel, onAgain, paper = false, onMissing }: BlockCardProps) {
     const { data, error, loading } = useBlock(reader, block, days, filters), measure = measureOf(block.measure), theme = useThemeStore(state => state.theme);
     const [asTable, setAsTable] = useState(false), title = blockTitle(block), number = block.split === 'none', table = block.form === 'table' || asTable, target = measure.target;
     const note = data?.ignored.length ? `This counts all ${data.ignored.map(one => `${one}s`).join(' and all ')}.` : null, some = Boolean(data?.rows?.length);
+    const lost = error ? !missingText(error).again : data ? false : null;
+    useEffect(() => { if (lost !== null) onMissing?.(lost); }, [lost]); // eslint-disable-line react-hooks/exhaustive-deps
     let body: ReactNode;
     if (error) {
         const missing = missingText(error);

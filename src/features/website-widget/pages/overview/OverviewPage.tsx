@@ -1,101 +1,135 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button, IconButton } from '@cluaiz/ui/button';
-import { Avatar, Badge } from '@cluaiz/ui/display';
-import { Skeleton } from '@cluaiz/ui/feedback';
-import { Clock, RefreshCw } from '@cluaiz/ui/icon';
+import { Badge, CardGrid } from '@cluaiz/ui/display';
+import { EmptyState, Skeleton, toast } from '@cluaiz/ui/feedback';
+import { ChartColumn, Check, Copy, MoreHorizontal, Pencil, Plus, RefreshCw, Rows3, RotateCcw, SlidersHorizontal } from '@cluaiz/ui/icon/lucide';
 import { PageBar } from '@cluaiz/ui/layout';
-import type { PageAnswer } from '../../data/page.ts';
+import { Dropdown } from '@cluaiz/ui/select';
+import { PeriodFilter } from '@cluaiz/ui/table';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
+import { AskAi } from '../../shared/AskAi';
 import { NotConnected } from '../../shared/NotConnected';
-import { problemText } from '../../shared/problemText.ts';
-import { rowView } from '../inbox/inboxText.ts';
-import { useNews, useNow, useSource } from '../inbox/useInbox.ts';
-import { leadName } from '../leads/leadCells';
-import type { PageView } from '../leads/leadsQuery.ts';
-import { followText, formName } from '../leads/leadsText.ts';
+import { useNow, useSource, useWidth } from '../inbox/useInbox.ts';
 import { useForms } from '../leads/useLeads.ts';
-import { Numbers, NumbersWaiting } from '../reports/ReportParts';
-import { lastDays } from '../reports/reportText.ts';
-import { useReport } from '../reports/useReport.ts';
-import { dueQuery, waitingQuery, waitingTitle } from './overviewText.ts';
+import { BlockCard } from '../reports/BlockCard';
+import { BlockEditor } from '../reports/BlockEditor';
+import { useFilterChoices } from '../reports/ReportFilters';
+import { useReader } from '../reports/ReportsPage';
+import { measureOf, type Target } from '../reports/measures.ts';
+import type { Reader } from '../reports/reader.ts';
+import { MOST_BLOCKS, daysOf, makeBlock, newId, spanOf, type Block } from '../reports/reportShape.ts';
+import { onThisComputer } from '../reports/reportStore.ts';
+import { ChatsCard, LeadsCard, useFirst } from './ListCards';
+import { SetupTodo } from './SetupTodo';
+import { LISTS, blockCard, cardLabel, listCard, readLayout, usualLayout, writeLayout, type Layout, type ListId, type OverviewCard } from './overviewCards.ts';
+import { dueQuery, waitingQuery, waitingTitle, type Todo } from './overviewText.ts';
+import { useRounds } from './useRounds.ts';
 
 export interface OverviewPageProps {
     userId?: string;
+    /** Under this name the cards are kept on this computer: one page for each widget */
+    keepIn: string;
     /** The widget is switched off, so no visitor sees it */
     paused?: boolean;
-    onOpenInbox(): void;
+    /** What is missing before visitors can chat. Nothing is shown when nothing is missing. */
+    todo?: Todo[];
+    onOpen(target: Target): void;
+    onOpenLevel(): void;
     onOpenChat(sessionId: string): void;
     onOpenLead(leadId: string): void;
-    onOpenLeads(view: PageView): void;
-    onOpenReports(): void;
     onOpenInstall(): void;
-    /** Rows of each list. The lists themselves are in Inbox and Leads. */
-    rows?: number;
 }
 
 export function OverviewPage(props: OverviewPageProps) {
-    const source = useSource();
-    return source ? <Overview {...props} source={source} /> : <PageBar title="Overview" />;
+    const source = useSource(), keepIn = source?.sample ? 'widget-overview:sample' : `widget-overview:${props.keepIn}`;
+    return source ? <Overview key={keepIn} {...props} source={source} keepIn={keepIn} /> : <PageBar title="Overview" />;
 }
 
-interface Read<Row> { answer: PageAnswer<Row> | null; error?: Error }
-/** The first rows of a list. The old ones stay while new ones are read. */
-function useFirst<Row>(read: (signal: AbortSignal) => Promise<PageAnswer<Row>>, round: number, key: string): Read<Row> {
-    const [state, setState] = useState<Read<Row>>({ answer: null });
-    useEffect(() => {
-        const stop = new AbortController();
-        read(stop.signal).then(answer => { if (!stop.signal.aborted) setState({ answer }); }, error => { if (!stop.signal.aborted) setState({ answer: null, error }); });
-        return () => stop.abort();
-    }, [round, key]); // eslint-disable-line react-hooks/exhaustive-deps
-    return state;
-}
+const ROWS = 5;
 
-const LABELS = { visitors: 'Visitors today', chats: 'Chats today', leads: 'New leads today', won: 'Won today' };
+function Overview({ source, userId, keepIn, paused = false, todo = [], onOpen, onOpenLevel, onOpenChat, onOpenLead, onOpenInstall }: OverviewPageProps & { source: WidgetSource }) {
+    const me = source.sampleUser ?? userId ?? null, now = useNow(source), { work, numbers, live, again } = useRounds(source), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < 640;
+    const keep = useMemo(() => onThisComputer(keepIn), [keepIn]), [layout, setLayout] = useState<Layout>(() => readLayout(keep.read())), [undo, setUndo] = useState<Layout[]>([]), told = useRef(false);
+    const [editing, setEditing] = useState(false), [block, setBlock] = useState<{ block: Block; isNew: boolean } | null>(null), [missing, setMissing] = useState<ReadonlySet<string>>(new Set()), [showMissing, setShowMissing] = useState(false);
+    // Two readers: what waits now is asked for often and costs little, the numbers of many days are asked for seldom
+    const quick = useReader(source, me, work), slow = useReader(source, me, numbers), today = new Date(now).toDateString(), days = useMemo(() => daysOf(layout.span, now), [layout.span, today]); // eslint-disable-line react-hooks/exhaustive-deps
+    const waiting = useFirst(signal => source.chats({ ...waitingQuery(), cursor: null, limit: ROWS }, signal), work), due = useFirst(signal => source.leads({ ...dueQuery(me), cursor: null, limit: ROWS }, signal), work, `${me} ${today}`), forms = useForms(source);
 
-function Overview({ source, userId, paused = false, onOpenInbox, onOpenChat, onOpenLead, onOpenLeads, onOpenReports, onOpenInstall, rows = 5 }: OverviewPageProps & { source: WidgetSource }) {
-    const me = source.sampleUser ?? userId ?? null, now = useNow(source), [round, setRound] = useState(0), again = () => setRound(one => one + 1);
-    const today = lastDays(now, 1), { forms, known } = useForms(source);
-    const waiting = useFirst(signal => source.chats({ ...waitingQuery(), cursor: null, limit: rows }, signal), round, String(rows));
-    const due = useFirst(signal => source.leads({ ...dueQuery(me), cursor: null, limit: rows }, signal), round, `${me} ${rows} ${today.to}`);
-    const numbers = useReport(source, today, round), live = useNews(source, again);
-    const all = [waiting.error, due.error, numbers.error];
+    const put = (next: Layout, step = editing) => {
+        if (step) setUndo(old => [...old.slice(-30), layout]);
+        setLayout(next);
+        if (keep.write(writeLayout(next)) || told.current) return;
+        told.current = true;
+        toast.error('This computer could not keep the change. It is there until the App is closed.');
+    };
+    const setCards = (cards: OverviewCard[]) => put({ ...layout, cards });
+    const add = (card: OverviewCard) => setCards([...layout.cards, card]);
+    const back = () => { const last = undo[undo.length - 1]; if (!last) return; setUndo(undo.slice(0, -1)); put(last, false); };
+    const readerOf = (one: Block): Reader => (measureOf(one.measure).now ? quick : slow);
+    const mark = (id: string, isMissing: boolean) => setMissing(old => { if (old.has(id) === isMissing) return old; const next = new Set(old); if (isMissing) next.add(id); else next.delete(id); return next; });
+    const customize = () => { setUndo([]); setEditing(true); };
 
-    if (all.every(Boolean)) return <><PageBar title="Overview" />
-        <NotConnected what="Chats and leads" failed={!all.every(error => error instanceof NotSupported)} error={waiting.error} onAgain={again} onOpenInstall={onOpenInstall} /></>;
+    if (waiting.error && due.error) return <><PageBar title="Overview" actions={<AskAi />} />
+        <NotConnected what="Chats and leads" failed={!(waiting.error instanceof NotSupported && due.error instanceof NotSupported)} error={waiting.error} onAgain={again} onOpenInstall={onOpenInstall} /></>;
+
+    const without = layout.cards.filter(card => missing.has(card.id)).length, hide = !editing && !showMissing, shown = hide ? layout.cards.filter(card => !missing.has(card.id)) : layout.cards;
+    const lists = Object.keys(LISTS) as ListId[], full = layout.cards.length >= MOST_BLOCKS;
     return <>
-        <PageBar title="Overview" actions={<>{source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
-            {!live && <IconButton size="sm" aria-label="Read again" title="Read again. This server does not send news by itself." onClick={again}><RefreshCw /></IconButton>}</>}>
+        <PageBar title="Overview" actions={<>{source.sample && <Badge size="sm" tone="warning">{narrow ? 'Sample' : 'Sample data'}</Badge>}
+            {!live && !editing && <IconButton size="sm" aria-label="Read again" title="Read again. This server does not send news by itself." onClick={again}><RefreshCw aria-hidden="true" /></IconButton>}
+            {editing ? <>
+                <IconButton size="sm" aria-label="Undo the last change" title="Undo" disabled={!undo.length} onClick={back}><RotateCcw aria-hidden="true" /></IconButton>
+                <Dropdown trigger="icon" size="sm" icon={Plus} aria-label="Add a card" title="Add a card" align="end" disabled={full} options={[{ value: 'block', label: 'A number or a chart', icon: ChartColumn, onSelect: () => setBlock({ block: makeBlock('leads'), isNew: true }) }, { type: 'separator' },
+                    ...lists.map(id => ({ value: id, label: LISTS[id], icon: Rows3, disabled: layout.cards.some(card => 'list' in card && card.list === id), onSelect: () => add(listCard(id)) }))]} />
+                <Dropdown trigger="icon" size="sm" icon={MoreHorizontal} aria-label="More for the cards" title="More" align="end" options={[{ value: 'usual', label: 'Bring back the usual cards', icon: RotateCcw, onSelect: () => put(usualLayout()) }]} />
+                <Button size="sm" onClick={() => setEditing(false)}><Check size={14} aria-hidden="true" />Done</Button></>
+                : narrow ? <IconButton size="sm" aria-label="Customize" title="Customize" onClick={customize}><SlidersHorizontal aria-hidden="true" /></IconButton>
+                    : <Button size="sm" variant="outline" onClick={customize}><SlidersHorizontal size={14} aria-hidden="true" />Customize</Button>}
+            <AskAi /></>}>
             {paused && <Badge size="sm" tone="warning" dot>Paused</Badge>}</PageBar>
-        <div className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-5xl p-lg">
-            {!waiting.error && <h1 className="m-0 mb-lg text-3xl font-semibold leading-tight text-[var(--text-primary)]">{waiting.answer ? waitingTitle(waiting.answer) : <Skeleton className="h-8 w-72 max-w-full" />}</h1>}
-            {numbers.report?.numbers ? <div className="mb-xl border-y border-[var(--border-color)] py-lg"><Numbers numbers={numbers.report.numbers} labels={LABELS} open={{ visitors: onOpenReports, chats: onOpenInbox, leads: () => onOpenLeads('new_today'), won: () => onOpenLeads('won') }} /></div>
-                : numbers.phase === 'loading' && <div className="mb-xl"><NumbersWaiting /></div>}
-            <div className="grid gap-xl md:grid-cols-2">
-                <List title="Waiting now" read={waiting} rows={rows} none="Nobody waits for a person." more={<Button size="sm" variant="outline" onClick={onOpenInbox}>Open Inbox</Button>}>{chat => {
-                    const row = rowView(chat, me ?? '', now);
-                    return <PersonRow key={chat.session_id} name={row.title} named={row.named} online={row.online} text={row.by ? `${row.by}: ${row.text}` : row.text} onOpen={() => onOpenChat(chat.session_id)}
-                        end={row.waiting && <Badge size="sm" tone="warning" icon={<Clock size={12} />} title="Waits for a person">{row.waiting}</Badge>} />;
-                }}</List>
-                <List title={me ? 'Your follow-ups' : 'Follow-ups'} read={due} rows={rows} none="No follow-up is due." more={<Button size="sm" variant="outline" onClick={() => onOpenLeads('follow_up_due')}>Open all follow-ups</Button>}>{lead => {
-                    const name = leadName(lead), follow = lead.next_follow_up ? followText(lead.next_follow_up, now) : null;
-                    return <PersonRow key={lead.id} name={name.text} named={name.known && Boolean(lead.name?.trim())} text={lead.form_id ? formName(forms ?? [], lead.form_id, known) : 'From the chat'} onOpen={() => onOpenLead(lead.id)}
-                        end={follow && <Badge size="sm" tone={follow.tone ?? 'neutral'}>{follow.text}</Badge>} />;
-                }}</List>
-            </div>
+        <div ref={box} className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
+            {!source.sample && todo.length > 0 && <SetupTodo steps={todo} />}
+            <div className="flex flex-wrap items-center justify-between gap-md">
+                {!waiting.error && <h1 className="m-0 text-xl font-semibold leading-tight text-[var(--text-primary)]">{waiting.answer ? waitingTitle(waiting.answer) : <Skeleton className="h-6 w-64 max-w-full" />}</h1>}
+                <PeriodFilter label="Time of the numbers" now={now} value={layout.span} onChange={period => put({ ...layout, span: spanOf(period) })} /></div>
+            {layout.cards.length === 0 ? <EmptyState icon={<ChartColumn />} title="No cards" description="Choose what you want to see here, or bring back the usual cards." action={<Button size="sm" onClick={() => put(usualLayout())}>Bring them back</Button>} />
+                : <CardGrid aria-label="Your cards" editing={editing} items={shown.map(card => ({ ...card, label: cardLabel(card) }))}
+                    onItemsChange={items => setCards(items.map(({ label: _label, ...card }): OverviewCard => ('block' in card ? { ...card, block: { ...card.block, size: card.size } } : card)))}
+                    tools={card => ('block' in card ? <><IconButton size="xs" aria-label={`Change ${card.label}`} title="Change" onClick={() => setBlock({ block: card.block, isNew: false })}><Pencil aria-hidden="true" /></IconButton>
+                        <IconButton size="xs" aria-label={`Copy ${card.label}`} title="Copy" disabled={full} onClick={() => { const cards = [...layout.cards]; cards.splice(cards.findIndex(one => one.id === card.id) + 1, 0, blockCard({ ...card.block, id: newId() })); setCards(cards); }}><Copy aria-hidden="true" /></IconButton></> : null)}>
+                    {card => {
+                        if ('block' in card) return <BlockCard block={card.block} reader={readerOf(card.block)} days={days} filters={{}} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={again} onMissing={isMissing => mark(card.id, isMissing)} />;
+                        const chats = { me, now, onOpenChat, onOpenAll: () => onOpen({ to: 'inbox' }) }, leads = { forms, now, onOpenLead };
+                        switch (card.list) {
+                            case 'waiting': return <ChatsCard {...chats} title={card.label} read={waiting} none="Nobody waits for a person." />;
+                            case 'follow_ups': return <LeadsCard {...leads} title={me ? 'Your follow-ups' : card.label} read={due} none="No follow-up is due." onOpenAll={() => onOpen({ to: 'leads', view: 'follow_up_due' })} />;
+                            case 'latest_chats': return <LatestChats {...chats} title={card.label} source={source} round={work} />;
+                            case 'latest_leads': return <LatestLeads {...leads} title={card.label} source={source} round={work} onOpenAll={() => onOpen({ to: 'leads', view: 'all' })} />;
+                        }
+                    }}
+                </CardGrid>}
+            {without > 0 && !editing && <p className="m-0 text-xs text-[var(--text-secondary)]">{hide && `${without} ${without === 1 ? 'card is' : 'cards are'} hidden, because your server does not count ${without === 1 ? 'it' : 'them'} yet. `}<Button variant="link" size="sm" className="!h-auto !p-0 !text-xs" onClick={() => setShowMissing(hide)}>{hide ? 'Show them' : 'Hide the cards without numbers'}</Button></p>}
+            {editing && <p className="m-0 text-xs text-[var(--text-secondary)]">Your cards are kept on this computer. They change nothing for the rest of your team.</p>}
         </div></div>
+        {block && <EditCard {...block} reader={readerOf(block.block)} days={days} forms={forms.forms} onClose={() => setBlock(null)} onSave={next => {
+            if (block.isNew) add(blockCard(next)); else setCards(layout.cards.map(card => (card.id === next.id ? blockCard(next) : card)));
+            setBlock(null);
+        }} />}
     </>;
 }
 
-function List<Row>({ title, read: { answer, error }, rows, none, more, children }: { title: string; read: Read<Row>; rows: number; none: string; more: ReactNode; children(row: Row): ReactNode }) {
-    return <section className="min-w-0"><h2 className="m-0 mb-sm text-lg font-semibold text-[var(--text-primary)]">{title}</h2>
-        {error ? <p className="m-0 text-sm text-[var(--text-secondary)]">{problemText(error)}</p>
-            : !answer ? <div role="status" aria-label={`Loading: ${title}`} className="flex flex-col gap-sm">{Array.from({ length: rows }, (_, at) => <Skeleton key={at} className="h-12" />)}</div>
-            : answer.rows.length === 0 ? <p className="m-0 text-sm text-[var(--text-secondary)]">{none}</p> : <>{answer.rows.map(children)}<div className="mt-sm">{more}</div></>}</section>;
+/** Its own part, so the pages for the filter are read only when a card is changed */
+function EditCard({ forms, ...props }: { block: Block; isNew: boolean; reader: Reader; days: { from: string; to: string }; forms: ReturnType<typeof useForms>['forms']; onSave(block: Block): void; onClose(): void }) {
+    return <BlockEditor {...props} filters={{}} choices={useFilterChoices(props.reader, props.days, forms)} />;
 }
 
-function PersonRow({ name, named, online, text, end, onOpen }: { name: string; named?: boolean; online?: boolean; text: string; end?: ReactNode; onOpen(): void }) {
-    return <Button variant="bare" type="button" onClick={onOpen} className="state-layer flex w-full cursor-pointer items-center gap-md rounded-md px-sm py-sm text-left">
-        <Avatar name={named ? name : undefined} online={online} />
-        <span className="min-w-0 flex-1"><span dir="auto" className="block truncate text-base font-medium text-[var(--text-primary)]">{name}</span><span dir="auto" className="block truncate text-sm text-[var(--text-secondary)]">{text}</span></span>{end}
-    </Button>;
+function LatestChats({ source, round, ...props }: { source: WidgetSource; round: number } & Omit<Parameters<typeof ChatsCard>[0], 'read' | 'none'>) {
+    // Every chat list begins with the pinned ones, however old. They are few, so some more rows are read and the newest are shown.
+    const read = useFirst(signal => source.chats({ view: 'all', filters: [], search: '', sort: { field: 'last_activity_at', dir: 'desc' }, cursor: null, limit: ROWS + 25 }, signal)
+        .then(answer => ({ ...answer, rows: [...answer.rows].sort((a, b) => b.last_activity_at - a.last_activity_at).slice(0, ROWS) })), round);
+    return <ChatsCard {...props} read={read} none="No chats yet." />;
+}
+function LatestLeads({ source, round, ...props }: { source: WidgetSource; round: number } & Omit<Parameters<typeof LeadsCard>[0], 'read' | 'none'>) {
+    const read = useFirst(signal => source.leads({ view: 'all', filters: [], search: '', sort: { field: 'created_at', dir: 'desc' }, cursor: null, limit: ROWS }, signal), round);
+    return <LeadsCard {...props} read={read} none="No leads yet." latest />;
 }
