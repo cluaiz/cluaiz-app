@@ -28,7 +28,7 @@ The level is `analytics` in the configuration of the widget (`level`, `keep_days
 |---|---|
 | The server decides what it counts, the page draws the parts it gets | `not_kept` names what the level leaves out; the page offers the level that has it |
 | The parts of a page stand in the order of attention, the longest seen first, and the text says so | The server sends no place of a part on the page, so "from top to bottom" would be a guess |
-| The days begin at midnight of the server's setting `time_zone`. When none is set, saving a level sends the zone of the browser; a zone that is set stays | Without one the server counts from midnight UTC, and a day in India began at 05:30 |
+| The days begin at midnight of the server's setting `time_zone`. When none is set there or in the office hours, saving a level sends the zone of the browser; a zone that is set stays | Without one the server counts from midnight UTC, and a day in India began at 05:30 |
 | Pages in the list of who is there now have their titles | An address alone means little |
 | Sampled and lost numbers are said in one line at the top | A number from 10% of the visits is not the same as a count |
 | Places are the time zone of the browser, and the page says "only roughly" | An address to place service would send visitors' addresses elsewhere |

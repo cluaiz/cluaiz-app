@@ -29,6 +29,15 @@ const wasChanged = (error: unknown) => codeOf(error) === -32005;
 const FIRST: ServerState = { phase: 'checking', widgets: [], widget: null, saving: false, newer: null };
 
 /** The one place that reads and writes a widget on the server. It never decides which of two versions wins. */
+/**
+ * The days of the numbers begin in the zone of the settings, else in that of the office hours, else in UTC, which is half past five in
+ * the morning in India. So the zone of this computer is sent only when neither is there.
+ */
+function zoneFor({ config }: ServerWidget): { time_zone?: string } {
+    const office = (config as { behavior?: { ai?: { policy?: { officeHoursTimezone?: unknown } } } }).behavior?.ai?.policy?.officeHoursTimezone;
+    return typeof office === 'string' && office.trim() ? {} : { time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+}
+
 export class WidgetServer {
     private now = FIRST;
     private readonly listeners = new Set<() => void>();
@@ -113,9 +122,7 @@ export class WidgetServer {
     async saveAnalytics(analytics: AnalyticsSettings): Promise<boolean> {
         const base = this.now.widget;
         if (!base || this.now.saving) throw new Error(base ? 'Another save is running. Try again in a moment.' : 'There is no widget on the server yet.');
-        // Without it a day of the server begins at midnight UTC, which is half past five in the morning in India
-        const time_zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const kept = (on: ServerWidget) => on.config.analytics as Fields | null | undefined, write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...kept(on), ...analytics, time_zone: kept(on)?.time_zone ?? time_zone } }, pictures: [], readPictures: async () => ({}) }, on);
+        const kept = (on: ServerWidget) => on.config.analytics as Fields | null | undefined, write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...zoneFor(on), ...kept(on), ...analytics } }, pictures: [], readPictures: async () => ({}) }, on);
         const live = async () => {
             const found = (await this.list()).find(one => one.id === base.id);
             if (!found) throw new Error('The widget is not on the server any more.');

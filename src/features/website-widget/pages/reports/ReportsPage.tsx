@@ -93,7 +93,7 @@ function Reports({ source, userId, keepIn, onOpen, onOpenLevel, onOpenInstall }:
                 <IconButton size="sm" aria-label="New report" title="New report" onClick={() => setAsking('new')}><Plus aria-hidden="true" /></IconButton></div>}
             {!report ? <div className="flex flex-1 items-center justify-center"><EmptyState icon={<FileChartColumn />} title="No reports" description="Make one of your own, or bring back the ones for the start." action={<div className="flex flex-wrap justify-center gap-sm"><Button size="sm" onClick={() => setAsking('new')}>New report</Button>
                 <Button size="sm" variant="outline" onClick={() => { const all = startingReports(); change(all); open(all[0].id); }}>Bring them back</Button></div>} /></div>
-                : broken ? <NotConnected what="Reports" failed error={broken.error as Error} onAgain={() => setRound(at => at + 1)} onOpenInstall={onOpenInstall} />
+                : broken ? <NotConnected what="The numbers" failed error={broken.error as Error} onAgain={() => setRound(at => at + 1)} onOpenInstall={onOpenInstall} />
                 : <div className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
                     <div className="flex flex-wrap items-center gap-sm">
                         <PeriodFilter label="Time of the report" now={now} value={report.span} onChange={period => put({ ...report, span: spanOf(period) }, editing)} />

@@ -236,6 +236,9 @@ test('a level that is saved without a time zone gets the one of this computer', 
     await server.open({ id: 'w' });
     await server.saveAnalytics(USUAL_ANALYTICS);
     assert.equal(sent?.config.analytics.time_zone, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    Object.assign(bare.config, { behavior: { ai: { policy: { officeHoursTimezone: 'Europe/Berlin' } } } });
+    await server.saveAnalytics(USUAL_ANALYTICS);
+    assert.equal(sent?.config.analytics.time_zone, undefined, 'the server takes the zone of the office hours');
 });
 
 const stored = (version: number, more = {}) => ({ id: 'w', project_id: 'p', version, updated_at: version, config: { id: 'w', identity: { name: 'Kept' }, analytics: { level: 'basic', time_zone: 'Asia/Kolkata' }, ...more } });
