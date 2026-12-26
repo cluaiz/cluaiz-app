@@ -47,9 +47,11 @@ See [Profile](../../features/profile/README.md).
 
 ## Read-only chat cards
 
-`SwipeableChatCard` accepts `readOnly` for callers that display viewer-owned chats.
+`SwipeableChatCard` is `ChatSwipeRow` of `@cluaiz/ui/chat` with the App's actions; the Inbox of the website widget uses the same row.
+What comes on hover goes away while a row is slid. The text of a row with a ribbon stands 6px lower, so the ribbon does not cover the name.
+It accepts `readOnly` for callers that display viewer-owned chats.
 It removes pin, archive and delete controls and disables drag/context actions.
 Selection stays available. The caller owns role lookup; the card does not add a
-second identity store. Run `node --test test/swipe_permissions.test.cjs`: two
-controlled React/Motion boundary tests cover viewer selection and member actions.
+second identity store. Run `node --test test/swipe_permissions.test.cjs`: three
+controlled React/Motion boundary tests cover viewer selection, member actions and what is hidden during a slide.
 This does not certify browser gestures or supply the caller permission wiring.

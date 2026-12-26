@@ -1,13 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { ChatPersonLabel } from '@cluaiz/ui/chat';
-import { FactList, Tag, TimeLine } from '@cluaiz/ui/display';
+import { FactList, TimeLine } from '@cluaiz/ui/display';
 import { Skeleton } from '@cluaiz/ui/feedback';
 import { Plus } from '@cluaiz/ui/icon';
-import { Dropdown } from '@cluaiz/ui/select';
 import type { ChatChange, ChatRow, Person } from '../../data/chatRecords.ts';
 import { stageOf } from '../../data/leadStages.ts';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
+import type { Drafts } from './drafts.ts';
+import { LabelTag } from './LabelParts';
+import { Notes } from './NotesPart';
 import { ago, isOnline, languageName, nameOf, pageName } from './inboxText.ts';
 
 type Fact = { label: string; value: ReactNode };
@@ -18,9 +20,9 @@ function Part({ title, action, children }: { title: string; action?: ReactNode; 
     return <section className="border-t border-[var(--border-color)] p-md"><div className="mb-sm flex min-h-6 items-center justify-between gap-sm"><h3 className="m-0 text-sm font-semibold text-[var(--text-primary)]">{title}</h3>{action}</div>{children}</section>;
 }
 
-/** Who the visitor of the open chat is. Give it the chat's id as `key`. */
-export function PersonPane({ source, row, now, knownTags, readOnly, onChange, onOpenLead }: {
-    source: WidgetSource; row: ChatRow; now: number; knownTags: readonly string[]; readOnly: boolean; onChange(change: ChatChange): void; onOpenLead(leadId: string): void;
+/** Who the visitor of the open chat is, and what the team wrote down about the chat. Give it the chat's id as `key`. */
+export function PersonPane({ source, row, me, now, news, drafts, noteFocus, readOnly, onChange, onLabel, onOpenLead }: {
+    source: WidgetSource; row: ChatRow; me: string; now: number; news: number; drafts: Drafts; noteFocus: number; readOnly: boolean; onChange(change: ChatChange): void; onLabel(): void; onOpenLead(leadId: string): void;
 }) {
     const [person, setPerson] = useState<Person | null>(null), [failed, setFailed] = useState<Error | null>(null), [round, setRound] = useState(0);
     useEffect(() => {
@@ -35,15 +37,16 @@ export function PersonPane({ source, row, now, knownTags, readOnly, onChange, on
     const place = [person?.city, person?.country].filter(Boolean).join(', ');
     const visit = facts([['Place', place && person?.approximate ? `${place} (approximate)` : place], ['Device', [person?.device, person?.os, person?.browser].filter(Boolean).join(', ')], ['Language', person?.language && languageName(person.language)], ['Time zone', person?.time_zone],
         ['First visit', when(person?.first_seen_at)], ['Last seen', when(person?.last_seen_at)], ['Visits', person?.visit_count?.toLocaleString()], ['Came from', person?.referrer]]);
-    const leadId = person?.lead_id ?? row.lead_id, stage = person?.lead_stage ?? row.lead_stage, tags = row.tags, free = knownTags.filter(tag => !tags.includes(tag));
+    const leadId = person?.lead_id ?? row.lead_id, stage = person?.lead_stage ?? row.lead_stage, tags = row.tags;
 
     return <div className="pb-lg">
         <div className="px-md py-lg"><ChatPersonLabel size="lg" title={title} named={known && Boolean(row.visitor_name?.trim())} online={isOnline(row, now)} note={known ? undefined : 'Has not given a name yet'} /></div>
         {contact.length > 0 && <Part title="Contact"><FactList items={contact} /></Part>}
-        {(tags.length > 0 || !readOnly) && <Part title="Tags"><div className="flex flex-wrap items-center gap-xs">
-            {tags.map(tag => <Tag key={tag} size="sm" onRemove={readOnly ? undefined : () => onChange({ remove_tags: [tag] })}>{tag}</Tag>)}
-            {!readOnly && <Dropdown trigger="chip" size="sm" label="Add" icon={Plus} aria-label="Add a tag" value="" onChange={tag => { if (tag.trim()) onChange({ add_tags: [tag.trim()] }); }} options={free} allowCustomInput customInputPlaceholder="New tag" />}
-        </div></Part>}
+        {(tags.length > 0 || !readOnly) && <Part title="Labels" action={!readOnly && <Button size="sm" variant="ghost" onClick={onLabel}><Plus size={14} aria-hidden="true" />Label</Button>}>
+            {tags.length ? <div className="flex flex-wrap items-center gap-xs">{tags.map(tag => <LabelTag key={tag} tag={tag} onRemove={readOnly ? undefined : () => onChange({ remove_tags: [tag] })} />)}</div>
+                : <p className="m-0 text-sm text-[var(--text-secondary)]">No label yet.</p>}
+        </Part>}
+        <Part title="Notes"><Notes source={source} chatId={row.session_id} me={me} now={now} news={news} readOnly={readOnly} drafts={drafts} focus={noteFocus} /></Part>
         {leadId && <Part title="Lead" action={<Button size="sm" variant="ghost" onClick={() => onOpenLead(leadId)}>Open lead</Button>}>
             {stage ? <FactList items={facts([['Stage', stageOf(stage).label]])} /> : <p className="m-0 text-sm text-[var(--text-secondary)]">This visitor left a contact.</p>}</Part>}
         {!person && !failed && <div role="status" aria-label="Loading details" className="space-y-sm border-t border-[var(--border-color)] p-md">{['w-1/3', 'w-4/5', 'w-3/5', 'w-2/3'].map(width => <Skeleton key={width} className={`h-3.5 ${width}`} />)}</div>}

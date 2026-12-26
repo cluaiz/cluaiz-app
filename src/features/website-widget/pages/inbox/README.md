@@ -1,5 +1,5 @@
 <!-- name: src/features/website-widget/pages/inbox
-description: The Inbox of the website widget: list of chats, the App's chat window for the open one, and who the visitor is. -->
+description: The Inbox of the website widget: list of chats, the App's chat window for the open one, and who the visitor is with labels and notes. -->
 
 # Inbox
 
@@ -9,8 +9,10 @@ The team reads and answers the chats of the website here. The data comes from `.
 |---|---|
 | `InboxPage.tsx` | the page: which chat is open, changes, keys, selection, the three panes and how many fit |
 | `ChatListPane.tsx` | search, views, filters and the rows that are on the screen |
-| `ChatPane.tsx` | one open chat in `ChatWindow` of `@cluaiz/ui/chat` |
-| `PersonPane.tsx` | what is stored about the visitor |
+| `ChatPane.tsx` | one open chat in `ChatWindow` of `@cluaiz/ui/chat`. Its message box is one element, `composer`, that calls `log.send`; a newer box takes its place there |
+| `PersonPane.tsx` | the details: what is stored about the visitor, labels, notes |
+| `labels.ts`, `LabelParts.tsx` | which tags are one label, the label dialog of the App for one or many chats, the dot and the tag of a label |
+| `notes.ts`, `useNotes.ts`, `NotesPart.tsx` | the notes of a chat: read out of the messages, added with `widgets.note` |
 | `useOpenChat.ts` | which chat is open, news, changes, taking over |
 | `InboxParts.tsx`, `usePicked.ts` | the bar for selected chats, the divider, the states without a chat or a server, the dialogs; which chats are selected |
 | `SavedReplies.tsx` | the replies that come up with `/` |
@@ -23,12 +25,21 @@ The team reads and answers the chats of the website here. The data comes from `.
 
 | Decision | Why, and what was not taken |
 |---|---|
+| The list is the App's chat list: `ChatSwipeRow` of the SDK draws both, with the same 55px row, ribbon, hover and slide | The first version had an own row with a picture and 72px. The team knows the App's list, and one row is changed once. The Inbox adds a dot for online, ticks, who wrote last, unread and waiting time |
+| Slide right pins; slide left archives, and blocks when the red button is held. Both are said and have Undo | A chat of a visitor cannot be deleted with a slide, because the visitor still has it |
+| One heading over the list (Pinned, Today, Yesterday, Previous 7 days, Older) follows the top row | Headings between the rows have another height, and then 100,000 rows cannot be placed without reading them |
+| A label is a tag of the server written `name:colour`, as in the App's chat list | So the colour is the same for the whole team without a new method. Two spellings of one name are one label here. A new label is kept on this device until it is on a chat |
+| A chat can have several labels; the ribbon shows the first and "+1" | The App's list replaces the label. Here tags also come from the team and the AI, and a click must not remove those |
+| The details open only by a click on the person (or N for a note), and another chat begins without them | On a wide page they were open at the start and took the room of the chat |
+| Notes are in the details, with their own method. The message box can only write to the visitor | A switch "Reply / Private note" on the same box made it unclear what was sent, and a slip could send a note to the visitor |
+| Notes are looked for in the last 500 messages, then a button looks further back | The server has no method that gives only the notes |
+| The filters that are on stand under the tabs as tags that can be removed one by one | A number on the filter button did not say what was filtered |
 | No bubble, message box or row is drawn here | They are `ChatWindow`, `ChatWindowComposer`, `ChatListRow` and `ChatPersonLabel` of the SDK, so a change such as voice reaches every chat |
 | `toWindowMessage` is the only place that turns a server message into one of the window | One place to change when a field is added |
 | The search in a chat appears when all its messages are loaded | The window searches the messages it has. For a long chat the menu has "Load all, to search"; a search over a part would look like a full one |
 | New chats raise a button and do not move the list | Otherwise a click opens the wrong chat |
 | The panes follow the width of the page, not of the window | The App's sidebar takes a part of the window. Under 640 px (`../../shared/room.ts`) one pane, from 1,040 px three |
-| A click on Reply or Private note puts the focus in the box, and one-letter keys rest while the focus is in the box or on these tabs, or while unsent text stands there | The focus stayed on the tab, so an "r" in a note changed it to a reply that the visitor got, and an "e" archived the chat |
+| One-letter keys rest while the focus is in a box, or while unsent text of this chat stands in one | An "e" of a word archived the chat |
 | "Open lead" opens the lead of this visitor | The list of all leads made the person search again |
 | An empty Inbox has a button to Installation | Without the widget on a website no chat can come |
 | A change shows before the server answered | `PagedList.change` takes it back when the server refuses |
@@ -36,7 +47,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | All, Waiting, Unread, Mine and AI are tabs; Favourites, Archived and Blocked are in the filter menu | Eight tabs did not fit beside the App's sidebar, so Mine and AI were behind "More". A chosen one of the three shows as a tab |
 | Archive says so and has Undo | The key E takes the open chat away; without a word it looked lost |
 | Back on a phone gives the focus and the place to the row that was open | The list is drawn again, and the keys would start at the top |
-| A viewer gets no menu buttons on rows | Every entry changes something |
+| A viewer gets no menu buttons on rows, and rows do not slide | Every entry changes something |
 | "Choose a chat" stands only beside a list with chats | An empty list has its own words |
 | The sidebar's Inbox opens the first chat | The chat of a lead is only opened from that lead |
 | Without a server method the page says so | Sample chats are only in a development build with `?widget-sample=1` or the button "Show sample data", and the bar says "Sample data" |
@@ -44,7 +55,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 ## Tested
 
 `node --test test/widget_inbox.test.ts` for texts, dates, sides and filters; problems in words and which views show are there too; the list and the messages are in `test/widget_data_*.test.ts`, rows and ribbons in `test/chat_people.test.tsx`, what counts as unread in `test/chat_scroll.test.cjs`. The page was
-used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. Used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
+used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. On 2026-12-26 the shared row was used with the mouse and a finger, with labels, filters, details and notes, at 1440, 1024 and 400 px; at most 30 rows were in the page while scrolling to row 7,000. Used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
 
 ## When something fails
 
@@ -56,6 +67,8 @@ Inbox is open. The first question for news does not wait, later ones do. When th
 
 | What | Needs |
 |---|---|
+| Changing the name or colour of a label for all chats in one step | `widgets.update` can add and remove tags; a method that renames one does not exist |
+| Only the notes of a chat, and changing or deleting one | a method for notes on the server |
 | Files, quoting a message, reactions, typing sign | `widgets.reply` with `reply_to` and `attachments`, `widgets.react`, `widgets.typing` |
 | Edit a visitor's details; join and split histories | `widgets.person_update`, `person_merge`, `person_split` |
 | `../InboxPage.tsx` and `../inboxLogic.ts` are the former page; only `test/website_widget_board.test.ts` reads them | a decision to remove them with their tests |

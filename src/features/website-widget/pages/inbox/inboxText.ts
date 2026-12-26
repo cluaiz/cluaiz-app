@@ -48,14 +48,14 @@ const wordsOf = (message: LastMessage): string => message.text.trim() || KIND[me
 
 const teamName = (message: Pick<LastMessage, 'sender_user_id' | 'sender_name'>, me: string): string => (message.sender_user_id === me ? 'You' : message.sender_name || 'Team');
 
-export function rowView(row: ChatRow, me: string, now: number): Omit<ChatListRowProps, 'onOpen'> {
+export function rowView(row: ChatRow, me: string, now: number): Omit<ChatListRowProps, 'onOpen'> & { /** `title` is a real name, for a list that shows an avatar */ named: boolean } {
     const { text: title, known } = nameOf(row), last = row.last_message, by = last?.sender === 'ai' ? 'AI' : last?.sender === 'operator' ? teamName(last, me) : undefined;
     return {
         title, named: known && Boolean(row.visitor_name?.trim()), online: isOnline(row, now), time: ago(row.last_activity_at, now),
         // A hit in the name is seen in the name
         ...(row.match && row.match.text !== title ? { text: row.match.text, hits: row.match.ranges } : { text: last ? wordsOf(last) : 'No messages yet', by, delivery: by ? last?.delivery : undefined }),
         unread: row.unread_operator_count, waiting: row.mode === 'handoff' && row.waiting_since !== null ? lasted(row.waiting_since, now) : undefined,
-        pinned: row.pinned_at !== null, favourite: row.favourite, tags: row.tags,
+        pinned: row.pinned_at !== null, favourite: row.favourite, tags: row.tags, archived: row.archived_at !== null,
     };
 }
 
@@ -96,7 +96,14 @@ function known(message: ChatMessage): ChatWindowMessage {
     return made;
 }
 
-/** All messages with a line where a day begins; our own that are on their way stand at the end */
+/** The heading a row stands under, as in the App's chat list; pinned chats are first and have their own */
+export function groupName(row: Pick<ChatRow, 'pinned_at' | 'last_activity_at'>, now: number): string {
+    if (row.pinned_at !== null) return 'Pinned';
+    const days = daysAgo(row.last_activity_at, now);
+    return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days <= 7 ? 'Previous 7 days' : 'Older';
+}
+
+/** All messages with a line where a day begins; our own that are on their way stand at the end. Notes of the team are in the details, never between what the visitor reads. */
 export function windowMessages(messages: readonly ChatMessage[], outgoing: readonly Outgoing[], myName: string, now: number, retry: (id: string) => void): ChatWindowMessage[] {
     const rows: ChatWindowMessage[] = [];
     let day = '';
@@ -105,10 +112,10 @@ export function windowMessages(messages: readonly ChatMessage[], outgoing: reado
         if (name !== day) rows.push({ id: `day-${midnight(at)}`, role: 'assistant', system: true, text: day = name });
         rows.push(row);
     };
-    for (const message of messages) add(message.created_at, known(message));
+    for (const message of messages) if (message.kind !== 'note') add(message.created_at, known(message));
     for (const one of outgoing) add(one.at, {
-        id: one.id, role: 'user', text: one.text, from: { kind: 'team', name: myName }, privateNote: one.note || undefined, time: clock(one.at), date: one.at,
-        delivery: one.note || one.state === 'failed' ? undefined : one.state, failed: one.state === 'failed' || undefined, onRetry: one.state === 'failed' ? () => retry(one.id) : undefined,
+        id: one.id, role: 'user', text: one.text, from: { kind: 'team', name: myName }, time: clock(one.at), date: one.at,
+        delivery: one.state === 'failed' ? undefined : one.state, failed: one.state === 'failed' || undefined, onRetry: one.state === 'failed' ? () => retry(one.id) : undefined,
     });
     return rows;
 }

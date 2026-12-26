@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ChatMessage } from '../src/features/website-widget/data/chatRecords.ts';
 import { chatAt } from '../src/features/website-widget/data/sampleRows.ts';
-import { EVERYTHING, chatQuery, filterCount, isNarrowed, shownViews } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
+import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownViews, withLabel } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
 import { draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
 import { WRITING_AREA, inboxKey, type KeyPress } from '../src/features/website-widget/pages/inbox/inboxKeys.ts';
 import { NotSupported } from '../src/features/website-widget/data/source.ts';
 import { problemText } from '../src/features/website-widget/shared/problemText.ts';
-import { ago, agoWords, dayName, dayText, lasted, rowView, toWindowMessage, whoAnswers, windowMessages } from '../src/features/website-widget/pages/inbox/inboxText.ts';
+import { joinNotes } from '../src/features/website-widget/pages/inbox/notes.ts';
+import { labelChange, labelPool, spellings } from '../src/features/website-widget/pages/inbox/labels.ts';
+import { changedChat } from '../src/features/website-widget/data/chatChanges.ts';
+import { ago, agoWords, dayName, dayText, groupName, lasted, rowView, toWindowMessage, whoAnswers, windowMessages } from '../src/features/website-widget/pages/inbox/inboxText.ts';
 
 const NOW = new Date(2026, 11, 25, 15, 0).getTime(), MIN = 60_000, HOUR = 60 * MIN;
 const message = (more: Partial<ChatMessage>): ChatMessage => ({ id: 'm', sender: 'visitor', kind: 'text', text: 'hello', created_at: NOW, ...more });
@@ -129,4 +132,36 @@ test('every event of the server has words: its own lines come without a text', (
     for (const [at, text] of words.entries()) assert.ok(text, events[at]);
     assert.equal(new Set(words).size, events.length);
     assert.equal(toWindowMessage(message({ sender: 'system', kind: 'system', text: 'New event', event: 'other' as never })).text, 'New event');
+});
+
+test('notes of the team are never between the messages, and stand in the details once, the newest first', () => {
+    const old = message({ id: 'n1', kind: 'note', sender: 'operator', text: 'difficult', created_at: NOW - 24 * HOUR }), late = message({ id: 'n2', kind: 'note', created_at: NOW });
+    const shown = windowMessages([old, message({ id: 'a' }), late], [], 'Asha', NOW, () => {});
+    assert.deepEqual(shown.map(one => (one.system ? one.text : one.id)), ['Today', 'a'], 'also no line for a day that has only a note');
+    const notes = joinNotes([old], [message({ id: 'a' }), late, { ...old, text: 'calm' }]);
+    assert.deepEqual(notes.map(one => [one.id, one.text]), [['n2', 'hello'], ['n1', 'calm']]);
+    assert.deepEqual(joinNotes(notes, [{ ...late, deleted: true }]).map(one => one.id), ['n1']);
+});
+
+test('a label is one name with one colour, however it is spelled on the server', () => {
+    assert.deepEqual(labelPool({ vip: 5, 'VIP:hot': 2, 'Refund:#ff0000': 6 }, ['New:info', 'refund:info']), ['VIP:hot', 'Refund:#ff0000', 'New:info']);
+    assert.deepEqual(spellings('VIP:hot', ['vip', 'VIP:info', 'other']), ['VIP:hot', 'vip', 'VIP:info']);
+    const plain = { ...row, tags: ['vip', 'order'] };
+    assert.deepEqual(labelChange(plain.tags, 'VIP:hot'), { remove_tags: ['vip'] });
+    const on = changedChat({ ...row, tags: [] }, labelChange([], 'VIP:hot'), NOW);
+    assert.deepEqual([on.tags, changedChat(on, labelChange(on.tags, 'VIP:hot'), NOW).tags], [['VIP:hot'], []]);
+});
+
+test('each filter that is on can be taken back alone, and a label with two spellings is one filter', () => {
+    const choice = withLabel({ ...EVERYTHING, since: 'week', unknown: true }, 'VIP:hot', ['vip', 'order']);
+    assert.deepEqual([choice.tags, filterCount(choice)], [['VIP:hot', 'vip'], 3]);
+    const filters = chosenFilters(choice);
+    assert.deepEqual(filters.map(one => one.label), ['Last 7 days', 'No name or contact', 'VIP']);
+    assert.deepEqual(filters.map(one => filterCount(one.without)), [2, 2, 2]);
+    assert.deepEqual(filters[2].without.tags, []);
+});
+
+test('the heading over the list follows the calendar, and pinned chats have their own', () => {
+    const at = (days: number, pinned_at: number | null = null) => groupName({ pinned_at, last_activity_at: NOW - days * 24 * HOUR }, NOW);
+    assert.deepEqual([at(0), at(1), at(7), at(8), at(30, NOW)], ['Today', 'Yesterday', 'Previous 7 days', 'Older', 'Pinned']);
 });

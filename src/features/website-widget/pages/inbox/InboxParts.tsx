@@ -1,24 +1,25 @@
 import type { MouseEvent as PointerDown } from 'react';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { MessageSquare, X } from '@cluaiz/ui/icon';
+import { Archive, ArchiveRestore, Eye, MessageSquare, Tag, X } from '@cluaiz/ui/icon';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { Dialog } from '@cluaiz/ui/overlay';
 import type { ChatChange } from '../../data/chatRecords.ts';
 import type { Picked } from './usePicked.ts';
 
-export const LIST_WIDTH = { least: 260, start: 330, most: 480, /** of the page at most */ share: 0.45 };
-const KEYS = [['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a private note'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
+export const LIST_WIDTH = { least: 260, start: 360, most: 480, /** of the page at most */ share: 0.45 };
+const KEYS = [['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a note for your team, in the details'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
 
 /** Under the list while chats are being selected */
-export function PickedBar({ picked, total, archived, onChange }: { picked: Picked; total: number | null; archived: boolean; onChange(wanted: ChatChange): void }) {
+export function PickedBar({ picked, total, archived, onChange, onLabel }: { picked: Picked; total: number | null; archived: boolean; onChange(wanted: ChatChange): void; onLabel(): void }) {
     const { count, all } = picked;
     return <div role="toolbar" aria-label="Selected chats" className="space-y-sm border-t border-[var(--border-color)] p-sm">
         <div className="flex items-center justify-between gap-sm text-sm text-[var(--text-primary)]"><span role="status">{count === null ? 'All that match' : `${count.toLocaleString()} selected`}</span>
             <Button size="sm" variant="ghost" onClick={() => picked.start(!all)}>{all ? 'Select none' : `Select all${total !== null ? ` ${total.toLocaleString()}` : ' that match'}`}</Button></div>
-        <div className="flex gap-sm"><Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ read: true })}>Mark as read</Button>
-            <Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ archived: !archived })}>{archived ? 'Unarchive' : 'Archive'}</Button>
-            <IconButton size="sm" className="ml-auto" aria-label="End the selection" onClick={picked.end}><X /></IconButton></div></div>;
+        <div className="flex gap-sm"><Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ read: true })}><Eye size={14} aria-hidden="true" />Read</Button>
+            <Button size="sm" variant="outline" disabled={count === 0} onClick={onLabel}><Tag size={14} aria-hidden="true" />Label</Button>
+            <Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ archived: !archived })}>{archived ? <ArchiveRestore size={14} aria-hidden="true" /> : <Archive size={14} aria-hidden="true" />}{archived ? 'Unarchive' : 'Archive'}</Button>
+            <IconButton size="sm" iconSize={16} className="ml-auto" aria-label="End the selection" onClick={picked.end}><X /></IconButton></div></div>;
 }
 
 /** Sets the width of the list with the mouse or the arrow keys */
