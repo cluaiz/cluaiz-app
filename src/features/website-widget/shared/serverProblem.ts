@@ -14,7 +14,7 @@ export function problemOf(error: unknown): ServerProblem {
 /** What is wrong and what to do about it. `what` is the page: "Chats", "Leads". */
 export function problemWords(problem: ServerProblem, what: string, error?: unknown): ProblemWords {
     switch (problem) {
-        case 'silent': return { title: 'Your server does not answer', text: `${what} are kept on your widget server. Start it, or check in Settings which server the App uses, then try again.` };
+        case 'silent': return { title: 'Your server does not answer', text: `${what} are kept on your widget server. Start it, or look at its address in the settings of the App, under General, Network & Connection. Then try again.` };
         case 'older': return { title: 'This server is older than the widget', text: `The connected server runs, but it cannot give ${what.toLowerCase()} of a website. Update it, or connect the App to a server that has the website widget.` };
         case 'no-right': return { title: `You may not see ${what.toLowerCase()} here`, text: 'Your account has no right to this on the connected server. Ask an owner or admin of your organization.' };
         case 'no-widget': return { title: 'No widget saved yet', text: `${what} come from your website. First make the widget on your server, then put its code on your website.` };
