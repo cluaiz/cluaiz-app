@@ -31,6 +31,11 @@ test('a CSV cell never runs as a formula, and a number stays a number', async ()
     assert.ok(text.startsWith('\uFEFFName,Phone,Name (count),At\r\n"\'=HYPERLINK(""x"")",\'+91 0012,3,'));
 });
 
+test('a time in a CSV is the time of the user, in a form that a spreadsheet reads', () => {
+    assert.equal(csvCell(new Date(2026, 0, 5, 9, 7)), '2026-01-05 09:07');
+    assert.equal(csvCell(new Date(NaN)), '');
+});
+
 test('JSON keeps every value as it is, and two columns with one name stay apart', async () => {
     const rows = JSON.parse((await make('json')).toString());
     assert.equal(rows.length, 3);

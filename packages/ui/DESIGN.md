@@ -399,7 +399,7 @@ toggle button (`aria-pressed`); inside a `role="radiogroup"` pass `role="radio"`
 
 `CardGrid` (`@cluaiz/ui/display`) is a dashboard that the user puts in order. Four columns with room, two on a phone; a card is `small` (one), `half` (two) or
 `full`. With `editing` every card shows a grip, its sizes and remove, and what is inside does not answer. The grip is dragged, or moved with the arrow keys, Home and End.
-The host keeps the list it gets in `onItemsChange`. `AreaStrip` is a page from top to bottom: the stronger the colour of an area, the more attention it had; the
+The host keeps the list it gets in `onItemsChange`. While editing, one new card is scrolled into sight and marked with an accent edge for 2.5 seconds. `AreaStrip` is the areas of a page one under the other: the stronger the colour of an area, the more attention it had; the
 value stands beside it in words. `NumberTable` is the numbers of a chart as a small table; for long or sorted lists use `DataTable`.
 
 `BarList` rows with `onOpen` are buttons. `ChatChart` has `frame={false}` for a chart that already stands in a card.

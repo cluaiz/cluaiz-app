@@ -2,6 +2,7 @@ import React from 'react';
 import { GripVertical, Trash2 } from '../icon/lucide';
 import { IconButton } from '../button/IconButton';
 import { Tabs } from '../navigation/Tabs';
+import { useReducedMotion } from '../motion/useReducedMotion';
 import { cardPlaceAt, moveCard, type CardGridSize, type CardPlace } from './cardOrder';
 
 export interface CardGridItem {
@@ -31,6 +32,8 @@ export interface CardGridProps<Item extends CardGridItem> {
 const SPAN: Record<CardGridSize, string> = { small: 'col-span-1', half: 'col-span-2', full: 'col-span-2 @2xl:col-span-4' };
 const SIZE_NAME: Record<CardGridSize, { short: string; long: string }> = { small: { short: 'S', long: 'Small: a quarter of the row' }, half: { short: 'M', long: 'Medium: half of the row' }, full: { short: 'L', long: 'Large: the whole row' } };
 const ALL: readonly CardGridSize[] = ['small', 'half', 'full'];
+/** How long a new card stays marked (ms) */
+const MARKED = 2500;
 /** So near to the edge of the scrolling page (px) it scrolls while a card is carried */
 const EDGE = 56;
 
@@ -46,6 +49,24 @@ export function CardGrid<Item extends CardGridItem>({ items, children, editing =
     const latest = React.useRef(items);
     latest.current = items;
     React.useEffect(() => () => stop.current?.(), []);
+    // A new card is brought into sight and marked: it is often added at the end, under the edge of the page
+    const [added, setAdded] = React.useState<string | null>(null), known = React.useRef(items.map(item => item.id)), still = useReducedMotion(), ids = items.map(item => item.id).join('\n');
+    React.useEffect(() => {
+        const before = new Set(known.current), fresh = items.filter(item => !before.has(item.id));
+        known.current = items.map(item => item.id);
+        if (!editing || fresh.length !== 1) return;
+        const at = items.indexOf(fresh[0]);
+        // After the dialog that made it has given the focus back, which scrolls too
+        const frame = requestAnimationFrame(() => list.current?.children[at]?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
+        setAdded(fresh[0].id);
+        setSaid(`${fresh[0].label} is added: place ${at + 1} of ${items.length}`);
+        return () => cancelAnimationFrame(frame);
+    }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
+    React.useEffect(() => {
+        if (added === null) return;
+        const timer = setTimeout(() => setAdded(null), MARKED);
+        return () => clearTimeout(timer);
+    }, [added]);
     // A card that is carried when editing ends stays where it was
     React.useEffect(() => { if (!editing) stop.current?.(); }, [editing]);
 
@@ -123,7 +144,7 @@ export function CardGrid<Item extends CardGridItem>({ items, children, editing =
                                         <IconButton size="xs" aria-label={`Remove ${item.label}`} title="Remove" onClick={() => change(items.filter(one => one.id !== item.id))}><Trash2 aria-hidden="true" /></IconButton></span>
                                 </div>
                             )}
-                            <div className="flex min-h-0 min-w-0 flex-1 flex-col" inert={editing}>{children(item)}</div>
+                            <div className={`flex min-h-0 min-w-0 flex-1 flex-col rounded-[var(--radius-lg)] outline-2 outline-offset-2 transition-[outline-color] ${added === item.id ? 'outline-[color:var(--accent-color)]' : 'outline-transparent'}`} inert={editing}>{children(item)}</div>
                             {mark && <span aria-hidden="true" className={`pointer-events-none absolute rounded-full bg-[var(--accent-color)] ${wide ? `inset-x-0 h-[3px] ${mark.after ? '-bottom-[9px]' : '-top-[9px]'}` : `inset-y-0 w-[3px] ${mark.after ? '-right-[9px]' : '-left-[9px]'}`}`} />}
                         </li>
                     );

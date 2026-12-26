@@ -218,7 +218,7 @@ Selected, per variant:
   App's raised chip (models sidebar Local / Cloud). No track.
 - `segment` (a short one-of-many choice, such as GGUF or ONNX): the App's own switch (model picker Local / Cloud): a
   `--bg-tertiary` track padded by `--space-1`, the selected item lifted to `--bg-primary` with a 1px `--border-color`
-  edge and `--text-primary`, the others `--text-muted`; the whole track is the size's control height. The selected
+  edge and `--text-primary`, the others `--text-secondary` (`--text-muted` had 3.7:1 on this track in the light theme); the whole track is the size's control height. The selected
   tab's badge takes the accent (owner, 2026-12-13: the accent-filled segment was replaced).
 - `track` (view switches such as Preview / Code, Install / Import, example pickers): a 1px `--border-color` track
   on `--bg-primary`, padded by `--space-1`, the whole track the size's control height; the selected item is a solid

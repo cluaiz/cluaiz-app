@@ -32,11 +32,15 @@ function namesOf(columns: readonly FileColumn<never>[]): string[] {
     });
 }
 
+const two = (part: number) => String(part).padStart(2, '0');
+/** `2026-12-25 14:30` by the clock of the user. A spreadsheet reads it as a time, and shows an ISO text with a Z as plain text. */
+const localTime = (at: Date): string => (Number.isNaN(at.getTime()) ? '' : `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`);
+
 /** RFC 4180. A text that a spreadsheet would run as a formula, also after spaces, gets a ' in front. */
 export function csvCell(value: FileValue): string {
     if (value === null || value === undefined) return '';
     if (typeof value === 'number') return String(value);
-    const text = value instanceof Date ? value.toISOString() : typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value;
+    const text = value instanceof Date ? localTime(value) : typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value;
     const safe = /^\s*[=+\-@]|^[\t\r]/.test(text) ? `'${text}` : text;
     return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }

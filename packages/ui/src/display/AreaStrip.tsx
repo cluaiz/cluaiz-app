@@ -13,13 +13,12 @@ export interface AreaStripItem {
 
 export interface AreaStripProps extends Omit<React.HTMLAttributes<HTMLOListElement>, 'children'> {
     'aria-label': string;
-    /** In the order of the page, from top to bottom. */
     items: readonly AreaStripItem[];
     /** The value with the full colour. Default: the largest value. */
     max?: number;
 }
 
-/** A page as a strip from top to bottom: the stronger the colour of an area, the more attention it had. The words always say it too. */
+/** The areas of a page as a strip, in the order they are given: the stronger the colour of an area, the more attention it had. The words always say it too. */
 export function AreaStrip({ items, max, className = '', ...props }: AreaStripProps) {
     const full = max ?? Math.max(0, ...items.map(item => item.value));
     return (
