@@ -1,5 +1,3 @@
-import { EmptyState } from '@cluaiz/ui/feedback';
-import { Settings } from '@cluaiz/ui/icon';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { fsApi } from '../../api/engine/fs';
@@ -9,6 +7,7 @@ import { usePanelStyle } from '../../core/panelStyle';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { CluaizLogo } from '../../components/ui/CluaizLogo';
 import { Button } from '@cluaiz/ui/button';
+import { toast } from '@cluaiz/ui/feedback';
 import { Badge } from '@cluaiz/ui/display';
 import { PageBar } from '@cluaiz/ui/layout';
 import type { Period } from '@cluaiz/ui/table';
@@ -61,11 +60,14 @@ import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
 import type { Target } from './pages/reports/measures.ts';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { readAnalytics } from './data/analyticsRecords.ts';
+import { SettingsPage } from './pages/settings/SettingsPage';
 import { WidgetSetup } from './pages/setup/WidgetSetup';
+import { alertStore } from './alerts/alertSettings.ts';
 import { previewAsked, sampleShown } from './data/widgetSource.ts';
 import { ServerNotice } from './server/ServerNotice';
 import { saveWords } from './server/saveWords.ts';
 import { useWidgetServer } from './server/useWidgetServer';
+import { AskAi } from './shared/AskAi';
 import { NotConnected } from './shared/NotConnected';
 import {
     WIDGET_PAGES,
@@ -99,7 +101,7 @@ function readSettings(raw: unknown): {
 }
 
 /** Pages that fill the room under the bar and scroll inside; the others are a readable column. */
-const FULL_PAGES: ReadonlySet<string> = new Set(['overview', 'inbox', 'leads', 'analytics', 'reports']);
+const FULL_PAGES: ReadonlySet<string> = new Set(['overview', 'inbox', 'leads', 'analytics', 'reports', 'settings']);
 /** What each of them shows, for the page without a widget */
 const SHOWN: Partial<Record<string, string>> = { overview: 'Chats and leads', inbox: 'Chats', leads: 'Leads', analytics: 'Website numbers', reports: 'Reports' };
 
@@ -203,6 +205,19 @@ function WidgetWorkspace({
         else openAnalytics({ period: target.period, ...(target.to === 'page' && { page: target.page }) });
     };
     const openChat = (sessionId: string) => { setInboxChatId(sessionId); setPage('inbox'); };
+    /** Where the button of an alert leads. An open Inbox stays as it is, with what was typed there, and only changes the chat */
+    const askedPlace = useWidgetNavStore(state => state.asked);
+    useEffect(() => {
+        if (!askedPlace) return;
+        useWidgetNavStore.getState().ask(null);
+        const chat = askedPlace.to === 'chat' ? askedPlace.id : askedPlace.to === 'waiting' && page === 'inbox' ? askedPlace.first : null;
+        if (chat) { if (page === 'inbox' && chat === inboxChatId) toast.info('Choose the chat in the list. It was opened from here before.'); else openChat(chat); }
+        else if (askedPlace.to === 'lead') openLeads({ lead: askedPlace.id });
+        else if (askedPlace.to === 'leads') openTarget(askedPlace);
+        else openTarget({ to: 'inbox', ...(askedPlace.to === 'waiting' && { view: 'needs_person' as const }) });
+    }, [askedPlace]); // eslint-disable-line react-hooks/exhaustive-deps
+    /** The first visit on this computer switches the usual alerts on; from then on they come on every page of the App */
+    useEffect(() => { alertStore.begin(userId, readOnly); }, [userId, readOnly]);
     const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
     const notifBudget = isFixedMode
         ? Math.max(1, activeStudioConfig.launcher.notificationBudget || 2)
@@ -612,7 +627,7 @@ function WidgetWorkspace({
     const chooseProject = () => openStudioTab('knowledge');
     /** Reports and the cards of the Overview are kept for each widget */
     const keepIn = `${orgId}:${server.state.widget?.id ?? 'widget'}`;
-    const notice = (always: boolean) => <ServerNotice always={always} view={server} readOnly={readOnly} hasProject={Boolean(settings.projectId)} onChooseProject={chooseProject} />;
+    const notice = (always: boolean, onSettings = false) => <ServerNotice always={always} onSettings={onSettings} view={server} readOnly={readOnly} hasProject={Boolean(settings.projectId)} onChooseProject={chooseProject} />;
 
     return (
         <WidgetRuntimeContext.Provider
@@ -637,13 +652,13 @@ function WidgetWorkspace({
         >
             {/* The Inbox has its own bar: on a phone it goes away while a chat is open */}
             {!FULL_PAGES.has(page) && <PageBar
-                title={page === 'studio' ? undefined : (WIDGET_PAGES.find(p => p.id === page)?.label ?? 'Website Widget')}
-                actions={page === 'studio' ? <>
+                actions={<>
                     <Badge tone={words.tone} size="sm" title={saveError || undefined}>{words.text}</Badge>
                     {canSave && !readOnly && (server.state.widget ? <Button size="sm" disabled={server.state.saving} onClick={() => { if (settings.projectId) void server.save(); else chooseProject(); }}>Save</Button>
                         // Installation has this button in its first card, beside the reason
                         : studioTab !== 'install' && <Button size="sm" disabled={server.state.saving} onClick={() => { openStudioTab('install'); if (settings.projectId) void server.save(); }}>Create widget</Button>)}
-                </> : undefined}
+                    <AskAi />
+                </>}
             >
                 {page === 'studio' && (
                     <Tabs
@@ -690,7 +705,7 @@ function WidgetWorkspace({
                 {FULL_PAGES.has(page) ? (
                 /* The App's shell is the <main> of the page */
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                    {server.nothingYet && !sample ? <>
+                    {server.nothingYet && !sample && page !== 'settings' ? <>
                         <PageBar title={WIDGET_PAGES.find(one => one.id === page)?.label} />
                         <NotConnected noWidget what={SHOWN[page] ?? 'Chats'} onOpenInstall={() => openStudioTab('install')} />
                     </> : <>
@@ -750,6 +765,20 @@ function WidgetWorkspace({
                             startLeadId={leadsStart.lead}
                             startView={leadsStart.view}
                             startWith={leadsStart.with}
+                        />
+                    )}
+                    {page === 'settings' && (
+                        <SettingsPage
+                            server={server}
+                            userId={userId}
+                            admin={orgRole === 'owner' || orgRole === 'admin'}
+                            readOnly={readOnly}
+                            replies={settings.savedReplies}
+                            onSaveReplies={savedReplies => persist({ savedReplies })}
+                            onOpenStudio={openStudioTab}
+                            onOpenLevel={() => openAnalytics({ level: true })}
+                            onOpenBlocked={() => openTarget({ to: 'inbox', view: 'blocked' })}
+                            notice={notice(false, true)}
                         />
                     )}
                     </>}
@@ -851,13 +880,6 @@ function WidgetWorkspace({
                             )
                         )}
 
-                        {page === 'settings' && (
-                            <EmptyState
-                                icon={<Settings size={20} aria-hidden="true" />}
-                                title="Nothing to set here yet"
-                                description="The look, knowledge, behavior and installation of the widget are in Widget Studio."
-                            />
-                        )}
                     </div>
                 </div>
                 )}

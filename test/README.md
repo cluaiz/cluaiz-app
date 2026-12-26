@@ -641,7 +641,7 @@ a speech-to-text and a text-to-speech model.
 
 `work_home_tiles.test.tsx` checks the top level of a project and of Personal (`.agents` and `sources` beside it, never `sources` inside `.agents`), what the `sources` folder says it holds, and a + with one action. Bundle with the `chat_waiting_send` command above and `--external:*/MarkdownFileEditor`.
 
-`node --test test/widget_server_save.test.ts` checks how the website widget is saved on the server: versions, two windows, an older server, pictures, problems and addresses. `widget_server_config.test.tsx` checks every setting there and back; it is bundled first, see `src/features/website-widget/server/README.md`.
+`node --test test/widget_server_save.test.ts` checks how the website widget is saved on the server: versions, two windows, an older server, pictures, problems and addresses. `widget_server_config.test.tsx` checks every setting there and back; it is bundled first, see `src/features/website-widget/server/README.md`. `node --test test/widget_settings.test.ts` checks the Settings page and the alerts of the website widget: one setting at a time, conflicts, limits, time zones, finding a visitor, quiet time and what is told when.
 
 `node --test test/widget_dashboard.test.ts` checks the Overview, Reports and Analytics of the website widget: the shape of a report and its problems, days, measures, files, what is kept, the order of cards, levels.
 

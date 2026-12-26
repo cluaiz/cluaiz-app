@@ -25,12 +25,7 @@ import {
     DEFAULT_WIDGET_AI_POLICY,
     mergeWidgetAiPolicy,
 } from '../src/features/website-widget/studio/aiPolicy.ts';
-import {
-    SETTINGS_SECTIONS,
-    runVisitorDelete,
-    runVisitorExport,
-    validateVisitorId,
-} from '../src/features/website-widget/pages/settingsLogic.ts';
+import { createCepSource, type CepCall } from '../src/features/website-widget/data/cepSource.ts';
 
 test('W1: sidebar pages appear in the exact required order', () => {
     assert.deepEqual(
@@ -400,54 +395,31 @@ test('FIX1 behavioral tests: separate drafts, per-chat drafts, pinned chat, miss
     assert.deepEqual(timeline.map(m => m.id), ['m1', 'n2', 'm3']);
 });
 
-test('W6: Reports shows honest empty states and Settings reuses InstallPage and guards privacy actions', async () => {
+test('W6: Reports shows honest empty states and Settings links to the Studio and guards privacy actions', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
 
-    assert.deepEqual(
-        SETTINGS_SECTIONS.map(s => s.label),
-        ['Install code', 'Team', 'Notifications', 'Privacy'],
-    );
-    assert.equal(validateVisitorId('   ').ok, false);
-    assert.equal(validateVisitorId('vis_123').ok, true);
-
-    const missingExport = await runVisitorExport({ visitorId: 'vis_123', readOnly: false });
-    assert.equal(missingExport.ok, false);
-    if (!missingExport.ok) assert.match(missingExport.error, /widgets\.visitor_export/);
-
-    const missingDelete = await runVisitorDelete({ visitorId: 'vis_123', readOnly: false });
-    assert.equal(missingDelete.ok, false);
-    if (!missingDelete.ok) assert.match(missingDelete.error, /widgets\.visitor_delete/);
-
-    const viewerExport = await runVisitorExport({
-        visitorId: 'vis_123',
-        readOnly: true,
-        onExportVisitor: async () => ({ id: 'vis_123' }),
-    });
-    assert.equal(viewerExport.ok, false);
-
-    const okExport = await runVisitorExport({
-        visitorId: 'vis_123',
-        readOnly: false,
-        onExportVisitor: async id => ({ visitorId: id }),
-    });
-    assert.deepEqual(okExport, { ok: true, data: { visitorId: 'vis_123' } });
-
-    const okDelete = await runVisitorDelete({
-        visitorId: 'vis_123',
-        readOnly: false,
-        onDeleteVisitor: async () => true,
-    });
-    assert.deepEqual(okDelete, { ok: true, data: true });
+    // Without the method the page says so, and never "done"
+    const old = createCepSource((async () => { throw Object.assign(new Error('no method'), { code: -32601 }); }) as CepCall);
+    await assert.rejects(old.exportVisitor('vis_123'), /widgets\.visitor_export/);
+    await assert.rejects(old.deleteVisitor('vis_123'), /widgets\.visitor_delete/);
+    const asked: unknown[] = [];
+    const now = createCepSource((async (method: string, params: object) => { asked.push([method, params]); return method.endsWith('export') ? { bundle: { visitorId: 'vis_123' } } : { deleted: true }; }) as unknown as CepCall);
+    assert.deepEqual(await now.exportVisitor('vis_123'), { visitorId: 'vis_123' });
+    assert.equal(await now.deleteVisitor('vis_123'), true);
+    assert.deepEqual(asked, [['widgets.visitor_export', { visitor_id: 'vis_123' }], ['widgets.visitor_delete', { visitor_id: 'vis_123' }]]);
 
     const reportsSrc = fs.readFileSync(path.resolve('src/features/website-widget/pages/ReportsPage.tsx'), 'utf8');
-    const settingsSrc = fs.readFileSync(path.resolve('src/features/website-widget/pages/SettingsPage.tsx'), 'utf8');
+    const settings = (file: string) => fs.readFileSync(path.resolve('src/features/website-widget/pages/settings', file), 'utf8');
     assert.ok(reportsSrc.includes('Chats'));
     assert.ok(reportsSrc.includes('Leads'));
     assert.ok(reportsSrc.includes('Handovers'));
     assert.ok(reportsSrc.includes('Questions without an answer'));
     assert.ok(reportsSrc.includes('widgets.overview'));
-    assert.ok(settingsSrc.includes('<InstallPage'));
-    assert.ok(settingsSrc.includes('runVisitorExport'));
-    assert.ok(settingsSrc.includes('runVisitorDelete'));
+    assert.deepEqual([...settings('SettingsPage.tsx').matchAll(/label: '([^']+)'/g)].map(found => found[1]), ['General', 'Alerts', 'Replies and labels', 'Privacy', 'Protection']);
+    assert.ok(settings('GeneralTab.tsx').includes("tab: 'install'"), 'the code for the website is in one place');
+    const privacy = settings('PrivacyTab.tsx');
+    assert.match(privacy, /if \(!said \|\| !admin\)/, 'nobody is searched for a person who may not export or delete');
+    assert.match(privacy, /source\.exportVisitor\(/);
+    assert.match(privacy, /<HoldButton tone="danger" onHold=\{\(\) => \{ if \(asking\) void deleteOne\(asking\)/, 'one press deletes nobody');
 });

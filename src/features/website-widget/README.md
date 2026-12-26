@@ -37,11 +37,13 @@ via `widgetNavStore.ts`:
   Overview held for setup (on or paused, project, team, checklist) is `pages/setup/WidgetSetup.tsx` on `Installation`.
 - `Inbox` (`pages/inbox/InboxPage.tsx`, see `pages/inbox/README.md`): the chats of the website, on the App's own chat window. It reads from `data/`
 - `WidgetSidebarChat.tsx`: the sidebar's Chat tab. It shows the list of chats first (`All chats`, or `This widget` for the ones started here), then the App's own chat window. The list is `SideChats` of `features/chat/components`, the same one the automation editor uses. Menu and back keeps the open chat; a reload shows the list.
-  (see `data/README.md`). Overview, Inbox, Leads, Analytics and Reports have their own bar and scroll inside; the Studio and Settings are a readable column. `Settings` says that there is nothing to set yet.
+  (see `data/README.md`). Overview, Inbox, Leads, Analytics, Reports and Settings have their own bar and scroll inside; the Studio is a readable column.
+- `Settings` (`pages/settings/README.md`): pause, time zone, alerts, saved replies, labels, how long things stay, data of one visitor, limits, delete. The look, the office hours and the code stay in the Studio, and Settings links there.
+- `alerts/` (`alerts/README.md`): tells a person on every page of the App that a visitor waits, wrote or left a lead.
 - `Leads` (`pages/leads/LeadsPage.tsx`, see `pages/leads/README.md`): people who left a contact or sent a form, as a table or a board. It reads from `data/`.
 
-Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,ReportsPage,LeadsRepliesPage,SettingsPage}.tsx` with `inboxLogic.ts`, `leadsLogic.ts` and
-`settingsLogic.ts`. `test/website_widget_board.test.ts` still reads several of them, so they go together with those tests. `pages/LeadsPage.tsx` is live: it passes on
+Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,ReportsPage,LeadsRepliesPage}.tsx` with `inboxLogic.ts` and `leadsLogic.ts`.
+`test/website_widget_board.test.ts` still reads several of them, so they go together with those tests. `pages/LeadsPage.tsx` is live: it passes on
 `pages/leads/LeadsPage.tsx`.
 
 `Chat window > Pages` is `PageBuilder` of `@cluaiz/page-builder` (`packages/page-builder`), read from its source through an alias in
@@ -72,7 +74,7 @@ preview message. Inbox and Leads show sample records only in a development build
 with `?widget-sample=1` or after "Show sample data" on the page without a server, and the bar says so.
 
 `studio/types.ts` defines `WidgetStudioConfig`, `SavedReply`, defaults, safe merge, origin normalization and the embed snippet. Saved replies are kept in
-`widget.json` and are edited from the Inbox. Default texts name no product and no company, because a visitor sees them until they are changed.
+`widget.json` and are edited from the Inbox and from Settings. Default texts name no product and no company, because a visitor sees them until they are changed.
 
 Legacy files (`design.ts`, `WidgetDesigner.tsx`, `WidgetInstall.tsx`, and the
 per-section designers) remain only because
