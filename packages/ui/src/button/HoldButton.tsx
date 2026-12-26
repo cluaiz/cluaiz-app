@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { DANGER_FILL, DANGER_TEXT } from './dangerColours';
 
 export type HoldButtonSize = 'sm' | 'md' | 'lg';
 export type HoldButtonDirection = 'right' | 'up';
@@ -70,8 +71,8 @@ const SIZES: Record<HoldButtonSize, string> = {
 const TONES: Record<HoldButtonTone, { bg: string; fill: string; text: string; fillText: string; hold: number }> = {
   default: { bg: 'var(--bg-tertiary)', fill: 'var(--accent-color)', text: 'var(--text-primary)', fillText: 'var(--accent-contrast)', hold: 2000 },
   danger: {
-    bg: 'color-mix(in srgb, var(--status-error) 18%, var(--bg-primary))', fill: 'var(--status-error)',
-    text: 'var(--status-error)', fillText: 'var(--accent-contrast)', hold: 1200
+    bg: 'color-mix(in srgb, var(--status-error) 18%, var(--bg-primary))', fill: DANGER_FILL,
+    text: DANGER_TEXT, fillText: 'white', hold: 1200
   }
 };
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button, IconButton } from '../button';
+import { DANGER_TEXT } from '../button/dangerColours';
 import { Spinner } from '../feedback';
 import { X } from '../icon/lucide';
 
@@ -41,7 +42,7 @@ export function ChatSelectionBar({ text, allLabel, onAll, actions, note, busy, o
             </div>
             <div className="grid auto-cols-fr grid-flow-col gap-xs">
                 {actions.map(action => <Button key={action.id} size="sm" variant="ghost" disabled={action.disabled} onClick={action.onAct}
-                    className={`h-11! min-w-0 flex-col gap-1! px-0! text-xs! leading-none ${action.danger ? 'text-[var(--status-error)]!' : ''}`}>
+                    className={`h-11! min-w-0 flex-col gap-1! px-0! text-xs! leading-none ${action.danger ? 'text-[var(--danger-text)]!' : ''}`} style={action.danger ? { '--danger-text': DANGER_TEXT } as React.CSSProperties : undefined}>
                     <span aria-hidden="true" className="inline-flex [&>svg]:h-4 [&>svg]:w-4">{action.icon}</span><span className="max-w-full truncate">{action.label}</span></Button>)}
             </div>
             {note && <p className="m-0 px-xs pt-xs text-xs text-[var(--text-secondary)]">{note}</p>}
