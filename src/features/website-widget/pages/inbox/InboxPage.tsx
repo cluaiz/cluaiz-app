@@ -9,6 +9,7 @@ import { ActionListMenu } from '@cluaiz/ui/menu';
 import { Drawer } from '@cluaiz/ui/overlay';
 import type { ChatChange, ChatRow } from '../../data/chatRecords.ts';
 import type { WidgetSource } from '../../data/source.ts';
+import { AskAi } from '../../shared/AskAi';
 import { NotConnected } from '../../shared/NotConnected';
 import { TWO_PANES } from '../../shared/room.ts';
 import { problemText } from '../../shared/problemText.ts';
@@ -132,10 +133,10 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
     const missing = (state.phase === 'unsupported' || state.phase === 'error') && choice.view === 'all' && !isNarrowed(choice), showList = !narrow || !open, showChat = !narrow || open !== null;
     const details = open && <PersonPane key={open.session_id} source={source} row={open} now={now} knownTags={Object.keys(counts.tag ?? {})} readOnly={readOnly} onChange={wanted => void changeOne(open, wanted)} onOpenLead={onOpenLead} />;
     return <>
-        {showList && <PageBar title="Inbox" actions={!missing && <>
+        {showList && <PageBar title="Inbox" actions={<>{!missing && <>
             {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
             {!live && <IconButton size="sm" aria-label="Look for new messages" title="Look for new messages. This server does not send news by itself." onClick={refresh}><RefreshCw /></IconButton>}
-            {!readOnly && <IconButton size="sm" aria-label="Select chats" active={picked.on} onClick={() => (picked.on ? picked.end() : picked.start(false))}><CheckSquare /></IconButton>}</>} />}
+            {!readOnly && <IconButton size="sm" aria-label="Select chats" active={picked.on} onClick={() => (picked.on ? picked.end() : picked.start(false))}><CheckSquare /></IconButton>}</>}<AskAi /></>} />}
         <div ref={box} className="flex min-h-0 min-w-0 flex-1">
             {missing ? <NotConnected what="Chats" failed={state.phase === 'error'} error={state.error} onAgain={() => list.start()} onOpenInstall={onOpenInstall} /> : <>
                 {showList && <section aria-label="Chats" className={`flex min-h-0 min-w-0 flex-col ${narrow ? 'flex-1' : 'shrink-0'}`} style={narrow ? undefined : { width: shownWidth }}>
