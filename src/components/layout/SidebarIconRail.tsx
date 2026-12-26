@@ -4,7 +4,7 @@ import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/u
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Boxes, CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Workflow } from '@cluaiz/ui/icon';
+import { Boxes, CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
@@ -179,10 +179,21 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     </div>
 
                     <DockIconButton
+                        tooltip="Cluaiz Store"
+                        icon={Store}
+                        isActive={!settingsOpen && activeView === 'app-store'}
+                        className={activeView === 'app-store' && !settingsOpen ? '!text-[var(--accent-color)]' : ''}
+                        onClick={() => {
+                            setIsFlyoutOpen(false);
+                            navigateTo({ view: 'app-store' });
+                            showPage();
+                        }}
+                    />
+                    <DockIconButton
                         tooltip="Apps"
                         icon={AppsGridIcon}
                         opensDialog
-                        isActive={!settingsOpen && appsView}
+                        isActive={!settingsOpen && appsView && activeView !== 'app-store'}
                         onClick={(event) => {
                             const rect = event.currentTarget.getBoundingClientRect();
                             setIsFlyoutOpen(false);

@@ -44,7 +44,7 @@ function ToolPackageCard({ item, active }: { item: ToolPackage; active: boolean 
  * Toolkit → MCP Servers, Agent Skills, Plugins (and the Tools workspace's catalogue): the packages in the
  * catalogue's model cards (published, or installed with `list=installed`); an open package (`package` in the URL) shows only its page.
  */
-export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
+export function ToolCatalogue({ initialKind, store }: { initialKind?: string; store?: { search: string; installed: boolean; toolsOnly: boolean } } = {}) {
   const [kind, setKind] = useState(initialKind ?? ''), [query, setQuery] = useState('');
   useEffect(() => { if (initialKind !== undefined) setKind(initialKind); }, [initialKind]);
   const registryKind = (kind || undefined) as RegistryKind | undefined;
@@ -64,8 +64,10 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
     if (installation.error || (installation.receipt && !installation.busy)) installation.forget();
   }, [installation.error, installation.receipt, installation.busy]);
 
-  const shown = searchPackages(packages.filter(item => item.tool), query);
-  const selected = packages.find(item => item.id === open);
+  const available = packages.filter(item => store?.installed ? item.installed : item.tool).filter(item =>
+    !store?.toolsOnly || item.tool?.kind === 'plugin' || item.tool?.kind === 'mcp');
+  const shown = searchPackages(available, store?.search ?? query);
+  const selected = (store ? available : packages).find(item => item.id === open);
   const install = async (item: ToolPackage) => {
     const tool = item.tool;
     if (!tool || tool.kind === 'extension' || !installation.canStart || !inventoryReady) return;
@@ -78,12 +80,13 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
     options: [{ value: '', label: 'All Types' }, ...(Object.keys(KINDS) as RegistryKind[]).map(value => ({ value, label: KINDS[value].title }))],
   }];
 
-  return <div className="w-full flex flex-col min-h-full">
-    {!selected && <CatalogueStickyHeader title={registryKind ? page.title : 'Available Tools'}
+  return <div className={store ? 'w-full' : 'w-full flex flex-col min-h-full'}>
+    {!store && !selected && <CatalogueStickyHeader title={registryKind ? page.title : 'Available Tools'}
       subtitle={registryKind ? page.subtitle : 'Plugins, MCP servers and skills for your workspace.'}
       searchQuery={query} onSearchChange={setQuery}
       searchPlaceholder={listing === 'installed' ? 'Search installed tools, skills, or triggers…' : 'Search packages…'}
       filterElement={initialKind ? undefined : <Dropdown trigger="chip" label="Filters" size="sm" icon={SlidersHorizontal} title="Filter options" badge={kind ? 1 : 0} align="end" options={filterEntries(categories, { activeCount: kind ? 1 : 0, onClearAll: () => setKind('') })} />} />}
+    {store && !selected && <Dropdown trigger="chip" label="Package type" size="sm" icon={SlidersHorizontal} title="Filter package type" options={filterEntries(categories, { activeCount: kind ? 1 : 0, onClearAll: () => setKind(initialKind ?? '') })} />}
     <div className="mx-auto w-full max-w-7xl p-md sm:p-xl space-y-lg">
       {catalogue.error && !catalogue.reply && <p role="alert" className="text-sm text-[var(--status-error)]">The package list could not be loaded. Check your internet connection.</p>}
       {engineError && <p role="alert" className="text-sm text-[var(--status-error)]">{engineError}</p>}
@@ -94,13 +97,13 @@ export function ToolCatalogue({ initialKind }: { initialKind?: string } = {}) {
         canInstall={Boolean(selected.tool) && selected.tool!.kind !== 'extension' && installation.canStart && inventoryReady && ENGINE_ID.test(selected.id)}
         onInstall={() => void install(selected)} /> : <>
         {catalogue.busy && !packages.length && <PageSkeleton variant="cards" count={8} label="Loading packages" />}
-        {listing === 'installed' ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)]/20">
+        {!store && listing === 'installed' ? <div className="py-12 text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)]/20">
           <p className="text-sm font-mono text-[var(--text-muted)]">{packages.some(item => item.installed)
             ? 'Pick an installed package in the sidebar to manage it.' : 'Nothing installed here yet. Open Browse to install a package.'}</p>
         </div> : <>
           <p className="text-sm text-[var(--text-muted)]">{shown.length} packages · open one for its details</p>
           <div className="grid gap-md sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map(item => <ToolPackageCard key={`${item.tool!.kind}:${item.id}`} item={item} active={false} />)}
+            {shown.map(item => <ToolPackageCard key={`${item.tool?.kind ?? item.installed?.category}:${item.id}`} item={item} active={false} />)}
           </div>
           {!catalogue.busy && catalogue.reply && !shown.length && <p className="text-sm text-[var(--text-muted)]">No packages match these filters.</p>}
         </>}

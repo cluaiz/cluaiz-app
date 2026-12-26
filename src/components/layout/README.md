@@ -23,7 +23,7 @@ The shell dispatches each action through one handler table. The close action
 uses the App's current launcher, preview, dialog, and Settings state, then
 the sidebar drawer or phone list.
 
-The rail lists Models & Tools above the nine-dot Apps button. Apps opens the
+The rail lists Models & Tools, Cluaiz Store (`/app-store`) and the nine-dot Apps button. Apps opens the
 existing `BubbleLauncher` beside the rail with App Store and App Studio.
 Both destinations use their own URLs.
 `AppsDirectory.tsx` reads installed package receipts from the existing package

@@ -22,8 +22,10 @@ registry.
 **Models & Tools** (top left) shows the four sections and how many items each one has. Click a section to open
 it. Each section has **Browse** (what you can install) and **Installed** (what you have).
 
-The nine-dot **Apps** button below Models & Tools opens **App Store** and **App Studio**.
-App Store opens bundled apps and installs compatible extension packages. App Studio
+The **Cluaiz Store** button below Models & Tools shows apps, models, plugins, skills and connectors on one page with
+one search, and what is installed. It opens bundled apps and installs compatible extension packages.
+
+The nine-dot **Apps** button opens the same store (**App Store**) and **App Studio**. App Studio
 contains the SDK reference, devkit build steps, and package import.
 
 ## Agent skills

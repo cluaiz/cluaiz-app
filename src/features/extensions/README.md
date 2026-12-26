@@ -40,8 +40,16 @@ Tools listings. These sections restore from the URL. Existing `/toolkit` links
 continue to work.
 
 The Apps popup opens App Store (`/app-store`) or App Studio (`/app-studio`).
-App Store opens bundled contributions and uses the existing package importer,
-permission review, and installed app list. App Studio links the devkit build
+The rail has a button for the store too, called Cluaiz Store like the page.
+`AppStore.tsx` has the tabs Discover, Apps, Models, Plugins, Skills and Connectors, the Installed button and one
+search over all of them. It opens bundled contributions and uses the existing package importer,
+permission review, and installed app list. Models and packages are `ModelCatalogue` and `ToolCatalogue` with a
+`store` prop, which takes their own header and search away and passes the search of the page; downloads and
+installs are the same code as in Models & Tools. The tab is `store` in the URL, an open family, model or package
+is `family`, `model` or `package`. The App removes these at its start on other pages than Models & Tools, so
+`AppStore` keeps the ones of a direct link and puts them back once. With Installed open, a link to a model that is
+not installed shows no model page. `store.css` and `store-art.png` hold the look. `test/store_browser.py` checks
+the page in a browser with made-up models. App Studio links the devkit build
 flow, the component SDK reference, and package import. In developer builds,
 its Preview tab opens the existing built-HTML and grant flow. Links to the old
 extensions and SDK sections open the corresponding Apps pages.
@@ -117,7 +125,7 @@ See ../../extensions/surfaces/README.md for exact resource and trust boundaries.
 
 ## Installed UI packages in App Store
 
-`AppStore` composes the bundled apps and `InstalledExtensions`.
+`AppStore` shows the bundled apps and `InstalledExtensions` under Discover, Apps and Installed.
 `ExtensionPackageImport` reads
 a local devkit `.tgz` while inert and shows explicit approval with shared
 `ExtensionPermissions`; developer preview reuses that permission control too.

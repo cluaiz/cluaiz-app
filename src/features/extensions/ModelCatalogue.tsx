@@ -6,13 +6,13 @@ import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Button } from '@cluaiz/ui/button';
 import { PageBar } from '@cluaiz/ui/layout';
-import { Badge } from '@cluaiz/ui/display';
+import { Badge, Card } from '@cluaiz/ui/display';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useCatalogue } from './useCatalogue';
-import { Dropdown, filterEntries } from '@cluaiz/ui/select';
+import { Dropdown, filterEntries, type DropdownFilterCategory } from '@cluaiz/ui/select';
 import { CatalogueChips, CatalogueHero, CatalogueImageFilters, CatalogueHeroImage, CatalogueTags, CatalogueToolbar } from './CatalogueUI';
 import {
-  catalogueImage, filterModels, cleanModelDescription,
+  catalogueImage, isModelInstalled, filterModels, cleanModelDescription,
   extractFamilyCapabilities
 } from './catalogueView';
 import { resumeModelDownload } from '../../api/engine/models/actions';
@@ -43,7 +43,8 @@ function parseModelParams(paramStr?: string): number {
   return val;
 }
 
-export function ModelCatalogue() {
+const EMPTY_MODELS: PublicModel[] = [];
+export function ModelCatalogue({ store }: { store?: { search: string; installed: boolean } } = {}) {
   const catalogue = useCatalogue(modelCatalogue.list);
   const download = useCatalogueTask('models.download', resumeDownload);
 
@@ -156,9 +157,14 @@ export function ModelCatalogue() {
   }, [download.busy, download.cancelling, download.error, download.receipt, download.task?.status]);
 
 
-  const models = catalogue.reply?.data ?? [];
+  const models = catalogue.reply?.data ?? EMPTY_MODELS;
   const tasks = [...new Set(models.flatMap(model => model.tasks))].sort();
-  const filtered = filterModels(models, { query, providers, capabilities: task ? [task] : [], format, sort, family });
+  const filtered = store
+    ? filterModels(
+        store.installed ? models.filter(m => isModelInstalled(installed, m)) : models,
+        { query: store.search, providers, capabilities: task ? [task] : [], format, sort, family },
+      )
+    : filterModels(models, { query, providers, capabilities: task ? [task] : [], format, sort, family });
 
   const familyFilter = useFamilyFilter(filtered.filter(model => model.family === family), installed);
   const inFamily = (model: PublicModel) => model.family === family && familyFilter.matches(model);
@@ -186,7 +192,7 @@ export function ModelCatalogue() {
   // Synchronize URL search params with family and model selection
   const updateUrl = (newFamily: string, newModelId: string) => setToolkitParams({ family: newFamily, model: newModelId });
 
-  // Sync state from URL on initial load and on browser popstate (back/forward)
+  // Sync state from URL on initial load and on Toolkit URL changes (back/forward/push)
   useEffect(() => {
     const syncFromUrl = () => {
       try {
@@ -196,30 +202,55 @@ export function ModelCatalogue() {
 
         if (urlModel && models.length > 0) {
           const found = models.find(m => m.id.toLowerCase() === urlModel.toLowerCase());
-          if (found) {
-            setSelectedModel(found);
-            if (found.family) setFamily(found.family);
+          const allowed = !store?.installed || (inventoryReady && Boolean(found) && isModelInstalled(installed, found!));
+          if (found && allowed) {
+            // Set family and selectedModel atomically (setFamily() resets selectedModel to null).
+            useModelCatalogueStore.setState({
+              family: found.family || urlFamily || '',
+              selectedModel: found,
+              view: 'models',
+            });
+            return;
+          }
+          if (store?.installed) {
+            // Never fall through to a stale or uninstalled model/family on a direct Installed link.
+            const hasInstalledInFamily = Boolean(
+              urlFamily && inventoryReady && models.some(m => m.family === urlFamily && isModelInstalled(installed, m)),
+            );
+            useModelCatalogueStore.setState({
+              family: hasInstalledInFamily ? (urlFamily ?? '') : '',
+              selectedModel: null,
+              view: hasInstalledInFamily ? 'models' : 'families',
+            });
             return;
           }
         }
 
         if (urlFamily) {
-          setFamily(urlFamily);
-          setView('models');
-          setSelectedModel(null);
-        } else {
-          setFamily('');
-          setView('families');
-          setSelectedModel(null);
+          const hasInstalledInFamily =
+            !store?.installed || (inventoryReady && models.some(m => m.family === urlFamily && isModelInstalled(installed, m)));
+          if (hasInstalledInFamily || !store?.installed) {
+            setFamily(urlFamily);
+            setView('models');
+            setSelectedModel(null);
+            return;
+          }
         }
+        setFamily('');
+        setView('families');
+        setSelectedModel(null);
       } catch { /* ignore */ }
     };
 
     syncFromUrl();
-    window.addEventListener('popstate', syncFromUrl);
-    return () => window.removeEventListener('popstate', syncFromUrl);
-  }, [models]);
+    return onToolkitHistory(syncFromUrl);
+  }, [models, store?.installed, installed, inventoryReady]);
 
+  const storeFilters: DropdownFilterCategory[] = [
+    { id: 'provider', label: 'Provider', icon: SlidersHorizontal, selectedValue: providers[0] ?? '', onSelect: (value: string) => setProviders(value ? [value] : []), options: [{ value: '', label: 'All providers' }, ...[...new Set(models.map(m => m.provider))].sort().map(value => ({ value, label: value }))] },
+    { id: 'task', label: 'Capability', icon: SlidersHorizontal, selectedValue: task, onSelect: setTask, options: [{ value: '', label: 'All capabilities' }, ...tasks.map(value => ({ value, label: value }))] },
+    { id: 'format', label: 'Format', icon: SlidersHorizontal, selectedValue: format, onSelect: setFormat, options: [{ value: '', label: 'All formats' }, ...[...new Set(models.flatMap(m => m.variants.map(v => v.format)))].sort().map(value => ({ value, label: value }))] },
+  ];
   const activeChips = [
     ...providers.map(provider => ({
       key: `provider:${provider}`,
@@ -234,14 +265,37 @@ export function ModelCatalogue() {
     ? engineError.replace(/\s*\([^)]*https?:\/\/[^)]*\)/gi, '').replace(/^ApiError:\s*/i, '')
     : '';
 
+  const visibleSelectedModel =
+    selectedModel && (!store?.installed || (inventoryReady && isModelInstalled(installed, selectedModel)))
+      ? selectedModel
+      : null;
+
+  if (store && !family && !visibleSelectedModel) {
+    const families = [...new Set(filtered.map(model => model.family))];
+    const featured = families[0], model = filtered.find(item => item.family === featured);
+    return <div className="w-full min-h-full space-y-xl p-xl">
+      <div className="flex flex-wrap items-center gap-sm"><Dropdown trigger="chip" label="Filters" size="sm" icon={SlidersHorizontal} title="Filter models" badge={providers.length + Number(Boolean(task)) + Number(Boolean(format))} options={filterEntries(storeFilters, { activeCount: providers.length + Number(Boolean(task)) + Number(Boolean(format)), onClearAll: clearFilters })} />{store.installed && <Badge>Installed</Badge>}</div>
+      {catalogue.busy && !models.length && <PageSkeleton variant="cards" count={4} label="Loading model families" />}
+      {catalogue.error && !models.length && <p role="alert">The model family list could not be loaded.</p>}
+      {featured && <Card className="store-hero store-model-hero" padding="lg"><span className="store-kicker font-bold uppercase">Featured model family</span><h2 className="store-feature-title font-bold">{featured}</h2>
+        <p>{cleanModelDescription(model?.familyDescription || '')}</p><Button size="lg" className="store-feature-open" onClick={() => { setFamily(featured); setView('models'); updateUrl(featured, ''); }}>Explore family</Button>
+        {model?.logo && <img className="store-family-art" src={catalogueImage(model.logo)} alt="" />}
+      </Card>}
+      <section className="space-y-md"><div className="flex items-end justify-between"><div><h2>Model families</h2><p className="text-sm text-[var(--text-secondary)]">Choose a family to compare its available models.</p></div><span className="text-sm text-[var(--text-secondary)]">{families.length} families</span></div>
+        <div className="store-family-grid">{families.map(name => { const members = filtered.filter(item => item.family === name), first = members[0]; return <Card key={name} className="store-family-card" onClick={() => { setFamily(name); setView('models'); updateUrl(name, ''); }}>
+          {first.logo && <img src={catalogueImage(first.logo)} alt="" />}<div><h3>{name}</h3><p>{members.length} models</p><p>{extractFamilyCapabilities(members).slice(0, 3).join(' · ')}</p></div><Button variant="outline" size="sm" tabIndex={-1}>Browse family</Button>
+        </Card>; })}</div>
+      </section>{!catalogue.busy && !families.length && <p>No model families match these filters.</p>}
+    </div>;
+  }
   return (
     <div className="w-full flex flex-col min-h-full">
       {/* A model page: back to its family. A family page: back to all families. The page bar rule (PageBar). */}
-      {selectedModel && <PageBar backLabel={`Back to ${family || 'All Families'}`} onBack={() => {
+      {visibleSelectedModel && <PageBar backLabel={`Back to ${family || 'All Families'}`} onBack={() => {
           setSelectedModel(null);
           updateUrl(family, '');
-        }} title={<><span className="text-[var(--text-muted)]">{family || 'All Families'} › </span>{selectedModel.name || selectedModel.id}</>} />}
-      {!selectedModel && family && <PageBar backLabel="Back to All Families" onBack={() => {
+        }} title={<><span className="text-[var(--text-muted)]">{family || 'All Families'} › </span>{visibleSelectedModel.name || visibleSelectedModel.id}</>} />}
+      {!visibleSelectedModel && family && <PageBar backLabel="Back to All Families" onBack={() => {
           setFamily('');
           setView('families');
           updateUrl('', '');
@@ -249,10 +303,12 @@ export function ModelCatalogue() {
       <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
 
         {/* Active Filter Chips (if any are selected in the sidebar) */}
-        {activeChips.length > 0 && (
+        {!store && activeChips.length > 0 && (
           <CatalogueChips clear={clearFilters} values={activeChips} />
         )}
 
+        {store && !visibleSelectedModel && <Dropdown trigger="chip" label="Model filters" size="sm" icon={SlidersHorizontal} title="Filter models" badge={providers.length + Number(Boolean(task)) + Number(Boolean(format))} options={filterEntries(storeFilters, { activeCount: providers.length + Number(Boolean(task)) + Number(Boolean(format)), onClearAll: clearFilters })} />}
+        {store && activeChips.length > 0 && <CatalogueChips clear={clearFilters} values={activeChips} />}
         {catalogue.busy && <PageSkeleton variant="cards" count={8} label="Loading catalogue" />}
         {catalogue.error && !catalogue.reply && !catalogue.busy && <div role="alert" className="flex flex-wrap items-center gap-md text-base text-[var(--status-error)]">
           <span>The model list could not be loaded. {catalogueErrorText(catalogue.error)}</span>
@@ -265,19 +321,22 @@ export function ModelCatalogue() {
         </div>}
         {installError && <p role="alert" className="text-base text-[var(--status-error)]">{installError}</p>}
 
+        {store?.installed && installed.filter(entry => !models.some(m => m.repo === entry.huggingface_repo)
+          && [entry.name, entry.id].some(text => text?.toLowerCase().includes(store.search)))
+          .map(entry => <p key={entry.id}>{entry.name || entry.id}</p>)}
         <CatalogueImageFilters />
 
         {/* ------------------------------------------------------------------ */}
         {/* LEVEL 3: Dedicated Model Detail & Quantization Download Page      */}
         {/* ------------------------------------------------------------------ */}
-        {!catalogue.reply ? null : selectedModel ? (
+        {!catalogue.reply ? null : visibleSelectedModel ? (
           <div className="space-y-xl">
 
             {/* Model Hero Info Card */}
             {(() => {
-              const modelLogoUrl = catalogueImage(selectedModel.logo || '');
+              const modelLogoUrl = catalogueImage(visibleSelectedModel.logo || '');
               const transparentModelLogoUrl = modelLogoUrl;
-              const cleanDesc = cleanModelDescription(selectedModel.description || selectedModel.familyDescription);
+              const cleanDesc = cleanModelDescription(visibleSelectedModel.description || visibleSelectedModel.familyDescription);
 
               return (
                 <div className="relative pt-0 pb-xl min-h-[220px] sm:min-h-[280px] flex items-center text-left">
@@ -292,23 +351,23 @@ export function ModelCatalogue() {
                   <div className="relative z-sticky space-y-md max-w-2xl text-left">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <h2 className="text-2xl sm:text-3xl font-bold font-mono uppercase text-[var(--text-primary)] tracking-tight">
-                        {selectedModel.name || selectedModel.id}
+                        {visibleSelectedModel.name || visibleSelectedModel.id}
                       </h2>
-                      {selectedModel.parameters && (
+                      {visibleSelectedModel.parameters && (
                         <Badge variant="outline" className="text-sm font-mono font-bold uppercase tracking-wider">
-                          {selectedModel.parameters}
+                          {visibleSelectedModel.parameters}
                         </Badge>
                       )}
                     </div>
 
                     <p className="text-sm sm:text-base text-[var(--text-muted)] font-mono">
-                      Published by <span className="text-[var(--text-secondary)] font-bold">{selectedModel.provider}</span>
-                      {selectedModel.architecture ? ` · Architecture: ${selectedModel.architecture}` : ''}
-                      {selectedModel.context ? ` · ${selectedModel.context} context window` : ''}
+                      Published by <span className="text-[var(--text-secondary)] font-bold">{visibleSelectedModel.provider}</span>
+                      {visibleSelectedModel.architecture ? ` · Architecture: ${visibleSelectedModel.architecture}` : ''}
+                      {visibleSelectedModel.context ? ` · ${visibleSelectedModel.context} context window` : ''}
                     </p>
 
                     <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                      <CatalogueTags values={selectedModel.tasks} />
+                      <CatalogueTags values={visibleSelectedModel.tasks} />
                     </div>
 
                     {cleanDesc && (
@@ -322,17 +381,17 @@ export function ModelCatalogue() {
             })()}
 
 
-            <ModelPackagePanel key={selectedModel.id} model={selectedModel} installed={installed}
-              selectedVariantId={selectedVariantByModel[selectedModel.id]}
-              onSelectVariant={id => setSelectedVariantByModel(previous => ({ ...previous, [selectedModel.id]: id }))}
+            <ModelPackagePanel key={visibleSelectedModel.id} model={visibleSelectedModel} installed={installed}
+              selectedVariantId={selectedVariantByModel[visibleSelectedModel.id]}
+              onSelectVariant={id => setSelectedVariantByModel(previous => ({ ...previous, [visibleSelectedModel.id]: id }))}
               onInstall={install} onUninstall={uninstall} onPause={() => void pause()} onCancel={() => void cancelDownload()} onDiscard={target => void discard(target)} canStart={download.canStart} inventoryReady={inventoryReady} onRetry={() => void catalogue.refresh()}
               hardware={hardwareProfile} />
 
             {/* Technical Metadata Section */}
             <div className="p-lg rounded-[var(--radius-lg)] border border-[var(--border-color)]/60 bg-[var(--bg-tertiary)]/30 space-y-1.5 text-sm text-[var(--text-muted)]">
-              <p><span className="text-[var(--text-secondary)] font-semibold">Upstream Repository:</span> {selectedModel.repo}</p>
-              <p><span className="text-[var(--text-secondary)] font-semibold">Model ID:</span> {selectedModel.id}</p>
-              {selectedModel.note && <p><span className="text-[var(--text-secondary)] font-semibold">Notes:</span> {selectedModel.note}</p>}
+              <p><span className="text-[var(--text-secondary)] font-semibold">Upstream Repository:</span> {visibleSelectedModel.repo}</p>
+              <p><span className="text-[var(--text-secondary)] font-semibold">Model ID:</span> {visibleSelectedModel.id}</p>
+              {visibleSelectedModel.note && <p><span className="text-[var(--text-secondary)] font-semibold">Notes:</span> {visibleSelectedModel.note}</p>}
             </div>
           </div>
         ) : family ? (

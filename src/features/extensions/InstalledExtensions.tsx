@@ -12,7 +12,7 @@ import { useSyncExternalStore } from 'react';
 import { connectExtensionEngine, revokeExtensionEngine } from '../../extensions/engineConnection';
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof installedExtensions.read>>>;
-export function InstalledExtensions() {
+export function InstalledExtensions({ search = '' }: { search?: string }) {
     const activities = useSyncExternalStore(extensionActivities.subscribe, extensionActivities.getSnapshot, extensionActivities.getSnapshot);
     const [records, setRecords] = useState<InstalledExtensionRecord[] | null>(null);
     const [error, setError] = useState('');
@@ -37,13 +37,15 @@ export function InstalledExtensions() {
     async function configure(record: InstalledExtensionRecord, enabled: boolean) {
         await installedExtensions.configure(record.id, record.revision, record.grants, enabled);
     }
+    const matches = records?.filter(r => [r.id, r.name].some(value => value.toLowerCase().includes(search)));
     return <section className="space-y-lg" aria-label="Installed extensions">
-        <ExtensionPackageImport />
+        {!search && <ExtensionPackageImport />}
         <h3 className="font-semibold">Installed packages</h3>
         {error && <p role="alert">{error} <Button variant="ghost" onClick={() => setRefresh(value => value + 1)}>Refresh</Button></p>}
         {!records && !error && <p role="status">Reading installed extensions…</p>}
         {records?.length === 0 && <p className="text-base text-[var(--text-secondary)]">No imported extensions yet.</p>}
-        {records?.map(record => <Card key={record.id}><CardHeader><CardTitle>{record.name}</CardTitle></CardHeader>
+        {matches?.length === 0 && !!records?.length && <p>No matching extensions.</p>}
+        {matches?.map(record => <Card key={record.id}><CardHeader><CardTitle>{record.name}</CardTitle></CardHeader>
             <CardContent className="space-y-md">
                 <p className="text-sm">{record.id} · {record.version} · {record.enabled ? 'Enabled' : 'Disabled'}</p>
                 <div className="flex flex-wrap gap-sm">
