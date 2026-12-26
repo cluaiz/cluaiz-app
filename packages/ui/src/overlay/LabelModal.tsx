@@ -5,7 +5,7 @@ import { Button, IconButton } from '../button';
 import { Input } from '../input';
 import { Check, Plus, Tag as TagIcon, X } from '../icon';
 import { ColorField, normaliseHex } from '../picker/ColorPicker';
-import { parseRibbonTag, resolveRibbonColor, TAG_COLORS } from '../display/ChatRibbon';
+import { parseRibbonTag, PLAIN_RIBBON, resolveRibbonColor, TAG_COLORS } from '../display/ChatRibbon';
 
 export interface LabelModalProps {
     isOpen: boolean;
@@ -117,7 +117,7 @@ export function LabelModal({
                     <div className="h-[220px] overflow-y-auto pr-xs space-y-1.5 custom-scrollbar">
                         {filteredTags.length > 0 ? filteredTags.map((tag, idx) => {
                             const { name, colorKey } = parseRibbonTag(tag);
-                            const color = resolveRibbonColor(colorKey);
+                            const color = tag.includes(':') ? resolveRibbonColor(colorKey) : PLAIN_RIBBON;
 
                             const isActive = activeTags.some(t => parseRibbonTag(t).name.toLowerCase() === name.toLowerCase());
 
