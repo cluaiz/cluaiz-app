@@ -5,7 +5,7 @@ import type { ChatView } from '../src/features/website-widget/data/chatRecords.t
 import type { LeadView } from '../src/features/website-widget/data/leadRecords.ts';
 import type { PageRequest } from '../src/features/website-widget/data/page.ts';
 import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
-import { NotSupported } from '../src/features/website-widget/data/source.ts';
+import { NotSupported, isNotThere } from '../src/features/website-widget/data/source.ts';
 import { previewAsked, sampleShown } from '../src/features/website-widget/data/widgetSource.ts';
 
 const request = <View extends string = ChatView>(more: Partial<PageRequest<View>> = {}): PageRequest<View> => ({ view: 'all' as View, filters: [], search: '', sort: null, cursor: null, limit: 100, ...more });
@@ -119,4 +119,37 @@ test('changes of the sample raise the version, and a second try does not send tw
     const all = await source.updateLeads({ matching: { view: 'all' }, except: ['lead-0'] }, { add_tags: ['x'] });
     assert.equal(all.updated, 199);
     assert.equal((await source.updateLeads({ ids: ['lead-1'] }, { stage: 'lost' }, 1)).failed.length, 1, 'an old version is refused');
+});
+
+test('deleting names the chats or the filter with the ones taken off, and says what is left', async () => {
+    const asked: [string, object | undefined, number | undefined][] = [];
+    const answers: unknown[] = [{ deleted: 2, failed: [{ id: 'c', reason: 'It is being answered.' }] }, { ok: true }, { methods: [{ name: 'widgets.update' }] }, { methods: [{ name: 'widgets.conversations_delete' }] }];
+    const source = createCepSource((async (method: string, params?: object, options?: { timeoutMs?: number }) => { asked.push([method, params, options?.timeoutMs]); return answers.shift(); }) as CepCall);
+    const target = { matching: { view: 'needs_person', filters: [{ field: 'tags', op: 'in' as const, values: ['VIP'] }], search: 'pune' }, except: ['chat-7'] };
+    assert.deepEqual(await source.deleteChats(target), { deleted: 2, failed: [{ id: 'c', reason: 'It is being answered.' }] });
+    assert.deepEqual(asked[0].slice(0, 2), ['widgets.conversations_delete', { target }]);
+    assert.ok(asked[0][2]! > 60_000, 'many chats take longer than a usual question');
+    await assert.rejects(source.deleteChats({ ids: ['a'] }), (error: Error) => !(error instanceof NotSupported), 'an answer that says nothing is no success, and not an older server');
+    assert.deepEqual([await source.canDeleteChats(), await source.canDeleteChats()], [false, true]);
+});
+
+test('an older server and a refusal of the server are told apart when chats are to be deleted', async () => {
+    const refuse = (error: object) => createCepSource((async () => { throw error; }) as CepCall).deleteChats({ ids: ['a'] });
+    await assert.rejects(refuse({ code: -32601, message: 'unknown method' }), NotSupported);
+    const denied = { code: -32002, message: 'org_admin' };
+    await assert.rejects(refuse(denied), (error: unknown) => error === denied);
+    assert.deepEqual([isNotThere({ code: -32004 }), isNotThere(denied), isNotThere(null)], [true, false, false]);
+});
+
+test('the sample deletes what matches and leaves the ones taken off, the others and the leads', async () => {
+    const source = createSampleSource({ size: 3000 }), ask = { view: 'needs_person' as const, filters: [{ field: 'tags', op: 'in' as const, values: ['VIP'] }], search: '', sort: null };
+    const before = await source.chats({ ...ask, cursor: null, limit: 500 }), all = await source.chatCounts({ view: 'all', filters: [], search: '' }, ['view']), keep = before.rows.slice(0, 2).map(row => row.session_id);
+    const { sort: _sort, ...matching } = ask, answer = await source.deleteChats({ matching, except: keep });
+    assert.deepEqual(answer, { deleted: before.total! - 2, failed: [] });
+    assert.deepEqual((await source.chats({ ...ask, cursor: null, limit: 500 })).rows.map(row => row.session_id), keep);
+    assert.equal((await source.chatCounts({ view: 'all', filters: [], search: '' }, ['view'])).view!.all, all.view!.all - answer.deleted);
+    const gone = before.rows[2];
+    await assert.rejects(source.chat(gone.session_id), isNotThere);
+    assert.ok((await source.lead(gone.session_id.replace('chat', 'lead'))).lead);
+    assert.deepEqual(await source.deleteChats({ ids: [gone.session_id, keep[0]] }), { deleted: 1, failed: [{ id: gone.session_id, reason: 'It is not there any more.' }] });
 });

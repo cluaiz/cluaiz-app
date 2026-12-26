@@ -3,19 +3,19 @@ import { toast } from '@cluaiz/ui/feedback';
 import { changedChat } from '../../data/chatChanges.ts';
 import type { ChatChange, ChatRow } from '../../data/chatRecords.ts';
 import type { Target } from '../../data/page.ts';
-import type { WidgetSource } from '../../data/source.ts';
+import { CHAT_DELETED, isNotThere, type WidgetSource } from '../../data/source.ts';
 import { problemText } from '../../shared/problemText.ts';
 import { useCounts, useNews, type useChatList } from './useInbox.ts';
 
 /** Which chat is open, and everything that changes a chat: news of the server, what the team does, taking over */
-export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useChatList>, now: number, scroller: RefObject<HTMLDivElement | null>) {
+export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useChatList>, now: number, scroller: RefObject<HTMLDivElement | null>, onDeleted: { current: (ids: string[]) => void }) {
     const [opened, setOpened] = useState<ChatRow | null>(null), openId = useRef<string | null>(null);
     const [round, setRound] = useState(0), [news, setNews] = useState(0), counts = useCounts(source, round);
     openId.current = opened?.session_id ?? null;
 
     /** Reads one chat again. An old server cannot; then the row stays as it is known. */
     const readAgain = async (id: string) => {
-        const row = await source.chat(id).catch(() => null);
+        const row = await source.chat(id).catch(error => { if (isNotThere(error)) onDeleted.current([id]); return null; });
         if (!row) return;
         list.put(row);
         if (openId.current === id) setOpened(row);
@@ -25,7 +25,20 @@ export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useCha
         setRound(one => one + 1);
         if (mine) { setNews(one => one + 1); if (openId.current) void readAgain(openId.current); }
     };
-    const live = useNews(source, (events, reset) => look(reset || events.some(event => event.session_id === openId.current)));
+    const live = useNews(source, (events, reset) => {
+        const deleted = events.flatMap(event => (event.kind === CHAT_DELETED && event.session_id ? [event.session_id] : []));
+        if (deleted.length) onDeleted.current(deleted);
+        look(reset || events.some(event => event.kind !== CHAT_DELETED && event.session_id === openId.current));
+    });
+    /** The server deleted these: they leave the list, and the open one closes. True when the open one was among them. */
+    const drop = (ids: string[]): boolean => {
+        const mine = openId.current !== null && ids.includes(openId.current);
+        list.drop(ids);
+        if (mine) { openId.current = null; setOpened(null); }
+        void list.check();
+        setRound(one => one + 1);
+        return mine;
+    };
 
     /** True when the server did it for all of them */
     const change = async (target: Target, covers: (id: string) => boolean, wanted: ChatChange, quiet = false): Promise<boolean> => {
@@ -52,5 +65,5 @@ export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useCha
             return true;
         } catch (error) { toast.error(problemText(error)); void readAgain(id); return false; }
     };
-    return { open: opened && list.latest(opened), openId, setOpened, readAgain, refresh: () => look(true), live, news, counts, change, hold };
+    return { open: opened && list.latest(opened), openId, setOpened, readAgain, drop, refresh: () => look(true), live, news, counts, change, hold };
 }

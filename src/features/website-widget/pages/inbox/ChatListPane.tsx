@@ -1,16 +1,16 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { CHAT_LIST_ROW_HEIGHT, ChatListRow, type ChatRowAction } from '@cluaiz/ui/chat';
+import { CHAT_LIST_ROW_HEIGHT, ChatListRow, useChatRowKeys, type ChatRowAction } from '@cluaiz/ui/chat';
 import { EmptyState, Skeleton } from '@cluaiz/ui/feedback';
 import { Tag } from '@cluaiz/ui/display';
-import { Archive, ArchiveRestore, ArrowUp, CalendarDays, Clock, Ghost, ShieldAlert, Mail, MessageSquare, Pin, Search, SlidersHorizontal, Sparkles, Star, User, WifiOff } from '@cluaiz/ui/icon';
+import { Archive, ArchiveRestore, ArrowUp, CalendarDays, ChevronDown, Clock, Ghost, ShieldAlert, Mail, MessageSquare, Pin, Search, SlidersHorizontal, Sparkles, Star, Trash2, User, WifiOff } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
 import { useVirtualRows } from '@cluaiz/ui/table';
 import type { ChatRow, ChatView } from '../../data/chatRecords.ts';
 import type { Counts } from '../../data/source.ts';
-import { EVERYTHING, MORE_VIEWS, SINCE, chosenFilters, filterCount, isNarrowed, shownViews, withLabel, type InboxChoice, type Since } from './inboxQuery.ts';
+import { EVERYTHING, MORE_VIEWS, SINCE, WAITING_ORDERS, chosenFilters, filterCount, isNarrowed, shownViews, withLabel, type InboxChoice, type Since } from './inboxQuery.ts';
 import { LabelDot, LabelTag, type useLabels } from './LabelParts';
 import { labelName, sameLabel } from './labels.ts';
 import { problemText } from '../../shared/problemText.ts';
@@ -55,32 +55,37 @@ export interface ChatListPaneProps {
     onOpenInstall(): void;
     /** Left out for somebody who may only look: then the rows have no menu */
     onMenu?(row: ChatRow, at: { x: number; y: number }): void;
-    /** What a slide of a row offers: pin on the left, archive and block on the right. Left out for somebody who may only look */
-    onSlide?(row: ChatRow, id: 'pin' | 'archive' | 'block'): void;
+    /** What a slide of a row offers: pin on the left, archive and delete on the right. Left out for somebody who may only look */
+    onSlide?(row: ChatRow, id: 'pin' | 'archive' | 'delete'): void;
+    /** False: a slide does not offer Delete. The menu says why. */
+    canDelete: boolean;
     /** Selection mode; null: off */
     isSelected: ((id: string) => boolean) | null;
     searchBox: RefObject<HTMLInputElement | null>;
     scroller: RefObject<HTMLDivElement | null>;
 }
 
-export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, openId, onOpen, onOpenInstall, onMenu, onSlide, isSelected, searchBox, scroller }: ChatListPaneProps) {
+export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, openId, onOpen, onOpenInstall, onMenu, onSlide, canDelete, isSelected, searchBox, scroller }: ChatListPaneProps) {
     const state = useListState(list), waitingRows = state.ended || state.pageError ? 0 : 3;
     const { start, end, before, after } = useVirtualRows(scroller, state.phase === 'ready' ? state.count + waitingRows : 0, CHAT_LIST_ROW_HEIGHT);
-    const question = JSON.stringify([choice.view, choice.search, choice.tags, choice.unknown, choice.since, choice.period]), asked = useRef(question);
+    const question = JSON.stringify([choice.view, choice.search, choice.tags, choice.unknown, choice.since, choice.period, choice.waitingOrder]), asked = useRef(question);
     useEffect(() => { if (asked.current !== question) { asked.current = question; scroller.current?.scrollTo({ top: 0 }); } }, [question, scroller]);
     useEffect(() => { if (state.phase === 'ready') list.want(start, Math.max(start, end - 1)); }, [list, state.phase, state.count, start, end]);
+    const keys = useChatRowKeys({ scroller, count: state.phase === 'ready' ? state.count : 0, start, end: Math.min(end, state.count), rowHeight: CHAT_LIST_ROW_HEIGHT, idAt: at => list.row(at)?.session_id, indexOf: id => list.indexOf(id), openId });
     const everything = <Button size="sm" variant="outline" onClick={() => onChoice(EVERYTHING)}>Show all chats</Button>;
     const news = state.fresh > 0 || state.changed, chosen = chosenFilters(choice);
     /** The heading of the row that is on top now. It stands over the list, so that every row keeps its height */
-    const top = state.phase === 'ready' && state.count ? list.row(Math.min(state.count - 1, Math.floor((scroller.current?.scrollTop ?? 0) / CHAT_LIST_ROW_HEIGHT))) : undefined, group = top && groupName(top, now);
+    const top = state.phase === 'ready' && state.count ? list.row(Math.min(state.count - 1, Math.floor((scroller.current?.scrollTop ?? 0) / CHAT_LIST_ROW_HEIGHT))) : undefined, waiting = choice.view === 'needs_person' && state.phase === 'ready' && state.count > 0;
+    // The days say nothing about a list that is in the order of waiting
+    const group = !top || (waiting && choice.waitingOrder === 'longest' && top.pinned_at === null) ? undefined : groupName(top, now);
     const slides = (row: ChatRow): { startActions?: ChatRowAction[]; endActions?: ChatRowAction[] } => {
         if (!onSlide) return {};
-        const pinned = row.pinned_at !== null, archived = row.archived_at !== null, blocked = row.blocked_at !== null;
+        const pinned = row.pinned_at !== null, archived = row.archived_at !== null;
         return {
             startActions: [{ id: 'pin', label: pinned ? 'Unpin chat' : 'Pin chat', tone: 'accent', icon: <Pin className={`h-4 w-4 ${pinned ? 'rotate-45 fill-current' : ''}`} />, onAct: () => onSlide(row, 'pin') }],
             endActions: [
                 { id: 'archive', label: archived ? 'Unarchive chat' : 'Archive chat', icon: archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />, onAct: () => onSlide(row, 'archive') },
-                { id: 'block', label: blocked ? 'Unblock visitor' : 'Block visitor', tone: blocked ? 'plain' : 'danger', icon: <ShieldAlert className="h-4 w-4" />, onAct: () => onSlide(row, 'block') },
+                ...(canDelete ? [{ id: 'delete', label: 'Delete chat', tone: 'danger' as const, icon: <Trash2 className="h-4 w-4" />, onAct: () => onSlide(row, 'delete') }] : []),
             ],
         };
     };
@@ -96,14 +101,16 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
         {chosen.length > 0 && <div role="group" aria-label="Filters that are on" className="flex shrink-0 flex-wrap items-center gap-xs px-lg py-xs">
             {chosen.map(({ id, label, tag, without }) => (tag ? <LabelTag key={id} tag={tag} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)} />
                 : <Tag key={id} size="sm" icon={id === 'since' || id === 'period' ? <CalendarDays /> : <Ghost />} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)}>{label}</Tag>))}
-            <Button size="sm" variant="ghost" onClick={() => onChoice({ ...EVERYTHING, view: choice.view, search: choice.search })}>Clear</Button></div>}
-        {state.phase === 'ready' && (group || isNarrowed(choice)) && <div className="flex shrink-0 items-center justify-between gap-sm px-[18px] pb-xs pt-sm text-xs text-[var(--text-secondary)]">
-            <span className="font-semibold tracking-wide">{group}</span>
+            <Button size="sm" variant="ghost" onClick={() => onChoice({ ...EVERYTHING, view: choice.view, search: choice.search, waitingOrder: choice.waitingOrder })}>Clear</Button></div>}
+        {state.phase === 'ready' && (group || waiting || isNarrowed(choice)) && <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-sm px-[18px] pb-xs pt-sm text-xs text-[var(--text-secondary)]">
+            {waiting && <Dropdown select="single" size="sm" aria-label="Order of the waiting chats" value={choice.waitingOrder} onChange={order => onChoice({ ...choice, waitingOrder: order as InboxChoice['waitingOrder'] })} options={WAITING_ORDERS.map(({ id, label }) => ({ value: id, label }))} panelClassName="w-52"
+                trigger={<Button size="sm" variant="ghost" className="-ml-sm px-sm!">{WAITING_ORDERS.find(one => one.id === choice.waitingOrder)!.label}<ChevronDown size={14} aria-hidden="true" /></Button>} />}
+            {group && <span className="font-semibold tracking-wide">{group}</span>}
             {isNarrowed(choice) && <span role="status">{state.waiting ? 'Searching…' : state.total !== null ? `${state.total.toLocaleString()} ${state.total === 1 ? 'chat' : 'chats'}` : `${state.count.toLocaleString()}${state.ended ? '' : ' or more'} chats`}</span>}</div>}
         <div className="relative min-h-0 flex-1">
             {news && state.phase === 'ready' && <div className="absolute inset-x-0 top-xs z-sticky flex justify-center"><Button size="sm" onClick={() => { list.showNew(); scroller.current?.scrollTo({ top: 0 }); }}>
                 <ArrowUp size={14} />{state.fresh ? `${state.fresh}${state.freshIsLeast ? ' or more' : ''} new` : 'New order'}</Button></div>}
-            <div ref={scroller} className="custom-scrollbar h-full overflow-y-auto px-sm py-xs" aria-busy={state.phase === 'loading' || state.waiting || undefined}>
+            <div ref={scroller} className="custom-scrollbar h-full overflow-y-auto px-sm py-xs" aria-busy={state.phase === 'loading' || state.waiting || undefined} {...keys.listProps}>
                 {state.phase === 'loading' && Array.from({ length: 8 }, (_, i) => <RowSkeleton key={i} />)}
                 {state.phase === 'unsupported' && <EmptyState icon={<WifiOff />} title="Not possible with this server" description={problemText(state.error)} action={everything} />}
                 {state.phase === 'error' && <EmptyState icon={<WifiOff />} title="The chats could not be read" description={problemText(state.error)} action={<Button size="sm" variant="outline" onClick={() => list.start()}>Try again</Button>} />}
@@ -114,7 +121,7 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
                     {Array.from({ length: end - start }, (_, i) => {
                         const row = list.row(start + i);
                         const { named: _named, ...words } = row ? rowView(row, me, now) : ({} as ReturnType<typeof rowView>);
-                        return row ? <ChatListRow key={row.session_id} id={row.session_id} {...words} active={row.session_id === openId} selectable={isSelected !== null} selected={isSelected?.(row.session_id)}
+                        return row ? <ChatListRow key={row.session_id} id={row.session_id} {...words} active={row.session_id === openId} tabStop={start + i === keys.stop} selectable={isSelected !== null} selected={isSelected?.(row.session_id)}
                             onOpen={() => onOpen(row)} onMenu={onMenu && (at => onMenu(row, at))} {...slides(row)} /> : <RowSkeleton key={`empty-${start + i}`} />;
                     })}
                     <div style={{ height: after }} />

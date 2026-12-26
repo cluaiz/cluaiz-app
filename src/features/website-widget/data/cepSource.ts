@@ -5,11 +5,13 @@ import type { ChangeResult, ListQuery, PageAnswer, PageRequest } from './page.ts
 import { NotSupported, type Counts, type WidgetEvent, type WidgetSource } from './source.ts';
 
 /** `callCep` of the App, or a stand-in in a test */
-export type CepCall = <T>(method: string, params?: object, options?: { signal?: AbortSignal }) => Promise<T>;
+export type CepCall = <T>(method: string, params?: object, options?: { signal?: AbortSignal; timeoutMs?: number }) => Promise<T>;
 type Fields = Record<string, unknown>;
 
 const isFields = (value: unknown): value is Fields => value !== null && typeof value === 'object' && !Array.isArray(value);
 const METHOD_MISSING = new Set([-32601, -32007]);
+/** Deleting many chats takes the server longer than a usual question */
+const DELETE_WAIT_MS = 10 * 60_000;
 
 /** "The server cannot do this" gets its own error. Every other error (no right, conflict, no connection) stays what it is. */
 export function readRefusal(method: string, error: unknown): unknown {
@@ -34,9 +36,9 @@ function chosen(query: Partial<ListQuery>): Fields {
 const zone = () => ({ time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
 
 export function createCepSource(call: CepCall): WidgetSource {
-    async function ask(method: string, params: object, signal?: AbortSignal): Promise<Fields> {
+    async function ask(method: string, params: object, signal?: AbortSignal, timeoutMs?: number): Promise<Fields> {
         let answer: unknown;
-        try { answer = await call<unknown>(method, params, signal && { signal }); } catch (error) { throw readRefusal(method, error); }
+        try { answer = await call<unknown>(method, params, signal || timeoutMs ? { ...(signal && { signal }), ...(timeoutMs && { timeoutMs }) } : undefined); } catch (error) { throw readRefusal(method, error); }
         if (!isFields(answer)) throw new Error(`${method} sent an answer that cannot be read.`);
         return answer;
     }
@@ -93,6 +95,13 @@ export function createCepSource(call: CepCall): WidgetSource {
         },
         person: async (session_id, signal) => part<Person>('widgets.person', await ask('widgets.person', { session_id }, signal), 'person'),
         updateChats: (target, wanted) => change('widgets.update', { target, change: wanted }),
+        deleteChats: async target => {
+            const answer = await ask('widgets.conversations_delete', { target }, undefined, DELETE_WAIT_MS);
+            // It may have deleted something, so this is not "the server cannot do it"
+            if (typeof answer.deleted !== 'number') throw new Error('The server did not say how many chats it deleted.');
+            return { deleted: answer.deleted, failed: Array.isArray(answer.failed) ? answer.failed : [] };
+        },
+        canDeleteChats: async signal => rowsOf<{ name?: string }>('rpc.discover', await ask('rpc.discover', { group: 'widgets' }, signal), 'methods').some(method => method.name === 'widgets.conversations_delete'),
         claim: async session_id => complete((await ask('widgets.claim', { session_id })).conversation),
         release: async session_id => complete((await ask('widgets.release', { session_id })).conversation),
         reply: async (session_id, content, client_message_id) => complete((await ask('widgets.reply', { session_id, content, client_message_id })).conversation),

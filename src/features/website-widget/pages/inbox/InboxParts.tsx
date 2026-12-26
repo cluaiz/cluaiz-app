@@ -1,25 +1,53 @@
-import type { MouseEvent as PointerDown } from 'react';
-import { Button, IconButton } from '@cluaiz/ui/button';
+import { useRef, type MouseEvent as PointerDown } from 'react';
+import { Button, HoldButton } from '@cluaiz/ui/button';
+import { ChatSelectionBar } from '@cluaiz/ui/chat';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { Archive, ArchiveRestore, Eye, MessageSquare, Tag, X } from '@cluaiz/ui/icon';
+import { Archive, ArchiveRestore, Eye, MessageSquare, Tag, Trash2 } from '@cluaiz/ui/icon';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { Dialog } from '@cluaiz/ui/overlay';
 import type { ChatChange } from '../../data/chatRecords.ts';
+import type { DeleteQuestion } from './useDeleteChats.ts';
 import type { Picked } from './usePicked.ts';
 
 export const LIST_WIDTH = { least: 260, start: 392, most: 480, /** of the page at most */ share: 0.45 };
-const KEYS = [['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a note for your team, in the details'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
+const KEYS = [['↑ ↓', 'From chat to chat in the list'], ['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a note for your team, in the details'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
 
-/** Under the list while chats are being selected */
-export function PickedBar({ picked, total, archived, onChange, onLabel }: { picked: Picked; total: number | null; archived: boolean; onChange(wanted: ChatChange): void; onLabel(): void }) {
-    const { count, all } = picked;
-    return <div role="toolbar" aria-label="Selected chats" className="space-y-sm border-t border-[var(--border-color)] p-sm">
-        <div className="flex items-center justify-between gap-sm text-sm text-[var(--text-primary)]"><span role="status">{count === null ? 'All that match' : `${count.toLocaleString()} selected`}</span>
-            <Button size="sm" variant="ghost" onClick={() => picked.start(!all)}>{all ? 'Select none' : `Select all${total !== null ? ` ${total.toLocaleString()}` : ' that match'}`}</Button></div>
-        <div className="flex gap-sm"><Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ read: true })}><Eye size={14} aria-hidden="true" />Read</Button>
-            <Button size="sm" variant="outline" disabled={count === 0} onClick={onLabel}><Tag size={14} aria-hidden="true" />Label</Button>
-            <Button size="sm" variant="outline" disabled={count === 0} onClick={() => onChange({ archived: !archived })}>{archived ? <ArchiveRestore size={14} aria-hidden="true" /> : <Archive size={14} aria-hidden="true" />}{archived ? 'Unarchive' : 'Archive'}</Button>
-            <IconButton size="sm" iconSize={16} className="ml-auto" aria-label="End the selection" onClick={picked.end}><X /></IconButton></div></div>;
+/** Under the list while chats are being selected, and while many are being deleted */
+export function PickedBar({ picked, total, archived, deleteOff, busy, onChange, onLabel, onDelete }: {
+    picked: Picked; total: number | null; archived: boolean;
+    /** Why nothing can be deleted; empty when it can */
+    deleteOff: string; /** What is being done now, in words */ busy: string | null; onChange(wanted: ChatChange): void; onLabel(): void; onDelete(): void;
+}) {
+    const { count, all } = picked, none = count === 0;
+    return <ChatSelectionBar busy={busy ?? undefined} text={count === null ? 'All that match' : `${count.toLocaleString()} selected`} onEnd={picked.end}
+        allLabel={all ? 'Select none' : `Select all${total !== null ? ` ${total.toLocaleString()}` : ' that match'}`} onAll={() => picked.start(!all)}
+        note={deleteOff && `Delete: ${deleteOff.toLowerCase()}.`} actions={[
+            { id: 'read', label: 'Read', icon: <Eye />, disabled: none, onAct: () => onChange({ read: true }) },
+            { id: 'label', label: 'Label', icon: <Tag />, disabled: none, onAct: onLabel },
+            { id: 'archive', label: archived ? 'Unarchive' : 'Archive', icon: archived ? <ArchiveRestore /> : <Archive />, disabled: none, onAct: () => onChange({ archived: !archived }) },
+            { id: 'delete', label: 'Delete', icon: <Trash2 />, danger: true, disabled: none || deleteOff !== '', onAct: onDelete },
+        ]} />;
+}
+
+/** The question before chats are deleted. The button must be held, so that neither a slip nor a key does it. */
+export function DeleteDialog({ question, filter, onConfirm, onClose }: { question: DeleteQuestion | null; /** What narrows the list now, in words */ filter: string; onConfirm(): void; onClose(): void }) {
+    // While the dialog fades away it keeps its words
+    const last = useRef(question);
+    if (question) last.current = question;
+    const { target, name, count, problem } = question ?? last.current ?? { target: { ids: [] }, count: 0 }, many = count !== null && count !== 1, taken = 'except' in target ? target.except.length : 0;
+    const what = count === null ? 'the selected chats' : name && !many ? `the chat with ${name.startsWith('+') ? name.replace(/ /g, '\u00a0') : name}` : `${count.toLocaleString()} ${many ? 'chats' : 'chat'}`;
+    return <Dialog open={question !== null} onClose={onClose} size="sm" tone="danger" title={`Delete ${what}?`}>
+        <div className="space-y-sm text-sm text-[var(--text-secondary)]">
+            {count === null && !problem && <p role="status" className="m-0">Counting the chats…</p>}
+            {problem && <p role="alert" className="m-0 text-[var(--text-primary)]">{problem}</p>}
+            {!name && <p className="m-0">{filter ? <>Filter that is on: <strong className="font-semibold text-[var(--text-primary)]">{filter}</strong>.</> : 'No filter is on: these are chats of the whole Inbox, without archived and blocked ones.'}
+                {taken > 0 && ` ${taken.toLocaleString()} that you took off ${taken === 1 ? 'stays' : 'stay'}.`}</p>}
+            <p className="m-0">The messages, notes and visitor details of {many || count === null ? 'these chats' : 'this chat'} go, for your whole team. Leads stay.</p>
+            <p className="m-0 font-semibold text-[var(--text-primary)]">This cannot be undone.</p>
+        </div>
+        <div className="mt-lg flex flex-wrap justify-end gap-sm"><Button variant="secondary" onClick={onClose}>Cancel</Button>
+            <HoldButton tone="danger" disabled={!count} icon={<Trash2 size={14} />} doneIcon={<Trash2 size={14} />} doneLabel="Deleting…" onHold={onConfirm}>{many && count !== null ? `Hold to delete ${count.toLocaleString()}` : 'Hold to delete'}</HoldButton></div>
+    </Dialog>;
 }
 
 /** Sets the width of the list with the mouse or the arrow keys */

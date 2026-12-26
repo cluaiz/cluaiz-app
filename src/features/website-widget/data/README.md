@@ -38,6 +38,8 @@ list.row(index);                                                   // undefined:
 | The list keeps the length of dropped pages | The scroll bar and the rows on the screen do not move when a page is dropped or read again |
 | Every row has a `version`; a lower one never wins | Answers and events arrive in any order. Without it an old answer brings an unread number back |
 | A change on its way is drawn over the row, not written into it | After an error only the drawing goes. Keeping a copy to put back would also undo what arrived in between |
+| A deleted row (`drop`) stays away from answers whose reading began before; a later reading that has it shows it again | An old page would bring a deleted chat back, and hiding it for good would hide a chat that is there |
+| `deleteChats` waits up to 10 minutes; `canDeleteChats` asks the server which methods it has | Many chats take the server a while, and an answer that is given up looks like a failure |
 | New rows only raise a number (`fresh`) | A list that moves under the pointer opens the wrong chat |
 | `NotSupported` is a state of its own | An older server that refuses a parameter must not look like "no chats". An answer without `next_cursor` or `version` counts as an older server |
 | Only chosen parameters are sent | The server refuses unknown fields, so a server without search can still show the plain list |
@@ -47,7 +49,7 @@ list.row(index);                                                   // undefined:
 
 ## Tested
 
-`node --test test/widget_data_*.test.ts`: 46 tests, among them late answers, a message during a change, a refused change, dropped pages, an older
+`node --test test/widget_data_*.test.ts`: 51 tests, among them deleting with a filter and a refused one, late answers, a message during a change, a refused change, dropped pages, an older
 server and 100,000 rows read page by page.
 
 `node --expose-gc test/measure_widget_data.ts`, Node 24.18, 2026-12-25, 100,000 leads scrolled from top to end:

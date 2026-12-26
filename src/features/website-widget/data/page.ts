@@ -41,6 +41,9 @@ export type Target = { ids: string[] } | { matching: Partial<Omit<ListQuery, 'so
 /** What a change for many rows did. `failed` rows are as they were. */
 export interface ChangeResult { updated: number; failed: { id: string; reason: string }[] }
 
+/** What deleting did. `failed` rows are still there. */
+export interface DeleteResult { deleted: number; failed: { id: string; reason: string }[] }
+
 export const PAGE_SIZE = 100;
 
 /** Equal for two questions with the same answer, whatever the order of the filters */

@@ -279,3 +279,23 @@ test('the order of filters does not make another question', () => {
     assert.equal(queryKey({ ...ask(), filters: [a, b] }), queryKey({ ...ask(' '), filters: [b, a] }));
     assert.notEqual(queryKey({ ...ask(), filters: [a] }), queryKey({ ...ask(), filters: [b] }));
 });
+
+test('a deleted row leaves, a late answer does not bring it back, and a later one does', async () => {
+    const { list, asked } = byHand();
+    list.start();
+    asked[0].answer({ rows: rows(0, 3), total: 3 });
+    await settle();
+    void list.check();
+    list.drop(['r1']);
+    assert.deepEqual(ids(list), ['r0', 'r2']);
+    // This question went out before the row was deleted
+    asked[1].answer({ rows: rows(0, 3), total: 3 });
+    await settle();
+    list.put({ id: 'r1', version: 9, unread: 0 });
+    assert.deepEqual(ids(list), ['r0', 'r2']);
+    // The server has it after all; what is there is never hidden
+    list.start();
+    asked[2].answer({ rows: rows(0, 3), total: 3 });
+    await settle();
+    assert.deepEqual([ids(list), list.row(1)?.version], [['r0', 'r1', 'r2'], 1]);
+});

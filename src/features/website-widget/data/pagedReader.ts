@@ -20,6 +20,8 @@ export class PagedReader<Row extends Versioned, Query extends ListQuery = ListQu
     protected chain = new PageChain<Row>();
     protected changes = new RowChanges<Row>();
     protected now: ListState = START;
+    /** Counts the readings, so that an answer can be told from one that was asked for before a row was deleted */
+    protected readings = 0;
     private drawn = new Map<number, Row[]>();
     private reading = new Map<number, AbortController>();
     private failed = new Set<number>();
@@ -105,12 +107,13 @@ export class PagedReader<Row extends Versioned, Query extends ListQuery = ListQu
     private async readPage(page: number): Promise<void> {
         const cursor = this.chain.cursor(page);
         if (cursor === undefined) return;
-        const request = new AbortController();
+        const request = new AbortController(), number = ++this.readings;
         this.reading.set(page, request);
         try {
             const answer = await this.options.read({ ...this.asked, cursor, limit: this.limit }, request.signal);
             if (request.signal.aborted) return;
             this.reading.delete(page);
+            this.seenAgain(answer.rows, number);
             const moved = this.chain.set(page, this.take(page, answer.rows), answer.nextCursor);
             if (page === 0 && this.chain.known === 1) this.began(answer.rows);
             this.show({ phase: 'ready', total: this.now.total ?? answer.total, changed: this.now.changed || moved });
@@ -123,6 +126,8 @@ export class PagedReader<Row extends Versioned, Query extends ListQuery = ListQu
             else this.show({ phase: error instanceof NotSupported ? 'unsupported' : 'error', error: asError(error) });
         }
     }
+
+    protected seenAgain(rows: Row[], reading: number): void { for (const row of rows) this.changes.back(this.options.idOf(row), reading); }
 
     /** The first page of a question is here */
     protected began(_rows: Row[]): void { /* for PagedList */ }

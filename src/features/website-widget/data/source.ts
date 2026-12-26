@@ -1,7 +1,7 @@
 import type { Analytics, AnalyticsLive, AnalyticsRequest, AnalyticsSettings } from './analyticsRecords.ts';
 import type { ChatChange, ChatMessage, ChatRow, ChatView, MessagePage, Person } from './chatRecords.ts';
 import type { FormAttempt, Lead, LeadChange, LeadEvent, LeadForm, LeadNote, LeadView, Report, ReportRequest } from './leadRecords.ts';
-import type { ChangeResult, ListQuery, PageAnswer, PageRequest, Target } from './page.ts';
+import type { ChangeResult, DeleteResult, ListQuery, PageAnswer, PageRequest, Target } from './page.ts';
 
 export type CountQuery<View extends string> = Omit<ListQuery<View>, 'sort'>;
 export type Counts<By extends string> = Partial<Record<By, Record<string, number>>>;
@@ -21,6 +21,10 @@ export interface WidgetSource {
     messages(sessionId: string, page: { before?: string; after?: string; limit?: number }, signal?: AbortSignal): Promise<MessagePage>;
     person(sessionId: string, signal?: AbortSignal): Promise<Person>;
     updateChats(target: Target, change: ChatChange): Promise<ChangeResult>;
+    /** Deletes chats with their messages for good; leads stay. Only for an admin. No page may show a chat as deleted before this has answered */
+    deleteChats(target: Target): Promise<DeleteResult>;
+    /** False when this server cannot delete chats; asked before the control is offered */
+    canDeleteChats(signal?: AbortSignal): Promise<boolean>;
     /** These three give null when the server did it but sent no complete row: read the chat again */
     claim(sessionId: string): Promise<ChatRow | null>;
     release(sessionId: string): Promise<ChatRow | null>;
@@ -48,6 +52,11 @@ export interface WidgetSource {
     /** `reset`: events were missed, so every list has to be read again */
     events(after: number, waitMs: number, signal?: AbortSignal): Promise<{ events: WidgetEvent[]; cursor: number; reset: boolean }>;
 }
+
+/** The event of the server for a chat that somebody deleted */
+export const CHAT_DELETED = 'conversation.deleted';
+/** The server knows no such chat or lead (any more). Every other error says nothing about that. */
+export const isNotThere = (error: unknown): boolean => (error as { code?: unknown } | null | undefined)?.code === -32004;
 
 /** The server lacks a method, or a parameter of it. A page turns the control off and says so; it never shows an empty list for it. */
 export class NotSupported extends Error {

@@ -3,8 +3,10 @@ import type { Filter, ListQuery } from '../../data/page.ts';
 import { labelName, sameLabel, spellings } from './labels.ts';
 
 export type Since = 'any' | 'today' | 'week' | 'month';
-export interface InboxChoice { view: ChatView; search: string; tags: string[]; unknown: boolean; since: Since; /** The days of a number on another page, when `since` has no name for them */ period?: { from: number; to?: number; label: string } }
-export const EVERYTHING: InboxChoice = { view: 'all', search: '', tags: [], unknown: false, since: 'any' };
+/** The order of "Waiting": who has waited longest is first, unless the newest message is wanted */
+export type WaitingOrder = 'longest' | 'newest';
+export interface InboxChoice { waitingOrder: WaitingOrder; view: ChatView; search: string; tags: string[]; unknown: boolean; since: Since; /** The days of a number on another page, when `since` has no name for them */ period?: { from: number; to?: number; label: string } }
+export const EVERYTHING: InboxChoice = { waitingOrder: 'longest', view: 'all', search: '', tags: [], unknown: false, since: 'any' };
 
 export const VIEWS: readonly { id: ChatView; label: string }[] = [
     { id: 'all', label: 'All' }, { id: 'needs_person', label: 'Waiting' }, { id: 'unread', label: 'Unread' }, { id: 'mine', label: 'Mine' },
@@ -16,6 +18,7 @@ export const MORE_VIEWS: readonly { id: ChatView; label: string }[] = [
 ];
 /** The tabs over the list. A view from the menu stands there as long as it is chosen. */
 export const shownViews = (view: ChatView) => [...VIEWS, ...MORE_VIEWS.filter(one => one.id === view)];
+export const WAITING_ORDERS: readonly { id: WaitingOrder; label: string }[] = [{ id: 'longest', label: 'Longest wait first' }, { id: 'newest', label: 'Newest message first' }];
 export const SINCE: readonly { id: Since; label: string; days: number }[] = [
     { id: 'any', label: 'Any time', days: 0 }, { id: 'today', label: 'Today', days: 1 }, { id: 'week', label: 'Last 7 days', days: 7 }, { id: 'month', label: 'Last 30 days', days: 30 },
 ];
@@ -48,5 +51,5 @@ export function chatQuery(choice: InboxChoice, now: number): ListQuery<ChatView>
     if (choice.unknown) for (const field of ['visitor_name', 'visitor_phone', 'visitor_email']) filters.push({ field, op: 'filled', value: false });
     if (days) { const from = new Date(now); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - days + 1); filters.push({ field: 'last_activity_at', op: 'range', from: from.getTime() }); }
     if (choice.period) { const { label: _label, ...range } = choice.period; filters.push({ field: 'last_activity_at', op: 'range', ...range }); }
-    return { view: choice.view, filters, search: choice.search, sort: null };
+    return { view: choice.view, filters, search: choice.search, sort: choice.view === 'needs_person' && choice.waitingOrder === 'longest' ? { field: 'waiting_since', dir: 'asc' } : null };
 }

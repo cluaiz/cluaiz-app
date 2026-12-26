@@ -732,6 +732,7 @@ function WidgetWorkspace({
                             userId={userId}
                             userName={userName}
                             readOnly={readOnly}
+                            admin={orgRole === 'owner' || orgRole === 'admin'}
                             replies={settings.savedReplies}
                             onSaveReplies={savedReplies => persist({ savedReplies })}
                             onOpenLead={lead => openLeads({ lead })}

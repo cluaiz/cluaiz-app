@@ -71,6 +71,12 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
                 last_seen_at: chat.last_seen_at ?? undefined, visit_count: 1 + (row % 6), pages: [{ url: chat.page_url!, at: chat.last_activity_at }], tags: chat.tags, lead_id: chat.lead_id ?? undefined };
         }, signal),
         updateChats: (target, change) => way(() => chats.update(target, row => changedChat(row, change, SAMPLE_NOW))),
+        deleteChats: target => way(async () => {
+            const { gone, failed } = await chats.remove(target);
+            for (const id of gone) written.delete(id);
+            return { deleted: gone.length, failed };
+        }),
+        canDeleteChats: signal => way(() => true, signal),
         claim: id => way(() => hold(id, 'human', ME)),
         release: id => way(() => hold(id, 'ai', null)),
         reply: (id, text, clientMessageId) => way(() => {

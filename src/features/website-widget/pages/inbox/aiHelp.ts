@@ -85,3 +85,8 @@ export const aiChatOf = (visitorChat: string): string | undefined => read().find
 export function keepAiChat(visitorChat: string, aiChat: string): void {
     try { localStorage.setItem(STORE, JSON.stringify([[visitorChat, aiChat], ...read().filter(([id]) => id !== visitorChat)].slice(0, KEPT))); } catch { /* the next time begins a new one */ }
 }
+/** The visitor chats were deleted: their link to a chat with the AI goes. That chat itself is one of the App and stays there. */
+export function forgetAiChats(visitorChats: readonly string[]): void {
+    const all = read(), left = all.filter(([id]) => !visitorChats.includes(id));
+    if (left.length < all.length) try { localStorage.setItem(STORE, JSON.stringify(left)); } catch { /* it leads to nothing */ }
+}

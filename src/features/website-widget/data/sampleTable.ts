@@ -30,13 +30,15 @@ export interface TableRules<Row> {
 /** A list of computed rows with real filter, search, sort and paging. Changed rows are the only ones that are stored. */
 export class SampleTable<Row extends { version: number }> {
     private changed = new Map<number, Row>();
+    private gone = new Set<number>();
     private answers = new Map<string, Uint32Array>();
     private readonly rules: TableRules<Row>;
     constructor(rules: TableRules<Row>) { this.rules = rules; }
 
     row(id: string): Row {
         const index = this.rules.indexOf(id);
-        if (index < 0 || index >= this.rules.size) throw new Error(`No row ${id}.`);
+        // The code is the one of the server
+        if (index < 0 || index >= this.rules.size || this.gone.has(index)) throw Object.assign(new Error(`No row ${id}.`), { code: -32004 });
         return this.get(index);
     }
     private get(index: number): Row { return this.changed.get(index) ?? this.rules.at(index); }
@@ -45,7 +47,7 @@ export class SampleTable<Row extends { version: number }> {
     async scan(visit: (row: Row, index: number) => void, signal?: AbortSignal): Promise<void> {
         for (let index = 0; index < this.rules.size; index++) {
             if (index % AT_ONCE === 0) { await new Promise(done => setTimeout(done)); signal?.throwIfAborted(); }
-            visit(this.get(index), index);
+            if (!this.gone.has(index)) visit(this.get(index), index);
         }
     }
 
@@ -103,13 +105,28 @@ export class SampleTable<Row extends { version: number }> {
         return next;
     }
 
-    async update(target: Target, patch: (row: Row) => Row): Promise<ChangeResult> {
+    private async meant(target: Target): Promise<Row[]> {
         const rows: Row[] = [];
         if ('ids' in target) rows.push(...target.ids.map(id => this.row(id)));
         else {
             const fits = this.test(target.matching), except = new Set(target.except);
             await this.scan(row => { if (fits(row) && !except.has(this.rules.idOf(row))) rows.push(row); });
         }
+        return rows;
+    }
+
+    /** For good. An id that is not there comes back as failed, and the others go. */
+    async remove(target: Target): Promise<{ gone: string[]; failed: { id: string; reason: string }[] }> {
+        const there = (id: string) => { const index = this.rules.indexOf(id); return index >= 0 && index < this.rules.size && !this.gone.has(index); };
+        const failed = 'ids' in target ? target.ids.filter(id => !there(id)).map(id => ({ id, reason: 'It is not there any more.' })) : [];
+        const gone = (await this.meant('ids' in target ? { ids: target.ids.filter(there) } : target)).map(this.rules.idOf);
+        for (const id of gone) { const index = this.rules.indexOf(id); this.gone.add(index); this.changed.delete(index); }
+        this.answers.clear();
+        return { gone, failed };
+    }
+
+    async update(target: Target, patch: (row: Row) => Row): Promise<ChangeResult> {
+        const rows = await this.meant(target);
         for (const row of rows) this.set(patch(row));
         return { updated: rows.length, failed: [] };
     }

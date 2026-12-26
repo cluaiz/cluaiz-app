@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Tag, parseRibbonTag, resolveRibbonColor } from '@cluaiz/ui/display';
+import { Tag, ribbonColorOf } from '@cluaiz/ui/display';
 import { Dialog, LabelModal } from '@cluaiz/ui/overlay';
 import { keepNewLabels, labelName, labelPool, readNewLabels, sameLabel, spellings } from './labels.ts';
 
+/** The colour is that of the ribbon in the list and of the label dialog; the edge keeps a quiet one visible */
 export function LabelDot({ tag }: { tag: string }) {
-    return <span aria-hidden="true" className="flex h-[var(--icon-sm)] w-[var(--icon-sm)] shrink-0 items-center justify-center"><span className="h-2.5 w-2.5 rounded-full" style={{ background: tag.includes(':') ? resolveRibbonColor(parseRibbonTag(tag).colorKey).bg : 'var(--text-muted)' }} /></span>;
+    return <span aria-hidden="true" className="flex h-[var(--icon-sm)] w-[var(--icon-sm)] shrink-0 items-center justify-center"><span className="h-2.5 w-2.5 rounded-full" style={{ background: ribbonColorOf(tag).bg, boxShadow: 'inset 0 0 0 1px var(--border-color)' }} /></span>;
 }
 export function LabelTag({ tag, onRemove, removeLabel }: { tag: string; onRemove?(): void; removeLabel?: string }) {
     return <Tag size="sm" icon={<LabelDot tag={tag} />} onRemove={onRemove} removeLabel={removeLabel}>{labelName(tag)}</Tag>;

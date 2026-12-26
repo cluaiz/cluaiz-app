@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import type { ChatMessage } from '../src/features/website-widget/data/chatRecords.ts';
 import { chatAt } from '../src/features/website-widget/data/sampleRows.ts';
 import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownViews, withLabel } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
-import { draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
+import { countOf, deletedWords, filterWords, notThere, upTo } from '../src/features/website-widget/pages/inbox/deleteChats.ts';
+import { chatTimeWithDay } from '../src/components/layout/sidebarChatGrouping.ts';
+import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
+import { chatsWithDraft, forgetDrafts, draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
 import { WRITING_AREA, inboxKey, type KeyPress } from '../src/features/website-widget/pages/inbox/inboxKeys.ts';
 import { NotSupported } from '../src/features/website-widget/data/source.ts';
 import { SPOKEN_MOST, answerOf, sameText, draftGoes, draftOf, spokenSubject, talkText, writtenSubject } from '../src/features/website-widget/pages/inbox/aiHelp.ts';
@@ -211,4 +214,58 @@ test('speaking that does not work is told in words, and says that the text stays
         assert.match(dictationProblem(problem), words);
         assert.match(dictationProblem(problem), /Your text is kept/);
     }
+});
+
+test('who has waited longest is first under Waiting, and the newest message when that is wanted', async () => {
+    const waiting = { ...EVERYTHING, view: 'needs_person' as const };
+    assert.deepEqual(chatQuery(waiting, NOW).sort, { field: 'waiting_since', dir: 'asc' });
+    assert.equal(chatQuery({ ...waiting, waitingOrder: 'newest' }, NOW).sort, null);
+    assert.equal(chatQuery({ ...waiting, view: 'unread' }, NOW).sort, null, 'only there');
+    const { rows } = await createSampleSource({ size: 2000 }).chats({ ...chatQuery(waiting, NOW), cursor: null, limit: 500 }), since = rows.filter(one => one.pinned_at === null).map(one => one.waiting_since!);
+    assert.ok(since.length > 100);
+    assert.deepEqual(since, [...since].sort((a, b) => a - b));
+});
+
+test('the question before deleting names the filter and the exact number, without the ones taken off', async () => {
+    assert.equal(filterWords(EVERYTHING), '');
+    assert.equal(filterWords({ ...EVERYTHING, view: 'needs_person', since: 'week', tags: ['VIP:hot', 'vip'], search: ' pune ' }), 'Waiting, Last 7 days, label VIP, search “pune”');
+    const source = createSampleSource({ size: 2000 }), { sort: _sort, ...matching } = chatQuery({ ...EVERYTHING, view: 'unread' }, NOW);
+    const total = (await source.chats({ ...matching, sort: null, cursor: null, limit: 1 })).total!, first = (await source.chats({ ...matching, sort: null, cursor: null, limit: 3 })).rows.map(one => one.session_id);
+    assert.equal(await countOf(source, { matching, except: first }), total - 3);
+    assert.equal(await countOf(source, { ids: ['a', 'b'] }), 2);
+    assert.equal((await source.deleteChats({ matching, except: first })).deleted, total - 3, 'what was said is what goes');
+    assert.equal(await countOf({ ...source, chats: async () => ({ rows: [], nextCursor: null, total: null }) }, { matching, except: [] }), null, 'a server that does not count');
+});
+
+test('a chat that gets a message while the question is open is not deleted', async () => {
+    const until = chatAt(10).last_activity_at, { sort: _sort, ...matching } = chatQuery(EVERYTHING, NOW), target = upTo({ matching, except: [] }, until);
+    assert.deepEqual('matching' in target && target.matching.filters, [{ field: 'last_activity_at', op: 'range', to: until }]);
+    assert.deepEqual(matching.filters, [], 'the list keeps its own question');
+    const source = createSampleSource({ size: 100 });
+    await source.deleteChats(target);
+    assert.deepEqual([(await source.chat('chat-9')).session_id, await notThere(source, ['chat-9', 'chat-10'])], ['chat-9', ['chat-10']]);
+    assert.deepEqual(await notThere({ ...source, chat: async () => { throw new Error('No connection'); } }, ['chat-9']), [], 'no answer is not "deleted"');
+    assert.deepEqual(upTo({ ids: ['a'] }, until), { ids: ['a'] });
+});
+
+test('what was deleted and what was refused is said with the reason', () => {
+    assert.deepEqual(deletedWords({ deleted: 1, failed: [] }, 'Riya'), { done: 'The chat with Riya is deleted.', problem: null });
+    assert.deepEqual(deletedWords({ deleted: 0, failed: [{ reason: 'Dev answers it.' }] }, 'Riya'), { done: null, problem: 'The chat with Riya was not deleted: Dev answers it.' });
+    assert.deepEqual(deletedWords({ deleted: 312, failed: [{ reason: 'busy' }, { reason: 'busy' }, { reason: 'Locked.' }] }), { done: '312 chats are deleted.', problem: '3 chats were not deleted: busy. There is 1 more reason.' });
+    assert.match(deletedWords({ deleted: 0, failed: [] }).problem!, /^No chat was deleted/);
+});
+
+test('what was typed for a deleted chat goes, also when it comes too late', () => {
+    const drafts = new Map([[draftPlace('a', 'reply'), 'x'], [draftPlace('a', 'note'), 'y'], [draftPlace('b:1', 'reply'), 'z']]);
+    assert.deepEqual(chatsWithDraft(drafts), ['a', 'b:1']);
+    forgetDrafts(drafts, 'a');
+    keepUnsent(drafts, 'a', [{ text: 'not sent', note: false }]);
+    assert.deepEqual([...drafts.keys()], [draftPlace('b:1', 'reply')]);
+});
+
+test('an old chat of the side list has its day, one of today the clock', () => {
+    assert.match(chatTimeWithDay(NOW - HOUR, NOW), /^14:00$/);
+    assert.equal(chatTimeWithDay(NOW - 16 * HOUR, NOW), 'Yesterday');
+    assert.match(chatTimeWithDay(NOW - 72 * HOUR, NOW), /22/);
+    assert.match(chatTimeWithDay(new Date(2025, 4, 3).getTime(), NOW), /2025/);
 });

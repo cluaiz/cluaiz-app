@@ -45,5 +45,11 @@ export function useAiHelp(row: ChatRow | null, box: RefObject<ChatWindowComposer
         return holds === id ? 'box' : !box.current && sameText(drafts.get(draftPlace(id, 'reply')), text) ? 'waits' : null;
     };
     const help: ReplyHelp = { open: on, calling, onAsk: () => show(false), onTalk: () => show(true), draft: placed[id], offer: offers[id], onTakeOffer: () => put(offers[id] ?? ''), onDropOffer: () => offer(), onText: typed };
-    return { open: on, close, talking, talkStarted: () => setTalking(false), setCalling, draft, placeOf, help };
+    /** Deleted chats: a draft that was put in or waits for a yes goes too */
+    const forget = (gone: readonly string[]) => {
+        const without = <T,>(all: Record<string, T>) => Object.fromEntries(Object.entries(all).filter(([chat]) => !gone.includes(chat)));
+        setPlaced(without);
+        setOffers(without);
+    };
+    return { open: on, forget, close, talking, talkStarted: () => setTalking(false), setCalling, draft, placeOf, help };
 }

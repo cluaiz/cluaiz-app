@@ -18,9 +18,11 @@ import type { SavedReply } from '../../studio/types';
 import { AiPanel } from './AiPanel';
 import { ChatListPane } from './ChatListPane';
 import { ChatPane } from './ChatPane';
-import { hasDraft, type Drafts } from './drafts.ts';
+import { forgetAiChats } from './aiHelp.ts';
+import { chatsWithDraft, forgetDrafts, hasDraft, type Drafts } from './drafts.ts';
 import { chatActions } from './chatActions.ts';
-import { BlockDialog, KeysDialog, LIST_WIDTH, ListDivider, NoChat, PickedBar } from './InboxParts';
+import { filterWords } from './deleteChats.ts';
+import { BlockDialog, DeleteDialog, KeysDialog, LIST_WIDTH, ListDivider, NoChat, PickedBar } from './InboxParts';
 import { LabelDialog, useLabels } from './LabelParts';
 import { labelChange, sameLabel } from './labels.ts';
 import { EVERYTHING, SINCE, chatQuery, isNarrowed, type InboxChoice } from './inboxQuery.ts';
@@ -29,6 +31,7 @@ import { PersonPane } from './PersonPane';
 import { SavedReplies } from './SavedReplies';
 import { useChatList, useInboxKeys, useListState, useNow, useSource, useWidth } from './useInbox.ts';
 import { useAiHelp } from './useAiHelp.ts';
+import { useDeleteChats } from './useDeleteChats.ts';
 import { useOpenChat } from './useOpenChat.ts';
 import { usePicked } from './usePicked.ts';
 
@@ -36,6 +39,8 @@ export interface InboxPageProps {
     userId: string;
     userName: string;
     readOnly: boolean;
+    /** Owner or admin of the organisation: only they can delete chats */
+    admin: boolean;
     replies: readonly SavedReply[];
     onSaveReplies(next: SavedReply[]): void;
     /** Opens this lead in Leads */
@@ -59,7 +64,7 @@ export function InboxPage(props: InboxPageProps) {
     return source ? <Inbox {...props} source={source} /> : <PageBar title="Inbox" />;
 }
 
-function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onOpenLead, onOpenInstall, startChatId, startWith }: InboxPageProps & { source: WidgetSource }) {
+function Inbox({ source, userId, userName, readOnly, admin, replies, onSaveReplies, onOpenLead, onOpenInstall, startChatId, startWith }: InboxPageProps & { source: WidgetSource }) {
     const me = source.sampleUser ?? userId, now = useNow(source), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < TWO_PANES, wide = width >= 1040;
     const [choice, setChoice] = useState<InboxChoice>(() => (startWith ? choiceOf(startWith, now) : EVERYTHING)), day = new Date(now).toDateString();
     const query = useMemo(() => chatQuery(choice, now), [choice, day]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -74,8 +79,35 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
     /** On a small page the chat keeps at least as much room as the list */
     const shownWidth = width ? Math.max(LIST_WIDTH.least, Math.min(listWidth, Math.floor(width * LIST_WIDTH.share))) : listWidth;
     const searchBox = useRef<HTMLInputElement>(null), writeBox = useRef<ChatWindowComposerHandle | null>(null), scroller = useRef<HTMLDivElement>(null), drafts = useRef<Drafts>(new Map()).current;
-    const { open, openId, setOpened, readAgain, refresh, live, news, counts, change, hold } = useOpenChat(source, list, now, scroller);
+    /** Deleted on the server, by this page or by somebody else. The newest one is called, because deleting many takes a while */
+    const onDeleted = useRef<(ids: string[]) => void>(() => {});
+    const { open, openId, setOpened, readAgain, refresh, live, news, counts, change, drop, hold } = useOpenChat(source, list, now, scroller, onDeleted);
     const ai = useAiHelp(open, writeBox, drafts), person = open !== null && personOf === open.session_id && !ai.open, setPerson = (on: boolean) => { if (on) ai.close(); setPersonOf(on && open ? open.session_id : null); };
+    const deleting = useDeleteChats({
+        source, admin, onGone: ids => onDeleted.current(ids), onReadAgain: () => { list.start(); refresh(); },
+        known: () => [...(openId.current ? [openId.current] : []), ...chatsWithDraft(drafts)],
+        onEnd: selected => {
+            if (selected) picked.end();
+            // The button that was held is gone, so the keys go on in the list. The question keeps the focus while it fades away.
+            const goOn = (tries: number) => setTimeout(() => {
+                if (document.activeElement === document.body) scroller.current?.querySelector<HTMLElement>('[data-chat-row][tabindex="0"]')?.focus({ preventScroll: true });
+                else if (tries && document.activeElement?.closest('[role="alertdialog"]')) goOn(tries - 1);
+            }, 150);
+            goOn(12);
+        },
+    });
+    onDeleted.current = ids => {
+        if (!ids.length) return;
+        const name = open && !deleting.isMine(open.session_id) ? nameOf(open).text : null, covers = (row: ChatRow | null) => row !== null && ids.includes(row.session_id);
+        for (const id of ids) forgetDrafts(drafts, id);
+        forgetAiChats(ids);
+        ai.forget(ids);
+        picked.forget(ids);
+        if (menu && covers(menu.row)) setMenu(null);
+        if (covers(asking)) setAsking(null);
+        if (labelling !== 'picked' && covers(labelling)) setLabelling(null);
+        if (drop(ids) && name) toast.info(`The chat with ${name} was deleted by somebody of your team.`);
+    };
     /** The messages of the open chat, for the AI */
     const talk = useRef<readonly ChatMessage[]>([]);
     const labelled = labelling && labelling !== 'picked' ? list.latest(labelling) : null, labels = useLabels(counts.tag ?? {}, [...(open?.tags ?? []), ...(labelled?.tags ?? [])]);
@@ -126,15 +158,17 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
         if (!await changeOne(row, { archived }) || undo) return;
         toast.success(`${nameOf(row).text} ${archived ? 'is archived' : 'is back in the Inbox'}.`, { action: { label: 'Undo', variant: 'secondary', onClick: () => void archive(row, !archived, true) } });
     };
-    /** Held on the row, so it was meant; it is said and can be taken back */
+    /** It is said and can be taken back */
     const block = async (row: ChatRow, blocked: boolean, undo = false) => {
         if (!await changeOne(row, { blocked }) || undo) return;
         toast.success(`${nameOf(row).text} ${blocked ? 'is blocked' : 'can write again'}.`, { action: { label: 'Undo', variant: 'secondary', onClick: () => void block(row, !blocked, true) } });
     };
     const act = (row: ChatRow, id: string) => {
-        const action = chatActions(row).find(one => one.id === id);
-        if (id === 'label') setLabelling(row);
-        else if (id === 'block' && row.blocked_at === null) setAsking(row);
+        const action = chatActions(row, { deleteOff: deleting.off }).find(one => one.id === id);
+        if (id === 'select') picked.start(false, [row.session_id]);
+        else if (id === 'delete') deleting.ask({ ids: [row.session_id] }, nameOf(row).text);
+        else if (id === 'label') setLabelling(row);
+        else if (id === 'block') { if (row.blocked_at === null) setAsking(row); else void block(row, false); }
         else if (id === 'archive') void archive(row, row.archived_at === null);
         else if (action?.change) void changeOne(row, action.change);
     };
@@ -173,21 +207,21 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
         {showList && <PageBar title="Inbox" actions={<>{!missing && <>
             {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
             {!live && <IconButton size="sm" iconSize={16} aria-label="Look for new messages" title="Look for new messages. This server does not send news by itself." onClick={refresh}><RefreshCw /></IconButton>}
-            {!readOnly && <IconButton size="sm" iconSize={16} aria-label="Select chats" active={picked.on} onClick={() => (picked.on ? picked.end() : picked.start(false))}><CheckSquare /></IconButton>}</>}<AskAi /></>} />}
+            {!readOnly && <IconButton size="sm" iconSize={16} aria-label="Select chats" disabled={deleting.busy !== null} active={picked.on} onClick={() => (picked.on ? picked.end() : picked.start(false))}><CheckSquare /></IconButton>}</>}<AskAi /></>} />}
         <div ref={box} className="flex min-h-0 min-w-0 flex-1">
             {missing ? <NotConnected what="Chats" failed={state.phase === 'error'} error={state.error} onAgain={() => list.start()} onOpenInstall={onOpenInstall} /> : <>
                 {showList && <section aria-label="Chats" className={`flex min-h-0 min-w-0 flex-col bg-[var(--bg-secondary)] ${narrow ? 'flex-1' : 'shrink-0'}`} style={narrow ? undefined : { width: shownWidth }}>
-                    <ChatListPane list={list} choice={choice} onChoice={pick} counts={counts} labels={labels} me={me} now={now} openId={open?.session_id ?? null} onOpen={picked.on ? picked.toggle : show} onMenu={readOnly || picked.on ? undefined : (row, at) => setMenu({ row, ...at })}
-                        onSlide={readOnly || picked.on ? undefined : (row, id) => { const now = list.latest(row); if (id === 'block') void block(now, now.blocked_at === null); else act(now, id); }}
+                    <ChatListPane list={list} choice={choice} onChoice={pick} counts={counts} labels={labels} me={me} now={now} openId={open?.session_id ?? null} onOpen={!picked.on ? show : deleting.busy ? () => {} : picked.toggle} onMenu={readOnly || picked.on ? undefined : (row, at) => setMenu({ row, ...at })}
+                        onSlide={readOnly || picked.on ? undefined : (row, id) => { if (id === 'delete') deleting.one(row); else act(list.latest(row), id); }} canDelete={deleting.off === ''}
                         onOpenInstall={onOpenInstall} isSelected={picked.has} searchBox={searchBox} scroller={scroller} />
-                    {picked.on && <PickedBar picked={picked} total={state.total} archived={choice.view === 'archived'} onChange={changePicked} onLabel={() => setLabelling('picked')} />}
+                    {(picked.on || deleting.busy) && <PickedBar picked={picked} total={state.total} archived={choice.view === 'archived'} deleteOff={deleting.off} busy={deleting.busy} onChange={changePicked} onLabel={() => setLabelling('picked')} onDelete={() => { if (picked.target) deleting.ask(picked.target); }} />}
                 </section>}
                 {!narrow && <ListDivider width={shownWidth} onWidth={setListWidth} />}
                 {showChat && <section aria-label="Chat" className="min-h-0 min-w-0 flex-1">
                     {open ? <ChatPane key={open.session_id} source={source} row={open} me={me} myName={userName} now={now} readOnly={readOnly} drafts={drafts} news={news} replies={replies}
                         onManageReplies={readOnly ? undefined : () => setEditing(true)} onHold={async on => { if (await hold(on) && on) requestAnimationFrame(() => writeBox.current?.focus()); }} onPerson={() => setPerson(!person)} personOpen={person} onBack={narrow ? () => { setOpened(null); setPersonOf(null); } : undefined} writeBox={writeBox} help={ai.help} talk={talk}
                         onSent={row => { if (row) list.put(row); else void readAgain(open.session_id); }}
-                        menu={readOnly ? [] : chatActions(open).map(({ id, label, icon: Icon, danger }) => ({ id, label, danger, icon: Icon && <Icon size={14} />, onSelect: () => act(open, id) }))} />
+                        menu={readOnly ? [] : chatActions(open, { deleteOff: deleting.off }).map(({ id, label, icon: Icon, danger, disabled, hint }) => ({ id, label, danger, disabled, hint, icon: Icon && <Icon size={14} />, onSelect: () => act(open, id) }))} />
                         : state.phase === 'ready' && state.count > 0 && <NoChat waiting={counts.view?.needs_person ?? 0} onShow={() => pick({ ...EVERYTHING, view: 'needs_person' })} />}
                 </section>}
                 {open && (wide ? person && <aside aria-label="Details" className="flex w-[300px] shrink-0 flex-col border-l border-[var(--border-color)]">
@@ -202,9 +236,10 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
                     : <Drawer open onClose={ai.close} title="Reply with AI" size="md"><div className="flex h-full min-h-0 flex-col">{helper}</div></Drawer>)}
             </>}
         </div>
-        {menu && <ActionListMenu isOpen x={menu.x} y={menu.y} showClose={false} title={nameOf(menu.row).text} actions={chatActions(list.latest(menu.row))} onAction={id => act(list.latest(menu.row), id)} onClose={() => setMenu(null)} />}
+        {menu && <ActionListMenu isOpen x={menu.x} y={menu.y} showClose={false} title={nameOf(menu.row).text} actions={chatActions(list.latest(menu.row), { inList: true, deleteOff: deleting.off })} onAction={id => act(list.latest(menu.row), id)} onClose={() => setMenu(null)} />}
         <LabelDialog open={labelling !== null} labels={labels} active={labelled?.tags ?? []} onToggle={toggleLabel} onDelete={tags => void deleteLabel(tags)} onClose={() => setLabelling(null)} />
-        <BlockDialog name={asking && nameOf(asking).text} onBlock={() => { if (asking) void changeOne(asking, { blocked: true }); }} onClose={() => setAsking(null)} />
+        <BlockDialog name={asking && nameOf(asking).text} onBlock={() => { if (asking) void block(asking, true); }} onClose={() => setAsking(null)} />
+        <DeleteDialog question={deleting.question} filter={filterWords(choice)} onConfirm={deleting.confirm} onClose={deleting.close} />
         <KeysDialog open={help} onClose={() => setHelp(false)} />
         <SavedReplies open={editing} replies={replies} onSave={onSaveReplies} onClose={() => setEditing(false)} />
     </>;

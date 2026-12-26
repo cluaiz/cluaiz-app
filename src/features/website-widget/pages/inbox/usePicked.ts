@@ -12,8 +12,11 @@ export function usePicked(total: number | null, query: ListQuery) {
         has: picked && ((id: string) => picked.all !== picked.ids.has(id)),
         /** `null`: the server has not told how many match */
         count: !picked ? 0 : !picked.all ? picked.ids.size : total === null ? null : total - picked.ids.size,
-        start: (all: boolean) => setPicked({ all, ids: new Set() }),
+        /** `first`: chats that are ticked from the start */
+        start: (all: boolean, first: readonly string[] = []) => setPicked({ all, ids: new Set(first) }),
         end: () => setPicked(null),
+        /** Deleted chats are neither selected nor taken off */
+        forget: (gone: readonly string[]) => setPicked(old => (old && gone.some(id => old.ids.has(id)) ? { ...old, ids: new Set([...old.ids].filter(id => !gone.includes(id))) } : old)),
         toggle: (row: ChatRow) => {
             if (!picked) return;
             const ids = new Set(picked.ids);

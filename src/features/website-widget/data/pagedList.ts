@@ -27,11 +27,12 @@ export class PagedList<Row extends Versioned, Query extends ListQuery = ListQuer
     async check(): Promise<void> {
         if (this.now.phase !== 'ready') return;
         if (this.checking) { this.checkAgain = true; return; }
-        const request = this.checking = new AbortController(), { idOf } = this.options;
+        const request = this.checking = new AbortController(), { idOf } = this.options, number = ++this.readings;
         try {
             const answer = await this.options.read({ ...this.asked, cursor: null, limit: this.limit }, request.signal);
             if (request.signal.aborted) return;
             this.freshPage = answer;
+            this.seenAgain(answer.rows, number);
             for (const row of answer.rows) this.changes.note(idOf(row), row);
             const listed = [...this.chain.entries()].sort(([a], [b]) => a - b).flatMap(([, rows]) => rows.map(idOf));
             const shown = answer.rows.filter(row => this.drawnRow(row)).map(idOf);
@@ -77,6 +78,12 @@ export class PagedList<Row extends Versioned, Query extends ListQuery = ListQuer
             this.changes.cancel(change);
             throw error;
         } finally { this.show({}); }
+    }
+
+    /** These rows are deleted. Call it only when the server has said so: nothing brings them back but a later answer that has them. */
+    drop(ids: Iterable<string>): void {
+        for (const id of ids) this.changes.drop(id, this.readings);
+        this.show({});
     }
 
     stop(): void {
