@@ -145,6 +145,7 @@ export const useChatStore = create<ChatStore>()(
             const newSession: ChatSession = {
                 id,
                 extensionId: options?.extensionId,
+                widget: options?.widget,
                 projectId: options?.projectId,
                 engineProjectId: header?.project_id ?? undefined,
                 orgId: header?.org_id ?? undefined,

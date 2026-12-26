@@ -5,6 +5,8 @@ export interface SessionIndexItem {
     extensionId?: string;
     /** The automation whose steps keep this chat (the Engine's `app.automation`); absent on other chats */
     automation?: string;
+    /** The website widget this chat was started beside */
+    widget?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;
@@ -40,6 +42,8 @@ export interface SessionMetadata {
     extensionId?: string;
     /** The automation whose steps keep this chat (the Engine's `app.automation`) */
     automation?: string;
+    /** The website widget this chat was started beside */
+    widget?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;

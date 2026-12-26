@@ -75,6 +75,7 @@ flowchart LR
 
 ## Owners and lifecycle
 
+- **SideChats.tsx:** the chats beside a page (automation editor, website widget): the list first, then `ChatWorkspace` for the open one. A page says which chats it lists and which are its own; the rows are the App's own chat rows.
 - **ChatWorkspace.tsx:** keeps existing chat/message/history owners. Supplies real
   session id and active project root to the dialog. Private mode blocks durable
   notes reads/writes. Extension-bound chat surfaces do not expose this owner UI.

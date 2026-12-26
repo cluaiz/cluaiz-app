@@ -1,7 +1,7 @@
 import type { ModelLoadEvent } from '../../api/engine/models/models.types';
 import type { EngineLoadReport } from '../../core/engine';
 
-export interface CreateChatSessionOptions { incognito?: boolean; activate?: boolean; extensionId?: string; projectId?: string; engineProjectId?: string;
+export interface CreateChatSessionOptions { incognito?: boolean; activate?: boolean; extensionId?: string; widget?: string; projectId?: string; engineProjectId?: string;
     projectFileIds?: string[]; orgId?: string; }
 
 /** A tool call that asked for the user's yes or no, and how it was answered */
@@ -108,6 +108,8 @@ export interface ChatSession {
     extensionId?: string;
     /** The automation whose ask or agent steps keep this chat (set by the Engine); absent on other chats */
     automation?: string;
+    /** The website widget this chat was started beside; absent on other chats */
+    widget?: string;
     /** Chat Project folder ID when this chat belongs to a Project */
     projectId?: string;
     engineProjectId?: string;

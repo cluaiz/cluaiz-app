@@ -54,3 +54,17 @@ test('a chat kept by an automation step carries the automation from its header',
     assert.equal(sessionFromIndexItem(kept).automation, 'daily');
     assert.equal(sessionFromIndexItem(other).automation, undefined);
 });
+
+test('a chat begun beside a website widget keeps that widget through its header and the chat list', async () => {
+    const at = { created: '2026-12-26T08:00:00Z', updated: '2026-12-26T08:01:00Z', last_seq: 2 };
+    const driver = driverWith(() => ({ result: { total: 2, sessions: [
+        { id: 's_20261226_080000_ab12', title: 'leads today', ...at, app: { widget: 'default-widget' } },
+        // Marked by an earlier App: listed like any other chat
+        { id: 's_20261226_080000_cd34', title: 'old', ...at, app: { scope: 'widget_studio' } },
+    ] } }));
+    const items = Object.fromEntries((await driver.loadSessionsIndex()).sessions.map(item => [item.title, item]));
+    const { sessionFromIndexItem } = load('src/store/chat/sessionStorageSync.ts', { '../../services/storage/ChatStorageManager': { chatStorageManager: {} }, './pendingWrites': {} });
+    assert.equal(sessionFromIndexItem(items['leads today']).widget, 'default-widget');
+    assert.ok(items.old);
+    assert.equal(sessionFromIndexItem(items.old).widget, undefined);
+});

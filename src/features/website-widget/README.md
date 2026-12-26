@@ -35,6 +35,7 @@ via `widgetNavStore.ts`:
 - `Overview` (`pages/overview/OverviewPage.tsx`) and `Reports` (`pages/reports/ReportsPage.tsx`), see `pages/reports/README.md`. What the former
   Overview held for setup (on or paused, project, team, checklist) is `pages/setup/WidgetSetup.tsx` on `Installation`.
 - `Inbox` (`pages/inbox/InboxPage.tsx`, see `pages/inbox/README.md`): the chats of the website, on the App's own chat window. It reads from `data/`
+- `WidgetSidebarChat.tsx`: the sidebar's Chat tab. It shows the list of chats first (`All chats`, or `This widget` for the ones started here), then the App's own chat window. The list is `SideChats` of `features/chat/components`, the same one the automation editor uses. Menu and back keeps the open chat; a reload shows the list.
   (see `data/README.md`). Overview, Inbox, Leads and Reports have their own bar and scroll inside; the Studio and Settings are a readable column. `Settings` says that there is nothing to set yet.
 - `Leads` (`pages/leads/LeadsPage.tsx`, see `pages/leads/README.md`): people who left a contact or sent a form, as a table or a board. It reads from `data/`.
 

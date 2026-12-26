@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { PageSkeleton } from '@cluaiz/ui/feedback';
+import { useCallback, useEffect, useMemo } from 'react';
 import type { ChatWindowComposerHandle, MentionItem } from '@cluaiz/ui/chat';
-import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
 import { useChatStore } from '../../store/chat/useChatStore';
 import { useChatControlsStore } from '../../store/chat/useChatControlsStore';
+import type { ChatSession } from '../../store/chat/types';
 import { ChatWorkspace } from '../chat/components/ChatWorkspace';
+import { SideChats, type OpenSideChat } from '../chat/components/SideChats';
+import { setDraftWidget } from '../chat/utils/draftChat';
 import { useWidgetNavStore, type StudioTabId, type WidgetPageId } from './widgetNavStore';
 import {
     buildWidgetSlashItems,
@@ -12,13 +13,23 @@ import {
     buildWidgetStudioSnapshot,
 } from './studio/widgetStudioContext';
 
+/** What was open when Menu was chosen, so that Chat goes on there */
+let lastOpen: OpenSideChat;
+const keepOpen = (open: OpenSideChat) => { lastOpen = open; };
+const everyChat = () => true;
+
 /**
- * Reuses the App's existing ChatWorkspace right inside the Website Widget sidebar.
- * Sessions are isolated via `header.app.scope = 'widget_studio'` so they stay hidden
- * from the main chat list without requiring an Engine rebuild.
+ * The Chat tab of the sidebar: the App's normal chats, with those of this widget picked out. A chat that begins here
+ * carries `widget` from its first save on.
  */
 export function WidgetSidebarChat() {
-    const hydrated = useChatStore(state => state.isHydrated);
+    const widgetId = useWidgetNavStore(state => state.widgetId);
+    const own = useCallback((chat: ChatSession) => chat.widget === widgetId, [widgetId]);
+    return <SideChats belongs={everyChat} own={own} ownLabel="This widget" listFirst start={lastOpen} onOpen={keepOpen}><WidgetChat /></SideChats>;
+}
+
+/** The open chat: it knows the widget and the page that is open */
+function WidgetChat() {
     const activeSessionId = useChatStore(state => state.activeSessionId);
     const page = useWidgetNavStore(state => state.page);
     const studioTab = useWidgetNavStore(state => state.studioTab);
@@ -27,7 +38,6 @@ export function WidgetSidebarChat() {
     const liveConfig = useWidgetNavStore(state => state.liveConfig);
     const openStudioTab = useWidgetNavStore(state => state.openStudioTab);
     const setPage = useWidgetNavStore(state => state.setPage);
-    const [ready, setReady] = useState(false);
 
     const snapshot = useMemo(
         () => buildWidgetStudioSnapshot({ widgetId, page, studioTab, linkedProjectName, config: liveConfig }),
@@ -38,7 +48,6 @@ export function WidgetSidebarChat() {
 
     // Keep the dedicated built-in widget skill + live sanitized JSON synced in real time on this session.
     useEffect(() => {
-        if (!ready) return;
         const key = activeSessionId ?? '';
         const prev = useChatControlsStore.getState().byChat[key]?.systemPrompt;
         useChatControlsStore.getState().update(key, { systemPrompt: skillPrompt });
@@ -49,28 +58,9 @@ export function WidgetSidebarChat() {
                 useChatControlsStore.getState().update(key, { systemPrompt: prev });
             }
         };
-    }, [ready, activeSessionId, skillPrompt]);
+    }, [activeSessionId, skillPrompt]);
 
-    // Prepare a clean draft session for this widget when the sidebar Chat opens.
-    useEffect(() => {
-        if (!hydrated) return;
-        let active = true;
-        void useChatStore.getState().switchSession(null, false).then(() => {
-            if (active) setReady(true);
-        });
-        return () => { active = false; };
-    }, [hydrated, widgetId]);
-
-    // Tag newly created session header with widget_studio scope so it stays hidden from normal chat list.
-    useEffect(() => {
-        if (!ready || !activeSessionId) return;
-        void chatRecordsApi
-            .saveHeader(activeSessionId, `Widget Studio · ${widgetId}`, undefined, {
-                scope: 'widget_studio',
-                widgetId,
-            })
-            .catch(() => { /* offline or read-only */ });
-    }, [ready, activeSessionId, widgetId]);
+    useEffect(() => { setDraftWidget(widgetId); return () => setDraftWidget(undefined); }, [widgetId]);
 
     const onSlashPick = (item: MentionItem, composer: ChatWindowComposerHandle | null) => {
         if (item.id === 'widget:config-json') {
@@ -90,17 +80,5 @@ export function WidgetSidebarChat() {
         }
     };
 
-    if (!hydrated || !ready) {
-        return <PageSkeleton variant="chat" label="Loading widget chat" />;
-    }
-
-    return (
-        <div className="flex min-h-0 flex-1 flex-col">
-            <ChatWorkspace
-                projectChat
-                slashItems={slashItems}
-                onSlashPick={onSlashPick}
-            />
-        </div>
-    );
+    return <ChatWorkspace projectChat slashItems={slashItems} onSlashPick={onSlashPick} />;
 }

@@ -1,0 +1,103 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { MessageSquarePlus } from '@cluaiz/ui/icon';
+import { BackButton, Button } from '@cluaiz/ui/button';
+import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
+import { Tabs } from '@cluaiz/ui/navigation';
+import { useChatStore } from '../../../store/chat/useChatStore';
+import type { ChatSession } from '../../../store/chat/types';
+import { SwipeableChatCard } from '../../../components/layout/SwipeableChatCard';
+import { mapSessionsToSidebarChats } from '../../../components/layout/sidebarChatGrouping';
+
+/** `undefined`: the list of chats; `null`: a new chat; an id: that chat */
+export type OpenSideChat = string | null | undefined;
+type Which = 'own' | 'all';
+
+/** A chat that was made but never got a message is not worth a row */
+const hasWords = (chat: ChatSession) => chat.messageCount !== 0 || chat.messages.length > 0;
+
+/**
+ * The chats beside a page (an automation, a website widget): the list first, then the App's own chat window for the open
+ * one. They are the App's normal chats; `own` only picks out those that belong to this page.
+ */
+export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false, start, onOpen, wanted, children }: {
+    /** The project a new chat is made in */
+    projectId?: string;
+    /** Which chats are listed at all */
+    belongs: (chat: ChatSession) => boolean;
+    /** The chats of this page among them; left out: no choice above the list */
+    own?: (chat: ChatSession) => boolean; ownLabel?: string;
+    /** Show the list also when there is only one chat, and begin with the page's own chats when it has some */
+    listFirst?: boolean;
+    /** What was open before, and what is open now */
+    start?: OpenSideChat; onOpen?: (open: OpenSideChat) => void;
+    /** Something waits for a message box: from the list, the latest chat opens for it */
+    wanted?: boolean;
+    /** The chat window, drawn when the store has switched to the chat */
+    children: ReactNode;
+}) {
+    const sessions = useChatStore(state => state.sessions), hydrated = useChatStore(state => state.isHydrated), failed = useChatStore(state => state.historyError);
+    const [picked, setPicked] = useState<Which | null>(null);
+    const home = useMemo(() => Object.entries(sessions).filter(([, chat]) => !chat.archived && !chat.extensionId && hasWords(chat) && belongs(chat)), [sessions, belongs]);
+    const mine = useMemo(() => (own ? home.filter(([, chat]) => own(chat)) : []), [home, own]);
+    const which: Which = own ? picked ?? (listFirst && mine.length ? 'own' : 'all') : 'all';
+    const chats = useMemo(() => mapSessionsToSidebarChats(Object.fromEntries(which === 'own' ? mine : home))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0)), [which, mine, home]);
+    const [open, setOpenState] = useState<OpenSideChat>(start);
+    /** Each pick draws the chat window anew; a new chat that gets its id with its first message keeps its window */
+    const [view, setView] = useState(0);
+    const setOpen = (next: OpenSideChat) => { setOpenState(next); setView(count => count + 1); onOpen?.(next); };
+    const active = useChatStore(state => state.activeSessionId);
+    const decided = useRef(false);
+    // A failed read (the Engine still starts) also counts as hydrated, with no chats: that is not "no chats yet".
+    // The first time the chats are known: with none (or one, unless the list comes first) it opens straight into the chat
+    useEffect(() => {
+        if (!hydrated || failed || decided.current) return;
+        decided.current = true;
+        if (open && !sessions[open]) setOpen(undefined);
+        else if (open === undefined && chats.length <= (listFirst ? 0 : 1)) setOpen(chats[0]?.id ?? null);
+    }, [hydrated, failed, chats]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (wanted && open === undefined && decided.current) setOpen(chats[0]?.id ?? null); }, [wanted, open, chats]); // eslint-disable-line react-hooks/exhaustive-deps
+    const shownId = open ?? active;
+    // A new chat has its id with the first message; coming back opens it again
+    useEffect(() => { if (open === null) onOpen?.(active); }, [open, active]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    if (!hydrated) return <PageSkeleton variant="list" count={6} label="Loading chats" />;
+    if (open === undefined) return <div className="flex min-h-0 flex-1 flex-col" role="region" aria-label="Chats">
+        {own && <Tabs<Which> variant="segment" size="sm" aria-label="Which chats" value={which} onChange={setPicked} className="mx-md mt-sm"
+            items={[{ id: 'all', label: 'All chats' }, { id: 'own', label: `${ownLabel} (${mine.length})` }]} />}
+        <div className="flex items-center justify-between gap-sm px-md py-sm">
+            <span className="text-xs text-[var(--text-muted)]">{failed ? '' : `${chats.length} chat${chats.length === 1 ? '' : 's'}`}</span>
+            <Button size="sm" variant="outline" onClick={() => setOpen(null)}><MessageSquarePlus className="h-3.5 w-3.5" />New chat</Button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-sm pb-sm space-y-0.5">
+            {!chats.length && !failed && <EmptyState title="No chats here yet" />}
+            {failed && <EmptyState title="The chats could not be read" description="The Engine did not answer. Your chats are not lost."
+                action={<Button size="sm" variant="outline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</Button>} />}
+            {chats.map(chat => <SwipeableChatCard key={chat.id} chat={chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
+                onSelectChat={() => setOpen(chat.id)} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
+                onDeleteChat={id => void useChatStore.getState().deleteSession(id)}
+                onToggleArchive={id => useChatStore.getState().updateSession(id, session => ({ ...session, archived: !session.archived }))}
+                onTogglePin={id => useChatStore.getState().updateSession(id, session => ({ ...session, pinned: !session.pinned, pinnedAt: session.pinned ? undefined : Date.now() }))} />)}
+        </div>
+    </div>;
+    return <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex h-10 shrink-0 items-center gap-md border-b border-[var(--border-color)] px-md">
+            <BackButton label="All chats" onClick={() => setOpen(undefined)}>Chats{chats.length ? ` (${chats.length})` : ''}</BackButton>
+            <span className="min-w-0 flex-1 truncate text-xs text-[var(--text-secondary)]">{(shownId && sessions[shownId]?.title?.trim()) || 'New chat'}</span>
+            <Button size="sm" variant="ghost" onClick={() => setOpen(null)} aria-label="New chat" title="New chat"><MessageSquarePlus className="h-3.5 w-3.5" /></Button>
+        </div>
+        <OpenChat key={view} chatId={open} projectId={projectId}>{children}</OpenChat>
+    </div>;
+}
+
+/** One chat, as Work's project chats open theirs: the store switches to it, then the window is drawn */
+function OpenChat({ chatId, projectId, children }: { chatId: string | null; projectId?: string; children: ReactNode }) {
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        let alive = true;
+        void useChatStore.getState().switchSession(chatId, false, projectId).then(() => { if (alive) setShown(true); });
+        return () => { alive = false; if (projectId && useChatStore.getState().draftProjectId === projectId) useChatStore.setState({ draftProjectId: undefined }); };
+    }, [chatId, projectId]);
+    if (!shown) return <PageSkeleton variant="chat" label="Opening chat" />;
+    return <div className="flex min-h-0 flex-1 flex-col">{children}</div>;
+}

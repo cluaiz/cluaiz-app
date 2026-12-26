@@ -395,7 +395,7 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   That row then has the nodes panel's 12px padding: the tabs have 12px left, above and below, and the close icon
   12px on the right (measured by `.agent/back-spacing-browser.cjs`, 2026-12-22). The toolbar is a 40px bar with
   12px padding (the page-bar rule in `packages/ui/FOUNDATION.md`), so its back arrow has about 12px on every side. Chat lists the home's chats (the project's, or
-  Personal ones), opens straight into the chat when there is one or none, and makes new chats; the window is the
+  Personal ones), opens straight into the chat when there is one or none, and makes new chats; the list is the shared `SideChats` (`features/chat/components`); the window is the
   App's own `ChatWorkspace`. "Ask the chat" on a card or a selection opens this tab (and the sidebar, when folded) and
   puts the card into its message box. Before, the card was sent to a chat window that was not on screen while an
   automation was open, so nothing happened. Only one chat window is drawn (sidebar, or its flyout while folded), so a
