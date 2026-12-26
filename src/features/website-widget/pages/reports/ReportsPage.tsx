@@ -1,70 +1,129 @@
-import { useState } from 'react';
-import { Button } from '@cluaiz/ui/button';
-import { Badge, BarChart, BarList, type BarChartItem } from '@cluaiz/ui/display';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, IconButton } from '@cluaiz/ui/button';
+import { SelectableCard } from '@cluaiz/ui/choice';
+import { Badge, CardGrid } from '@cluaiz/ui/display';
+import { EmptyState } from '@cluaiz/ui/feedback';
+import { Field } from '@cluaiz/ui/form';
+import { Check, ChartColumn, Copy, Download, FileChartColumn, MoreHorizontal, Pencil, Plus, Printer, RotateCcw, Trash2 } from '@cluaiz/ui/icon/lucide';
+import { Input } from '@cluaiz/ui/input';
 import { PageBar } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
-import type { Report } from '../../data/leadRecords.ts';
+import { Dialog } from '@cluaiz/ui/overlay';
+import { Dropdown } from '@cluaiz/ui/select';
+import { PeriodFilter, TableExportDialog, periodText } from '@cluaiz/ui/table';
 import type { WidgetSource } from '../../data/source.ts';
-import { NotConnected } from '../../shared/NotConnected';
-import { useNow, useSource } from '../inbox/useInbox.ts';
-import type { PageView } from '../leads/leadsQuery.ts';
-import { Numbers, NumbersWaiting, ReportSection } from './ReportParts';
-import { formLoss, fromRows, hourText, lastDays, longText, shortDay, stepRows, stepsTitle, teamRows } from './reportText.ts';
-import { useReport } from './useReport.ts';
+import { AskAi } from '../../shared/AskAi';
+import { problemText } from '../../shared/problemText.ts';
+import { useNow, useSource, useWidth } from '../inbox/useInbox.ts';
+import { useForms } from '../leads/useLeads.ts';
+import { BlockCard } from './BlockCard';
+import { BlockEditor } from './BlockEditor';
+import { PrintReport } from './PrintReport';
+import { ReportFilters, useFilterChoices } from './ReportFilters';
+import type { Target } from './measures.ts';
+import { Reader } from './reader.ts';
+import { FILE_COLUMNS, SHOWN_COLUMNS, fileName, fileRows, type FileRow } from './reportFile.ts';
+import { MOST_BLOCKS, blockTitle, daysOf, makeBlock, newId, spanOf, startingReports, type Block, type ReportDoc } from './reportShape.ts';
+import { copyReport, freeName } from './reportStore.ts';
+import { useBook } from './useBook.ts';
 
 export interface ReportsPageProps {
-    onOpenInbox(): void;
-    onOpenLeads(view: PageView): void;
-    /** Where an answer is added, for a question the AI could not answer */
-    onOpenKnowledge(): void;
-    onOpenInstall(): void;
-    /** The periods to choose from, in days, and the one to begin with */
-    periods?: readonly number[];
-    startPeriod?: number;
+    userId?: string;
+    /** Under this name the reports are kept on this computer: one for each widget */
+    keepIn: string;
+    /** Every number leads to what it counts */
+    onOpen(target: Target): void;
+    /** Where the level of the website analytics is chosen */
+    onOpenLevel(): void;
 }
 
 export function ReportsPage(props: ReportsPageProps) {
     const source = useSource();
-    return source ? <Reports {...props} source={source} /> : <PageBar title="Reports" />;
+    return source ? <Reports key={source.sample ? 'sample' : 'server'} {...props} source={source} keepIn={source.sample ? 'widget-reports:sample' : `widget-reports:${props.keepIn}`} /> : <PageBar title="Reports" />;
 }
 
-const LABELS = { visitors: 'Visitors', chats: 'Chats', leads: 'Leads', won: 'Won' };
-
-function Reports({ source, onOpenInbox, onOpenLeads, onOpenKnowledge, onOpenInstall, periods = [7, 30, 90], startPeriod = 30 }: ReportsPageProps & { source: WidgetSource }) {
-    const now = useNow(source), [days, setDays] = useState(startPeriod), [round, setRound] = useState(0);
-    const { report, phase, error } = useReport(source, lastDays(now, days), round), missing = phase === 'unsupported' || phase === 'error';
-    return <>
-        <PageBar title="Reports" actions={!missing && <>
-            {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
-            <Tabs variant="segment" size="sm" overflow={false} aria-label="Period" value={String(days)} onChange={id => setDays(Number(id))} items={periods.map(one => ({ id: String(one), label: `${one} days` }))} /></>} />
-        {missing ? <NotConnected what="Reports" failed={phase === 'error'} error={error} onAgain={() => setRound(one => one + 1)} onOpenInstall={onOpenInstall} />
-            : <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={phase === 'loading'}><div className="mx-auto max-w-5xl p-lg">
-                {report ? <Body report={report} {...{ onOpenInbox, onOpenLeads, onOpenKnowledge }} /> : <NumbersWaiting blocks={4} />}</div></div>}
-    </>;
+/** One reader for the page: the blocks share its answers. `round` makes a new one, which asks again. */
+export function useReader(source: WidgetSource, me: string | null, round: number): Reader {
+    const reader = useMemo(() => new Reader(source, me), [source, me, round]); // eslint-disable-line react-hooks/exhaustive-deps
+    const latest = useRef(reader);
+    useEffect(() => { const before = latest.current; latest.current = reader; if (before !== reader) before.stop(); }, [reader]);
+    return reader;
 }
 
-const busiest = (named: string) => function Busiest({ value, label }: BarChartItem, highest: boolean) {
-    return value === 0 && highest ? 'No chats in this time' : <><b className="text-[var(--text-primary)]">{value.toLocaleString()}</b> {named} {label}{highest && ', the busiest'}</>;
-};
-const perDay = busiest('on'), perHour = busiest('from');
+const EMPTY = 'empty';
 
-/** Every part stands here only when the server counts it */
-function Body({ report, onOpenInbox, onOpenLeads, onOpenKnowledge }: { report: Report } & Pick<ReportsPageProps, 'onOpenInbox' | 'onOpenLeads' | 'onOpenKnowledge'>) {
-    const { numbers, steps, chats_per_day: perDays, busy_hours: hours, team, unanswered, forms } = report, from = fromRows(report);
+function Reports({ source, userId, keepIn, onOpen, onOpenLevel }: ReportsPageProps & { source: WidgetSource }) {
+    const { reports, change } = useBook(keepIn), [openId, setOpenId] = useState(() => reports[0]?.id ?? ''), [editing, setEditing] = useState(false), [undo, setUndo] = useState<ReportDoc[]>([]);
+    const [block, setBlock] = useState<{ block: Block; isNew: boolean } | null>(null), [asking, setAsking] = useState<'new' | 'rename' | 'delete' | 'export' | 'print' | null>(null), [round, setRound] = useState(0);
+    const now = useNow(source), reader = useReader(source, source.sampleUser ?? userId ?? null, round), box = useRef<HTMLDivElement>(null), width = useWidth(box), narrow = width > 0 && width < 640;
+    const report = reports.find(one => one.id === openId) ?? reports[0] ?? null, days = useMemo(() => (report ? daysOf(report.span, now) : daysOf({ kind: 'days', days: 30 }, now)), [report, new Date(now).toDateString()]); // eslint-disable-line react-hooks/exhaustive-deps
+    const { forms } = useForms(source), choices = useFilterChoices(reader, days, forms);
+
+    const open = (id: string, edit = false) => { setOpenId(id); setEditing(edit); setUndo([]); };
+    const put = (next: ReportDoc, step = false) => { if (step && report) setUndo(old => [...old.slice(-30), report]); change(reports.map(one => (one.id === next.id ? next : one))); };
+    const back = () => { const last = undo[undo.length - 1]; if (!last) return; setUndo(undo.slice(0, -1)); put(last); };
+    const add = (made: ReportDoc, edit: boolean) => { change([...reports, made]); open(made.id, edit); };
+    const missing = startingReports().filter(one => !reports.some(known => known.id === one.id));
+
     return <>
-        {numbers && <div className="mb-xl border-b border-[var(--border-color)] pb-xl"><Numbers compare numbers={numbers} labels={LABELS} open={{ chats: onOpenInbox, leads: () => onOpenLeads('all'), won: () => onOpenLeads('won') }} /></div>}
-        <div className="grid gap-x-2xl gap-y-xl md:grid-cols-2">
-            {steps && steps.length > 1 && <ReportSection title={stepsTitle(steps)}><BarList items={stepRows(steps)} max={steps[0].count} /></ReportSection>}
-            {perDays && perDays.length > 0 && <ReportSection title="Chats per day"><BarChart aria-label="Chats per day" describe={perDay} items={perDays.map(({ day, count }) => ({ id: day, label: shortDay(day), value: count }))} /></ReportSection>}
-            {team && <ReportSection title="The AI and your team"><BarList items={teamRows(team)} max={team.solved_by_ai + team.handed_over} />
-                {team.first_answer_ms !== null && <p className="m-0 mt-md text-sm text-[var(--text-secondary)]">Your team gives the first answer after {longText(team.first_answer_ms)} on average.</p>}
-                {team.waiting_now > 0 && <Button className="mt-md" size="sm" variant="outline" onClick={onOpenInbox}>{team.waiting_now.toLocaleString()} waiting now</Button>}</ReportSection>}
-            {from.length > 0 && <ReportSection title={report.places ? 'Where leads come from' : 'Pages with the most leads'}><BarList items={from} /></ReportSection>}
-            {hours && hours.length > 0 && <ReportSection title="Busy hours"><BarChart aria-label="Chats per hour of the day" height={110} describe={perHour} items={hours.map(({ hour, count }) => ({ id: String(hour), label: hourText(hour), value: count }))} /></ReportSection>}
-            {forms && forms.length > 0 && <ReportSection title="Forms"><BarList max={Math.max(...forms.map(form => form.opened))} items={forms.map(form => ({ id: form.form_id, label: form.name, value: form.sent, text: formLoss(form) }))} /></ReportSection>}
-            {unanswered && unanswered.length > 0 && <ReportSection wide title="Questions the AI could not answer"><ul className="m-0 list-none divide-y divide-[var(--border-color)] border-y border-[var(--border-color)] p-0">
-                {unanswered.map(({ question, count }) => <li key={question} className="flex items-center gap-md py-sm text-base"><span dir="auto" className="min-w-0 flex-1 [overflow-wrap:anywhere]">{question}</span>
-                    <span className="shrink-0 text-sm tabular-nums text-[var(--text-secondary)]">{count === 1 ? 'once' : `${count.toLocaleString()} times`}</span><Button size="sm" variant="outline" onClick={onOpenKnowledge}>Add an answer</Button></li>)}</ul></ReportSection>}
+        <PageBar title="Reports" actions={<>{source.sample && <Badge size="sm" tone="warning">{narrow ? 'Sample' : 'Sample data'}</Badge>}
+            {report && (editing ? <>
+                <IconButton size="sm" aria-label="Undo the last change" title="Undo" disabled={!undo.length} onClick={back}><RotateCcw aria-hidden="true" /></IconButton>
+                {narrow ? <IconButton size="sm" aria-label="Add a block" title="Add a block" disabled={report.blocks.length >= MOST_BLOCKS} onClick={() => setBlock({ block: makeBlock('leads'), isNew: true })}><Plus aria-hidden="true" /></IconButton>
+                    : <Button size="sm" variant="outline" disabled={report.blocks.length >= MOST_BLOCKS} onClick={() => setBlock({ block: makeBlock('leads'), isNew: true })}><Plus size={14} aria-hidden="true" />Add a block</Button>}
+                <Button size="sm" onClick={() => setEditing(false)}><Check size={14} aria-hidden="true" />Done</Button></>
+                : <>
+                    {narrow ? <IconButton size="sm" aria-label="Edit the report" title="Edit" onClick={() => setEditing(true)}><Pencil aria-hidden="true" /></IconButton>
+                        : <Button size="sm" variant="outline" onClick={() => setEditing(true)}><Pencil size={14} aria-hidden="true" />Edit</Button>}
+                    <Dropdown trigger="icon" size="sm" icon={Download} label="Export" aria-label="Export" title="Export" align="end" options={[{ value: 'file', label: 'Excel, CSV or JSON', icon: Download, onSelect: () => setAsking('export') }, { value: 'print', label: 'Print or save as PDF', icon: Printer, onSelect: () => setAsking('print') }]} /></>)}
+            {report && <Dropdown trigger="icon" size="sm" icon={MoreHorizontal} aria-label="More for this report" title="More" align="end" options={[
+                { value: 'rename', label: 'Rename', icon: Pencil, onSelect: () => setAsking('rename') }, { value: 'copy', label: 'Make a copy', icon: Copy, onSelect: () => add(copyReport(report, reports), false) },
+                { type: 'separator' }, { value: 'delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setAsking('delete') }]} />}
+            <AskAi /></>} />
+        <div ref={box} className="flex min-h-0 flex-1 flex-col">
+            {report && <div className="flex shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md">
+                <div className="min-w-0 flex-1"><Tabs variant="underline" size="md" className="border-b-0" aria-label="Your reports" value={report.id} onChange={id => { if (id !== report.id) open(id); }} items={reports.map(one => ({ id: one.id, label: one.name }))} /></div>
+                <IconButton size="sm" aria-label="New report" title="New report" onClick={() => setAsking('new')}><Plus aria-hidden="true" /></IconButton></div>}
+            {!report ? <div className="flex flex-1 items-center justify-center"><EmptyState icon={<FileChartColumn />} title="No reports" description="Make one of your own, or bring back the ones for the start." action={<div className="flex flex-wrap justify-center gap-sm"><Button size="sm" onClick={() => setAsking('new')}>New report</Button>
+                <Button size="sm" variant="outline" onClick={() => { const all = startingReports(); change(all); open(all[0].id); }}>Bring them back</Button></div>} /></div>
+                : <div className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto flex max-w-6xl flex-col gap-lg p-lg">
+                    <div className="flex flex-wrap items-center gap-sm">
+                        <PeriodFilter label="Time of the report" now={now} value={report.span} onChange={period => put({ ...report, span: spanOf(period) }, editing)} />
+                        <ReportFilters value={report.filters} choices={choices} onChange={filters => put({ ...report, filters }, editing)} /></div>
+                    {report.blocks.length === 0 ? <EmptyState icon={<ChartColumn />} title="This report is empty" description="A block is one number, chart or table." action={<Button size="sm" onClick={() => { setEditing(true); setBlock({ block: makeBlock('leads'), isNew: true }); }}>Add a block</Button>} />
+                        : <CardGrid key={report.id} aria-label={report.name} editing={editing} items={report.blocks.map(one => ({ ...one, label: blockTitle(one) }))} onItemsChange={items => put({ ...report, blocks: items.map(({ label: _label, ...one }) => one) }, true)}
+                            tools={one => <><IconButton size="xs" aria-label={`Change ${one.label}`} title="Change" onClick={() => { const { label: _label, ...plain } = one; setBlock({ block: plain, isNew: false }); }}><Pencil aria-hidden="true" /></IconButton>
+                                <IconButton size="xs" aria-label={`Copy ${one.label}`} title="Copy" onClick={() => { const at = report.blocks.findIndex(known => known.id === one.id), blocks = [...report.blocks]; blocks.splice(at + 1, 0, { ...blocks[at], id: newId() }); put({ ...report, blocks }, true); }}><Copy aria-hidden="true" /></IconButton></>}>
+                            {one => <BlockCard block={one} reader={reader} days={days} filters={report.filters} onOpen={onOpen} onOpenLevel={onOpenLevel} onAgain={() => setRound(at => at + 1)} />}
+                        </CardGrid>}
+                    <p className="m-0 text-xs text-[var(--text-secondary)]">Your reports are kept on this computer. Other people of your team do not see them.</p>
+                </div></div>}
         </div>
+        {block && report && <BlockEditor block={block.block} isNew={block.isNew} reader={reader} days={days} filters={report.filters} choices={choices} onClose={() => setBlock(null)}
+            onSave={next => { put({ ...report, blocks: block.isNew ? [...report.blocks, next] : report.blocks.map(one => (one.id === next.id ? next : one)) }, true); setBlock(null); }} />}
+        {asking === 'new' && <NewReport reports={reports} missing={missing} onClose={() => setAsking(null)} onMake={made => { setAsking(null); add(made, made.blocks.length === 0); }} />}
+        {asking === 'rename' && report && <NameDialog name={report.name} onClose={() => setAsking(null)} onSave={name => { put({ ...report, name: freeName(name, reports.filter(one => one.id !== report.id)) }); setAsking(null); }} />}
+        {report && <Dialog open={asking === 'delete'} size="sm" tone="danger" onClose={() => setAsking(null)} title={`Delete "${report.name}"?`} description="The report goes away. Your chats, leads and numbers stay." actions={[{ label: 'Cancel', onClick: () => setAsking(null) },
+            { label: 'Delete', danger: true, onClick: () => { const left = reports.filter(one => one.id !== report.id); setAsking(null); change(left); open(left[0]?.id ?? ''); } }]} />}
+        {report && <TableExportDialog<FileRow> open={asking === 'export'} onClose={() => setAsking(null)} title={`Export "${report.name}"`} fileName={fileName(report.name, days)} sheetName={report.name} words={['number', 'numbers']} columns={FILE_COLUMNS} shownColumns={SHOWN_COLUMNS} problemText={problemText}
+            scopes={[{ id: 'report', label: `${source.sample ? 'Sample data: ' : ''}${periodText(report.span)}`, count: null, rows: signal => fileRows(reader, report, days, signal) }]} />}
+        {asking === 'print' && report && <PrintReport report={report} reader={reader} days={days} period={periodText(report.span)} sample={source.sample} onDone={() => setAsking(null)} />}
     </>;
+}
+
+function NewReport({ reports, missing, onMake, onClose }: { reports: ReportDoc[]; missing: ReportDoc[]; onMake(report: ReportDoc): void; onClose(): void }) {
+    const [name, setName] = useState(''), [from, setFrom] = useState(EMPTY), begin = [...reports, ...missing], base = begin.find(one => one.id === from);
+    const make = () => onMake(base ? copyReport(base, reports, name.trim() || base.name) : { id: newId(), name: freeName(name, reports), span: { kind: 'days', days: 30 }, filters: {}, blocks: [] });
+    return <Dialog open onClose={onClose} title="New report" onSubmit={event => { event.preventDefault(); make(); }} actions={[{ label: 'Cancel', onClick: onClose }, { label: 'Make it', type: 'submit' }]}>
+        <Field label="Name"><Input value={name} maxLength={80} placeholder={base ? freeName(base.name, reports) : freeName('New report', reports)} onChange={event => setName(event.target.value)} /></Field>
+        <div role="radiogroup" aria-label="Begin with" className="mt-lg flex flex-col gap-sm"><span className="text-sm font-medium text-[var(--text-primary)]">Begin with</span>
+            <SelectableCard role="radio" type="button" selected={from === EMPTY} title="An empty report" description="Add the blocks one by one" onClick={() => setFrom(EMPTY)} />
+            <div className="grid gap-sm sm:grid-cols-2">{begin.map(one => <SelectableCard key={one.id} role="radio" type="button" selected={from === one.id} title={one.name} description={`${one.blocks.length} ${one.blocks.length === 1 ? 'block' : 'blocks'}`} onClick={() => setFrom(one.id)} />)}</div></div>
+    </Dialog>;
+}
+
+function NameDialog({ name: old, onSave, onClose }: { name: string; onSave(name: string): void; onClose(): void }) {
+    const [name, setName] = useState(old);
+    return <Dialog open size="sm" onClose={onClose} title="Rename the report" onSubmit={event => { event.preventDefault(); if (name.trim()) onSave(name); }} actions={[{ label: 'Cancel', onClick: onClose }, { label: 'Rename', type: 'submit', disabled: !name.trim() }]}>
+        <Field label="Name"><Input value={name} maxLength={80} onChange={event => setName(event.target.value)} /></Field></Dialog>;
 }

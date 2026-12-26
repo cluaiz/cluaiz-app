@@ -1,5 +1,6 @@
 import { showPage } from '../../store/ui/useLayoutStore';
-import { Activity, Inbox, LayoutDashboard, Palette, Settings, Users } from '@cluaiz/ui/icon';
+import { Inbox, LayoutDashboard, Palette, Settings, Users } from '@cluaiz/ui/icon';
+import { ChartLine, FileChartColumn } from '@cluaiz/ui/icon/lucide';
 import { SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { WidgetSidebarChat } from './WidgetSidebarChat';
@@ -14,7 +15,8 @@ const PAGE_ICONS: Record<WidgetPageId, typeof Palette> = {
     overview: LayoutDashboard,
     inbox: Inbox,
     leads: Users,
-    reports: Activity,
+    analytics: ChartLine,
+    reports: FileChartColumn,
     studio: Palette,
     settings: Settings,
 };

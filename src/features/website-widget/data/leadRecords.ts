@@ -104,7 +104,9 @@ export interface Report {
     chats_per_day?: { day: string; count: number }[];
     busy_hours?: { hour: number; count: number }[];
     team?: { solved_by_ai: number; handed_over: number; first_answer_ms: number | null; waiting_now: number };
+    /** The most frequent ones; `unanswered_total` is how often it happened with all of them */
     unanswered?: { question: string; count: number; last_at: number }[];
+    unanswered_total?: number;
     forms?: { form_id: string; name: string; opened: number; sent: number; left_at: { field_id: string; label: string; count: number }[] }[];
     pages?: { page_url: string; leads: number }[];
     places?: { place: string; leads: number }[];

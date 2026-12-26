@@ -1,3 +1,4 @@
+import { readAnalyticsAnswer, type AnalyticsLive } from './analyticsRecords.ts';
 import type { ChatMessage, ChatRow, MessagePage, Person } from './chatRecords.ts';
 import type { FormAttempt, Lead, LeadEvent, LeadForm, LeadNote, Report } from './leadRecords.ts';
 import type { ChangeResult, ListQuery, PageAnswer, PageRequest } from './page.ts';
@@ -110,6 +111,16 @@ export function createCepSource(call: CepCall): WidgetSource {
         addLeadNote: async (lead_id, text) => part<LeadNote>('widgets.lead_note_add', await ask('widgets.lead_note_add', { lead_id, text }), 'note'),
 
         report: async (request, signal) => part<Report>('widgets.report', await ask('widgets.report', request, signal), 'report'),
+        analytics: async (request, signal) => {
+            const answer = readAnalyticsAnswer(await ask('widgets.analytics', { ...request, ...zone() }, signal));
+            if (!answer) throw new NotSupported('widgets.analytics', 'level');
+            return answer;
+        },
+        analyticsLive: async signal => {
+            const answer = await ask('widgets.analytics_live', {}, signal);
+            rowsOf('widgets.analytics_live', answer, 'pages');
+            return { ...answer, now: part<number>('widgets.analytics_live', answer, 'now', value => typeof value === 'number') } as unknown as AnalyticsLive;
+        },
         events: async (after, wait_ms, signal) => {
             const answer = await ask('widgets.events', { after, wait_ms }, signal);
             return { events: rowsOf<WidgetEvent>('widgets.events', answer, 'events'), cursor: Number(answer.cursor ?? after), reset: answer.reset === true };

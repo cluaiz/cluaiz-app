@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import type { AnalyticsSettings } from '../data/analyticsRecords.ts';
 import { callCep } from '../../../api/client/cep';
 import { DEFAULT_STUDIO_CONFIG, mergeStudioConfig } from '../studio/types';
 import { readAssetsAsData, setServerPictures } from '../studio/widgetAssets';
@@ -39,6 +40,8 @@ export interface WidgetServerView {
     nothingYet: boolean;
     serverAddress: string;
     save(): Promise<void>;
+    /** Only this setting; the edits of the Studio stay as they are, saved or not */
+    saveAnalytics(settings: AnalyticsSettings): Promise<void>;
     again(): void;
     choose(id: string): void;
     /** After somebody else's save */
@@ -132,6 +135,13 @@ export function useWidgetServer(host: DraftHost): WidgetServerView {
 
     return {
         state, same, kept, nothingYet, serverAddress, save, again: ask,
+        saveAnalytics: async settings => {
+            const before = server.state().widget;
+            if (!await server.saveAnalytics(settings) || !before) return;
+            const saved = server.state().widget, now = latest.current.current();
+            // The draft stands on the same settings as before; only the number of the version is new
+            if (saved && now.server?.id === saved.id && now.server.stamp === stampOf(before)) latest.current.show({ ...now, server: markOf(saved) });
+        },
         choose: id => { settled.current = null; server.choose(id); },
         showTheirs: async () => {
             const theirs = server.state().newer;

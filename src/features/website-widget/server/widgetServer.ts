@@ -1,3 +1,4 @@
+import type { AnalyticsSettings } from '../data/analyticsRecords.ts';
 import { readRefusal, type CepCall } from '../data/cepSource.ts';
 import { NotSupported } from '../data/source.ts';
 import { keepsLook, readWidget, type Fields, type ServerWidget } from './widgetConfig.ts';
@@ -103,6 +104,33 @@ export class WidgetServer {
         } finally {
             this.set({ saving: false });
         }
+    }
+
+    /**
+     * Writes only the setting of the website numbers. Other edits of this computer stay unsaved, and those of somebody else stay as they
+     * are. True: the version this computer worked on is still the newest one. False: somebody saved in between, and `newer` has theirs.
+     */
+    async saveAnalytics(analytics: AnalyticsSettings): Promise<boolean> {
+        const base = this.now.widget;
+        if (!base || this.now.saving) throw new Error(base ? 'Another save is running. Try again in a moment.' : 'There is no widget on the server yet.');
+        const write = (on: ServerWidget) => this.write({ config: { ...on.config, analytics: { ...(on.config.analytics as Fields | null | undefined), ...analytics } }, pictures: [], readPictures: async () => ({}) }, on);
+        const live = async () => {
+            const found = (await this.list()).find(one => one.id === base.id);
+            if (!found) throw new Error('The widget is not on the server any more.');
+            return found;
+        };
+        this.set({ saving: true });
+        try {
+            let on = base.version === undefined ? await live() : base, saved: ServerWidget;
+            try { saved = await write(on); } catch (error) {
+                if (!wasChanged(error)) throw error;
+                on = await live();
+                saved = await write(on);
+            }
+            const mine = on === base || (base.version === undefined && on.updated_at === base.updated_at);
+            if (mine) this.hold(saved); else this.stale(saved);
+            return mine;
+        } finally { this.set({ saving: false }); }
     }
 
     /** Something before the save went wrong, such as a picture that cannot be read */

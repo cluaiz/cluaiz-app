@@ -5,6 +5,7 @@ export type WidgetPageId =
     | 'overview'
     | 'inbox'
     | 'leads'
+    | 'analytics'
     | 'reports'
     | 'studio'
     | 'settings';
@@ -14,10 +15,11 @@ export type WidgetSidebarMode = 'menu' | 'chat';
 
 /** Daily work, and one row for the Studio. What the Studio holds (knowledge, behaviour, installation) has no row of its own. */
 export const WIDGET_PAGES: ReadonlyArray<{ id: WidgetPageId; label: string; summary: string }> = [
-    { id: 'overview', label: 'Overview', summary: 'Widget status, linked project, and launch readiness.' },
+    { id: 'overview', label: 'Overview', summary: 'Your own dashboard: the work of today, numbers, team and AI.' },
     { id: 'inbox', label: 'Inbox', summary: 'Live conversations, human handoff queue, and saved replies.' },
     { id: 'leads', label: 'Leads', summary: 'Captured visitor leads, pipeline filters, search, and CSV export.' },
-    { id: 'reports', label: 'Reports', summary: 'Chats, leads, handovers, and unanswered questions.' },
+    { id: 'analytics', label: 'Analytics', summary: 'Visits, pages, sources, and where attention goes on the website.' },
+    { id: 'reports', label: 'Reports', summary: 'Own reports from blocks, with filters, print, and export.' },
     { id: 'studio', label: 'Widget Studio', summary: 'Launcher, chat window, knowledge, behavior, and installation.' },
     { id: 'settings', label: 'Settings', summary: 'Settings of the whole workspace.' },
 ];

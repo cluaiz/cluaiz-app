@@ -55,7 +55,10 @@ import { InboxPage } from './pages/inbox/InboxPage';
 import { LeadsPage } from './pages/LeadsPage';
 import type { PageView as LeadsView } from './pages/leads/leadsQuery.ts';
 import { InstallPage } from './pages/InstallPage';
+import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
+import type { Target } from './pages/reports/measures.ts';
 import { ReportsPage } from './pages/reports/ReportsPage';
+import { readAnalytics } from './data/analyticsRecords.ts';
 import { WidgetSetup } from './pages/setup/WidgetSetup';
 import { previewAsked, sampleShown } from './data/widgetSource.ts';
 import { ServerNotice } from './server/ServerNotice';
@@ -94,9 +97,9 @@ function readSettings(raw: unknown): {
 }
 
 /** Pages that fill the room under the bar and scroll inside; the others are a readable column. */
-const FULL_PAGES: ReadonlySet<string> = new Set(['overview', 'inbox', 'leads', 'reports']);
+const FULL_PAGES: ReadonlySet<string> = new Set(['overview', 'inbox', 'leads', 'analytics', 'reports']);
 /** What each of them shows, for the page without a widget */
-const SHOWN: Partial<Record<string, string>> = { overview: 'Chats and leads', inbox: 'Chats', leads: 'Leads', reports: 'Reports' };
+const SHOWN: Partial<Record<string, string>> = { overview: 'Chats and leads', inbox: 'Chats', leads: 'Leads', analytics: 'Website numbers', reports: 'Reports' };
 
 const STUDIO_TABS = WIDGET_STUDIO_TABS.map(({ id, label }) => ({ id, label }));
 
@@ -183,8 +186,18 @@ function WidgetWorkspace({
     const [inboxChatId, setInboxChatId] = useState<string>();
     /** What Leads begins with: the lead of a chat, or a view asked for on another page */
     const [leadsStart, setLeadsStart] = useState<{ lead?: string; view?: LeadsView }>({});
-    useEffect(() => { if (page !== 'inbox') setInboxChatId(undefined); if (page !== 'leads') setLeadsStart({}); }, [page]);
+    /** What Analytics begins with: one page of the website, or the choice of the level */
+    const [analyticsStart, setAnalyticsStart] = useState<{ page?: string; level?: boolean }>({});
+    useEffect(() => { if (page !== 'inbox') setInboxChatId(undefined); if (page !== 'leads') setLeadsStart({}); if (page !== 'analytics') setAnalyticsStart({}); }, [page]);
     const openLeads = (start: { lead?: string; view?: LeadsView }) => { setLeadsStart(start); setPage('leads'); };
+    const openAnalytics = (start: { page?: string; level?: boolean }) => { setAnalyticsStart(start); setPage('analytics'); };
+    /** Every number of the Overview and of a report leads to what it counts */
+    const openTarget = (target: Target) => {
+        if (target.to === 'inbox') setPage('inbox');
+        else if (target.to === 'leads') openLeads({ view: target.view });
+        else if (target.to === 'knowledge') openStudioTab('knowledge');
+        else openAnalytics(target.to === 'page' ? { page: target.page } : {});
+    };
     const openChat = (sessionId: string) => { setInboxChatId(sessionId); setPage('inbox'); };
     const isFixedMode = activeStudioConfig.launcher.triggerMode === 'fixed';
     const notifBudget = isFixedMode
@@ -689,9 +702,19 @@ function WidgetWorkspace({
                     )}
                     {page === 'reports' && (
                         <ReportsPage
-                            onOpenInbox={() => setPage('inbox')}
-                            onOpenLeads={view => openLeads({ view })}
-                            onOpenKnowledge={() => openStudioTab('knowledge')}
+                            userId={userId}
+                            keepIn={`${orgId}:${server.state.widget?.id ?? 'widget'}`}
+                            onOpen={openTarget}
+                            onOpenLevel={() => openAnalytics({ level: true })}
+                        />
+                    )}
+                    {page === 'analytics' && (
+                        <AnalyticsPage
+                            settings={server.state.widget ? readAnalytics(server.state.widget.config.analytics) : null}
+                            onSaveSettings={server.saveAnalytics}
+                            readOnly={readOnly}
+                            startPage={analyticsStart.page}
+                            startLevel={analyticsStart.level}
                             onOpenInstall={() => openStudioTab('install')}
                         />
                     )}

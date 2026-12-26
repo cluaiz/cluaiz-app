@@ -1,3 +1,4 @@
+import type { Analytics, AnalyticsLive, AnalyticsRequest, AnalyticsSettings } from './analyticsRecords.ts';
 import type { ChatChange, ChatMessage, ChatRow, ChatView, MessagePage, Person } from './chatRecords.ts';
 import type { FormAttempt, Lead, LeadChange, LeadEvent, LeadForm, LeadNote, LeadView, Report, ReportRequest } from './leadRecords.ts';
 import type { ChangeResult, ListQuery, PageAnswer, PageRequest, Target } from './page.ts';
@@ -38,6 +39,12 @@ export interface WidgetSource {
     addLeadNote(leadId: string, text: string): Promise<LeadNote>;
 
     report(request: ReportRequest, signal?: AbortSignal): Promise<Report>;
+    /** Visits, pages and sources of the website. How much there is depends on the level the widget is set to */
+    analytics(request: AnalyticsRequest, signal?: AbortSignal): Promise<Analytics>;
+    /** Who is on the website now; only the level "live" knows it */
+    analyticsLive(signal?: AbortSignal): Promise<AnalyticsLive>;
+    /** Only the sample has its own setting; the real one is part of the widget on the server */
+    readonly sampleAnalytics?: { read(): AnalyticsSettings; save(settings: AnalyticsSettings): Promise<void> };
     /** `reset`: events were missed, so every list has to be read again */
     events(after: number, waitMs: number, signal?: AbortSignal): Promise<{ events: WidgetEvent[]; cursor: number; reset: boolean }>;
 }

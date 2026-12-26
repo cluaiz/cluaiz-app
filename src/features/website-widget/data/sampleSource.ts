@@ -1,6 +1,8 @@
+import { USUAL_ANALYTICS } from './analyticsRecords.ts';
 import { changedChat, tagsAfter } from './chatChanges.ts';
 import type { ChatMessage, ChatRow } from './chatRecords.ts';
 import type { FormAttempt, Lead, LeadChange, LeadNote, LeadView } from './leadRecords.ts';
+import { sampleAnalytics, sampleLive } from './sampleAnalytics.ts';
 import { sampleReport } from './sampleReport.ts';
 import { DAY, ME, SAMPLE_FORMS, SAMPLE_NOW, SAMPLE_SIZE, TEAM, attemptAt, chatAt, chatMessageAt, leadAt, messagesOf, numberOf } from './sampleRows.ts';
 import { SampleTable } from './sampleTable.ts';
@@ -18,7 +20,7 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
     const attempts = new SampleTable<FormAttempt>({ size: Math.ceil(size / 20), at: attemptAt, idOf: row => row.id, indexOf: numberOf, inView: () => true,
         value: (row, field) => row[field as keyof FormAttempt], searched: row => [row.last_field_label] });
     const written = new Map<string, ChatMessage[]>(), notes = new Map<string, LeadNote[]>(), sent = new Set<string>();
-    let made = 0;
+    let made = 0, asked = 0, analytics = { ...USUAL_ANALYTICS, level: 'live' as typeof USUAL_ANALYTICS.level };
     const way = async <T>(answer: () => T | Promise<T>, signal?: AbortSignal): Promise<T> => {
         if (waitMs) await new Promise(done => setTimeout(done, waitMs));
         signal?.throwIfAborted();
@@ -107,6 +109,9 @@ export function createSampleSource({ size = SAMPLE_SIZE, waitMs = 0 } = {}): Wid
         }),
 
         report: (request, signal) => way(() => sampleReport(request, chats, leads, signal), signal),
+        analytics: (request, signal) => way(() => sampleAnalytics(request, analytics), signal),
+        analyticsLive: signal => way(() => sampleLive(analytics, ++asked), signal),
+        sampleAnalytics: { read: () => analytics, save: async settings => { analytics = settings; } },
         events: (after, waitFor, signal) => way(() => new Promise((done, stop) => {
             const timer = setTimeout(() => done({ events: [], cursor: after, reset: false }), waitFor);
             signal?.addEventListener('abort', () => { clearTimeout(timer); stop(signal.reason); }, { once: true });
