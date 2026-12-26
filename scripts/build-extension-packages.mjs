@@ -52,7 +52,7 @@ const uiEntries = [
 const uiBaseOptions = {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.ReactJSX,
-    strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true,
+    strict: true, skipLibCheck: true, types: ['vite/client'], declaration: true, emitDeclarationOnly: true, allowImportingTsExtensions: true,
     rootDir: root,
 };
 const uiProgram = ts.createProgram(uiEntries, { ...uiBaseOptions, outDir: path.join(output, 'types') });
