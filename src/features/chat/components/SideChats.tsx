@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { MessageSquarePlus } from '@cluaiz/ui/icon';
+import { MessageSquarePlus, Search } from '@cluaiz/ui/icon';
 import { BackButton, Button } from '@cluaiz/ui/button';
 import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
+import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatSession } from '../../../store/chat/types';
 import { SwipeableChatCard } from '../../../components/layout/SwipeableChatCard';
-import { mapSessionsToSidebarChats } from '../../../components/layout/sidebarChatGrouping';
+import { chatTimeWithDay, filterAndSortSidebarChats, mapSessionsToSidebarChats } from '../../../components/layout/sidebarChatGrouping';
 
 /** `undefined`: the list of chats; `null`: a new chat; an id: that chat */
 export type OpenSideChat = string | null | undefined;
@@ -40,8 +41,10 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     const home = useMemo(() => Object.entries(sessions).filter(([, chat]) => !chat.archived && !chat.extensionId && hasWords(chat) && belongs(chat)), [sessions, belongs]);
     const mine = useMemo(() => (own ? home.filter(([, chat]) => own(chat)) : []), [home, own]);
     const which: Which = own ? picked ?? (listFirst && mine.length ? 'own' : 'all') : 'all';
-    const chats = useMemo(() => mapSessionsToSidebarChats(Object.fromEntries(which === 'own' ? mine : home))
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.updatedAt ?? 0) - (a.updatedAt ?? 0)), [which, mine, home]);
+    const chats = useMemo(() => filterAndSortSidebarChats(mapSessionsToSidebarChats(Object.fromEntries(which === 'own' ? mine : home)), '', 'all'), [which, mine, home]);
+    const [search, setSearch] = useState(''), words = search.trim();
+    /** The same search as the App's own chat list: names and last messages */
+    const found = useMemo(() => (words ? filterAndSortSidebarChats(chats, words, 'all') : chats), [chats, words]);
     const [open, setOpenState] = useState<OpenSideChat>(start);
     /** Each pick draws the chat window anew; a new chat that gets its id with its first message keeps its window */
     const [view, setView] = useState(0);
@@ -65,15 +68,18 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     if (open === undefined) return <div className="flex min-h-0 flex-1 flex-col" role="region" aria-label="Chats">
         {own && <Tabs<Which> variant="segment" size="sm" aria-label="Which chats" value={which} onChange={setPicked} className="mx-md mt-sm"
             items={[{ id: 'all', label: 'All chats' }, { id: 'own', label: `${ownLabel} (${mine.length})` }]} />}
+        {home.length > 0 && <div className="px-md pt-sm"><Input sizeVariant="sm" aria-label="Search chats" placeholder="Search chats..." title="Searches names and last messages" value={search} onChange={event => setSearch(event.target.value)}
+            leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" size={16} />} clearable clearLabel="Clear search" onClear={() => setSearch('')} /></div>}
         <div className="flex items-center justify-between gap-sm px-md py-sm">
-            <span className="text-xs text-[var(--text-muted)]">{failed ? '' : `${chats.length} chat${chats.length === 1 ? '' : 's'}`}</span>
+            <span role="status" className="text-xs text-[var(--text-secondary)]">{failed ? '' : `${words ? `${found.length} of ` : ''}${chats.length} chat${chats.length === 1 ? '' : 's'}`}</span>
             <Button size="sm" variant="outline" onClick={() => setOpen(null)}><MessageSquarePlus className="h-3.5 w-3.5" />New chat</Button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-sm pb-sm space-y-0.5">
             {!chats.length && !failed && <EmptyState title="No chats here yet" />}
+            {chats.length > 0 && !found.length && <EmptyState title="No chat found" description="Try another word." />}
             {failed && <EmptyState title="The chats could not be read" description="The Engine did not answer. Your chats are not lost."
                 action={<Button size="sm" variant="outline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</Button>} />}
-            {chats.map(chat => <SwipeableChatCard key={chat.id} chat={chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
+            {found.map(chat => <SwipeableChatCard key={chat.id} chat={chat.updatedAt ? { ...chat, time: chatTimeWithDay(chat.updatedAt, Date.now()) } : chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
                 onSelectChat={() => setOpen(chat.id)} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
                 onDeleteChat={id => void useChatStore.getState().deleteSession(id)}
                 onToggleArchive={id => useChatStore.getState().updateSession(id, session => ({ ...session, archived: !session.archived }))}

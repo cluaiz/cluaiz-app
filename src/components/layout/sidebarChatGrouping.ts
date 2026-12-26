@@ -45,6 +45,16 @@ export const getChatDate = (timeStr: string): Date => {
     return baseDate;
 };
 
+/** The time of a chat in a list without day headings: the clock for today, else the day, so that an old chat does not look like one of today. */
+export const chatTimeWithDay = (at: number, now: number): string => {
+    const date = new Date(at), today = new Date(now), midnight = (one: Date) => new Date(one.getFullYear(), one.getMonth(), one.getDate()).getTime();
+    // Rounded, because a day on which the clock changes has 23 or 25 hours
+    const days = Math.round((midnight(today) - midnight(date)) / 86_400_000);
+    if (days <= 0) return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    if (days === 1) return 'Yesterday';
+    return date.toLocaleDateString([], { day: 'numeric', month: 'short', ...(date.getFullYear() !== today.getFullYear() && { year: 'numeric' }) });
+};
+
 /** Groups filtered sidebar chats into date buckets (Today, Yesterday, Previous 7 Days, Older). */
 export const groupSidebarChats = (filteredChats: SidebarChatItem[], isOldFilter: boolean) => {
     const now = new Date();
