@@ -77,7 +77,7 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
             {searchOpen && search}
             {showMenu && menuItems.length > 0 && <>
                 <Button ref={trigger} variant="ghost" size="icon" aria-label="Chat menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-                    <MoreHorizontal size={18} />
+                    <MoreHorizontal size={16} />
                 </Button>
                 <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-56 !border-0">
                     {menuItems.map((item, i) => 'separator' in item
@@ -88,9 +88,9 @@ export function ChatWindowHeader({ modelSelector, modelSlotId, start, search, se
             {end}
             {showPaneToggle && <Button variant="ghost" size="icon" title={`${paneOpen ? 'Hide' : 'Show'} ${paneLabel}`} aria-label={`Toggle ${paneLabel}`}
                 aria-expanded={paneOpen} onClick={onPaneToggle}>
-                <span aria-hidden="true" className="inline-flex" style={paneSide === 'right' ? { transform: 'scaleX(-1)' } : undefined}><PaneIcon size={18} /></span>
+                <span aria-hidden="true" className="inline-flex" style={paneSide === 'right' ? { transform: 'scaleX(-1)' } : undefined}><PaneIcon size={16} /></span>
             </Button>}
-            {showClose && <Button variant="ghost" size="icon" aria-label="Close chat" title="Close chat" onClick={onClose}><X size={18} /></Button>}
+            {showClose && <Button variant="ghost" size="icon" aria-label="Close chat" title="Close chat" onClick={onClose}><X size={16} /></Button>}
         </div>
     </div>;
 }

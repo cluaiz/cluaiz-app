@@ -20,5 +20,5 @@ export function AskAi() {
         else if (viewport === 'tablet') useLayoutStore.getState().setDrawerOpen(true);
         else useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
     };
-    return <IconButton size="sm" active={open} aria-label={says} title={says} onClick={press}><Sparkles size={16} aria-hidden="true" /></IconButton>;
+    return <IconButton size="sm" iconSize={16} active={open} aria-label={says} title={says} onClick={press}><Sparkles size={16} aria-hidden="true" /></IconButton>;
 }

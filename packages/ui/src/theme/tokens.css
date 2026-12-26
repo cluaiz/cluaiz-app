@@ -292,10 +292,11 @@
 .ui-icon-btn.ui-icon-btn-md { width: var(--control-h-md); height: var(--control-h-md); }
 .ui-icon-btn.ui-icon-btn-lg { width: var(--control-h-lg); height: var(--control-h-lg); }
 
-.ui-icon-btn.ui-icon-btn-xs > svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
-.ui-icon-btn.ui-icon-btn-sm > svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
-.ui-icon-btn.ui-icon-btn-md > svg { width: var(--ui-icon-btn-icon, var(--icon-md)); height: var(--ui-icon-btn-icon, var(--icon-md)); }
-.ui-icon-btn.ui-icon-btn-lg > svg { width: var(--ui-icon-btn-icon, var(--icon-lg)); height: var(--ui-icon-btn-icon, var(--icon-lg)); }
+/* Any depth, because an animated icon draws its svg inside two elements */
+.ui-icon-btn.ui-icon-btn-xs svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
+.ui-icon-btn.ui-icon-btn-sm svg { width: var(--ui-icon-btn-icon, var(--icon-sm)); height: var(--ui-icon-btn-icon, var(--icon-sm)); }
+.ui-icon-btn.ui-icon-btn-md svg { width: var(--ui-icon-btn-icon, var(--icon-md)); height: var(--ui-icon-btn-icon, var(--icon-md)); }
+.ui-icon-btn.ui-icon-btn-lg svg { width: var(--ui-icon-btn-icon, var(--icon-lg)); height: var(--ui-icon-btn-icon, var(--icon-lg)); }
 
 .ui-icon-btn.ui-icon-btn-xs:focus-visible,
 .ui-icon-btn.ui-icon-btn-sm:focus-visible,
@@ -1772,6 +1773,10 @@
 .ui-tag-icon { display: inline-flex; flex-shrink: 0; width: var(--icon-sm); height: var(--icon-sm); color: var(--tone-c); }
 .ui-tag[data-tone='neutral'] .ui-tag-icon { color: inherit; }
 .ui-tag-icon svg { width: var(--icon-sm); height: var(--icon-sm); }
+
+/* An animated icon brings a box of 20px written on the element. In these places its svg has the size of a token, so the
+   box follows the svg; without this the icon stood 3px higher than the text. */
+:is(.ui-icon-btn, .ui-tabs-icon, .ui-dd-icon, .ui-dd-item-icon, .ui-badge-icon, .ui-tag-icon) [data-useanimations] { width: auto !important; height: auto !important; }
 .ui-tag-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ui-tag-removable { padding-right: var(--space-xs); cursor: default; }
 .ui-tag-main { display: inline-flex; align-items: center; gap: var(--space-xs); height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; cursor: pointer; }
