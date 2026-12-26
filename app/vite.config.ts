@@ -16,7 +16,11 @@ export default defineConfig(({ command, mode }) => {
     registryOrigin = target.origin;
   }
   return {
-  resolve: { alias: { '@cluaiz/ui/chat': fileURLToPath(new URL('../packages/ui/src/chat/index.ts', import.meta.url)) } },
+  resolve: { alias: {
+    '@cluaiz/ui/chat': fileURLToPath(new URL('../packages/ui/src/chat/index.ts', import.meta.url)),
+    // Static icons only: a new one is seen at once, and the animated ones still come from the package
+    '@cluaiz/ui/icon/lucide': fileURLToPath(new URL('../packages/ui/src/icon/lucide.ts', import.meta.url)),
+  } },
   optimizeDeps: { exclude: ['monaco-editor'] },
   define: { __CLUAIZ_MODEL_REGISTRY_ORIGIN__: JSON.stringify(registryOrigin) },
   plugins: [react(), tailwindcss()] as any,

@@ -111,10 +111,12 @@ export interface ChatChartProps {
     data: ChartData;
     /** Any value that changes with the theme; the chart takes the new colours */
     themeKey?: unknown;
+    /** False: only the drawing, for a card that has its own title and its own table. Default: true. */
+    frame?: boolean;
 }
 
 /** A chart in an answer: drawn from its data, with the same numbers as a table one click away. */
-export const ChatChart: React.FC<ChatChartProps> = ({ data, themeKey }) => {
+export const ChatChart: React.FC<ChatChartProps> = ({ data, themeKey, frame = true }) => {
     const [asTable, setAsTable] = useState(false);
     const [copied, setCopied] = useState(false);
     const sheet = useMemo(() => [[data.axis, ...data.series.map(item => item.name)],
@@ -122,6 +124,7 @@ export const ChatChart: React.FC<ChatChartProps> = ({ data, themeKey }) => {
     const copy = () => {
         void navigator.clipboard.writeText(sheet).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
     };
+    if (!frame) return <Plot data={data} themeKey={themeKey} />;
     return (
         <figure data-chat-chart={data.kind} className="group my-lg w-full max-w-full rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] p-md">
             <figcaption className="mb-sm flex min-h-[var(--space-6)] items-center justify-between gap-sm">

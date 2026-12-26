@@ -6,3 +6,7 @@ export * from './Tag';
 export * from './ContextChip';
 export * from './ChatRibbon';
 export * from './StepChain';
+export * from './CardGrid';
+export * from './cardOrder';
+export * from './AreaStrip';
+export * from './NumberTable';
