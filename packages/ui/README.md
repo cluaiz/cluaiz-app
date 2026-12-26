@@ -78,7 +78,7 @@ that folder only.
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
 | `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
-| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS` |
+| `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS`, `CardGrid`, `AreaStrip`, `NumberTable` |
 | `/code` | `CodeEditor` (plain and `diff` mode, plus `editorOptions`), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |
 | `/feedback` | `EmptyState`, `EditorLoadingSkeleton`, `Skeleton`, `PageSkeleton` (variants `cards`, `docs`, `chat`, `list`, `workspace`, `media`, `document`), `Spinner`, `Tooltip`, `ErrorDiagnosticsPopover`, `toast`, `Toast`, `ToastContainer`, `useToastStore`, `useToastWhen` |
 | `/file` | `flattenVisibleTree`, `visibleWindow`, `TREE_ROW_HEIGHT`, `TREE_OVERSCAN`, `TreeNodeLike`, `VisibleTreeRow` |

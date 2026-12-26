@@ -394,3 +394,12 @@ tokens.css; the rules are FOUNDATION.md section 11.
 go under them. `selected` shows the accent border, the 10% accent fill and a check mark. Alone it is a
 toggle button (`aria-pressed`); inside a `role="radiogroup"` pass `role="radio"` and it uses
 `aria-checked`. `monoTitle` gives the port presets' monospace title. Look: `ui-selcard` in tokens.css.
+
+## CardGrid, AreaStrip and NumberTable
+
+`CardGrid` (`@cluaiz/ui/display`) is a dashboard that the user puts in order. Four columns with room, two on a phone; a card is `small` (one), `half` (two) or
+`full`. With `editing` every card shows a grip, its sizes and remove, and what is inside does not answer. The grip is dragged, or moved with the arrow keys, Home and End.
+The host keeps the list it gets in `onItemsChange`. `AreaStrip` is a page from top to bottom: the stronger the colour of an area, the more attention it had; the
+value stands beside it in words. `NumberTable` is the numbers of a chart as a small table; for long or sorted lists use `DataTable`.
+
+`BarList` rows with `onOpen` are buttons. `ChatChart` has `frame={false}` for a chart that already stands in a card.

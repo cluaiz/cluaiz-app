@@ -20,10 +20,10 @@ list.row(index);                                                   // undefined:
 | File | Job |
 |---|---|
 | `page.ts` | one question to a list (`view, filters, search, sort, cursor, limit`) and its answer; `Target` for a change of many rows |
-| `chatRecords.ts`, `leadRecords.ts` | the records, with the server's names |
+| `chatRecords.ts`, `leadRecords.ts`, `analyticsRecords.ts` | the records, with the server's names |
 | `source.ts` | the interface `WidgetSource`; `NotSupported` |
 | `cepSource.ts` | the real server through `widgets.*` |
-| `sampleSource.ts` and `sampleRows`, `sampleTable`, `sampleViews`, `sampleReport` | made-up records with real filter, search and sort |
+| `sampleSource.ts` and `sampleRows`, `sampleTable`, `sampleViews`, `sampleReport`, `sampleAnalytics` | made-up records with real filter, search and sort |
 | `widgetSource.ts` | chooses the source |
 | `listState.ts`, `pageChain.ts`, `rowChanges.ts`, `pagedReader.ts`, `pagedList.ts` | the list: its state, its pages, which copy of a row is shown, reading, news and changes |
 | `chatChanges.ts` | what a change makes of a chat row before the server has answered |
@@ -72,5 +72,5 @@ These are numbers of the App side with the sample source. The App was used with 
 
 | What | Where |
 |---|---|
-| The server's report has no steps, forms, places or open questions | `cluaiz-widget/docs/server-methods.md` |
+| The server's report has no form steps, forms sent and opened, or unanswered questions | `cluaiz-widget/docs/server-methods.md` |
 | A search that finds a person in the text of old messages | the server's search |

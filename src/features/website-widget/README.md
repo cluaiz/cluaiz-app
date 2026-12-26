@@ -10,7 +10,7 @@ plugs directly into the App's own `AppsSidebarBody`
 (`src/components/layout/AppsDirectory.tsx`) with flat destinations synced
 via `widgetNavStore.ts`:
 
-- `Overview` is the page that opens first.
+- The order is Overview, Inbox, Leads, Analytics, Reports, Widget Studio, Settings. `Overview` opens first.
 - `Widget Studio`: a fixed `PageBar` holds the `Tabs` `Launcher`, `Chat window`, `Knowledge`, `Behavior` and `Installation`, in this order
   (`WIDGET_STUDIO_TABS` in `widgetNavStore.ts`). Old addresses with `?wpage=knowledge` or `?wpage=ai-behavior` open the tab.
   **`Installation`** (`pages/InstallPage.tsx`, flat SDK-showcase rhythm matching
@@ -32,11 +32,12 @@ via `widgetNavStore.ts`:
   live onto `studio/LiveWidgetPreview.tsx`) and `Chat window` are drawn by
   `studio/StudioEditor.tsx`. Every change saves by itself to `widget.json` on this
   computer; **Save** in the bar sends it to the server, and only then the website shows it (see `server/README.md`).
-- `Overview` (`pages/overview/OverviewPage.tsx`) and `Reports` (`pages/reports/ReportsPage.tsx`), see `pages/reports/README.md`. What the former
+- `Overview` (`pages/overview/README.md`): cards that the user chooses and orders. `Reports` (`pages/reports/README.md`): own reports from blocks.
+  `Analytics` (`pages/analytics/README.md`): visits, pages and attention, with a level that says how much is counted. What the former
   Overview held for setup (on or paused, project, team, checklist) is `pages/setup/WidgetSetup.tsx` on `Installation`.
 - `Inbox` (`pages/inbox/InboxPage.tsx`, see `pages/inbox/README.md`): the chats of the website, on the App's own chat window. It reads from `data/`
 - `WidgetSidebarChat.tsx`: the sidebar's Chat tab. It shows the list of chats first (`All chats`, or `This widget` for the ones started here), then the App's own chat window. The list is `SideChats` of `features/chat/components`, the same one the automation editor uses. Menu and back keeps the open chat; a reload shows the list.
-  (see `data/README.md`). Overview, Inbox, Leads and Reports have their own bar and scroll inside; the Studio and Settings are a readable column. `Settings` says that there is nothing to set yet.
+  (see `data/README.md`). Overview, Inbox, Leads, Analytics and Reports have their own bar and scroll inside; the Studio and Settings are a readable column. `Settings` says that there is nothing to set yet.
 - `Leads` (`pages/leads/LeadsPage.tsx`, see `pages/leads/README.md`): people who left a contact or sent a form, as a table or a board. It reads from `data/`.
 
 Former pages that the App no longer opens: `pages/{InboxPage,OverviewPage,ReportsPage,LeadsRepliesPage,SettingsPage}.tsx` with `inboxLogic.ts`, `leadsLogic.ts` and
