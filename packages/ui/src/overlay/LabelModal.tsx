@@ -15,6 +15,10 @@ export interface LabelModalProps {
     onDelete?: (tag: string) => void;
     existingTags?: string[];
     activeTags?: string[];
+    /** The dialog changes this label instead: it opens with its name and colour and has no list. Give it as `key` too. */
+    editing?: string | null;
+    /** The colour is empty when the label had none and nobody chose one */
+    onEdit?: (tagName: string, color: string) => void;
 }
 
 const MAX_LABELS = 30;
@@ -48,11 +52,14 @@ export function LabelModal({
     onCreate,
     onDelete,
     existingTags = [],
-    activeTags = []
+    activeTags = [],
+    editing = null,
+    onEdit
 }: LabelModalProps) {
-    const [view, setView] = useState<'LIST' | 'ADD'>('LIST');
-    const [tagName, setTagName] = useState('');
-    const [selectedColorKey, setSelectedColorKey] = useState<string>(COLORS[2].name); // Default Success
+    const edited = editing === null ? null : parseRibbonTag(editing);
+    const [view, setView] = useState<'LIST' | 'ADD'>(edited ? 'ADD' : 'LIST');
+    const [tagName, setTagName] = useState(edited?.name ?? '');
+    const [selectedColorKey, setSelectedColorKey] = useState<string>(!edited ? COLORS[2].name /* Success */ : editing!.includes(':') ? edited.colorKey : '');
     const [searchTerm, setSearchTerm] = useState('');
     const [poolLimitNotice, setPoolLimitNotice] = useState(false);
 
@@ -71,10 +78,16 @@ export function LabelModal({
 
     const selectedPreset = COLORS.find(c => c.name === selectedColorKey);
     const resolvedSelected = resolveRibbonColor(selectedColorKey);
+    // A label without a colour looks as it does in the list until somebody chooses one
+    const previewColor = selectedColorKey ? resolvedSelected : ribbonColorOf('label');
     const isCustomColor = !selectedPreset && Boolean(normaliseHex(selectedColorKey));
 
     const handleSave = () => {
         if (!tagName.trim()) return;
+        if (edited) {
+            onEdit?.(tagName.trim(), selectedColorKey.toLowerCase());
+            return;
+        }
         if (isPoolFull) {
             setPoolLimitNotice(true);
             return;
@@ -95,12 +108,12 @@ export function LabelModal({
     return (
         <Dialog open={isOpen} onClose={onClose} size="sm"
             icon={<TagIcon />}
-            title={view === 'LIST' ? 'Labels' : 'New label'}
+            title={view === 'LIST' ? 'Labels' : edited ? 'Edit label' : 'New label'}
             description={view === 'LIST' ? `Choose or search labels · ${uniqueTags.length} of ${MAX_LABELS}` : 'A coloured label for chats'}
             onSubmit={view === 'ADD' ? handleSave : undefined}
             actions={view === 'ADD' ? [
-                { label: uniqueTags.length > 0 ? 'Back' : 'Cancel', variant: 'secondary', onClick: () => uniqueTags.length > 0 ? setView('LIST') : onClose() },
-                { label: 'Create', type: 'submit', disabled: !tagName.trim() },
+                { label: !edited && uniqueTags.length > 0 ? 'Back' : 'Cancel', variant: 'secondary', onClick: () => !edited && uniqueTags.length > 0 ? setView('LIST') : onClose() },
+                { label: edited ? 'Save' : 'Create', type: 'submit', disabled: !tagName.trim() },
             ] : undefined}>
             {view === 'LIST' ? (
                 <div className="space-y-md">
@@ -277,7 +290,7 @@ export function LabelModal({
                         <span className="text-xs text-[var(--text-muted)]">Preview</span>
                         <span
                             className="ml-auto max-w-[180px] truncate rounded-[var(--radius-sm)] px-sm py-0.5 text-xs font-semibold"
-                            style={{ background: resolvedSelected.bg, color: resolvedSelected.text }}
+                            style={{ background: previewColor.bg, color: previewColor.text }}
                         >
                             {tagName.trim() || selectedPreset?.label || resolvedSelected.bg.toUpperCase()}
                         </span>

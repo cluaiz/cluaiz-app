@@ -280,6 +280,7 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
 - `useChatRowKeys`: one Tab stop for a list of `ChatListRow` of any length (`tabStop` on the row); arrows, Page Up and Down, Home and End move the focus, also
   to rows that are not drawn yet. A slid row closes when selecting starts.
 - `LabelModal` (`/overlay`): the label dialog. Its words say "label"; a label without a colour has the colour its ribbon has in the list (`ribbonColorOf`).
+  With `editing` it changes one label: the same name field and colours, without the list.
 - `ChatPersonLabel`: avatar, name and one quiet line. `sm` stands in the bar of a chat, `lg` in the middle on top of a details pane.
 - `ComposerFrame`: one row (no left toolbar parts: [+] [field] [voice] [Send]) is a pill (--composer-r = 0.75 x --control-h); split eases back to
   --radius-lg over --motion-normal. The input box around the prompt content (--radius-lg box, glow border on hover and during voice input, file drop zone, dashed border for a
