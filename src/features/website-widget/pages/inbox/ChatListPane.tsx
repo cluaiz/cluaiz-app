@@ -91,7 +91,7 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
                 leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" size={16} />} clearable clearLabel="Clear search" onClear={() => onChoice({ ...choice, search: '' })} />
             <Filters choice={choice} labels={labels} onChoice={onChoice} />
         </div>
-        <Tabs variant="pill" size="xs" overflow={false} className="mb-xs shrink-0 px-lg" aria-label="Which chats" value={choice.view} onChange={view => onChoice({ ...choice, view })}
+        <Tabs variant="pill" size="xs" className="mb-xs shrink-0 px-sm" aria-label="Which chats" value={choice.view} onChange={view => onChoice({ ...choice, view })}
             items={shownViews(choice.view).map(({ id, label }) => ({ id, label, icon: VIEW_ICONS[id], badge: COUNTED.has(id) && counts.view?.[id] ? counts.view[id].toLocaleString(undefined, { notation: 'compact' }) : undefined }))} />
         {chosen.length > 0 && <div role="group" aria-label="Filters that are on" className="flex shrink-0 flex-wrap items-center gap-xs px-lg py-xs">
             {chosen.map(({ id, label, tag, without }) => (tag ? <LabelTag key={id} tag={tag} removeLabel={`Remove the filter ${label}`} onRemove={() => onChoice(without)} />

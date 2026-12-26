@@ -7,7 +7,7 @@ import { Dialog } from '@cluaiz/ui/overlay';
 import type { ChatChange } from '../../data/chatRecords.ts';
 import type { Picked } from './usePicked.ts';
 
-export const LIST_WIDTH = { least: 260, start: 360, most: 480, /** of the page at most */ share: 0.45 };
+export const LIST_WIDTH = { least: 260, start: 392, most: 480, /** of the page at most */ share: 0.45 };
 const KEYS = [['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a note for your team, in the details'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
 
 /** Under the list while chats are being selected */
