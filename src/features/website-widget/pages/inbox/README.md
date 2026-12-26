@@ -11,6 +11,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 | `ChatListPane.tsx` | search, views, filters and the rows that are on the screen |
 | `ChatPane.tsx` | one open chat in `ChatWindow` of `@cluaiz/ui/chat`. It gives `ReplyBox` the message box's place |
 | `ReplyBox.tsx`, `dictationProblem.ts` | the message box of the App for a reply, with dictation; the line that says who the text goes to; why speaking does not work, in words |
+| `DraftCard.tsx` | a draft in an answer of the AI: "Draft for <name>", the text as the visitor reads it, copy, and "Use as reply" or where it is now |
 | `AiPanel.tsx`, `useAiHelp.ts`, `aiHelp.ts` | the App's own chat with the AI beside the visitor's chat, where its drafts go, and what the AI is told |
 | `PersonPane.tsx` | the details: what is stored about the visitor, labels, notes |
 | `labels.ts`, `LabelParts.tsx` | which tags are one label, the label dialog of the App for one or many chats, the dot and the tag of a label |
@@ -37,6 +38,8 @@ The team reads and answers the chats of the website here. The data comes from `.
 | The AI is the App's `ChatWorkspace` in a side panel, with its model picker, dictation and calls | An own small AI box would miss each later change of the App's chat |
 | Two boxes, each with its reader over it: "Reply to <name>" and "Only you and the AI" | One box with a switch had the same danger as the private note: a text for the AI could go to the visitor |
 | The AI writes the exact reply in a block named `reply`. Only this goes into the reply box, and only Send (or Enter) in that box sends | The words around the draft are for the team. When a model writes no block, "Use as reply" takes its answer |
+| A `reply` block is drawn as normal wrapped text, through `OwnBlocks` of the App's Markdown renderer. Every other block stays code | As code it had a line number, a fixed-width type and a sideways scroll, which means nothing to a shop owner. Another mark than a code block would be unknown to small models |
+| The speed numbers of an answer are off in this panel | They are for somebody who compares models |
 | A draft does not replace words the person typed: "Replace my text" or "Keep mine" | A draft that nobody changed is replaced by the next one |
 | Each visitor chat has its own AI chat, kept on this device (`website-widget-ai-chats`, the last 300). Another visitor ends a call | A draft for one visitor cannot come into the box of another |
 | The AI gets the last messages of the chat, without the notes | A note could come out in a reply |

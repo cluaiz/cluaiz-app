@@ -1,18 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { IconButton } from '@cluaiz/ui/button';
-import { toast } from '@cluaiz/ui/feedback';
-import { Building2, Check, Copy, Mail, MessageCircle, Phone } from '@cluaiz/ui/icon/lucide';
+import { Building2, Mail, MessageCircle, Phone } from '@cluaiz/ui/icon/lucide';
 import type { Lead } from '../../data/leadRecords.ts';
+import { CopyButton } from '../../shared/CopyButton';
 import { openSite } from '../../../sources/openSite';
 import { chatNumber } from './leadsText.ts';
-
-/** The check comes only after the text is really on the clipboard */
-function CopyButton({ text, what }: { text: string; what: string }) {
-    const [copied, setCopied] = useState(false), timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    useEffect(() => () => clearTimeout(timer.current), []);
-    const copy = () => void navigator.clipboard.writeText(text).then(() => { setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 1500); }, () => toast.error(`The ${what} could not be copied.`));
-    return <IconButton size="sm" aria-label={copied ? 'Copied' : `Copy the ${what}`} title={copied ? 'Copied' : `Copy the ${what}`} onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}</IconButton>;
-}
 
 const Line = ({ icon, text, children }: { icon: ReactNode; text: string; children?: ReactNode }) => <div className="flex min-h-[var(--control-h-sm)] items-center gap-sm text-sm">
     <span aria-hidden="true" className="flex shrink-0 text-[var(--text-secondary)]">{icon}</span><span className="min-w-0 flex-1 select-text truncate text-[var(--text-primary)]" title={text}>{text}</span>{children && <span className="flex shrink-0 items-center">{children}</span>}</div>;

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { createContext, useCallback, useContext } from 'react';
 import { MarkdownRenderer as SdkMarkdownRenderer, type MarkdownReference } from '@cluaiz/ui/markdown';
 import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { rowOf } from '../../store/chat/temporaryRow';
@@ -18,6 +18,9 @@ export interface MarkdownRendererProps {
     linesBefore?: number;
 }
 
+/** What a page draws in place of a code block of this language in the answers of its chat. Keep the object: another one draws the answers again. */
+export const OwnBlocks = createContext<Record<string, (value: string) => React.ReactNode>>({});
+
 const renderMermaid = (content: string) => <CodeBlock language="mermaid" value={content} />;
 const isKnownFile = (path: string) => {
     const project = useProjectStore.getState().getActiveProject();
@@ -28,9 +31,10 @@ const isKnownFile = (path: string) => {
 const MarkdownRendererComponent: React.FC<MarkdownRendererProps> = ({ content, className, allowWorkspaceOpen = false, onPreviewReference, messageId, linesBefore = 0 }) => {
     // A spoken answer gets another id when it is logged; its row stays, and so does the page that was opened from it
     const row = messageId && (rowOf(messageId) ?? messageId);
-    const renderCodeBlock = useCallback(({ line, ...block }: { language: string; value: string; line?: number }) =>
-        <CodeBlock {...block} place={row && line ? `${row}:${linesBefore + line}` : undefined} allowWorkspaceOpen={allowWorkspaceOpen} />,
-    [allowWorkspaceOpen, row, linesBefore]);
+    const own = useContext(OwnBlocks);
+    const renderCodeBlock = useCallback(({ line, ...block }: { language: string; value: string; line?: number }) => messageId && own[block.language] ? own[block.language](block.value)
+        : <CodeBlock {...block} place={row && line ? `${row}:${linesBefore + line}` : undefined} allowWorkspaceOpen={allowWorkspaceOpen} />,
+    [allowWorkspaceOpen, row, linesBefore, messageId, own]);
     const renderReference = useCallback((ref: MarkdownReference) => ref.kind === 'mention'
         ? <ContextChip id={ref.path} rawPath={ref.path} type={ref.isFolder ? 'folder' : 'file'} lineRange={ref.lineRange}
             onPreview={onPreviewReference ? () => onPreviewReference(ref.path, ref.isFolder) : undefined} />

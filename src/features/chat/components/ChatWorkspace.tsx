@@ -622,6 +622,8 @@ main().catch(console.error);`);
                 onDeleteMessages={deleteShown}
                 readOnly={viewer}
                 readOnlyLabel="Viewer access · Read only"
+                // Speed numbers say nothing to somebody who writes with the AI beside a page
+                showTelemetry={!subject}
                 canEditMessage={(_, i) => !streamingHere && filteredMessages[i]?.sender === 'user' && !messages.slice(placeOf(i) + 1).some(m => m.sender === 'user')}
                 onMessageAction={(action, _, i) => handleMessageAction(action, i)}
                 onMessageReact={(emoji, _, i) => handleMessageReact(emoji, i)}

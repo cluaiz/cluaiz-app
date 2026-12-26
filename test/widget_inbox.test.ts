@@ -6,7 +6,7 @@ import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownVie
 import { draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
 import { WRITING_AREA, inboxKey, type KeyPress } from '../src/features/website-widget/pages/inbox/inboxKeys.ts';
 import { NotSupported } from '../src/features/website-widget/data/source.ts';
-import { SPOKEN_MOST, answerOf, draftGoes, draftOf, spokenSubject, talkText, writtenSubject } from '../src/features/website-widget/pages/inbox/aiHelp.ts';
+import { SPOKEN_MOST, answerOf, sameText, draftGoes, draftOf, spokenSubject, talkText, writtenSubject } from '../src/features/website-widget/pages/inbox/aiHelp.ts';
 import { dictationProblem } from '../src/features/website-widget/pages/inbox/dictationProblem.ts';
 import { withSubject } from '../src/features/chat/utils/chatSubject.ts';
 import { problemText } from '../src/features/website-widget/shared/problemText.ts';
@@ -193,6 +193,8 @@ test('a draft is the finished block of the newest answer, and never takes the pl
     assert.equal(draftOf(said('```reply\nx\n```', { finishReason: 'error' })), null);
     assert.equal(draftOf([...said('```reply\nx\n```'), { sender: 'user', text: 'shorter' }]), null, 'an older answer');
     assert.equal(answerOf(said(' Yes. ')), 'Yes.');
+    assert.equal(answerOf(said('Here:\n```reply\nYes, we')), null, 'the marks of a block that was not finished are no reply');
+    assert.deepEqual([sameText('Yes.\n\nWe do.', 'Yes.\nWe do. '), sameText('', ''), sameText('Yes', undefined), sameText('Yes', 'No')], [true, false, false, false]);
     assert.deepEqual([draftGoes('', undefined), draftGoes('old draft\n', 'old draft'), draftGoes('my words', 'old draft')], ['in', 'in', 'ask']);
 });
 

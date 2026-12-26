@@ -20,6 +20,8 @@ export interface ReplyHelp {
     offer?: string;
     onTakeOffer(): void;
     onDropOffer(): void;
+    /** What the box holds now */
+    onText(text: string): void;
 }
 
 /** The message box of the App for a reply. What is sent here goes to the visitor and nowhere else. */
@@ -52,7 +54,7 @@ export function ReplyBox({ to, box, setBox, saved, onSaved, onSend, onText, help
                 <Button size="sm" variant="ghost" title="Talk with the AI about this chat. The visitor does not hear it." onClick={help.onTalk}><AudioLines size={14} aria-hidden="true" />Talk with AI</Button></>}
         </div>
         <ChatWindowComposer composerRef={setBox} placeholderOnFocus placeholder="Write a reply, or / for a saved one"
-            onSend={sent => { if (voice.voiceActive) voice.onVoiceCancel(); if (sent.trim()) onSend(sent.trim()); }} onTextChange={now => { setText(now); onText(now); }}
+            onSend={sent => { if (voice.voiceActive) voice.onVoiceCancel(); if (sent.trim()) onSend(sent.trim()); }} onTextChange={now => { setText(now); onText(now); help.onText(now); }}
             slashItems={saved} onSlashPick={item => { onSaved(item); box.current?.focus(); }}
             textOnly showAttach={false} showEffort={false} showApproval={false} showSettings={false}
             showVoice {...voice} onVoiceStart={() => { setProblem(null); voice.onVoiceStart(); }} />

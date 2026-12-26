@@ -64,8 +64,16 @@ export function draftOf(messages: readonly Said[]): string | null {
     const found = [...(last(messages)?.text ?? '').matchAll(DRAFT)].pop()?.[1].trim();
     return found || null;
 }
-/** The newest answer as it is, for a model that wrote no block */
-export const answerOf = (messages: readonly Said[]): string | null => last(messages)?.text.trim() || null;
+/** The newest answer as it is, for a model that wrote no block. One with a block that was not finished is not a reply. */
+export function answerOf(messages: readonly Said[]): string | null {
+    const text = last(messages)?.text.trim() ?? '';
+    return text && !/^[ \t]*```reply/m.test(text) ? text : null;
+}
+
+/** Where a draft is: in the reply box, kept for it because the chat is not taken over, or behind the question whether it may replace typed words */
+export type DraftPlace = 'box' | 'waits' | 'offered';
+/** The message box may end lines in another way than the model */
+export const sameText = (one: string | undefined, other: string | undefined): boolean => { const plain = (text = '') => text.replace(/\s+/g, ' ').trim(); return plain(one) !== '' && plain(one) === plain(other); };
 
 /** What happens with a draft: it never takes the place of words that a person wrote */
 export const draftGoes = (typed: string, draftBefore: string | undefined): 'in' | 'ask' => (!typed.trim() || typed.trim() === draftBefore?.trim() ? 'in' : 'ask');

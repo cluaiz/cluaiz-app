@@ -158,7 +158,7 @@ function Inbox({ source, userId, userName, readOnly, replies, onSaveReplies, onO
     const pick = (next: InboxChoice) => { setChoice(next); picked.end(); };
     const missing = (state.phase === 'unsupported' || state.phase === 'error') && choice.view === 'all' && !isNarrowed(choice), showList = !narrow || !open, showChat = !narrow || open !== null;
     const details = open && <PersonPane key={open.session_id} source={source} row={open} me={me} now={now} news={news} drafts={drafts} noteFocus={noteFocus} readOnly={readOnly} onChange={wanted => void changeOne(open, wanted)} onLabel={() => setLabelling(open)} onOpenLead={onOpenLead} />;
-    const helper = open && ai.open && <AiPanel key={open.session_id} row={open} talk={talk} talking={ai.talking} onTalkStart={ai.talkStarted} onCalling={ai.setCalling} onDraft={ai.draft} onShowReply={wide ? undefined : () => { ai.close(); requestAnimationFrame(() => writeBox.current?.focus()); }} />;
+    const helper = open && ai.open && <AiPanel key={open.session_id} row={open} talk={talk} talking={ai.talking} onTalkStart={ai.talkStarted} onCalling={ai.setCalling} onDraft={ai.draft} placeOf={ai.placeOf} onShowReply={wide ? undefined : () => { ai.close(); requestAnimationFrame(() => writeBox.current?.focus()); }} />;
     return <>
         {showList && <PageBar title="Inbox" actions={<>{!missing && <>
             {source.sample && <Badge size="sm" tone="warning">Sample data</Badge>}
