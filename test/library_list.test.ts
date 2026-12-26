@@ -135,3 +135,32 @@ test('a file inside its message is found by the hash the Engine lists, also besi
         assert.deepEqual(message.parts.map((part: any) => part.image_url.url), [url(red)]);
     }
 });
+
+test('sound and video, whose content is only a part for the model, are taken out with that part; a screen recording too', async t => {
+    const bytes = (text: string) => Buffer.from(text), url = (type: string, text: string) => `data:${type};base64,${bytes(text).toString('base64')}`, hash = (text: string) => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+    const row = () => ({ id: 'm', sender: 'user', text: 'Listen', attachments: [{ name: 'one.mp3', type: 'audio/mpeg', size: 3 }, { name: 'two.mp3', type: 'audio/mpeg', size: 3 },
+        { name: 'film.mp4', type: 'video/mp4', size: 4, previewUrl: 'blob:http://localhost/1' }, { name: 'screen.mp4', type: 'video/mp4', size: 6, previewUrl: url('video/mp4', 'screen') }],
+        parts: [{ type: 'audio_url', audio_url: { url: url('audio/mpeg', 'one') } }, { type: 'audio_url', audio_url: { url: url('audio/mpeg', 'two') } },
+            { type: 'video_url', video_url: { url: url('video/mp4', 'film') } }, { type: 'video_url', video_url: { url: url('video/mp4', 'screen') } }, { type: 'text', text: 'Listen' }] });
+    for (const [name, type, content] of [['two.mp3', 'audio/mpeg', 'two'], ['film.mp4', 'video/mp4', 'film'], ['screen.mp4', 'video/mp4', 'screen']]) {
+        const written: any[] = [];
+        t.mock.method(chatStorageManager, 'loadSessionMessages', async () => [row()] as any);
+        t.mock.method(chatStorageManager, 'saveMessages', async (_: string, messages: any[]) => { written.push(...messages); });
+        useChatStore.setState({ sessions: {} } as any);
+        const [asset] = sent([file({ name, type, size: content.length, ref: hash(content) })]);
+        await removeSent(asset.file!, asset.usages);
+        assert.deepEqual(written.map(({ attachments, parts }) => [attachments.map((one: any) => one.name), parts.length]), [[row().attachments.map(one => one.name).filter(one => one !== name), 4]], name);
+        assert.ok(!JSON.stringify(written).includes(bytes(content).toString('base64')), `${name}: its content is gone too`);
+    }
+});
+
+test('a file that cannot be found in its message is not said to be removed; one that is gone already is', async t => {
+    const written: any[] = [];
+    t.mock.method(chatStorageManager, 'loadSessionMessages', async () => [{ id: 'm', sender: 'user', text: '', attachments: [{ name: 'budget.pdf', size: 9, type: 'application/pdf' }] }] as any);
+    t.mock.method(chatStorageManager, 'saveMessages', async (_: string, messages: any[]) => { written.push(...messages); });
+    useChatStore.setState({ sessions: {} } as any);
+    const [asset] = sent([file({ ref: `sha256:${'0'.repeat(64)}` })]), [gone] = sent([file({ name: 'gone.pdf' })]);
+    await assert.rejects(removeSent(asset.file!, asset.usages), /Nothing was removed/);
+    await removeSent(gone.file!, gone.usages);
+    assert.deepEqual(written, []);
+});

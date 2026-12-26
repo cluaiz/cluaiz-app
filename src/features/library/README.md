@@ -28,6 +28,8 @@ without the sent files.
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |
 | Deleting takes out the attachment with the same `ref`, address, or name with size and type, and its picture among the parts | Two screenshots in one message are both called image.png | The name alone, which removed both |
+| Sound and video are found by the content of their part, and deleting takes the part too | They have no lasting address of their own (`blob:` or none), so nothing matched: "is removed" was said and the file stayed, also for the model | |
+| A file that is still in its message and cannot be told apart is an error, not "removed" | Nothing may be called gone that is still there | |
 | The list follows `useListedChats`, and a picture is kept while its entry is the same | An answer that is written meanwhile changed `sessions` with each word, and every picture was read again | |
 | `MenuRows` puts the first row of a menu in focus | The Dropdown does that only for `options`, so the arrow keys did nothing | |
 | Move to Trash asks nothing and offers Undo; Delete forever and deleting a sent file ask first | Only the last two cannot be undone | |
