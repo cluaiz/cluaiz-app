@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Icons as AnimatedIcons } from '../icon/animated';
 import { Input } from '../input/Input';
 import { useCloseOnOutsideScroll } from '../hooks/useCloseOnOutsideScroll';
+import { useEscape } from '../overlay/closeStack';
 import type { DropdownAlign, DropdownSide } from './dropdownPlace';
 import {
     DropdownContext, DropdownList, DropdownPanel, isOption, renderIcon, toOption,
@@ -148,8 +149,8 @@ export function Dropdown(props: DropdownProps) {
         return Boolean(element?.closest(`[data-dd-root="${CSS.escape(rootId)}"]`));
     }, [rootId]);
 
-    // Outside click and Escape. Escape is caught first (capture) and stopped, so only this menu closes and
-    // not a dialog or the Settings window around it.
+    // Only this menu closes and not a dialog, another menu or the Settings window around it
+    useEscape(open, closeAndFocus);
     useEffect(() => {
         if (!open) return;
         const onDown = (event: MouseEvent) => {
@@ -157,16 +158,9 @@ export function Dropdown(props: DropdownProps) {
             if (isInside(target) || triggerRef.current?.contains(target) || anchorRef?.current?.contains(target)) return;
             close();
         };
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key !== 'Escape') return;
-            event.preventDefault();
-            event.stopPropagation();
-            closeAndFocus();
-        };
         document.addEventListener('mousedown', onDown);
-        window.addEventListener('keydown', onKey, true);
-        return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey, true); };
-    }, [open, isInside, close, closeAndFocus, anchorRef]);
+        return () => document.removeEventListener('mousedown', onDown);
+    }, [open, isInside, close, anchorRef]);
     useCloseOnOutsideScroll(open, close, isInside);
 
     const pick = useCallback((option: DropdownOption) => {

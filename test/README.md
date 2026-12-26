@@ -644,3 +644,5 @@ a speech-to-text and a text-to-speech model.
 `node --test test/widget_server_save.test.ts` checks how the website widget is saved on the server: versions, two windows, an older server, pictures, problems and addresses. `widget_server_config.test.tsx` checks every setting there and back; it is bundled first, see `src/features/website-widget/server/README.md`.
 
 `node --test test/widget_dashboard.test.ts` checks the Overview, Reports and Analytics of the website widget: the shape of a report and its problems, days, measures, files, what is kept, the order of cards, levels.
+
+`python test/close_stack_browser.py` opens a dialog of the SDK in the running dev App (port 1420, no other address is reached) and presses Escape with a dropdown, a submenu, a date picker, a picker and an action menu open: only that layer closes and typed text stays.

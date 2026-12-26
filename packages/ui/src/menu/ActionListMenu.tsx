@@ -5,6 +5,7 @@ import { X as AnimatedX } from '../icon/animated/x';
 import { toCssPx } from '../utils/toCssPx';
 import { motionDuration, motionEase } from '../motion/tokens';
 import { useReducedMotion } from '../motion/useReducedMotion';
+import { useEscape } from '../overlay/closeStack';
 
 export interface MenuAction {
     id: string;
@@ -56,19 +57,15 @@ export function ActionListMenu({ x, y, isOpen, title = '', actions, onAction, on
     const menuRef = useRef<HTMLDivElement>(null);
     const reduce = useReducedMotion();
     const [pos, setPos] = useState({ left: x, top: y });
+    useEscape(isOpen, onClose);
 
     useEffect(() => {
         if (!isOpen) return;
         const handleClickOutside = (event: MouseEvent) => {
             if (menuRef.current && !menuRef.current.contains(event.target as Node)) onClose();
         };
-        const handleKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } };
         document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKey, true);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKey, true);
-        };
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [isOpen, onClose]);
 
     // Measure the drawn menu and keep it EDGE px inside the window.

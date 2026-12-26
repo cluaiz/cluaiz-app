@@ -170,8 +170,11 @@ component.
   `--bg-secondary`, a 1px `--border-color` border and `--shadow-lg` over the light `--scrim`. The alternative,
   a component per job (`ConfirmationModal`, the `DialogContent` / `DialogHeader` / `DialogFooter` parts and the
   hand-built `fixed inset-0` modals), gave each dialog its own width, radius, padding and a shadow up to
-  `--shadow-overlay` over a 55% black backdrop; they were deleted. Escape is skipped while a menu
-  inside the Dialog is open (its trigger has `aria-haspopup` and `aria-expanded="true"`), so the menu closes first.
+  `--shadow-overlay` over a 55% black backdrop; they were deleted. Escape closes only the newest
+  open layer: `overlay/closeStack.ts` keeps one stack of dialogs, drawers, dropdowns, pickers and action menus. It lives on
+  `globalThis`, because the App can load two copies of the SDK (source and `dist`). A handler in each part alone was not
+  enough: the App's own Escape shortcut ran first and closed the dialog with what was typed in it. `useEscape(open, onClose)`
+  is the hook for a new layer. Test: `test/close_stack_browser.py`.
   Dialogs stay on `--z-dropdown`, so a menu portalled from inside one (also `--z-dropdown`, later in the DOM)
   still draws over it.
 - **One package for every UI part.** Icons, pickers, markdown, `ContextChip` and
@@ -218,7 +221,7 @@ component.
   in the SDK, had already drifted once (dictation timing).
 - **`/chat` inlines Lottie assets.** `scripts/build-extension-packages.mjs` bundles `src/chat/index.ts` to
   `dist/chat.js` with the greeting and quick-reaction Lottie files inlined (`__CLUAIZ_GREETINGS__`), because a
-  consumer has no `/emojis` folder. The App's build aliases `@cluaiz/ui/chat` back to the source.
+  consumer has no `/emojis` folder. The App's build aliases `@cluaiz/ui/chat` back to the source, and also `/display`, `/table`, `/overlay`, `/select` and `/menu`.
 - **The App sidebar column and ribbons are SDK parts.** `ResizableSidebar` (`/layout`) is the App's sidebar
   column from props: viewport (phone, tablet, desktop), collapsed rail, width with the drag border (260px to
   30% of the window), side, peek, floating and Islands. The App's side only reads

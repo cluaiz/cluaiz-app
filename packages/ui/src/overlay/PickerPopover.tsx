@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useEscape } from './closeStack';
 
 export interface PickerPopoverProps {
     /** The trigger content (the current icon or emoji). Left out when `anchor` is given. */
@@ -23,7 +24,7 @@ export interface PickerPopoverProps {
 /**
  * A trigger button and a popover portalled to document.body with fixed coordinates (modals and cards clip
  * their overflow). It opens below the trigger, or above when there is no room, and closes on Escape or a click
- * outside. Escape is stopped here so a surrounding dialog stays open. Moved from the App's project icon picker.
+ * outside. Escape closes only the popover, so a surrounding dialog stays open. Moved from the App's project icon picker.
  */
 export function PickerPopover({ trigger, triggerClassName = '', label, open: openProp, onOpenChange, anchor, width = 320, height = 400, toCssPx = px => px, children }: PickerPopoverProps) {
     const [openState, setOpenState] = useState(false);
@@ -34,6 +35,8 @@ export function PickerPopover({ trigger, triggerClassName = '', label, open: ope
     const popoverRef = useRef<HTMLDivElement>(null);
     const setOpenRef = useRef(setOpen);
     setOpenRef.current = setOpen;
+
+    useEscape(open, () => setOpenRef.current(false));
 
     useLayoutEffect(() => {
         if (!open) return;
@@ -74,7 +77,6 @@ export function PickerPopover({ trigger, triggerClassName = '', label, open: ope
             {open && coords && createPortal(
                 <div ref={popoverRef} role="dialog" aria-label={label}
                     style={{ position: 'fixed', left: coords.left, top: coords.top, width, height, zIndex: 9999 }}
-                    onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); } }}
                     className="ui-surface flex flex-col">
                     {children(() => setOpen(false))}
                 </div>,

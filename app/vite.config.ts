@@ -18,7 +18,7 @@ export default defineConfig(({ command, mode }) => {
   return {
   // These parts of the SDK are read from their source, so a change shows without a package build. Their types: `paths` in tsconfig.json.
   resolve: { alias: {
-    ...Object.fromEntries(['chat', 'display', 'table'].map(part => [`@cluaiz/ui/${part}`, fileURLToPath(new URL(`../packages/ui/src/${part}/index.ts`, import.meta.url))])),
+    ...Object.fromEntries(['chat', 'display', 'table', 'overlay', 'select', 'menu'].map(part => [`@cluaiz/ui/${part}`, fileURLToPath(new URL(`../packages/ui/src/${part}/index.ts`, import.meta.url))])),
     // Static icons only: a new one is seen at once, and the animated ones still come from the package
     '@cluaiz/ui/icon/lucide': fileURLToPath(new URL('../packages/ui/src/icon/lucide.ts', import.meta.url)),
     '@cluaiz/page-builder': fileURLToPath(new URL('../packages/page-builder/src/index.ts', import.meta.url)),

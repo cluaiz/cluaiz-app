@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, X } from 'lucide-react';
@@ -7,37 +7,9 @@ import { IconButton } from '../button/IconButton';
 import { Spinner } from '../feedback/Spinner';
 import { motionDuration, motionEase } from '../motion/tokens';
 import { useReducedMotion } from '../motion/useReducedMotion';
+import { closeTopDialog, useDialogStack } from './closeStack';
 
-const closeDialogs = new Set<() => void>();
-
-export function closeTopDialog(): boolean {
-    const close = [...closeDialogs].pop();
-    if (!close) return false;
-    close();
-    return true;
-}
-
-/**
- * Puts an open overlay on the shared close stack, so closeTopDialog (the App's Escape shortcut) closes the
- * newest one first. Returns a function that says whether this overlay is the newest open one. Used by
- * Dialog and Drawer.
- */
-export function useDialogStack(open: boolean | undefined, onClose: (() => void) | undefined): () => boolean {
-    const onCloseRef = useRef(onClose);
-    useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
-    const entry = useRef<(() => void) | null>(null);
-    useEffect(() => {
-        if (!open) return;
-        const close = () => onCloseRef.current?.();
-        entry.current = close;
-        closeDialogs.add(close);
-        return () => {
-            closeDialogs.delete(close);
-            entry.current = null;
-        };
-    }, [open]);
-    return useCallback(() => entry.current !== null && [...closeDialogs].pop() === entry.current, []);
-}
+export { closeTopDialog, useDialogStack };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
