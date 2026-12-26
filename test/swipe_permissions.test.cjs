@@ -5,15 +5,15 @@ const vm = require('node:vm');
 const ts = require('typescript');
 
 function card(readOnly, { more = {}, state } = {}) {
-    const calls = [];
-    const hooks = { useState: value => [state && value === false ? state : value, () => {}], useRef: () => ({ current: null }), useEffect: () => {} };
+    const calls = [], moves = [];
+    const hooks = { useState: value => [state && value === false ? state : typeof value === 'function' ? value() : value, () => {}], useRef: (value = null) => ({ current: value }), useEffect: () => {} };
     const jsx = (type, props) => ({ type, props });
     const parts = { HoldButton: 'hold', Input: 'input', ChatRibbon: 'ribbon', useScrollReveal: () => ({}) };
     const icons = new Proxy({}, { get: (_, key) => key });
     const imports = {
         react: hooks,
         'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'fragment' },
-        'framer-motion': { motion: { div: 'motion' }, useMotionValue: () => ({ get: () => 0 }), animate: () => {} },
+        'framer-motion': { motion: { div: 'motion' }, useMotionValue: () => ({ get: () => 0 }), animate: (_, to) => moves.push(to) },
         '../hooks/useScrollReveal': parts, '../button': parts, '../input': parts, '../display/ChatRibbon': parts,
         '../icon/lucide': icons, '@cluaiz/ui/icon': icons,
     };
@@ -42,7 +42,9 @@ function card(readOnly, { more = {}, state } = {}) {
         for (const child of [node.props?.children].flat(Infinity)) walk(child);
     }
     walk(more.corner ? { type: rows.ChatSwipeRow, props: { title: 'Chat', text: '', onOpen() {}, startActions: [{ id: 'pin', label: 'Pin', icon: 'i', onAct() {} }], ...more } } : tree);
-    return { nodes, calls, front: nodes.find(node => 'drag' in (node.props || {})) };
+    // Two rows of one list: they share what is open
+    const pair = () => ['a', 'b'].map(id => rows.ChatSwipeRow({ id, title: id, text: '', onOpen() {}, startActions: [{ id: 'pin', label: 'Pin', icon: 'i', onAct() {} }] }).props.children).map(children => [children].flat(Infinity).find(node => node?.props && 'drag' in node.props).props);
+    return { nodes, calls, moves, pair, front: nodes.find(node => 'drag' in (node.props || {})) };
 }
 
 test('viewer has no swipe action controls but can still open a chat', () => {
@@ -71,4 +73,14 @@ test('what comes on hover goes away while a row is being slid or is open to a si
     const plus = { trailing: more.trailing };
     assert.deepEqual(there(card(false, { more: plus }).nodes), [false, true]);
     assert.deepEqual(there(card(false, { more: plus, state: true }).nodes), [false, false]);
+});
+
+test('a row that begins to slide closes the one that is open', () => {
+    const h = card(true), [first, second] = h.pair(), far = { velocity: { x: 500 } };
+    first.onDragStart(); first.onDragEnd(null, far);
+    assert.deepEqual(h.moves, [42]);
+    second.onDragStart();
+    assert.deepEqual(h.moves, [42, 0], 'the first one closes');
+    second.onDragEnd(null, far); second.onDragStart();
+    assert.deepEqual(h.moves, [42, 0, 42], 'its own second slide does not close it');
 });
