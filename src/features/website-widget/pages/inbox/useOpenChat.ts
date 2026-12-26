@@ -2,7 +2,7 @@ import { useRef, useState, type RefObject } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import { changedChat } from '../../data/chatChanges.ts';
 import type { ChatChange, ChatRow } from '../../data/chatRecords.ts';
-import type { Target } from '../../data/page.ts';
+import type { ChangeResult, Target } from '../../data/page.ts';
 import { CHAT_DELETED, isNotThere, type WidgetSource } from '../../data/source.ts';
 import { problemText } from '../../shared/problemText.ts';
 import { useCounts, useNews, type useChatList } from './useInbox.ts';
@@ -40,16 +40,21 @@ export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useCha
         return mine;
     };
 
-    /** True when the server did it for all of them */
+    /** Shown at once. The caller tells the result, also when the server refuses */
+    const apply = async (target: Target, covers: (id: string) => boolean, wanted: ChatChange): Promise<ChangeResult> => {
+        const result = await list.change(covers, row => changedChat(row, wanted, now), () => source.updateChats(target, wanted));
+        if (openId.current && covers(openId.current)) void readAgain(openId.current);
+        // The number that match has changed. Pinning is asked for by the user, so the row may move at once when the top of the list is seen
+        await list.check();
+        if (wanted.pinned !== undefined) { if ((scroller.current?.scrollTop ?? 0) < 40) list.showNew(); }
+        setRound(one => one + 1);
+        return result;
+    };
+    /** The same with a word when it failed. True when the server did it for all of them */
     const change = async (target: Target, covers: (id: string) => boolean, wanted: ChatChange, quiet = false): Promise<boolean> => {
         try {
-            const { failed } = await list.change(covers, row => changedChat(row, wanted, now), () => source.updateChats(target, wanted));
+            const { failed } = await apply(target, covers, wanted);
             if (failed.length) toast.error(`${failed.length === 1 ? 'One chat was' : `${failed.length} chats were`} not changed: ${failed[0].reason}`);
-            if (openId.current && covers(openId.current)) void readAgain(openId.current);
-            // The number that match has changed. Pinning is asked for by the user, so the row may move at once when the top of the list is seen
-            await list.check();
-            if (wanted.pinned !== undefined) { if ((scroller.current?.scrollTop ?? 0) < 40) list.showNew(); }
-            setRound(one => one + 1);
             return !failed.length;
         } catch (error) { if (!quiet) toast.error(problemText(error)); return false; }
     };
@@ -65,5 +70,5 @@ export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useCha
             return true;
         } catch (error) { toast.error(problemText(error)); void readAgain(id); return false; }
     };
-    return { open: opened && list.latest(opened), openId, setOpened, readAgain, drop, refresh: () => look(true), live, news, counts, change, hold };
+    return { open: opened && list.latest(opened), openId, setOpened, readAgain, drop, refresh: () => look(true), live, news, counts, apply, change, hold };
 }

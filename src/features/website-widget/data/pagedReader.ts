@@ -117,8 +117,8 @@ export class PagedReader<Row extends Versioned, Query extends ListQuery = ListQu
             const moved = this.chain.set(page, this.take(page, answer.rows), answer.nextCursor);
             if (page === 0 && this.chain.known === 1) this.began(answer.rows);
             this.show({ phase: 'ready', total: this.now.total ?? answer.total, changed: this.now.changed || moved });
-            // A page without a row can still have more behind it
-            if (!answer.rows.length && answer.nextCursor && answer.nextCursor !== cursor && !this.chain.has(page + 1)) void this.readPage(page + 1);
+            // A page without a row to draw can still have more behind it: the screen would wait for rows that nobody asks for
+            if (!this.drawn.get(page)?.length && answer.nextCursor && answer.nextCursor !== cursor && !this.chain.has(page + 1) && !this.reading.has(page + 1)) void this.readPage(page + 1);
         } catch (error) {
             if (request.signal.aborted) return;
             this.reading.delete(page);

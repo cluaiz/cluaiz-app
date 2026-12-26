@@ -10,8 +10,8 @@ type Fields = Record<string, unknown>;
 
 const isFields = (value: unknown): value is Fields => value !== null && typeof value === 'object' && !Array.isArray(value);
 const METHOD_MISSING = new Set([-32601, -32007]);
-/** Deleting many chats takes the server longer than a usual question */
-const DELETE_WAIT_MS = 10 * 60_000;
+/** Work on many chats takes the server longer than a usual question */
+const MANY_WAIT_MS = 10 * 60_000;
 
 /** "The server cannot do this" gets its own error. Every other error (no right, conflict, no connection) stays what it is. */
 export function readRefusal(method: string, error: unknown): unknown {
@@ -75,7 +75,7 @@ export function createCepSource(call: CepCall): WidgetSource {
     }
 
     async function change(method: string, params: Fields): Promise<ChangeResult> {
-        const answer = await ask(method, params);
+        const answer = await ask(method, params, undefined, MANY_WAIT_MS);
         return { updated: Number(answer.updated ?? 0), failed: Array.isArray(answer.failed) ? answer.failed : [] };
     }
 
@@ -96,7 +96,7 @@ export function createCepSource(call: CepCall): WidgetSource {
         person: async (session_id, signal) => part<Person>('widgets.person', await ask('widgets.person', { session_id }, signal), 'person'),
         updateChats: (target, wanted) => change('widgets.update', { target, change: wanted }),
         deleteChats: async target => {
-            const answer = await ask('widgets.conversations_delete', { target }, undefined, DELETE_WAIT_MS);
+            const answer = await ask('widgets.conversations_delete', { target }, undefined, MANY_WAIT_MS);
             // It may have deleted something, so this is not "the server cannot do it"
             if (typeof answer.deleted !== 'number') throw new Error('The server did not say how many chats it deleted.');
             return { deleted: answer.deleted, failed: Array.isArray(answer.failed) ? answer.failed : [] };

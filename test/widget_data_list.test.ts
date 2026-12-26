@@ -299,3 +299,36 @@ test('a deleted row leaves, a late answer does not bring it back, and a later on
     await settle();
     assert.deepEqual([ids(list), list.row(1)?.version], [['r0', 'r1', 'r2'], 1]);
 });
+
+test('when every row that was read leaves the list, the rows behind them are read, or it ends', async () => {
+    const { list, server } = onArray(25), gone = new Set(rows(0, 10).map(row => row.id));
+    list.start();
+    await settle();
+    assert.equal(list.state().count, 10);
+    await list.change(id => gone.has(id), () => null, async () => { server.rows = server.rows.slice(10); return { updated: 10, failed: [] }; });
+    await settle();
+    assert.deepEqual([ids(list)[0], list.state().count, list.state().total], ['r10', 10, 15]);
+    server.rows = [];
+    list.drop(rows(10, 10).map(row => row.id));
+    await settle();
+    assert.deepEqual([list.state().phase, list.state().count, list.state().ended], ['ready', 0, true], 'no row is waited for');
+});
+
+test('a page with nothing to draw is passed, and refused rows stay', async () => {
+    const { list, server } = onArray(30);
+    list.start();
+    await settle();
+    // The server still sends rows 0 to 19, which the list knows as gone, so its second page has none to draw either
+    const result = await list.change(id => Number(id.slice(1)) < 20, () => null, async () => ({ updated: 8, failed: [{ id: 'r3', reason: 'busy' }, { id: 'r4', reason: 'busy' }] }));
+    assert.equal(result.failed.length, 2);
+    assert.deepEqual(ids(list), ['r3', 'r4']);
+    list.drop(rows(10, 10).map(row => row.id));
+    list.want(0, 1);
+    server.reads = 0;
+    await settle();
+    await settle();
+    assert.ok(list.state().count >= 2 && !list.state().pageError);
+    list.want(0, list.state().count);
+    await settle();
+    assert.ok(ids(list).includes('r25'), 'the third page is reached');
+});

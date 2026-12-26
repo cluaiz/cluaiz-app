@@ -4,6 +4,8 @@ import type { ChatMessage } from '../src/features/website-widget/data/chatRecord
 import { chatAt } from '../src/features/website-widget/data/sampleRows.ts';
 import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownViews, withLabel } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
 import { countOf, deletedWords, filterWords, notThere, upTo } from '../src/features/website-widget/pages/inbox/deleteChats.ts';
+import { changedWords, changingWords, undoIds } from '../src/features/website-widget/pages/inbox/changeMany.ts';
+import { askElsewhere, emptyWords } from '../src/features/website-widget/pages/inbox/emptyList.ts';
 import { chatTimeWithDay } from '../src/components/layout/sidebarChatGrouping.ts';
 import { createSampleSource } from '../src/features/website-widget/data/sampleSource.ts';
 import { chatsWithDraft, forgetDrafts, draftPlace, hasDraft, keepUnsent } from '../src/features/website-widget/pages/inbox/drafts.ts';
@@ -268,4 +270,45 @@ test('an old chat of the side list has its day, one of today the clock', () => {
     assert.equal(chatTimeWithDay(NOW - 16 * HOUR, NOW), 'Yesterday');
     assert.match(chatTimeWithDay(NOW - 72 * HOUR, NOW), /22/);
     assert.match(chatTimeWithDay(new Date(2025, 4, 3).getTime(), NOW), /2025/);
+});
+
+test('archiving, reading and labelling many say the real result, also a refused and a half-failed one', () => {
+    assert.deepEqual(changedWords({ archived: true }, { updated: 3, failed: [] }), { done: '3 chats are archived.', problem: null });
+    assert.equal(changedWords({ archived: true }, { updated: 1, failed: [] }, 'Riya').done, 'Riya is archived.');
+    assert.equal(changedWords({ archived: false }, { updated: 2, failed: [] }).done, '2 chats are back in the Inbox.');
+    assert.equal(changedWords({ read: true }, { updated: 93021, failed: [] }).done, `${(93021).toLocaleString()} chats are marked as read.`);
+    assert.deepEqual(changedWords({ add_tags: ['VIP:hot'] }, { updated: 2, failed: [{ id: 'a', reason: 'busy' }] }), { done: '2 chats have the label VIP.', problem: '1 chat was not labelled: busy.' });
+    assert.deepEqual(changedWords({ add_tags: ['VIP'] }, { updated: 0, failed: [{ id: 'a', reason: 'Gone.' }, { id: 'b', reason: 'busy' }] }), { done: null, problem: '2 chats were not labelled: Gone. There is 1 more reason.' });
+    assert.match(changedWords({ read: true }, { updated: 0, failed: [] }).problem!, /^No chat was changed/);
+    assert.equal(changingWords({ archived: true }, 2), 'Archiving 2 chats…');
+});
+
+test('Undo is for exactly the chats that this action archived', async () => {
+    const source = createSampleSource({ size: 200 }), { rows } = await source.chats({ ...chatQuery(EVERYTHING, NOW), cursor: null, limit: 4 }), ids = rows.map(row => row.session_id);
+    // Somebody else archived the second one in the meantime, and the server refuses the third
+    const second = (await source.updateChats({ ids: [ids[1]] }, { archived: true }), await source.chat(ids[1]));
+    const before = (id: string) => (id === ids[1] ? second : rows.find(row => row.session_id === id));
+    await source.updateChats({ ids: [ids[0], ids[3]] }, { archived: true });
+    const back = undoIds({ ids }, true, before, { updated: 3, failed: [{ id: ids[2], reason: 'busy' }] });
+    assert.deepEqual(back, [ids[0], ids[3]]);
+    await source.updateChats({ ids: back! }, { archived: false });
+    assert.deepEqual(await Promise.all(ids.map(async id => (await source.chat(id)).archived_at !== null)), [false, true, false, false], 'the one of somebody else stays archived');
+    assert.deepEqual(undoIds({ ids }, true, before, { updated: 0, failed: ids.map(id => ({ id, reason: 'no' })) }), [], 'all refused');
+    assert.equal(undoIds({ ids }, true, before, { updated: 2, failed: [] }), null, 'it is not known which ones');
+    assert.equal(undoIds({ matching: { view: 'all' }, except: [] }, true, before, { updated: 90, failed: [] }), null, 'all that match: a question instead');
+});
+
+test('an empty list tells the truth: chats elsewhere, nothing found, or no chat ever', async () => {
+    assert.equal(emptyWords(EVERYTHING, null).action, null, 'nothing is claimed while it is not known');
+    assert.equal(emptyWords(EVERYTHING, { archived: 0, blocked: 0 }).action, 'install');
+    assert.equal(emptyWords({ ...EVERYTHING, search: 'x' }, null).title, 'No chat found');
+    assert.deepEqual(emptyWords({ ...EVERYTHING, view: 'unread' }, null), { title: 'No unread chats', action: 'everything' });
+    assert.deepEqual(emptyWords(EVERYTHING, { archived: null, blocked: 1 }), { title: 'No chats here', description: 'Some chats are archived. 1 chat is blocked.', action: 'archived' });
+    const source = createSampleSource({ size: 300 }), before = await askElsewhere(source), all = { matching: { view: 'all' }, except: [] };
+    const { updated } = await source.updateChats(all, { archived: true }), after = await askElsewhere(source);
+    assert.equal(after.archived, before.archived! + updated);
+    assert.equal(emptyWords(EVERYTHING, after).action, 'archived');
+    await source.deleteChats({ matching: { view: 'archived' }, except: [] });
+    assert.equal(emptyWords(EVERYTHING, await askElsewhere(source)).action, before.blocked ? 'blocked' : 'install');
+    assert.deepEqual(await askElsewhere({ ...source, chats: async () => ({ rows: [chatAt(1)], nextCursor: null, total: null }) }), { archived: null, blocked: null });
 });

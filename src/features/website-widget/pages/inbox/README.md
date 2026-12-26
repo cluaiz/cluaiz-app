@@ -18,6 +18,9 @@ The team reads and answers the chats of the website here. The data comes from `.
 | `notes.ts`, `useNotes.ts`, `NotesPart.tsx` | the notes of a chat: read out of the messages, added with `widgets.note` |
 | `useOpenChat.ts` | which chat is open, news, changes, taking over |
 | `deleteChats.ts`, `useDeleteChats.ts` | deleting: what is meant, how many, the words before and after; asking, doing it, and what goes with it here |
+| `changeMany.ts`, `useChangeMany.ts` | Archive, Read and Label for the selected chats: the work, the words about the result, which chats Undo takes back |
+| `useQuestion.ts` | the question before many chats are archived or deleted, with the number of this moment |
+| `emptyList.ts` | what an empty list says |
 | `InboxParts.tsx`, `usePicked.ts` | the bar for selected chats, the divider, the states without a chat or a server, the dialogs; which chats are selected |
 | `SavedReplies.tsx` | the replies that come up with `/` |
 | `useInbox.ts` | source, list, news, numbers, clock, width, keys |
@@ -35,9 +38,14 @@ The team reads and answers the chats of the website here. The data comes from `.
 | "Select all that match" deletes only chats whose last message is older than the question | A chat that came in while somebody read the question would be deleted unseen |
 | A deleted chat leaves the list when the server said so, not before. Draft, unsent text and the link to its AI chat in this browser go with it. The AI chat stays in the App's own chats | Every other change shows at once and can be taken back; this one cannot |
 | Delete is off, with the reason beside it, for somebody who is no owner or admin, and when the server has no `widgets.conversations_delete` | A hidden button leaves people looking for it |
+| Archive for ticked chats has a message and Undo, as for one chat. "All that match" has a question with the number and the filter, and no Undo | For all that match the server answers with a number and not with ids. An Undo by filter would also bring back chats that were archived long ago |
+| Undo takes back only the chats that this action archived: not the refused ones, and not one that was archived before | It is told from the answer and from the rows as they were. When the two do not fit, there is no Undo |
+| A change for all that match is drawn when the server has answered; then the list is read from the start | It cannot be told here which chats match. Drawn at once, the list lost all its rows and waited for ever for the next ones |
+| "All" without a chat asks how many are archived and blocked, and offers them. Only when there is none it speaks of the installation | After archiving everything the page told to put the widget on the website |
+| Escape ends the selection before anything else, through the close stack of the SDK | On a phone it left the page and kept the selection |
 | "Select" is the first entry of the right click menu of a row and starts with this chat | The button in the bar of the page was not found. The menu of the open chat has no Select, because no list may be on the screen |
 | Waiting begins with the longest wait; "Newest message first" is beside it | The person who waits longest was at the very end |
-| The list is one Tab stop; arrow keys, Page Up and Down, Home and End go through it | Tab stopped at each of 100,000 rows |
+| The list is one Tab stop; arrow keys, Page Up and Down, Home and End go through it. End goes to the last row that is loaded, and the next rows are read then | Tab stopped at each of 100,000 rows. The server gives pages only by a cursor, one after the other, so the very last of 100,000 chats would cost 1,000 questions. |
 | One heading over the list (Pinned, Today, Yesterday, Previous 7 days, Older) follows the top row | Headings between the rows have another height, and then 100,000 rows cannot be placed without reading them |
 | A label is a tag of the server written `name:colour`, as in the App's chat list | So the colour is the same for the whole team without a new method. Two spellings of one name are one label here. A new label is kept on this device until it is on a chat |
 | A chat can have several labels; the ribbon shows the first and "+1" | The App's list replaces the label. Here tags also come from the team and the AI, and a click must not remove those |
@@ -77,7 +85,7 @@ The team reads and answers the chats of the website here. The data comes from `.
 ## Tested
 
 `node --test test/widget_inbox.test.ts` for texts, dates, sides and filters; problems in words and which views show are there too; the list and the messages are in `test/widget_data_*.test.ts`, rows and ribbons in `test/chat_people.test.tsx`, what counts as unread in `test/chat_scroll.test.cjs`. The page was
-used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. On 2026-12-26 the shared row was used with the mouse and a finger, with labels, filters, details and notes, at 1440, 1024 and 400 px; at most 30 rows were in the page while scrolling to row 7,000. Deleting was used on 2026-12-26 with sample chats: by slide, menu, open chat and bar, 241 of 243 matching ones with two taken off, a connection that fails, a server that refuses some, a member, a server without the method, and a chat somebody else deleted. Deleting against the real server was not run. The rest was used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
+used in Chromium with 100,000 sample chats on 2026-12-25: at most 28 rows were in the page while scrolling to row 7,993. On 2026-12-26 the shared row was used with the mouse and a finger, with labels, filters, details and notes, at 1440, 1024 and 400 px; at most 30 rows were in the page while scrolling to row 7,000. Deleting was used on 2026-12-26 with sample chats: by slide, menu, open chat and bar, 241 of 243 matching ones with two taken off, a connection that fails, a server that refuses some, a member, a server without the method, and a chat somebody else deleted. Archive, Read and Label for some and for all were used the same way, also with an answer that refuses one chat and one that never comes, until the Inbox had only archived, only blocked and no chats. Deleting against the real server was not run. The rest was used with the real server, a website and two browsers: Run 174 (2026-12-26, `cluaiz/test/cloud/runs/2026-12-26-run174-widget-together`).
 
 Writing and speaking with the AI was used in Chrome on 2026-12-26 with sample chats: a question, the draft, own words kept, sending, another visitor, no model, no speech model, a blocked microphone, an Engine that stops, dictation from a recording, and a call against `test/helpers/fakeVoiceEngine.ts`. The answers and the recognised words were made up, so how well a model writes the block is not measured.
 

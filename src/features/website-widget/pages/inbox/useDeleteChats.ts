@@ -4,11 +4,9 @@ import type { ChatRow } from '../../data/chatRecords.ts';
 import type { Target } from '../../data/page.ts';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
 import { problemText } from '../../shared/problemText.ts';
-import { countOf, deletedWords, notThere, upTo } from './deleteChats.ts';
+import { deletedWords, notThere } from './deleteChats.ts';
 import { nameOf } from './inboxText.ts';
-
-/** The question before chats are deleted. `count` is null while it is being read. */
-export interface DeleteQuestion { target: Target; /** One chat has a name */ name?: string; count: number | null; problem?: string }
+import { useQuestion } from './useQuestion.ts';
 
 export interface DeleteChatsOptions {
     source: WidgetSource;
@@ -27,8 +25,8 @@ export interface DeleteChatsOptions {
 /** Deleting chats for good: whether it is possible, the question, the work, and what is said about it */
 export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEnd }: DeleteChatsOptions) {
     /** `null`: the server has not said yet whether it can */
-    const [can, setCan] = useState<boolean | null>(null), [question, setQuestion] = useState<DeleteQuestion | null>(null), [busy, setBusy] = useState<string | null>(null);
-    const running = useRef<Target | null>(null), counting = useRef<AbortController | null>(null);
+    const [can, setCan] = useState<boolean | null>(null), [busy, setBusy] = useState<string | null>(null);
+    const running = useRef<Target | null>(null), asking = useQuestion(source, 'deleted');
     useEffect(() => {
         if (!admin) return;
         const stop = new AbortController();
@@ -36,24 +34,12 @@ export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEn
         source.canDeleteChats(stop.signal).then(setCan, () => { if (!stop.signal.aborted) setCan(true); });
         return () => stop.abort();
     }, [source, admin]);
-    useEffect(() => () => counting.current?.abort(), []);
     /** Why Delete is off; empty when it is on */
     const off = !admin ? 'Only for admins' : can === null ? 'Not ready yet' : can ? '' : 'Server too old';
 
-    const close = () => { counting.current?.abort(); setQuestion(null); };
-    const ask = (target: Target, name?: string) => {
-        if (off || running.current) return;
-        counting.current?.abort();
-        if ('ids' in target) { setQuestion({ target, name, count: target.ids.length }); return; }
-        // The sample writes its messages at a time of its own
-        const { signal } = counting.current = new AbortController(), fixed = upTo(target, source.sample ? Number.MAX_SAFE_INTEGER : Date.now());
-        setQuestion({ target: fixed, count: null });
-        countOf(source, fixed, signal).then(
-            count => { if (!signal.aborted) setQuestion({ target: fixed, count, ...(count === null && { problem: 'This server does not say how many chats match. Select them one by one.' }) }); },
-            error => { if (!signal.aborted) setQuestion({ target: fixed, count: null, problem: `The chats could not be counted, so nothing can be deleted now. ${problemText(error)}` }); });
-    };
+    const ask = (target: Target, selected: boolean, name?: string) => { if (!off && !running.current) asking.ask(target, selected, name); };
 
-    const run = async (target: Target, count: number, name?: string) => {
+    const run = async (target: Target, count: number, selected: boolean, name?: string) => {
         if (off) return;
         if (running.current) { toast.info('Other chats are being deleted. Wait until that is done.'); return; }
         running.current = target;
@@ -86,15 +72,15 @@ export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEn
             clearTimeout(slow);
             running.current = null;
             setBusy(null);
-            onEnd(done && !name);
+            onEnd(done && selected);
         }
     };
     return {
-        off, question, busy, ask, close,
+        off, question: asking.question, busy, ask, close: asking.close,
         /** The button of the question was held to its end */
-        confirm: () => { if (question?.count) { close(); void run(question.target, question.count, question.name); } },
+        confirm: () => { const { question, close } = asking; if (question?.count) { close(); void run(question.target, question.count, question.selected, question.name); } },
         /** Held on the row itself, so it was meant */
-        one: (row: ChatRow) => void run({ ids: [row.session_id] }, 1, nameOf(row).text),
+        one: (row: ChatRow) => void run({ ids: [row.session_id] }, 1, false, nameOf(row).text),
         /** A chat that is being deleted from here: its event must not be told as news of somebody else */
         isMine: (id: string) => running.current !== null && (!('ids' in running.current) || running.current.ids.includes(id)),
     };

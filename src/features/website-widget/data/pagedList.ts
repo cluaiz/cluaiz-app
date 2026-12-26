@@ -77,14 +77,18 @@ export class PagedList<Row extends Versioned, Query extends ListQuery = ListQuer
         } catch (error) {
             this.changes.cancel(change);
             throw error;
-        } finally { this.show({}); }
+        } finally { this.show({}); this.goOn(); }
     }
 
     /** These rows are deleted. Call it only when the server has said so: nothing brings them back but a later answer that has them. */
     drop(ids: Iterable<string>): void {
         for (const id of ids) this.changes.drop(id, this.readings);
         this.show({});
+        this.goOn();
     }
+
+    /** Every row that was read has left the list, and there are more: they are read from the start, because no scroll asks for them */
+    private goOn(): void { if (this.now.phase === 'ready' && !this.now.count && !this.now.ended) this.start(); }
 
     stop(): void {
         super.stop();

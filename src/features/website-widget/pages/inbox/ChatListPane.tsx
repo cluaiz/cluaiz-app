@@ -9,13 +9,14 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { Dropdown } from '@cluaiz/ui/select';
 import { useVirtualRows } from '@cluaiz/ui/table';
 import type { ChatRow, ChatView } from '../../data/chatRecords.ts';
-import type { Counts } from '../../data/source.ts';
+import type { Counts, WidgetSource } from '../../data/source.ts';
 import { EVERYTHING, MORE_VIEWS, SINCE, WAITING_ORDERS, chosenFilters, filterCount, isNarrowed, shownViews, withLabel, type InboxChoice, type Since } from './inboxQuery.ts';
 import { LabelDot, LabelTag, type useLabels } from './LabelParts';
 import { labelName, sameLabel } from './labels.ts';
 import { problemText } from '../../shared/problemText.ts';
 import { groupName, rowView } from './inboxText.ts';
-import { useListState, type ChatList } from './useInbox.ts';
+import { emptyWords } from './emptyList.ts';
+import { useElsewhere, useListState, type ChatList } from './useInbox.ts';
 
 /** Views whose number asks for work. The others have none, so that the tabs fit beside each other. */
 const COUNTED = new Set<ChatView>(['needs_person']);
@@ -43,6 +44,7 @@ function Filters({ choice, labels, onChoice }: { choice: InboxChoice; labels: La
 }
 
 export interface ChatListPaneProps {
+    source: WidgetSource;
     list: ChatList;
     choice: InboxChoice;
     onChoice(next: InboxChoice): void;
@@ -65,7 +67,7 @@ export interface ChatListPaneProps {
     scroller: RefObject<HTMLDivElement | null>;
 }
 
-export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, openId, onOpen, onOpenInstall, onMenu, onSlide, canDelete, isSelected, searchBox, scroller }: ChatListPaneProps) {
+export function ChatListPane({ source, list, choice, onChoice, counts, labels, me, now, openId, onOpen, onOpenInstall, onMenu, onSlide, canDelete, isSelected, searchBox, scroller }: ChatListPaneProps) {
     const state = useListState(list), waitingRows = state.ended || state.pageError ? 0 : 3;
     const { start, end, before, after } = useVirtualRows(scroller, state.phase === 'ready' ? state.count + waitingRows : 0, CHAT_LIST_ROW_HEIGHT);
     const question = JSON.stringify([choice.view, choice.search, choice.tags, choice.unknown, choice.since, choice.period, choice.waitingOrder]), asked = useRef(question);
@@ -73,6 +75,7 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
     useEffect(() => { if (state.phase === 'ready') list.want(start, Math.max(start, end - 1)); }, [list, state.phase, state.count, start, end]);
     const keys = useChatRowKeys({ scroller, count: state.phase === 'ready' ? state.count : 0, start, end: Math.min(end, state.count), rowHeight: CHAT_LIST_ROW_HEIGHT, idAt: at => list.row(at)?.session_id, indexOf: id => list.indexOf(id), openId });
     const everything = <Button size="sm" variant="outline" onClick={() => onChoice(EVERYTHING)}>Show all chats</Button>;
+    const nothing = state.phase === 'ready' && state.ended && !state.count, elsewhere = useElsewhere(source, nothing && choice.view === 'all' && !isNarrowed(choice), counts), empty = emptyWords(choice, elsewhere);
     const news = state.fresh > 0 || state.changed, chosen = chosenFilters(choice);
     /** The heading of the row that is on top now. It stands over the list, so that every row keeps its height */
     const top = state.phase === 'ready' && state.count ? list.row(Math.min(state.count - 1, Math.floor((scroller.current?.scrollTop ?? 0) / CHAT_LIST_ROW_HEIGHT))) : undefined, waiting = choice.view === 'needs_person' && state.phase === 'ready' && state.count > 0;
@@ -114,8 +117,8 @@ export function ChatListPane({ list, choice, onChoice, counts, labels, me, now, 
                 {state.phase === 'loading' && Array.from({ length: 8 }, (_, i) => <RowSkeleton key={i} />)}
                 {state.phase === 'unsupported' && <EmptyState icon={<WifiOff />} title="Not possible with this server" description={problemText(state.error)} action={everything} />}
                 {state.phase === 'error' && <EmptyState icon={<WifiOff />} title="The chats could not be read" description={problemText(state.error)} action={<Button size="sm" variant="outline" onClick={() => list.start()}>Try again</Button>} />}
-                {state.phase === 'ready' && state.ended && !state.count && <EmptyState icon={<Search />} title={isNarrowed(choice) ? 'No chat found' : 'No chats here'}
-                    description={isNarrowed(choice) ? 'Try another word or filter.' : choice.view === 'all' ? 'A chat appears here when a visitor writes in the widget. The widget must be on your website for that.' : undefined} action={isNarrowed(choice) || choice.view !== 'all' ? everything : <Button size="sm" variant="outline" onClick={onOpenInstall}>Open Installation</Button>} />}
+                {nothing && <EmptyState icon={<Search />} title={empty.title} description={empty.description} action={empty.action === 'everything' ? everything : empty.action === 'install' ? <Button size="sm" variant="outline" onClick={onOpenInstall}>Open Installation</Button>
+                    : empty.action ? <Button size="sm" variant="outline" onClick={() => onChoice({ ...EVERYTHING, view: empty.action as 'archived' | 'blocked' })}>{empty.action === 'archived' ? 'Show archived chats' : 'Show blocked chats'}</Button> : undefined} />}
                 {state.phase === 'ready' && <>
                     <div style={{ height: before }} />
                     {Array.from({ length: end - start }, (_, i) => {

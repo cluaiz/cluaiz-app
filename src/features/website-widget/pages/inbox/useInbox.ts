@@ -5,6 +5,7 @@ import type { ListQuery } from '../../data/page.ts';
 import { PagedList } from '../../data/pagedList.ts';
 import { NotSupported, type Counts, type WidgetEvent, type WidgetSource } from '../../data/source.ts';
 import { openWidgetSource, previewAsked, sampleShown } from '../../data/widgetSource.ts';
+import { askElsewhere, type Elsewhere } from './emptyList.ts';
 import { inboxKey, type InboxKey } from './inboxKeys.ts';
 
 export type ChatList = PagedList<ChatRow, ListQuery<ChatView>>;
@@ -79,6 +80,19 @@ export function useCounts(source: WidgetSource, round: number): Counts<'view' | 
         return () => { clearTimeout(timer); stop.abort(); };
     }, [source, round]);
     return counts;
+}
+
+/** What "All" does not show, read when the list is empty and again with every new number */
+export function useElsewhere(source: WidgetSource, empty: boolean, counts: unknown): Elsewhere | null {
+    const [found, setFound] = useState<Elsewhere | null>(null);
+    useEffect(() => {
+        if (!empty) { setFound(null); return; }
+        const stop = new AbortController();
+        // Without an answer nothing is said about other chats
+        askElsewhere(source, stop.signal).then(next => { if (!stop.signal.aborted) setFound(next); }, () => { if (!stop.signal.aborted) setFound(null); });
+        return () => stop.abort();
+    }, [source, empty, counts]);
+    return found;
 }
 
 /** The present time, once a minute, for "5 min" */

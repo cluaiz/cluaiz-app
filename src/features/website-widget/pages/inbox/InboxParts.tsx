@@ -6,17 +6,17 @@ import { Archive, ArchiveRestore, Eye, MessageSquare, Tag, Trash2 } from '@cluai
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { Dialog } from '@cluaiz/ui/overlay';
 import type { ChatChange } from '../../data/chatRecords.ts';
-import type { DeleteQuestion } from './useDeleteChats.ts';
+import type { ChatsQuestion } from './useQuestion.ts';
 import type { Picked } from './usePicked.ts';
 
 export const LIST_WIDTH = { least: 260, start: 392, most: 480, /** of the page at most */ share: 0.45 };
 const KEYS = [['↑ ↓', 'From chat to chat in the list'], ['J', 'Next chat'], ['K', 'Chat before'], ['R', 'Write a reply'], ['N', 'Write a note for your team, in the details'], ['E', 'Archive'], ['/', 'Search'], ['?', 'This list']];
 
 /** Under the list while chats are being selected, and while many are being deleted */
-export function PickedBar({ picked, total, archived, deleteOff, busy, onChange, onLabel, onDelete }: {
+export function PickedBar({ picked, total, archived, deleteOff, busy, onChange, onArchive, onLabel, onDelete }: {
     picked: Picked; total: number | null; archived: boolean;
     /** Why nothing can be deleted; empty when it can */
-    deleteOff: string; /** What is being done now, in words */ busy: string | null; onChange(wanted: ChatChange): void; onLabel(): void; onDelete(): void;
+    deleteOff: string; /** What is being done now, in words */ busy: string | null; onChange(wanted: ChatChange): void; onArchive(): void; onLabel(): void; onDelete(): void;
 }) {
     const { count, all } = picked, none = count === 0;
     return <ChatSelectionBar busy={busy ?? undefined} text={count === null ? 'All that match' : `${count.toLocaleString()} selected`} onEnd={picked.end}
@@ -24,13 +24,35 @@ export function PickedBar({ picked, total, archived, deleteOff, busy, onChange, 
         note={deleteOff && `Delete: ${deleteOff.toLowerCase()}.`} actions={[
             { id: 'read', label: 'Read', icon: <Eye />, disabled: none, onAct: () => onChange({ read: true }) },
             { id: 'label', label: 'Label', icon: <Tag />, disabled: none, onAct: onLabel },
-            { id: 'archive', label: archived ? 'Unarchive' : 'Archive', icon: archived ? <ArchiveRestore /> : <Archive />, disabled: none, onAct: () => onChange({ archived: !archived }) },
+            { id: 'archive', label: archived ? 'Unarchive' : 'Archive', icon: archived ? <ArchiveRestore /> : <Archive />, disabled: none, onAct: onArchive },
             { id: 'delete', label: 'Delete', icon: <Trash2 />, danger: true, disabled: none || deleteOff !== '', onAct: onDelete },
         ]} />;
 }
 
+/** What "all that match" means. Chats that were ticked one by one have no such line: a filter says nothing about them. */
+function WhatMatches({ filter, taken }: { filter: string; taken: number }) {
+    return <p className="m-0">{filter ? <>Filter that is on: <strong className="font-semibold text-[var(--text-primary)]">{filter}</strong>.</> : 'These are all chats of the Inbox. Archived and blocked ones are not among them.'}
+        {taken > 0 && ` ${taken.toLocaleString()} that you took off ${taken === 1 ? 'stays' : 'stay'} as ${taken === 1 ? 'it is' : 'they are'}.`}</p>;
+}
+
+/** The question before all that match are archived, or brought back: there is no Undo for them */
+export function ArchiveDialog({ question, filter, archived, onConfirm, onClose }: { question: ChatsQuestion | null; filter: string; /** They are archived now */ archived: boolean; onConfirm(): void; onClose(): void }) {
+    const last = useRef(question);
+    if (question) last.current = question;
+    const { target, count, problem } = question ?? last.current ?? { target: { ids: [] }, count: 0 }, what = count === null ? 'the selected chats' : `${count.toLocaleString()} ${count === 1 ? 'chat' : 'chats'}`;
+    return <Dialog open={question !== null} onClose={onClose} size="sm" title={archived ? `Bring ${what} back?` : `Archive ${what}?`}
+        actions={[{ label: 'Cancel', onClick: onClose }, { label: `${archived ? 'Bring back' : 'Archive'}${count ? ` ${count.toLocaleString()}` : ''}`, variant: 'default', disabled: !count, onClick: onConfirm }]}>
+        <div className="space-y-sm text-sm text-[var(--text-secondary)]">
+            {count === null && !problem && <p role="status" className="m-0">Counting the chats…</p>}
+            {problem && <p role="alert" className="m-0 text-[var(--text-primary)]">{problem}</p>}
+            {'except' in target && <WhatMatches filter={filter} taken={'except' in target ? target.except.length : 0} />}
+            <p className="m-0">{archived ? 'They go back to the Inbox.' : 'They leave the Inbox and stay under Archived.'} There is no Undo for so many at once.</p>
+        </div>
+    </Dialog>;
+}
+
 /** The question before chats are deleted. The button must be held, so that neither a slip nor a key does it. */
-export function DeleteDialog({ question, filter, onConfirm, onClose }: { question: DeleteQuestion | null; /** What narrows the list now, in words */ filter: string; onConfirm(): void; onClose(): void }) {
+export function DeleteDialog({ question, filter, onConfirm, onClose }: { question: ChatsQuestion | null; /** What narrows the list now, in words */ filter: string; onConfirm(): void; onClose(): void }) {
     // While the dialog fades away it keeps its words
     const last = useRef(question);
     if (question) last.current = question;
@@ -40,8 +62,7 @@ export function DeleteDialog({ question, filter, onConfirm, onClose }: { questio
         <div className="space-y-sm text-sm text-[var(--text-secondary)]">
             {count === null && !problem && <p role="status" className="m-0">Counting the chats…</p>}
             {problem && <p role="alert" className="m-0 text-[var(--text-primary)]">{problem}</p>}
-            {!name && <p className="m-0">{filter ? <>Filter that is on: <strong className="font-semibold text-[var(--text-primary)]">{filter}</strong>.</> : 'No filter is on: these are chats of the whole Inbox, without archived and blocked ones.'}
-                {taken > 0 && ` ${taken.toLocaleString()} that you took off ${taken === 1 ? 'stays' : 'stay'}.`}</p>}
+            {'except' in target && <WhatMatches filter={filter} taken={taken} />}
             <p className="m-0">The messages, notes and visitor details of {many || count === null ? 'these chats' : 'this chat'} go, for your whole team. Leads stay.</p>
             <p className="m-0 font-semibold text-[var(--text-primary)]">This cannot be undone.</p>
         </div>
