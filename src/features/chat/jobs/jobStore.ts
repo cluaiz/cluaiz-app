@@ -17,19 +17,20 @@ const SETTLE_MS = 2000;
 interface JobStore {
     /** The jobs of each chat, newest first. */
     jobs: Record<string, WorkJob[]>;
-    /** Finished jobs the user has closed, and the ones that were over when the chat was opened. */
-    closed: Record<string, true>;
     /** Session of the agent whose own conversation is open. */
     open: string | null;
 }
-export const useJobStore = create<JobStore>(() => ({ jobs: {}, closed: {}, open: null }));
+export const useJobStore = create<JobStore>(() => ({ jobs: {}, open: null }));
 
 /** A state that this App does not know is not an end. */
 export const isWorking = (job: WorkJob): boolean => !['completed', 'failed', 'cancelled'].includes(job.status);
 
-export const closeFinished = (chatId: string, which: (job: WorkJob) => boolean = () => true): void => useJobStore.setState(state => ({
-    closed: { ...state.closed, ...Object.fromEntries((state.jobs[chatId] ?? []).filter(job => !isWorking(job) && which(job)).map(job => [job.task_id, true as const])) },
-}));
+/** One job for each agent, in the order of the list: the one that it works on, else its newest. An agent has one conversation. */
+export function newestOfEach(jobs: WorkJob[]): WorkJob[] {
+    const agents = new Map<string, WorkJob>();
+    for (const job of jobs) { const shown = agents.get(job.session_id); if (!shown || (!isWorking(shown) && isWorking(job))) agents.set(job.session_id, job); }
+    return [...agents.values()];
+}
 
 /** The Engine has no such method, or this sign-in may not use it: it says so again every time. */
 const isRefused = (error: unknown): boolean => error instanceof CepError ? [-32601, -32002].includes(error.code)
@@ -50,7 +51,6 @@ export class JobWatch {
     private readonly results: JobResults;
     private reading: Promise<void> | null = null;
     private again = false;
-    private first = true;
     /** Reads in a row that failed. */
     private failed = 0;
     /** Looks for the results that are missing now, how many there may be, and when the next one is due. */
@@ -109,9 +109,6 @@ export class JobWatch {
         this.failed = 0;
         set(jobs);
         drawJobRows(id, jobs);
-        // What was over before the chat was opened is in its messages. One that was seen here at work is news
-        if (this.first) closeFinished(id, job => !known.has(job.task_id));
-        this.first = false;
         if (jobs.some(job => { const before = known.get(job.task_id); return !isWorking(job) && before && isWorking(before); })) { this.looks = this.due = 0; this.most = LOOKS.ended; }
         const look = await this.look(jobs);
         return jobs.some(isWorking) ? Math.min(EVERY_MS, look ?? EVERY_MS) : look;

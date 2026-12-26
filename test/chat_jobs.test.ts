@@ -5,7 +5,7 @@ import { mount } from './helpers/hookReact';
 import { app, mic, newWindow, speaker, until } from './helpers/callHarness';
 import { FakeVoiceEngine, type FakeJob } from './helpers/fakeVoiceEngine';
 import { useChatJobs } from '../src/features/chat/jobs/useChatJobs';
-import { useJobStore } from '../src/features/chat/jobs/jobStore';
+import { newestOfEach, useJobStore } from '../src/features/chat/jobs/jobStore';
 import { jobText } from '../src/features/chat/jobs/jobText';
 import { useChatStore } from '../src/store/chat/useChatStore';
 import { useConnectionStore } from '../src/store/engine/useConnectionStore';
@@ -14,7 +14,7 @@ import { buildChatHistory, selectChatContext } from '../src/features/chat/utils/
 
 /** Agents that work beside a chat: the cards, the results in the chat, and their reports in a call. */
 let engine: FakeVoiceEngine, open: { unmount(): void; call?: { settled(): Promise<void> } }[] = [];
-beforeEach(() => { engine = new FakeVoiceEngine(); engine.agents = true; newWindow(); Object.assign(speaker, { played: 0, stopped: 0, speed: 20 }); useJobStore.setState({ jobs: {}, closed: {}, open: null }); });
+beforeEach(() => { engine = new FakeVoiceEngine(); engine.agents = true; newWindow(); Object.assign(speaker, { played: 0, stopped: 0, speed: 20 }); useJobStore.setState({ jobs: {}, open: null }); });
 // A call that has ended still brings its last texts into the chat; the chat of the next test has the same name
 afterEach(async () => { for (const item of open.splice(0)) { item.unmount(); await item.call?.settled(); } });
 const nap = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -31,6 +31,8 @@ function page(over: { enabled?: boolean; approvalMode?: string } = {}) {
     open.push(hook, a);
     return { a, told, props, render: () => hook.render(), get jobs() { return hook.out as ReturnType<typeof useChatJobs>; } };
 }
+/** The page goes away, and a look at the log that was on its way is over: the next test has a chat with the same name. */
+const leave = async () => { for (const item of open.splice(0)) item.unmount(); await nap(300); };
 const cards = (p: ReturnType<typeof page>) => p.jobs.cards.map(card => [card.title, card.status]);
 const call = async (p: ReturnType<typeof page>) => { p.a.call.onStart(); await p.a.phase('ready'); };
 const say = async (p: ReturnType<typeof page>) => { const before = engine.received.length; p.a.call.onTalk!('start'); mic.say(2048); p.a.call.onTalk!('send'); await until(() => engine.received.length > before); };
@@ -68,7 +70,7 @@ test('reload during the work and after it: the card and the result are there aga
     const job = engine.startJob('chat-a', 'Reader');
     p.jobs.poke();
     await until(() => shown().length === 1);
-    const reload = async () => { for (const item of open.splice(0)) item.unmount(); useJobStore.setState({ jobs: {}, closed: {}, open: null }); p = page(); useChatStore.setState({ sessions: { 'chat-a': session('chat-a', engine.view('chat-a')) } }); p.jobs.poke(); };
+    const reload = async () => { for (const item of open.splice(0)) item.unmount(); useJobStore.setState({ jobs: {}, open: null }); p = page(); useChatStore.setState({ sessions: { 'chat-a': session('chat-a', engine.view('chat-a')) } }); p.jobs.poke(); };
     await reload();
     await until(() => shown().length === 2);
     assert.deepEqual([shown()[1], cards(p)], [['job', '', 'working'], [['Reader', 'working']]]);
@@ -77,7 +79,7 @@ test('reload during the work and after it: the card and the result are there aga
     await until(() => shown().some(row => row[2] === 'completed'), 5000);
     await reload();
     await nap(200);
-    assert.deepEqual([shown().filter(row => row[0] === 'job'), cards(p)], [[['job', 'Found it', 'completed']], []]);
+    assert.deepEqual([shown().filter(row => row[0] === 'job'), cards(p)], [[['job', 'Found it', 'completed']], [['Reader', 'done']]]);
 });
 
 for (const own of [true, false]) test(`without a call: a result comes into the open chat, and into one that is opened later (${own ? 'the App' : 'the Engine'} keeps the view)`, async () => {
@@ -169,8 +171,9 @@ test('Stop: the agent ends without a result, and its card says so; one that has 
     engine.endJob(two, 'completed', 'Done');
     await p.jobs.stop(two.task_id);
     assert.deepEqual([Object.fromEntries(cards(p)), p.told], [{ One: 'stopped', Two: 'done' }, []]);
-    p.jobs.dismiss();
-    await until(() => !p.jobs.cards.length);
+    p.jobs.poke();
+    await nap(50);
+    assert.equal(p.jobs.cards.length, 2);
 });
 
 test('an agent gets its next message: a lost reply starts one job, a busy agent is said, and the approval mode goes along', async () => {
@@ -184,6 +187,50 @@ test('an agent gets its next message: a lost reply starts one job, a busy agent 
     assert.equal([...engine.jobs.values()].filter(item => item.title === 'More').length, 1);
     const asked = engine.asked.filter(item => item.method === 'work.start').map(item => item.params);
     assert.deepEqual([asked.at(-1).request_id === asked.at(-2).request_id, asked[0].request_id === asked[1].request_id, asked.at(-1).approval_mode, asked.at(-1).agent], [true, false, 'strict', 'reader']);
+});
+
+test('agents that are over stay for the whole chat: how each ended, also after a reload, and their steps can be read', async () => {
+    let p = page();
+    const [one, two, three] = ['One', 'Two', 'Three'].map(name => engine.startJob('chat-a', name));
+    engine.startJob('chat-a', 'Four');
+    p.jobs.poke();
+    await until(() => p.jobs.cards.length === 4);
+    engine.endJob(one, 'completed', 'Found it');
+    engine.endJob(two, 'failed', 'No connection');
+    engine.endJob(three, 'cancelled', '');
+    const all = { One: 'done', Two: 'failed', Three: 'stopped', Four: 'working' };
+    p.jobs.poke();
+    await until(() => cards(p).filter(card => card[1] !== 'working').length === 3);
+    assert.deepEqual(Object.fromEntries(cards(p)), all);
+    for (const item of open.splice(0)) item.unmount();
+    useJobStore.setState({ jobs: {}, open: null });
+    p = page();
+    p.jobs.poke();
+    await until(() => p.jobs.cards.length === 4);
+    assert.deepEqual(Object.fromEntries(cards(p)), all);
+    assert.ok(p.jobs.cards.find(card => card.title === 'One')!.endedAt);
+    assert.ok(Array.isArray(await p.jobs.steps(one.task_id)));
+    await leave();
+});
+
+test('an agent that gets more work is one agent, with the state of its newest work; a question of older work is not hidden by it', async () => {
+    const p = page(), first = engine.startJob('chat-a', 'Reader');
+    p.jobs.poke();
+    await until(() => p.jobs.list.length === 1);
+    engine.endJob(first, 'failed', 'No connection');
+    p.jobs.poke();
+    await until(() => cards(p)[0][1] === 'failed');
+    await p.jobs.goOn(p.jobs.list[0], 'Try again');
+    await until(() => p.jobs.list.length === 2);
+    assert.deepEqual(cards(p), [['Try again', 'working']]);
+    const second = [...engine.jobs.values()].find(job => job.title === 'Try again')!;
+    engine.endJob(second, 'completed', 'Found it');
+    p.jobs.poke();
+    await until(() => cards(p)[0][1] === 'done');
+    assert.deepEqual(cards(p), [['Try again', 'done']]);
+    const job = (task_id: string, status: string) => ({ ...p.jobs.list[0], task_id, status }) as any;
+    assert.deepEqual(newestOfEach([job('new', 'failed'), job('old', 'input_required')]).map(item => item.task_id), ['old']);
+    await leave();
 });
 
 for (const [what, set] of Object.entries({ 'an older Engine': () => { engine.agents = false; }, 'a sign-in without the right': () => { engine.refusesWork = { code: -32002, message: 'permission denied' }; } })) test(`${what}: nothing is shown, and nothing is asked again and again`, async () => {

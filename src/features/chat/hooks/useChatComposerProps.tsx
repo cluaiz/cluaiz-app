@@ -351,7 +351,6 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         jobs: jobs.cards,
         onOpenJob: id => setOpenAgent(jobs.list.find(job => job.task_id === id)?.session_id ?? null),
         onStopJob: id => void jobs.stop(id),
-        onDismissJobs: jobs.dismiss,
         loadJobSteps: jobs.steps,
         pendingApprovals: [...jobs.approvals, ...pendingApprovals.map(a => ({ id: a.requestId, toolName: a.toolName, parameters: a.parameters }))],
         onDecideApproval: async (card, approved, reason, remember) => {

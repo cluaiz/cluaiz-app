@@ -50,18 +50,21 @@ const MOUTHS = [<path d="M10 15.2q2 1.5 4 0" />, <path d="M10.3 15.5h3.4" />, <p
 /**
  * The picture of an agent: a small face made from its name, the same for the same name in every place of a chat
  * (ChatAgentPictures). With `status` a ring turns around it while it works, and a sign in the corner says how it stands.
+ * `quiet`, for faces in a row or beside a word that says the state: nothing covers the face, and the ring turns slowly on its edge, in the light colour of the face, which is seen in each theme.
+ * `over` is a short text on the face, such as "+2": the face lies a little blurred under a layer of its own dark colour, a bit stronger behind the text, so the text is clear on each face in each theme.
  */
-export function ChatAgentAvatar({ name, status, size = 'sm' }: { name: string; status?: ChatJobStatus; size?: keyof typeof SIZE }) {
+export function ChatAgentAvatar({ name, status, size = 'sm', quiet = false, over }: { name: string; status?: ChatJobStatus; size?: keyof typeof SIZE; quiet?: boolean; over?: string }) {
     const reduce = useReducedMotion(), book = React.useContext(Pictures), picture = book ? book.give(name) : pickPicture(name), { hue, head, top, eyes, mouth } = pictureOf(picture);
     React.useEffect(() => book?.keep(), [book, name]);
-    const light = `oklch(0.8 0.11 ${hue})`, dark = `oklch(0.33 0.06 ${hue})`, badge = status && status !== 'working' ? BADGE[status] : null, Icon = badge?.[0];
-    return <span data-agent-avatar={name} data-picture={picture} aria-hidden="true" className={`relative inline-flex shrink-0 rounded-full select-none ${SIZE[size]}`}>
-        <svg viewBox="0 0 24 24" className="w-full h-full rounded-full" style={{ background: dark, color: light }} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    const light = `oklch(0.8 0.11 ${hue})`, dark = `oklch(0.33 0.06 ${hue})`, badge = !quiet && status && status !== 'working' ? BADGE[status] : null, Icon = badge?.[0];
+    return <span data-agent-avatar={name} data-picture={picture} aria-hidden="true" className={`relative inline-flex shrink-0 rounded-full select-none ${SIZE[size]} ${over ? 'overflow-hidden' : ''}`} style={over ? { background: dark } : undefined}>
+        <svg viewBox="0 0 24 24" className={`w-full h-full rounded-full ${over ? 'opacity-70 blur-[0.6px]' : ''}`} style={{ background: dark, color: light }} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
             {TOPS[top]}<g fill="currentColor" stroke="none">{HEADS[head]}</g><g fill={dark} stroke="none">{EYES[eyes]}</g><g stroke={dark}>{MOUTHS[mouth]}</g>
         </svg>
-        {status === 'working' && <svg viewBox="0 0 40 40" className={`absolute inset-0 w-full h-full scale-110 text-[var(--accent-color)] ${reduce ? '' : 'animate-spin'}`}>
+        {status === 'working' && <svg viewBox="0 0 40 40" className={`absolute inset-0 w-full h-full ${quiet ? '' : 'scale-110 text-[var(--accent-color)]'} ${reduce ? '' : quiet ? 'animate-[spin_3s_linear_infinite]' : 'animate-spin'}`} style={quiet ? { color: light } : undefined}>
             <circle cx="20" cy="20" r="18.8" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.2" />
             <circle cx="20" cy="20" r="18.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="34 100" /></svg>}
+        {over && <span className="absolute inset-0 flex items-center justify-center text-2xs font-bold tabular-nums tracking-tight" style={{ color: `oklch(0.98 0.01 ${hue})`, background: `radial-gradient(90% 34% at 50% 50%, color-mix(in srgb, ${dark} 40%, transparent) 62%, transparent)` }}>{over}</span>}
         {badge && Icon && <span key={status} className={`animate-pop absolute -right-0.5 -bottom-0.5 flex items-center justify-center rounded-full ring-2 ring-[var(--bg-secondary)] text-[var(--bg-primary)] ${size === 'lg' ? 'w-5 h-5' : 'w-4 h-4'} ${badge[1]}`}>
             <Icon className={`${size === 'lg' ? 'w-3 h-3' : 'w-2.5 h-2.5'} ${status === 'stopped' ? 'fill-current scale-75' : ''}`} strokeWidth={3} /></span>}
     </span>;

@@ -12,7 +12,7 @@ import { reasonText } from '../call/callNotes';
 import { isTransient, refusalOf } from '../call/openCall';
 import { agentMessages } from './agentMessages';
 import { agentNameOf, jobStatus } from './jobResult';
-import { JobWatch, closeFinished, isWorking, useJobStore } from './jobStore';
+import { JobWatch, isWorking, newestOfEach, useJobStore } from './jobStore';
 
 const NONE: WorkJob[] = [];
 /** So many of the last messages of an agent are read for its steps. */
@@ -32,6 +32,7 @@ export function toChatJob(job: WorkJob): ChatJob {
 export interface ChatJobs {
     /** Newest first; a reason is in words. */
     list: WorkJob[];
+    /** One for each agent, also when its work is over. */
     cards: ChatJob[];
     approvals: { id: string; toolName: string; parameters?: unknown }[];
     /** Something happened to a job: read the list now. */
@@ -43,7 +44,6 @@ export interface ChatJobs {
     decide(approvalId: string, approved: boolean, reason?: string, remember?: 'chat'): Promise<boolean>;
     /** Gives an agent its next message; it keeps its conversation. */
     goOn(job: WorkJob, message: string): Promise<void>;
-    dismiss(): void;
     /** What an agent did for its last message. */
     steps(id: string): Promise<ToolCallData[]>;
 }
@@ -54,7 +54,7 @@ export function useChatJobs(chatId: string | null, enabled: boolean, tell: (text
     // Another Engine, or another sign-in: what was read before is not theirs
     const connection = useConnectionStore(state => `${state.protocol}:${state.getBaseUrl()}`), signIn = useProfileAccess(state => state.credentialEpoch);
     const source = `${connection} ${signIn}`, read = useRef(source);
-    const all = useJobStore(state => chatId ? state.jobs[chatId] ?? NONE : NONE), closed = useJobStore(state => state.closed);
+    const all = useJobStore(state => chatId ? state.jobs[chatId] ?? NONE : NONE);
     const watch = useRef<JobWatch | null>(null), latest = useRef({ tell, approvalMode });
     latest.current = { tell, approvalMode };
     /** Approvals the user has answered: their cards go at once, not with the next list. */
@@ -63,7 +63,7 @@ export function useChatJobs(chatId: string | null, enabled: boolean, tell: (text
     const sent = useRef<{ key: string; request_id: string } | null>(null);
     const chat = useMemo<WorkChat>(() => ({ session_id: chatId ?? '', ...(projectId ? { project_id: projectId } : {}) }), [chatId, projectId]);
     useEffect(() => {
-        if (read.current !== source) { read.current = source; useJobStore.setState({ jobs: {}, closed: {}, open: null }); }
+        if (read.current !== source) { read.current = source; useJobStore.setState({ jobs: {}, open: null }); }
         if (!chatId || !enabled) return;
         const mine = watch.current = new JobWatch(chat);
         return () => { mine.stop(); if (watch.current === mine) watch.current = null; };
@@ -75,9 +75,7 @@ export function useChatJobs(chatId: string | null, enabled: boolean, tell: (text
         const now = (which: (job: WorkJob) => boolean) => (useJobStore.getState().jobs[chat.session_id] ?? NONE).find(which);
         return {
             list, poke: () => void poke(), settled: async () => { await watch.current?.settled(); },
-            dismiss: () => { if (chatId) closeFinished(chatId); },
-            cards: list.filter(job => isWorking(job) || !closed[job.task_id])
-                .map(job => toChatJob(job.approval && answered[job.approval.approval_id] ? { ...job, status: 'working', approval: null } : job)),
+            cards: newestOfEach(list).map(job => toChatJob(job.approval && answered[job.approval.approval_id] ? { ...job, status: 'working', approval: null } : job)),
             approvals: list.flatMap(job => job.status === 'input_required' && job.approval && !answered[job.approval.approval_id]
                 ? [{ id: job.approval.approval_id, toolName: `${job.title}: ${job.approval.tool}`, parameters: job.approval.parameters }] : []),
             steps: async id => {
@@ -124,5 +122,5 @@ export function useChatJobs(chatId: string | null, enabled: boolean, tell: (text
                 await poke();
             },
         };
-    }, [all, closed, answered, chat, chatId, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [all, answered, chat, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 }

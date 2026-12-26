@@ -52,8 +52,8 @@ export const isJobRunning = (status: ChatJobStatus): boolean => status === 'work
 export const agentName = (job: { agent?: string }): string => job.agent?.trim() || 'Agent';
 
 const STATUS: Record<ChatJobStatus, string> = { working: 'Working', waiting: 'Needs your answer', done: 'Done', failed: 'Failed', stopped: 'Stopped' };
-/** What needs the user comes first, what is over comes last; inside each the host's order stays. */
-const PLACE: Record<ChatJobStatus, number> = { waiting: 0, working: 1, done: 2, failed: 2, stopped: 2 };
+/** What needs the user comes first, then who works, then what did not go well, then what is done; inside each the host's order stays. */
+const PLACE: Record<ChatJobStatus, number> = { waiting: 0, working: 1, failed: 2, stopped: 2, done: 3 };
 
 /** The state in words. The one that waits for the user is a badge, so it is seen first. */
 export const ChatJobState = ({ status }: { status: ChatJobStatus }) => status === 'waiting' ? <Badge tone="warning" size="sm" className="text-[color-mix(in_oklab,var(--status-warning)_40%,var(--text-primary))]!">{STATUS.waiting}</Badge> : <>{STATUS[status]}</>;
@@ -71,16 +71,13 @@ export function ChatJobClock({ job: { status, startedAt, endedAt } }: { job: Pic
         : <span className="text-xs tabular-nums text-[var(--text-secondary)] shrink-0" aria-hidden="true">{callTime((running ? now : endedAt ?? startedAt) - startedAt)}</span>;
 }
 
-/** "2 agents working, 1 needs your answer", or how the finished ones ended. */
-export function jobsTitle(jobs: ChatJob[]): string {
-    const count = (status: ChatJobStatus) => jobs.filter(job => job.status === status).length;
-    const working = count('working'), waiting = count('waiting');
-    const agents = (n: number) => `${n} ${n === 1 ? 'agent' : 'agents'}`;
-    if (working || waiting) return [working && `${agents(working)} working`, waiting && `${working ? waiting : agents(waiting)} ${waiting === 1 ? 'needs' : 'need'} your answer`].filter(Boolean).join(', ');
-    return [count('done') && `${agents(count('done'))} done`, count('failed') && `${count('failed')} failed`, count('stopped') && `${count('stopped')} stopped`].filter(Boolean).join(', ');
+/** How many agents are in each state, as "2 agents working, 1 needs your answer, 3 done, 1 failed". `short`: without the word "agents". */
+export function jobsTitle(jobs: ChatJob[], short = false): string {
+    return (['working', 'waiting', 'done', 'failed', 'stopped'] as const).map(status => ({ status, count: jobs.filter(job => job.status === status).length })).filter(({ count }) => count)
+        .map(({ status, count }, at) => `${count} ${at || short ? '' : count === 1 ? 'agent ' : 'agents '}${status === 'waiting' ? `${count === 1 ? 'needs' : 'need'} your answer` : status}`).join(', ');
 }
 
-/** What needs the user comes first, what is over comes last. */
+/** The order of PLACE. */
 export const sortedJobs = (jobs: ChatJob[]): ChatJob[] => [...jobs].sort((a, b) => PLACE[a.status] - PLACE[b.status]);
 
 export interface ChatJobCardsProps {
