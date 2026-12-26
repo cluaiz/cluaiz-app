@@ -244,7 +244,9 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
         if (pending) toast.info(ACCESS_PENDING);
         return !pending;
     };
-    const voiceCall = useVoiceCall({ chatId, mayStart: mayCall, deaf: streaming, onJob: jobs.poke, approvalMode: subject ? SUBJECT_APPROVAL : controls.approvalMode, tell: text => toast.info(text), setup: {
+    /** Spoken words behind what stands in the message box. They are not sent. */
+    const addWords = (words: string) => { const box = composerRef.current; box?.setText([box.getText().trim(), words].filter(Boolean).join(' ')); };
+    const voiceCall = useVoiceCall({ chatId, mayStart: mayCall, deaf: streaming, onJob: jobs.poke, approvalMode: subject ? SUBJECT_APPROVAL : controls.approvalMode, tell: text => toast.info(text), onUnsent: addWords, setup: {
         privateChat, chatModel: cloudModel?.model || localModel,
         sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
         isCloud: id => isProviderModel(id, providers), instruction: subject?.spoken,

@@ -195,3 +195,94 @@ test('"Call ended" closes by itself; an end with a reason stays', async () => {
     assert.deepEqual([a.call.phase, a.call.note!.title], ['ended', 'The Engine closed the call']);
     a.unmount();
 });
+
+/** The user says something, and its words are in the chat as they are understood. */
+const saying = async (words: string, handsFree = false) => {
+    engine.turns = [{ said: words, answer: 'Yes', hears: [words] }];
+    const a = app(engine, 'chat-a', {}, handsFree);
+    a.call.onStart();
+    await a.phase('ready');
+    if (handsFree) mic.say(8000, 0); else a.call.onTalk!('start');
+    mic.say(12_800);
+    await until(() => texts().at(-1) === words);
+    return a;
+};
+
+for (const handsFree of [false, true]) test(`microphone off in the middle of a sentence: its words come back once, are not sent and leave the chat (${handsFree ? 'hands-free' : 'a talk button'})`, async () => {
+    const a = await saying('Buy milk', handsFree);
+    a.call.onPause!();
+    assert.deepEqual([a.unsent, texts(), mic.open], [['Buy milk'], [], 0]);
+    await a.phase('paused');
+    a.call.onResume!();
+    await a.phase('ready');
+    a.call.onPause!();
+    await a.phase('paused');
+    a.call.onEnd();
+    await a.phase('ended');
+    assert.deepEqual([a.unsent, texts(), engine.received], [['Buy milk'], [], []]);
+    a.unmount();
+});
+
+test('words that arrive after the microphone went off are not shown, also not as the next thing the user says', async () => {
+    const a = await saying('Buy milk'), reply = engine.reply.bind(engine), late = () => (engine as any).push(call(), 'transcript.partial', { epoch: 1, seq: 9, text: 'Buy milk and' });
+    engine.reply = async body => { if (body.method === 'voice.pause') await new Promise(done => setTimeout(done, 250)); return reply(body); };
+    a.call.onPause!();
+    late();
+    await new Promise(done => setTimeout(done, 40));
+    assert.deepEqual(texts(), []);
+    a.call.onResume!();
+    await a.phase('ready');
+    a.call.onTalk!('start');
+    late();
+    await new Promise(done => setTimeout(done, 40));
+    assert.deepEqual([texts(), a.unsent], [[], ['Buy milk']]);
+    engine.turns = [{ said: 'And bread', answer: 'Yes', hears: ['And bread'] }];
+    mic.say(4096);
+    await until(() => texts().at(-1) === 'And bread');
+    a.call.onPause!();
+    assert.deepEqual([a.unsent, texts()], [['Buy milk', 'And bread'], []]);
+    a.unmount();
+});
+
+for (const [what, leave] of Object.entries({ 'the call ends': (a: ReturnType<typeof app>) => a.call.onEnd(), 'the microphone is unplugged': () => mic.track.onended() })) test(`${what} in the middle of a sentence: its words come back`, async () => {
+    const a = await saying('Buy milk');
+    leave(a);
+    assert.deepEqual([a.unsent, texts()], [['Buy milk'], []]);
+    a.unmount();
+    assert.equal(a.unsent.length, 1);
+});
+
+test('another chat is opened in the middle of a sentence: its words go into no message box and no chat', async () => {
+    const a = await saying('Buy milk');
+    useChatStore.setState(state => ({ activeSessionId: 'chat-b', sessions: { ...state.sessions, 'chat-b': { id: 'chat-b', title: '', messages: [], hasOlderMessages: false } as any } }));
+    a.props.chatId = 'chat-b'; a.render();
+    await until(() => mic.open === 0);
+    assert.deepEqual([a.unsent, texts(), useChatStore.getState().sessions['chat-b'].messages], [[], [], []]);
+    a.unmount();
+});
+
+test('nothing understood yet, a recording that was thrown away, and words that were sent: nothing comes back', async () => {
+    const a = await open();
+    a.call.onTalk!('start');
+    mic.say(4096);
+    a.call.onPause!();
+    await a.phase('paused');
+    a.call.onResume!();
+    await a.phase('ready');
+    engine.turns = [{ said: 'Buy milk', answer: 'Yes', hears: ['Buy milk'], takes: 150 }];
+    a.call.onTalk!('start');
+    mic.say(4096);
+    await until(() => texts().length === 1);
+    a.call.onTalk!('cancel');
+    assert.deepEqual([a.unsent, texts()], [[], []]);
+    await a.phase('ready');
+    a.call.onTalk!('start');
+    mic.say(4096);
+    await until(() => texts().length === 1);
+    a.call.onTalk!('send');
+    a.call.onPause!();
+    await until(() => texts().length === 2);
+    assert.deepEqual([a.unsent, texts()], [[], ['Buy milk', 'Yes']]);
+    await a.call.settled();
+    a.unmount();
+});

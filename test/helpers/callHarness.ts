@@ -86,10 +86,10 @@ export function app(engine: FakeVoiceEngine, chatId: string | null = 'chat-a', o
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
     globalThis.fetch = engine.fetch as typeof fetch;
     if (chatId && !engine.logs.has(chatId)) engine.logs.set(chatId, []);
-    const props = { chatId, setup: { ...setup, ...over }, handsFree, deaf: false, approvalMode: undefined as string | undefined, tell: (text: string) => { told.push(text); } }, told: string[] = [];
+    const props = { chatId, setup: { ...setup, ...over }, handsFree, deaf: false, approvalMode: undefined as string | undefined, tell: (text: string) => { told.push(text); }, onUnsent: (words: string) => { unsent.push(words); } }, told: string[] = [], unsent: string[] = [];
     useChatStore.setState({ activeSessionId: chatId, sessions: chatId ? { [chatId]: { id: chatId, title: '', messages: [], hasOlderMessages: false } as any } : {} });
     const hook = mount(() => useVoiceCall(props));
     mounted.add(hook);
-    return { get call() { return hook.out as ReturnType<typeof useVoiceCall>; }, props, told, unmount: () => { if (mounted.delete(hook)) hook.unmount(); }, render: () => hook.render(),
+    return { get call() { return hook.out as ReturnType<typeof useVoiceCall>; }, props, told, /** Words that came back to the user, for the message box. */ unsent, unmount: () => { if (mounted.delete(hook)) hook.unmount(); }, render: () => hook.render(),
         phase: (phase: string | null) => until(() => hook.out.phase === phase) };
 }

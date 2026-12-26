@@ -90,6 +90,13 @@ export class SpokenTurns {
         if (!text) this.hearingRow = null;
     }
 
+    /** The words that are shown and were not sent, once: their row goes. */
+    takeUnsent(): string {
+        const words = this.hearingRow ? this.hears.trim() : '';
+        this.hearing('');
+        return words;
+    }
+
     heard(said: string): void {
         this.hearing(said);
         const asked = this.hearingRow ?? temporaryRowId();

@@ -40,6 +40,8 @@ export interface CallOwner {
     timed?(sentence: number, words: WordTime[]): void;
     /** The words of the user while the user still talks. */
     hearing?(text: string): void;
+    /** What was heard is not sent, and the user did not throw it away: the microphone or the call was closed in the middle. */
+    unsent?(): void;
     over?(how: 'ended' | 'failed' | 'stopped'): void;
     /** The result of an agent is told now; and the user has heard the first part of it. */
     report?(task: string, status?: string): void;
@@ -105,6 +107,8 @@ export class CallClient {
     private overSound = false;
     /** The recording that runs stopped a turn. */
     private cut = false;
+    /** The Engine is still forgetting a dropped recording: words that arrive now are of that one. */
+    private forgetting = false;
     /** The Engine has understood words of the turn that runs, and written an answer to them. */
     private understood = false;
     private wrote = false;
@@ -184,9 +188,10 @@ export class CallClient {
     /** Loudness of the answer now, 0 to 1. */
     level(): number { return this.player.level(); }
 
-    /** Takes no talk until `resume`. What is being said is dropped; what was sent is answered, and the answer goes on. */
+    /** Takes no talk until `resume`. What is being said is not sent, and its words go to the user; what was sent is answered, and the answer goes on. */
     mute(): void {
         if (this.closed || this.paused || this.muted) return;
+        if (!this.busy) this.owner.unsent?.();
         if (this.recording) this.talk('cancel');
         this.muted = true;
         // The microphone hears nothing more that could bring the voice back to its loudness
@@ -200,6 +205,7 @@ export class CallClient {
         this.paused = true;
         this.muted = false;
         this.pauseNote = note;
+        this.owner.unsent?.();
         this.recording?.drop();
         this.recording = null;
         this.quiet();
@@ -273,7 +279,7 @@ export class CallClient {
         for (const { type, generation, data } of page.events) {
             this.seen = Math.max(this.seen, generation ?? 0);
             if (type.startsWith('job.')) this.owner.job?.();
-            if (type === 'transcript.partial' && data?.epoch === this.epoch && (this.recording || this.busy)) this.owner.hearing?.(String(data.text ?? ''));
+            if (type === 'transcript.partial' && data?.epoch === this.epoch && !this.forgetting && (this.recording || this.busy)) this.owner.hearing?.(String(data.text ?? ''));
             const late = generation !== null && generation <= this.done;
             if (type === 'voice.say' && !late) { if (this.recording || this.busy) this.hush(generation!); else this.saying(generation!); }
             if (type === 'job.report' && !late) { if (this.recording || this.busy) this.hush(generation!); else this.reported(generation!, data); }
@@ -427,7 +433,9 @@ export class CallClient {
         recording.drop();
         // The Engine knows nothing of these words and still tells the report that was not heard for them
         if (!sent && this.hushed) this.clear = this.clear.then(() => this.stopNow('speech'));
-        if (sent) this.clear = this.command(c => voiceApi.pause(this.lease, c, 'mute')).then(() => this.command(c => voiceApi.resume(this.lease, c))).catch(error => this.fail(error));
+        if (!sent) return;
+        this.forgetting = true;
+        this.clear = this.command(c => voiceApi.pause(this.lease, c, 'mute')).then(() => this.command(c => voiceApi.resume(this.lease, c))).then(() => { this.forgetting = false; }, error => this.fail(error));
     }
 
     private inEpoch(epoch: number, seq = 1): void {
@@ -504,6 +512,7 @@ export class CallClient {
         this.player.close();
         this.recording?.drop();
         this.recording = null;
+        this.owner.unsent?.();
         this.owner.emit(event);
     }
 }

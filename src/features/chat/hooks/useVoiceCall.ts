@@ -29,10 +29,10 @@ const LIMIT_MS = 8000;
  * chat, a private switch, leaving the screen or closing the page ends the call. The microphone is open as long as the
  * call is, so the first word is not lost, and closed while it is off; what it hears leaves this hook only while the user talks.
  */
-export function useVoiceCall({ chatId, setup, deaf = false, handsFree = true, onJob, approvalMode, tell, mayStart = () => true }: { /** Asked by each start, also by "Try again" of a note. */ mayStart?(): boolean; chatId: string | null; setup: CallSetup; /** An agent of this chat began, went on or ended. */ onJob?(): void; /** For the agents that the voice sends out. */ approvalMode?: string; /** Tells the user something in one line. */ tell?(text: string): void; /** A typed message is being answered: what is said now is not for the call. */ deaf?: boolean; /** Off: `onTalk` says when the user talks. */ handsFree?: boolean }): ChatCall & { writing(): boolean; settled(): Promise<void> } {
+export function useVoiceCall({ chatId, setup, deaf = false, handsFree = true, onJob, approvalMode, tell, onUnsent, mayStart = () => true }: { /** What the user said and did not send, because the microphone or the call was closed in the middle. Only for the open chat. */ onUnsent?(words: string): void; /** Asked by each start, also by "Try again" of a note. */ mayStart?(): boolean; chatId: string | null; setup: CallSetup; /** An agent of this chat began, went on or ended. */ onJob?(): void; /** For the agents that the voice sends out. */ approvalMode?: string; /** Tells the user something in one line. */ tell?(text: string): void; /** A typed message is being answered: what is said now is not for the call. */ deaf?: boolean; /** Off: `onTalk` says when the user talks. */ handsFree?: boolean }): ChatCall & { writing(): boolean; settled(): Promise<void> } {
     const [state, dispatch] = useReducer(nextCall, NO_CALL);
     const [limit, setLimit] = useState<ChatCallNote | null>(null);
-    const run = useRef(0), latest = useRef(setup), ignoring = useRef(deaf), asked = useRef(mayStart), work = useRef({ onJob, approvalMode, tell }), client = useRef<CallClient | null>(null), microphone = useRef<CallMicrophone | null>(null);
+    const run = useRef(0), latest = useRef(setup), ignoring = useRef(deaf), asked = useRef(mayStart), work = useRef({ onJob, approvalMode, tell, onUnsent }), client = useRef<CallClient | null>(null), microphone = useRef<CallMicrophone | null>(null);
     const texts = useRef<SpokenTurns | null>(null);
     /** The chat of this start or call: it may be created by it. */
     const chat = useRef<string | null>(chatId), creating = useRef(false), resuming = useRef(false);
@@ -44,7 +44,7 @@ export function useVoiceCall({ chatId, setup, deaf = false, handsFree = true, on
     latest.current = setup;
     asked.current = mayStart;
     ignoring.current = deaf;
-    work.current = { onJob, approvalMode, tell };
+    work.current = { onJob, approvalMode, tell, onUnsent };
 
     /** Words that are still on the way hold up their own chat only. */
     const spokenHere = () => texts.current?.chatId === chat.current ? texts.current : null;
@@ -124,6 +124,8 @@ export function useVoiceCall({ chatId, setup, deaf = false, handsFree = true, on
         const id = chat.current!, word = new SpokenWord(() => player.position()), spoken = texts.current = new SpokenTurns(id, row => word.show(row));
         const call = new CallClient(opened, { deaf: () => ignoring.current, job: () => work.current.onJob?.(), report: (task, status) => spoken.report(task, status), told: () => spoken.told(), says: () => spoken.says(), said: text => spoken.heard(text), wrote: (sentence, text, said) => { spoken.wrote(sentence, text); word.text(sentence, text, said); },
             writing: (after, text) => spoken.writes(after, text), timed: (sentence, times) => word.times(sentence, times), hearing: text => spoken.hearing(text),
+            // The call of a chat that is left ends when another one is open: its words are not for the message box there
+            unsent: () => { const words = spoken.takeUnsent(); if (words && useChatStore.getState().activeSessionId === id) work.current.onUnsent?.(words); },
             answered: text => { spoken.answered(text); word.text(0, text); }, over: how => spoken.over(how), emit: event => {
             word.follow(event);
             // Words that became no turn

@@ -815,3 +815,33 @@ test('Resume Generating starts an Engine that is off and goes on with the answer
         assert.match(texts('chat-a')[2], /continue your response/);
     } finally { useConnectionStore.setState({ launcherPort: undefined }); useEngineStore.setState({ fetchStatus: 'idle' }); }
 });
+
+/** The user talks in a call, and the words are in the chat as they come. */
+const says = async (words: string) => {
+    engine.turns = [{ said: words, answer: 'Aloud', hears: [words] }];
+    if (chat().call.phase !== 'ready') { chat().call.onStart(); await phase('ready'); }
+    await talk();
+    await until(() => texts('chat-a').at(-1) === words);
+};
+
+test('the microphone goes off while the user talks: the words stand behind what is in the box, with its chips, and are not sent', async () => {
+    fill();
+    await nap(20);
+    await says('and buy milk');
+    chat().call.onPause();
+    assert.equal(written(), `${FILLED} and buy milk`);
+    await phase('paused');
+    chat().call.onResume();
+    await says('and bread');
+    chat().call.onEnd();
+    await nap(300);
+    assert.deepEqual([written(), chips(), staged().sort()], [`${FILLED} and buy milk and bread`, CHIPS, FILES]);
+    assert.deepEqual([[...texts('chat-a'), ...saved('chat-a')].filter(text => /milk|bread/.test(text)), engine.received], [[], []]);
+});
+
+for (const [where, leave] of [['another chat', inB], ['a new chat', newChat]] as const) test(`${where} is opened while the user talks: its box gets none of the words`, async () => {
+    await says('Buy milk');
+    leave();
+    await nap(300);
+    assert.deepEqual([written(), texts('chat-a'), texts('chat-b')], ['', ['A question', 'Request failed: x'], ['B question', 'B good answer']]);
+});
