@@ -28,6 +28,8 @@ export function useOpenChat(source: WidgetSource, list: ReturnType<typeof useCha
     const live = useNews(source, (events, reset) => {
         const deleted = events.flatMap(event => (event.kind === CHAT_DELETED && event.session_id ? [event.session_id] : []));
         if (deleted.length) onDeleted.current(deleted);
+        // Events were missed, so any row may be old: the first page alone would leave chats in the list that are gone
+        if (reset) list.start();
         look(reset || events.some(event => event.kind !== CHAT_DELETED && event.session_id === openId.current));
     });
     /** The server deleted these: they leave the list, and the open one closes. True when the open one was among them. */

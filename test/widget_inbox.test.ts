@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { ChatMessage } from '../src/features/website-widget/data/chatRecords.ts';
 import { chatAt } from '../src/features/website-widget/data/sampleRows.ts';
 import { EVERYTHING, chatQuery, chosenFilters, filterCount, isNarrowed, shownViews, withLabel } from '../src/features/website-widget/pages/inbox/inboxQuery.ts';
-import { countOf, deletedWords, filterWords, notThere, upTo } from '../src/features/website-widget/pages/inbox/deleteChats.ts';
+import { answerLost, countOf, deletedWords, deletingWords, filterWords, followDeleting, goneBefore, notThere, reasonWords, upTo } from '../src/features/website-widget/pages/inbox/deleteChats.ts';
 import { changedWords, changingWords, undoIds } from '../src/features/website-widget/pages/inbox/changeMany.ts';
 import { askElsewhere, emptyWords } from '../src/features/website-widget/pages/inbox/emptyList.ts';
 import { chatTimeWithDay } from '../src/components/layout/sidebarChatGrouping.ts';
@@ -255,6 +255,40 @@ test('what was deleted and what was refused is said with the reason', () => {
     assert.deepEqual(deletedWords({ deleted: 0, failed: [{ reason: 'Dev answers it.' }] }, 'Riya'), { done: null, problem: 'The chat with Riya was not deleted: Dev answers it.' });
     assert.deepEqual(deletedWords({ deleted: 312, failed: [{ reason: 'busy' }, { reason: 'busy' }, { reason: 'Locked.' }] }), { done: '312 chats are deleted.', problem: '3 chats were not deleted: busy. There is 1 more reason.' });
     assert.match(deletedWords({ deleted: 0, failed: [] }).problem!, /^No chat was deleted/);
+});
+
+test('the four reasons of the server are said in plain words, and another one as it is', () => {
+    const said = ['something was written in the chat in the meantime', 'the AI is answering in the chat at this moment', 'the store could not be written', 'conversation not found', 'Dev answers it'].map(reasonWords);
+    assert.deepEqual(said, ['something new was written there. Read it first, then delete again.', 'the AI is writing an answer there. Try again in a minute.', 'the server could not save the change. Try again later.', 'already deleted.', 'Dev answers it.']);
+    assert.deepEqual([goneBefore('conversation not found'), goneBefore('the store could not be written')], [true, false]);
+    assert.equal(deletedWords({ deleted: 0, failed: [{ reason: 'the AI is answering in the chat at this moment' }] }, 'Riya').problem, 'The chat with Riya was not deleted: the AI is writing an answer there. Try again in a minute.');
+});
+
+test('a lost answer is told apart from a refusal, and long work says that the page can be left', () => {
+    assert.deepEqual([{ status: 0 }, { status: 504 }, { status: 524 }].map(answerLost), [true, true, true], 'time ran out here, or a proxy gave up');
+    assert.deepEqual([{ status: 200, code: -32004 }, { status: 401 }, { status: 409 }, new Error('x'), null].map(answerLost), [false, false, false, false, false]);
+    assert.equal(deletingWords(1), 'Deleting 1 chat…');
+    assert.match(deletingWords(23000), /You can leave this page/);
+});
+
+test('after a lost answer the rest is counted until the server is done, stops, or does not answer', async () => {
+    const source = createSampleSource({ size: 300 }), target = { matching: { view: 'all' }, except: [] }, all = (await countOf(source, target))!, heard: [number, boolean][] = [], quick = { everyMs: 1, patienceMs: 25 };
+    let looks = 0;
+    const working = { ...source, chats: async (...ask: Parameters<typeof source.chats>) => {
+        // The server goes on: ten more are gone at each look, and at the end all
+        if (++looks > 1) await source.deleteChats(looks > 3 ? target : { ids: (await source.chats({ ...ask[0], limit: 10 })).rows.map(row => row.session_id) });
+        return source.chats(...ask);
+    } };
+    assert.equal(await followDeleting(working, target, (...one) => heard.push(one), quick), 0);
+    assert.deepEqual(heard, [[all, false], [all - 10, true], [all - 20, true], [0, true]]);
+    const other = createSampleSource({ size: 300 }), ids = ['chat-1', 'chat-2', 'chat-3'];
+    await other.deleteChats({ ids: ['chat-2'] });
+    assert.equal(await followDeleting(other, { ids }, () => {}, quick), 2, 'two stay, and nothing changes');
+    const silent = async () => { throw Object.assign(new Error('No connection'), { status: 0 }); };
+    assert.equal(await followDeleting({ ...other, chat: silent, chats: silent }, { ids }, () => {}, quick), null, 'no answer is neither "deleted" nor "still there"');
+    let asked = 0;
+    await followDeleting({ ...other, chat: async () => { asked++; throw new Error(); } }, { ids }, () => {}, { ...quick, stopped: () => true });
+    assert.equal(asked, 0, 'nobody looks when the page is left');
 });
 
 test('what was typed for a deleted chat goes, also when it comes too late', () => {

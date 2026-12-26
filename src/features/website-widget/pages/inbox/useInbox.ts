@@ -3,7 +3,7 @@ import { chatBelongs } from '../../data/chatChanges.ts';
 import type { ChatRow, ChatView } from '../../data/chatRecords.ts';
 import type { ListQuery } from '../../data/page.ts';
 import { PagedList } from '../../data/pagedList.ts';
-import { NotSupported, type Counts, type WidgetEvent, type WidgetSource } from '../../data/source.ts';
+import { CHAT_DELETED, NotSupported, type Counts, type WidgetEvent, type WidgetSource } from '../../data/source.ts';
 import { openWidgetSource, previewAsked, sampleShown } from '../../data/widgetSource.ts';
 import { askElsewhere, type Elsewhere } from './emptyList.ts';
 import { inboxKey, type InboxKey } from './inboxKeys.ts';
@@ -38,6 +38,9 @@ export function useChatList(source: WidgetSource, query: ListQuery<ChatView>): C
 }
 export const useListState = (list: ChatList) => useSyncExternalStore(list.subscribe, list.state);
 
+/** While many chats are being deleted every answer has news at once: without a pause a page asked 28 times a second */
+const DELETING_PAUSE_MS = 2000;
+
 /** Follows the news of the server while the page is open. False when this server sends none; then the page needs a refresh button. */
 export function useNews(source: WidgetSource, onNews: (events: WidgetEvent[], reset: boolean) => void): boolean {
     const [live, setLive] = useState(true), latest = useRef(onNews);
@@ -55,6 +58,7 @@ export function useNews(source: WidgetSource, onNews: (events: WidgetEvent[], re
                     // The first answer holds what happened before the page was opened; the lists already have that
                     if (!first && (news.events.length || news.reset)) latest.current(news.events, news.reset);
                     first = false;
+                    if (news.events.filter(event => event.kind === CHAT_DELETED).length > 1) await new Promise(done => setTimeout(done, DELETING_PAUSE_MS));
                 } catch (error) {
                     if (stop.signal.aborted) return;
                     setLive(false);

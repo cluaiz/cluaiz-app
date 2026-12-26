@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ChatRow } from '../../data/chatRecords.ts';
 import type { Target } from '../../data/page.ts';
 import { NotSupported, type WidgetSource } from '../../data/source.ts';
 import { problemText } from '../../shared/problemText.ts';
-import { deletedWords, notThere } from './deleteChats.ts';
+import { answerLost, deletedWords, deletingWords, followDeleting, goneBefore, notThere } from './deleteChats.ts';
 import { nameOf } from './inboxText.ts';
 import { useQuestion } from './useQuestion.ts';
 
@@ -22,11 +22,18 @@ export interface DeleteChatsOptions {
     onEnd(selected: boolean): void;
 }
 
+/** The deleting that was started here. It outlives the page: somebody who leaves the Inbox and comes back still sees it. */
+let work: { target: Target; /** Null: too short to be shown */ words: string | null } | null = null;
+const listeners = new Set<() => void>();
+const setWork = (next: typeof work) => { work = next; listeners.forEach(tell => tell()); };
+const workShown = (tell: () => void) => { listeners.add(tell); return () => { listeners.delete(tell); }; };
+
 /** Deleting chats for good: whether it is possible, the question, the work, and what is said about it */
 export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEnd }: DeleteChatsOptions) {
     /** `null`: the server has not said yet whether it can */
-    const [can, setCan] = useState<boolean | null>(null), [busy, setBusy] = useState<string | null>(null);
-    const running = useRef<Target | null>(null), asking = useQuestion(source, 'deleted');
+    const [can, setCan] = useState<boolean | null>(null), busy = useSyncExternalStore(workShown, () => work?.words ?? null);
+    const left = useRef(false), asking = useQuestion(source, 'deleted');
+    useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
     useEffect(() => {
         if (!admin) return;
         const stop = new AbortController();
@@ -37,20 +44,34 @@ export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEn
     /** Why Delete is off; empty when it is on */
     const off = !admin ? 'Only for admins' : can === null ? 'Not ready yet' : can ? '' : 'Server too old';
 
-    const ask = (target: Target, selected: boolean, name?: string) => { if (!off && !running.current) asking.ask(target, selected, name); };
+    const ask = (target: Target, selected: boolean, name?: string) => { if (!off && !work) asking.ask(target, selected, name); };
 
     const run = async (target: Target, count: number, selected: boolean, name?: string) => {
         if (off) return;
-        if (running.current) { toast.info('Other chats are being deleted. Wait until that is done.'); return; }
-        running.current = target;
-        const words = count === 1 ? 'Deleting 1 chat…' : `Deleting ${count.toLocaleString()} chats…${count >= 1000 ? ' This can take some minutes.' : ''}`;
+        if (work) { toast.info('Other chats are being deleted. Wait until that is done.'); return; }
+        setWork({ target, words: null });
+        const say = (words: string) => setWork({ target, words });
         // One chat is gone in a moment; words that flash would only make the list jump
-        const slow = setTimeout(() => setBusy(words), count === 1 ? 600 : 0);
+        const slow = setTimeout(() => say(deletingWords(count)), count === 1 ? 600 : 0);
         let done = false;
+        /** No answer came, but the server may be at work: what is left tells how it goes. It is never called a failure before that is known. */
+        const follow = async () => {
+            clearTimeout(slow);
+            say('No answer came yet. Looking at what the server has deleted…');
+            const still = await followDeleting(source, target, (now, falling) => { if (falling && now) say(`The server is still deleting: ${now.toLocaleString()} ${now === 1 ? 'chat is' : 'chats are'} left. You can leave this page.`); },
+                { patienceMs: count < 500 ? 10_000 : 60_000, stopped: () => left.current });
+            if (left.current) { toast.info('The server may still be deleting chats. The Inbox shows what is left.'); return; }
+            done = still === 0;
+            if (done) toast.success(count === 1 ? deletedWords({ deleted: 1, failed: [] }, name).done! : 'The chats are deleted.');
+            else if (still === null) toast.info(`The server does not answer, so it is not known whether the ${count === 1 ? 'chat is' : 'chats are'} deleted. Look at the list again when the server runs.`);
+            else toast.info(count === 1 ? 'The server did not answer, and the chat is still there. Try again.' : `${still.toLocaleString()} of ${count.toLocaleString()} chats are still there. No answer came, so the reason is not known. Look at the list, then try again.`);
+        };
         try {
             const answer = await source.deleteChats(target);
             // One that somebody else deleted before is also "not deleted" for the server, and it is not a problem
-            const before = new Set(answer.failed.length ? await notThere(source, answer.failed.slice(0, 50).map(one => one.id)) : []), kept = answer.failed.filter(one => !before.has(one.id));
+            const before = new Set(answer.failed.filter(one => goneBefore(one.reason)).map(one => one.id));
+            for (const id of await notThere(source, answer.failed.filter(one => !before.has(one.id)).slice(0, 50).map(one => one.id))) before.add(id);
+            const kept = answer.failed.filter(one => !before.has(one.id));
             const said = deletedWords({ deleted: answer.deleted, failed: kept }, name);
             done = true;
             if ('ids' in target) {
@@ -63,15 +84,15 @@ export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEn
         } catch (error) {
             if (error instanceof NotSupported) { setCan(false); toast.error('The connected server cannot delete chats yet. Nothing was deleted.'); }
             else {
-                toast.error(count === 1 ? `The chat was not deleted. ${problemText(error)}` : `Deleting stopped. ${problemText(error)} The server may have deleted some of the chats; the list shows what is there now.`);
+                if (answerLost(error)) await follow();
+                else toast.error(count === 1 ? `The chat was not deleted. ${problemText(error)}` : `Deleting stopped. ${problemText(error)} The server may have deleted some of the chats; the list shows what is there now.`);
                 // The answer was lost, not always the work
                 onGone(await notThere(source, 'ids' in target && target.ids.length <= 50 ? target.ids : known()));
                 if (count > 1) onReadAgain();
             }
         } finally {
             clearTimeout(slow);
-            running.current = null;
-            setBusy(null);
+            setWork(null);
             onEnd(done && selected);
         }
     };
@@ -82,6 +103,6 @@ export function useDeleteChats({ source, admin, onGone, onReadAgain, known, onEn
         /** Held on the row itself, so it was meant */
         one: (row: ChatRow) => void run({ ids: [row.session_id] }, 1, false, nameOf(row).text),
         /** A chat that is being deleted from here: its event must not be told as news of somebody else */
-        isMine: (id: string) => running.current !== null && (!('ids' in running.current) || running.current.ids.includes(id)),
+        isMine: (id: string) => work !== null && (!('ids' in work.target) || work.target.ids.includes(id)),
     };
 }
