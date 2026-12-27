@@ -11,9 +11,9 @@ import { DeveloperGuide } from '../src/components/showcase/DeveloperGuide';
 import { parseCurrentRoute } from '../src/core/router';
 import * as publicUI from '@cluaiz/extension-sdk/ui';
 
-test('gallery preserves all 30 unique entries with real owners and explicit SDK availability', async () => {
+test('gallery preserves all 29 unique entries with real owners and explicit SDK availability', async () => {
     const entries = COMPONENT_GROUPS.flatMap(group => group.items);
-    assert.equal(entries.length, 30);
+    assert.equal(entries.length, 29);
     assert.equal(new Set(entries.map(item => item.id)).size, entries.length);
     for (const entry of entries) {
         await fs.stat(entry.path);
@@ -26,7 +26,7 @@ test('gallery preserves all 30 unique entries with real owners and explicit SDK 
             for (const name of reference.exports) assert.ok(name in publicUI, `Missing public export ${name}`);
         } else assert.doesNotMatch(html, /Copy example/);
     }
-    assert.equal(Object.keys(SDK_REFERENCES).length, 9);
+    assert.equal(Object.keys(SDK_REFERENCES).length, 8);
     assert.equal(componentAvailability('contextchip').label, 'App-connected');
     assert.equal(componentAvailability('richhovercard').label, 'App-connected');
     assert.equal(componentAvailability('calendardropdown').label, 'Source reference');

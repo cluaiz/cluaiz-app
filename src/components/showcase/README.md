@@ -22,7 +22,7 @@ flowchart LR
 
 ## Files and contract
 - **ComponentShowcase.tsx (parent directory):** Small public gallery entry.
-- **catalog.ts / types.ts:** Existing groups and 30 component identities, labels,
+- **catalog.ts / types.ts:** Existing groups and 29 component identities, labels,
   descriptions and source owners. Search, navigation and reference use this list.
 - **ShowcaseShell.tsx / state.tsx:** Gallery layout and original interactive state.
   Clipboard writes report success only after resolving; failure leaves copyable
