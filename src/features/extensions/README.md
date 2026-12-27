@@ -26,6 +26,10 @@ Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine 
 Phone and tablet (src/core/README.md, Screen sizes): a Toolkit section, a family or an installed model
 row calls `showPage()`, so a phone shows that page with Back and a tablet closes the sidebar drawer.
 
+A family card of the App Store and the header of a family row open on a click anywhere; for the keyboard and a screen reader
+the "Browse family" button and the family's name are the way in. A `role="button"` on the whole card was not taken, because
+the card has a button inside. Test: `node --test test/model_family_keyboard.test.cjs`.
+
 `ModelPackagePanel` is the family view's single package selector. Slider cards summarize package
 counts/formats; they keep no independent quantization state. Selection uses variant IDs, and the
 existing `chooseModelVariant`/`modelInstallReference` contract owns the command and install target.

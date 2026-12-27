@@ -64,7 +64,8 @@ export const FamilyRowHeader: React.FC<FamilyRowHeaderProps> = ({ logo, name, co
       <div className="space-y-xs min-w-0 flex-1">
         <div className="flex items-center gap-1.5 sm:gap-sm flex-wrap">
           <h3 className="text-lg sm:text-xl font-bold font-mono uppercase text-[var(--text-primary)] group-hover/family-header:text-[var(--accent-color)] transition-colors tracking-tight">
-            {name}
+            {/* The way in for the keyboard; its click goes on to the header */}
+            <Button variant="bare" type="button" className="uppercase tracking-tight text-left cursor-pointer">{name}</Button>
           </h3>
           <Badge variant="outline" className="text-2xs font-mono font-bold uppercase tracking-wider">
             {count} {count === 1 ? 'Model' : 'Models'}

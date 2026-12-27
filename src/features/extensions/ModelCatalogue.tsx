@@ -292,7 +292,7 @@ export function ModelCatalogue({ store }: { store?: { search: string; installed:
       </Card>}
       <section className="space-y-md"><div className="flex items-end justify-between"><div><h2>Model families</h2><p className="text-sm text-[var(--text-secondary)]">Choose a family to compare its available models.</p></div><span className="text-sm text-[var(--text-secondary)]">{families.length} {families.length === 1 ? 'family' : 'families'}</span></div>
         <div className="store-family-grid">{families.map(name => { const members = filtered.filter(item => item.family === name), first = members[0]; return <Card key={name} className="store-family-card" onClick={() => { setFamily(name); setView('models'); updateUrl(name, ''); }}>
-          {first.logo && <img src={catalogueImage(first.logo)} alt="" />}<div><h3>{name}</h3><p>{members.length} {members.length === 1 ? 'model' : 'models'}</p><p>{extractFamilyCapabilities(members).slice(0, 3).join(' · ')}</p></div><Button variant="outline" size="sm" tabIndex={-1}>Browse family</Button>
+          {first.logo && <img src={catalogueImage(first.logo)} alt="" />}<div><h3>{name}</h3><p>{members.length} {members.length === 1 ? 'model' : 'models'}</p><p>{extractFamilyCapabilities(members).slice(0, 3).join(' · ')}</p></div><Button variant="outline" size="sm" aria-label={`Browse family ${name}`}>Browse family</Button>
         </Card>; })}</div>
       </section>
       {store.installed && inventoryNote}
