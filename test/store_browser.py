@@ -1,9 +1,18 @@
-"""Run against isolated Vite on port 8011. Keep port 8000 and external services blocked."""
+"""The Cluaiz Store in the real App page, with made-up models and a made-up Engine: nothing is downloaded or installed.
+
+python test/store_browser.py [folder for pictures]
+PAGE is the address of the App (default http://localhost:1420), CHANNEL the browser (default chrome). The script answers for the
+Engine itself; every other address, port 8000 included, is blocked.
+"""
 import json
+import os
 import re
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
+PAGE = os.environ.get("PAGE", "http://localhost:1420")
+ENGINE = "http://127.0.0.1:8023"
 MOCK_MODELS = [
     {
         "id": "fam-alpha",
@@ -110,254 +119,269 @@ MOCK_INSTALLED = [
         "supported_tasks": ["chat", "coding"],
     }
 ]
+OWN_MODEL = {"id": "my-own-7b", "name": "My Own 7B", "huggingface_repo": "somebody/my-own-7b", "format": "gguf", "supported_tasks": ["chat"]}
 
 
-def setup_routes(page, blocked_8000, use_mock_catalogue=True):
-    def handle_route(route):
+class Engine:
+    """What the Engine answers; `installed = None` is an Engine that cannot be reached"""
+
+    def __init__(self):
+        self.installed = MOCK_INSTALLED
+
+    def answer(self, route):
+        if self.installed is None:
+            return route.abort()
+        cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers=cors)
+        if not route.request.url.endswith("/v1/cep"):
+            return route.fulfill(json={"status": "ok"}, headers=cors)
+        body = route.request.post_data_json
+        known = {"models.list": self.installed, "tools.list": [], "providers.list": {}}
+        reply = {"result": known[body["method"]]} if body["method"] in known else {"error": {"code": -32601, "message": "not in this test"}}
+        return route.fulfill(json={"jsonrpc": "2.0", "id": body.get("id"), **reply}, headers=cors)
+
+
+def setup_routes(context, engine, outside):
+    def handle(route):
         url = route.request.url
-        if ":8000" in url:
-            blocked_8000.append(url)
-            route.abort()
-            return
-        if use_mock_catalogue and "/api/v1/registry/models" in url and "/readme" not in url:
-            route.fulfill(
-                status=200,
-                content_type="application/json",
-                headers={"Access-Control-Allow-Origin": "*"},
-                body=json.dumps(MOCK_MODELS),
-            )
-            return
-        if url.startswith("http://127.0.0.1:8011/"):
-            route.continue_()
-            return
-        route.abort()
+        if url.startswith(ENGINE + "/"):
+            return engine.answer(route)
+        if "/api/v1/registry/models" in url and "/readme" not in url:
+            return route.fulfill(json=MOCK_MODELS, headers={"Access-Control-Allow-Origin": "*"})
+        outside.append(url)
+        return route.abort()
 
-    page.route(re.compile(r"^https?://"), handle_route)
-    page.route_web_socket(re.compile(r"^wss?://(?!127[.]0[.]0[.]1:8011/)"), lambda socket: socket.close())
+    context.route(re.compile(r"^https?://(?!" + re.escape(PAGE.split("://")[1]) + "/)"), handle)
+    # Left without an answer: closing it makes the App connect again and again
+    context.route_web_socket(re.compile(r"^wss?://(?!" + re.escape(PAGE.split("://")[1]) + "/)"), lambda socket: None)
 
 
 def run():
-    repo_root = Path(__file__).resolve().parents[1]
-    out_dir = repo_root / ".agent" / "store-models-proof-2026-12-25"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    theme_path = (repo_root / "src/store/ui/useThemeStore.ts").as_posix().lstrip("/")
-    conn_path = (repo_root / "src/store/engine/useConnectionStore.ts").as_posix().lstrip("/")
-    models_api_path = (repo_root / "src/api/engine/models/models.api.ts").as_posix().lstrip("/")
-
+    shots = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / ".agent" / "store-proof").resolve()
+    shots.mkdir(parents=True, exist_ok=True)
+    engine, outside, page_errors = Engine(), [], []
     with sync_playwright() as runtime:
-        browser = runtime.chromium.launch(channel="chrome")
+        browser = runtime.chromium.launch(channel=os.environ.get("CHANNEL", "chrome"))
         context = browser.new_context(viewport={"width": 1440, "height": 940})
+        setup_routes(context, engine, outside)
+        context.add_init_script("""performance.setResourceTimingBufferSize(5000); if (!localStorage.getItem('cluaiz_connection_fallback')) {
+            localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port: 8023 }));
+            localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: 'dark' }, version: 5 })); }""")
         page = context.new_page()
-        blocked_8000 = []
-        page_errors = []
-        console_errors = []
-        setup_routes(page, blocked_8000, use_mock_catalogue=True)
-        page.on("pageerror", lambda err: page_errors.append(str(err)))
-        page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
         page.set_default_timeout(15000)
+        page.set_default_navigation_timeout(60000)
+        page.on("pageerror", lambda error: page_errors.append(str(error)))
+        store, rail = page.locator(".cl-store"), page.get_by_role("button", name="Cluaiz Store", exact=True)
+        tabs = store.get_by_role("tablist", name="Store categories")
+        tab = lambda name: tabs.get_by_role("tab", name=re.compile(rf"^{name}( \d+)?$"))
+        families = store.locator(".store-card:not([data-size=row])")  # the rows below a short list are related items
+        card = lambda name: store.get_by_role("article", name=name, exact=True)
+        shot = lambda name: page.screenshot(path=str(shots / f"{name}.png"))
+        passed = lambda text: print("PASS:", text, flush=True)
+
+        def module(name):
+            """The module the page itself uses: its address can carry a time stamp after an edit"""
+            return page.evaluate("name => performance.getEntriesByType('resource').map(entry => entry.name).filter(url => url.includes(name)).at(-1)", name)
 
         def apply_theme(theme, scale=14):
-            page.evaluate("""async ([path, theme, scale]) => {
-                const { useThemeStore } = await import('/@fs/' + path);
-                const settings = useThemeStore.getState();
-                settings.setTheme(theme);
-                settings.setLocalFontSize(scale);
-            }""", [theme_path, theme, scale])
+            page.evaluate("""async ([path, theme, scale]) => { const settings = (await import(path)).useThemeStore.getState();
+                settings.setTheme(theme); settings.setLocalFontSize(scale); }""", [module("/store/ui/useThemeStore.ts"), theme, scale])
 
-        def patch_mock_installed(installed=MOCK_INSTALLED):
-            page.evaluate("""async ([connPath, apiPath, installed]) => {
-                const { useConnectionStore } = await import('/@fs/' + connPath);
-                useConnectionStore.setState({ host: '127.0.0.1', port: 8011, protocol: 'http' });
-                const { modelsApi } = await import('/@fs/' + apiPath);
-                modelsApi.getInstalled = async () => {
-                    if (!installed) throw new Error('The Engine did not answer');
-                    return { count: installed.length, installed, models: installed };
-                };
-            }""", [conn_path, models_api_path, installed])
+        def set_download(download):
+            page.evaluate("async ([path, download]) => (await import(path)).useModelDownloadStore.getState().setDownload(download)", [module("/extensions/modelDownloadStore.ts"), download])
 
-        def seed_mock_cache():
-            page.evaluate("""() => {
-                localStorage.removeItem('cluaiz_public_catalogue_v1:https://cluaiz.com/api/v1/registry/models');
-            }""")
+        def visit(path):
+            page.goto(PAGE + path, wait_until="commit")
+            expect(store).to_be_visible(timeout=60000)
 
-        page.goto("http://127.0.0.1:8011/", wait_until="commit")
-        rail = page.get_by_role("button", name="Cluaiz Store", exact=True)
-        expect(rail).to_be_visible(timeout=75000)
-        seed_mock_cache()
-        patch_mock_installed()
+        def open_store(installed):
+            engine.installed = installed
+            page.goto(PAGE + "/", wait_until="commit")
+            expect(rail).to_be_visible(timeout=60000)
+            rail.click()
+            expect(store).to_be_visible(timeout=60000)
 
-        # 1. Sidebar order + open Store
-        store = page.locator(".cl-store")
-        rail.click()
+        def fits(selector):
+            sizes = store.locator(selector).evaluate_all("nodes => nodes.map(el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth }))")
+            assert sizes and all(size["sw"] <= size["cw"] + 1 for size in sizes), sizes
+
+        # 1. The rail has one button for all of it, above Developer and Settings; what is built into Cluaiz is not in the Store
+        open_store(MOCK_INSTALLED)
         expect(page).to_have_url(re.compile(r"/app-store(?:[?#].*)?$"))
-        expect(store).to_be_visible(timeout=75000)
-        apps = page.get_by_role("button", name="Apps", exact=True).filter(has=page.locator("svg"))
-        assert page.get_by_role("button", name="Models & Tools", exact=True).first.bounding_box()["y"] < rail.bounding_box()["y"] < apps.bounding_box()["y"]
-        expect(store.get_by_role("button", name="Open featured Project")).to_be_visible()
-        expect(store.get_by_role("article")).to_have_count(3)
-        expect(store.get_by_role("button", name="Open Project", exact=True)).to_have_text("Open")
-        page.screenshot(path=str(out_dir / "store-1440-dark.png"))
-        print("PASS: Store Discover 1440 dark", flush=True)
+        for gone in ("Models & Tools", "Apps"):
+            expect(page.get_by_role("button", name=gone, exact=True)).to_have_count(0)
+        heights = [page.get_by_role("button", name=name, exact=True).first.bounding_box()["y"] for name in ("Cluaiz Store", "Developer", "Settings")]
+        assert heights == sorted(heights), heights
+        featured = store.get_by_role("region", name="Featured")
+        expect(featured.get_by_role("article", name="Website Widget")).to_be_visible()
+        expect(featured.get_by_role("article", name="Website Widget").get_by_role("button", name="Open Website Widget")).to_have_text("Open")
+        for name in ("Project", "Library"):
+            expect(card(name)).to_have_count(0)
+        shot("discover-1440-dark")
+        passed("rail and front page")
 
-        # 2. Light theme + font size 17
+        # 2. Light theme and a font of 17
         apply_theme("jade-light", 17)
         page.wait_for_timeout(300)
-        assert store.locator("header .ui-field-label").evaluate("el => el.scrollWidth <= el.clientWidth")
-        page.screenshot(path=str(out_dir / "store-1440-light.png"))
-        print("PASS: Store Discover 1440 light", flush=True)
+        fits("header .store-search")
+        shot("discover-1440-light")
 
-        # 3. 400px side-panel tile text overflow check (light + dark)
+        # 3. A panel 400 wide: no card runs out of its box, light and dark
         store.evaluate("el => el.style.width = '400px'")
-        page.wait_for_timeout(150)
-        overflow_light = store.locator(".store-tile").evaluate_all(
-            "nodes => nodes.map(el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth }))"
-        )
-        assert all(item["sw"] <= item["cw"] + 1 for item in overflow_light), overflow_light
-        page.screenshot(path=str(out_dir / "store-400-light.png"))
+        page.wait_for_timeout(200)
+        fits(".store-card, .store-feature")
         apply_theme("dark", 14)
         page.wait_for_timeout(200)
-        overflow_dark = store.locator(".store-tile").evaluate_all(
-            "nodes => nodes.map(el => ({ text: el.textContent, sw: el.scrollWidth, cw: el.clientWidth }))"
-        )
-        assert all(item["sw"] <= item["cw"] + 1 for item in overflow_dark), overflow_dark
-        page.screenshot(path=str(out_dir / "store-400-dark.png"))
+        fits(".store-card, .store-feature")
         store.evaluate("el => el.style.removeProperty('width')")
-        print("PASS: 400px tiles no overflow (light+dark):", overflow_light, flush=True)
+        passed("light, large font and 400 px")
 
-        # 4. Search & empty state
-        search = store.get_by_role("searchbox")
-        search.fill(" liBRary ")
+        # 4. Search over everything, and nothing found
+        search = store.get_by_role("searchbox", name="Search store")
+        search.fill(" WIDget ")
         expect(store.get_by_role("article")).to_have_count(1)
         search.fill("no-such-app-889")
         expect(store.get_by_role("article")).to_have_count(0)
-        expect(store.get_by_text("No bundled apps match your search.")).to_be_visible()
+        expect(store.get_by_text('Nothing found for "no-such-app-889"')).to_be_visible()
         search.clear()
+        passed("search")
 
-        # 5. Category tabs
-        nav = store.get_by_role("tablist", name="Store categories")
-        for name in ("Models", "Plugins", "Skills", "Connectors", "Apps", "Discover"):
-            btn = nav.get_by_role("tab", name=name, exact=True)
-            btn.click()
-            expect(btn).to_have_attribute("aria-selected", "true")
+        # 5. Tabs, apps near the end
+        assert [text.split("\n")[0].strip() for text in tabs.get_by_role("tab").all_inner_texts()] == ["Discover", "Models", "Plugins", "Skills", "Connectors", "Apps", "Installed"]
+        for name in ("Models", "Plugins", "Skills", "Connectors", "Apps", "Installed", "Discover"):
+            tab(name).click()
+            expect(tab(name)).to_have_attribute("aria-selected", "true")
+        passed("tabs")
 
-        # 6. Models family cards + working filter dropdown (1440 dark + 400 dark/light)
-        nav.get_by_role("tab", name="Models", exact=True).click()
-        expect(store.locator(".store-family-card")).to_have_count(2)
-        expect(store.locator(".store-family-card", has_text="Beta Vision").get_by_text("1 model", exact=True)).to_be_visible()
-        page.screenshot(path=str(out_dir / "models-1440-dark.png"))
-        # Filter by provider BetaOrg -> only 1 family card!
-        store.get_by_role("button", name="Filters", exact=True).click()
-        page.get_by_text("Provider", exact=True).click()
-        page.get_by_text("BetaOrg", exact=True).click()
-        page.keyboard.press("Escape")
-        expect(store.locator(".store-family-card")).to_have_count(1)
-        expect(store.locator(".store-family-card h3", has_text="Beta Vision")).to_be_visible()
-        store.get_by_role("button", name=re.compile(r"^Filters")).click()
-        page.get_by_text("Clear", exact=False).first.click()
-        page.keyboard.press("Escape")
-        expect(store.locator(".store-family-card")).to_have_count(2)
-        # 400px family grid check
+        # 6. Families, one filter and its removal; on a phone the filters open in a sheet
+        tab("Models").click()
+        expect(families).to_have_count(2)
+        expect(card("Beta Vision").get_by_text("BetaOrg · 1 model", exact=True)).to_be_visible()
+        shot("models-1440-dark")
+        maker = store.get_by_role("group", name="Maker").get_by_role("button", name=re.compile("BetaOrg"))
+        maker.click()
+        expect(families).to_have_count(1)
+        expect(card("Beta Vision")).to_be_visible()
+        maker.click()
+        expect(families).to_have_count(2)
         store.evaluate("el => el.style.width = '400px'")
-        page.wait_for_timeout(150)
-        page.screenshot(path=str(out_dir / "models-400-dark.png"))
-        apply_theme("jade-light", 14)
-        page.wait_for_timeout(200)
-        page.screenshot(path=str(out_dir / "models-400-light.png"))
+        store.get_by_role("button", name="Filters", exact=True).click()
+        page.get_by_role("dialog").get_by_text("BetaOrg", exact=True).click()
+        shot("filters-sheet")
+        page.get_by_role("button", name="Show 1", exact=True).click()
+        expect(families).to_have_count(1)
+        store.get_by_role("button", name="Remove filter BetaOrg").click()
+        expect(families).to_have_count(2)
         store.evaluate("el => el.style.removeProperty('width')")
-        apply_theme("dark", 14)
-        print("PASS: Models family cards + filters + 400px", flush=True)
+        passed("filters, wide and in a sheet")
 
-        # 7. Open a model page from Discover & RELOAD (Finding 1!)
-        page.goto("http://127.0.0.1:8011/app-store?store=Discover&family=Alpha&model=alpha-small", wait_until="commit")
-        expect(store).to_be_visible(timeout=75000)
-        patch_mock_installed()
-        expect(store.get_by_role("heading", name="Alpha Small 2B")).to_be_visible(timeout=15000)
-        assert "model=alpha-small" in page.url, page.url
-        page.reload(wait_until="commit")
-        expect(store).to_be_visible(timeout=75000)
-        patch_mock_installed()
-        expect(store.get_by_role("heading", name="Alpha Small 2B")).to_be_visible(timeout=15000)
-        assert "model=alpha-small" in page.url, page.url
-        page.screenshot(path=str(out_dir / "model-detail-after-reload.png"))
-        print("PASS: Finding 1 Discover model page survives reload", flush=True)
+        # 7. A model page opened from Discover survives a reload
+        visit("/app-store?store=Discover&family=Alpha&model=alpha-small")
+        for _ in range(2):
+            expect(store.get_by_role("heading", name="Alpha Small 2B")).to_be_visible(timeout=30000)
+            assert "model=alpha-small" in page.url, page.url
+            page.reload(wait_until="commit")
+        passed("a model page survives a reload")
 
-        # 8. Direct Installed link to an UNINSTALLED model must NOT show it (Finding 2!)
-        page.goto("http://127.0.0.1:8011/app-store?store=Installed&family=Alpha&model=alpha-large", wait_until="commit")
-        expect(store).to_be_visible(timeout=75000)
-        patch_mock_installed()
-        page.wait_for_timeout(600)
-        assert store.get_by_role("heading", name="Alpha Large 8B").count() == 0, "Uninstalled model leaked on Installed link!"
-        # Direct Installed link to an uninstalled model whose ENTIRE family is uninstalled
-        page.goto("http://127.0.0.1:8011/app-store?store=Installed&family=Beta%20Vision&model=beta-vis-3b", wait_until="commit")
-        expect(store).to_be_visible(timeout=75000)
-        patch_mock_installed()
-        page.wait_for_timeout(600)
-        assert store.get_by_role("heading", name="Beta Vision 3B").count() == 0, "Uninstalled Beta model leaked!"
-        print("PASS: Finding 2 Installed link blocks uninstalled models", flush=True)
+        # 8. An Installed address does not show a model that is not installed, alone or with its whole family
+        for address, name in (("family=Alpha&model=alpha-large", "Alpha Large 8B"), ("family=Beta%20Vision&model=beta-vis-3b", "Beta Vision 3B")):
+            visit("/app-store?store=Installed&" + address)
+            page.wait_for_timeout(1500)
+            assert store.get_by_role("heading", name=name).count() == 0, f"{name} is not installed and is shown"
+        passed("an Installed address hides what is not installed")
 
-        # 9. Back button + mobile width 400px Store screenshot
-        page.goto("http://127.0.0.1:8011/app-store?store=Models", wait_until="commit")
-        expect(store.locator(".store-family-card").first).to_be_visible(timeout=15000)
-        store.locator(".store-family-card", has_text="Alpha").click()
+        # 9. Back to the list, then a phone
+        visit("/app-store?store=Models")
+        card("Alpha").get_by_role("button", name="Alpha", exact=True).click()
         expect(page).to_have_url(re.compile(r"family=Alpha"))
-        page.get_by_role("button", name="Back to All Families", exact=True).click()
-        expect(store.locator(".store-family-card")).to_have_count(2)
+        page.get_by_role("button", name="Back to Models", exact=True).click()
+        expect(families).to_have_count(2)
         page.set_viewport_size({"width": 400, "height": 840})
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(300)
         if not store.is_visible():
-            page.get_by_role("button", name="Cluaiz Store", exact=True).click()
-        expect(store).to_be_visible()
-        nav.get_by_role("tab", name="Discover", exact=True).click()
-        expect(store.locator(".store-hero")).to_be_visible()
-        assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
-        page.screenshot(path=str(out_dir / "store-viewport-400.png"))
-
-        page.set_viewport_size({"width": 1440, "height": 940})
-
-        # 10. The rail's Store button leaves an open family, and the page and the URL say the same
-        def open_store(installed):
-            page.goto("http://127.0.0.1:8011/", wait_until="commit")
-            expect(rail).to_be_visible(timeout=75000)
-            patch_mock_installed(installed)
             rail.click()
-            expect(store).to_be_visible(timeout=75000)
+        tab("Discover").click()
+        expect(featured).to_be_visible()
+        assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        shot("discover-phone")
+        page.set_viewport_size({"width": 1440, "height": 940})
+        passed("back, and a phone")
 
+        # 10. The rail's button leaves an open family, and page and address say the same
         open_store(MOCK_INSTALLED)
-        nav.get_by_role("tab", name="Models", exact=True).click()
-        store.locator(".store-family-card", has_text="Alpha").click()
-        expect(page.get_by_role("button", name="Back to All Families", exact=True)).to_be_visible()
+        tab("Models").click()
+        card("Alpha").get_by_role("button", name="Alpha", exact=True).click()
+        expect(page.get_by_role("button", name="Back to Models", exact=True)).to_be_visible()
         rail.click()
         expect(page).to_have_url(re.compile(r"/app-store[?]store=Models$"))
-        expect(store.locator(".store-family-card")).to_have_count(2)
-        expect(page.get_by_role("button", name="Back to All Families", exact=True)).to_have_count(0)
-        print("PASS: rail button leaves an open family", flush=True)
+        expect(families).to_have_count(2)
+        expect(page.get_by_role("button", name="Back to Models", exact=True)).to_have_count(0)
+        passed("the rail button leaves an open family")
 
-        # 11. Installed names a model the public list does not have, and only there
-        own_model = {"id": "my-own-7b", "name": "My Own 7B", "huggingface_repo": "somebody/my-own-7b", "format": "gguf", "supported_tasks": ["chat"]}
-        open_store([own_model])
-        store.get_by_role("button", name="Installed", exact=True).click()
+        # 11. A model no public list has is under Installed, in its tab and in the last one, and only there
+        open_store([OWN_MODEL])
+        tab("Installed").click()
         expect(store.get_by_text("My Own 7B", exact=True)).to_be_visible()
-        expect(store.get_by_text("No model families match these filters.")).to_have_count(0)
-        page.screenshot(path=str(out_dir / "installed-own-model.png"), full_page=True)
-        store.get_by_role("searchbox").fill("alpha")
+        shot("installed-own-model")
+        tab("Models").click()
         expect(store.get_by_text("My Own 7B", exact=True)).to_have_count(0)
-        print("PASS: Installed names a model outside the public list", flush=True)
+        store.get_by_role("tab", name=re.compile("^Installed 1$")).last.click()
+        expect(page).to_have_url(re.compile("view=installed"))
+        expect(store.get_by_text("My Own 7B", exact=True)).to_be_visible()
+        store.get_by_role("searchbox", name="Search local").fill("alpha")
+        expect(store.get_by_text("My Own 7B", exact=True)).to_have_count(0)
+        passed("Installed names a model outside the public list")
 
         # 12. An Engine that does not answer is said, and is not shown as nothing installed
         open_store(None)
-        store.get_by_role("button", name="Installed", exact=True).click()
+        tab("Installed").click()
         expect(store.get_by_text("The Engine did not answer")).to_be_visible()
-        expect(store.get_by_text("No model families match these filters.")).to_have_count(0)
-        patch_mock_installed()
+        expect(store.get_by_text("No model is installed yet")).to_have_count(0)
+        shot("engine-offline")
+        tab("Skills").click()
+        store.get_by_role("tab", name="Installed", exact=True).first.click()
+        expect(store.get_by_text("What is installed is not known until it does.")).to_be_visible()
+        expect(store.get_by_text("No skill is installed yet")).to_have_count(0)
+        engine.installed = MOCK_INSTALLED
         store.get_by_role("button", name="Retry Engine connection", exact=True).click()
-        expect(store.locator(".store-family-card")).to_have_count(1)
+        tab("Installed").click()
+        expect(store.get_by_text("Alpha Small 2B", exact=True)).to_be_visible()
         expect(store.get_by_text("The Engine did not answer")).to_have_count(0)
-        print("PASS: Installed says when the Engine does not answer", flush=True)
+        passed("an Engine that does not answer")
 
-        print("BLOCKED_8000_COUNT:", len(blocked_8000), flush=True)
-        print("PAGE_ERRORS:", page_errors, flush=True)
-        print("CONSOLE_ERRORS:", [e for e in console_errors if "ERR_FAILED" not in e and "8000" not in e], flush=True)
+        # 13. Old addresses, and the Cloud tab of before; a list that cannot be loaded is said
+        for old, now in (("/models-and-tools?section=models&family=Alpha", "store=Models&family=Alpha"), ("/toolkit?section=skills&list=installed", "store=Skills&view=installed"),
+                         ("/models-and-tools?section=models&place=cloud", "store=Models&place=cloud"), ("/app-store?store=Cloud", "store=(Models&place=c|C)loud")):
+            visit(old)
+            expect(page).to_have_url(re.compile(now + "$"))
+        expect(store.get_by_role("tab", name="Cloud", exact=True)).to_have_attribute("aria-selected", "true")
+        expect(store.get_by_text("The provider list could not be loaded.")).to_be_visible()
+        store.get_by_role("tab", name="Local", exact=True).click()
+        expect(families).to_have_count(2)
+        passed("old addresses, Local and Cloud")
+
+        # 14. Keyboard alone: the name of a card, then its main button
+        card("Beta Vision").get_by_role("button", name="Beta Vision", exact=True).focus()
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.textContent").strip() == "Download"
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(re.compile("family=Beta"))
+        page.go_back()
+        expect(families).to_have_count(2)
+        passed("keyboard and the browser's Back")
+
+        # 15. A running download shows on its card at once, and goes when it ends
+        set_download({"target": "betaorg/beta-vision-3b-onnx:INT4", "percent": 42})
+        expect(card("Beta Vision").get_by_text("Downloading 42%", exact=True)).to_be_visible()
+        shot("downloading")
+        set_download(None)
+        expect(card("Beta Vision").get_by_role("button", name=re.compile("^Download"))).to_be_enabled()
+        passed("a running download, live")
+
         assert not page_errors, page_errors
+        print("BLOCKED:", sorted({re.sub(r"^(https?://[^/]+).*", r"\1", url) for url in outside}))
         print("ALL_STORE_CHECKS_PASSED=1", flush=True)
         browser.close()
 
