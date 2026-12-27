@@ -45,14 +45,26 @@ export function sortItems(items: StoreItem[], sort: StoreSort): StoreItem[] {
     });
 }
 
-/** Chosen filter values by filter id */
-export type FacetChoice = Record<string, string>;
+/** Chosen values by filter id. Several values of one filter widen the list, several filters narrow it. */
+export type FacetChoice = Record<string, string[]>;
+export const isInstalled = (item: StoreItem) => item.state === 'installed' || item.state === 'update';
 export const filterItems = (items: StoreItem[], choice: FacetChoice) => items.filter(item =>
-    Object.entries(choice).every(([id, value]) => !value || (id === 'state' ? (item.state !== 'available' && item.state !== 'sample') === (value === 'installed')
-        : item.facets?.[id]?.includes(value))));
-/** The values these items have for a filter, the most common first */
-export function facetValues(items: StoreItem[], id: string): string[] {
-    const counts = new Map<string, number>();
-    for (const value of items.flatMap(item => item.facets?.[id] ?? [])) counts.set(value, (counts.get(value) ?? 0) + 1);
-    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([value]) => value);
+    Object.entries(choice).every(([id, values]) => !values.length || values.some(value => item.facets?.[id]?.includes(value))));
+/** The values of one filter with how many items each would show beside the other chosen filters; the most common first */
+export function facetValues(items: StoreItem[], id: string, choice: FacetChoice = {}): { value: string; count: number }[] {
+    const counts = new Map(items.flatMap(item => item.facets?.[id] ?? []).map(value => [value, 0]));
+    for (const value of filterItems(items, { ...choice, [id]: [] }).flatMap(item => item.facets?.[id] ?? [])) counts.set(value, counts.get(value)! + 1);
+    return [...counts].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
+export const toggleValue = (choice: FacetChoice, id: string, value: string): FacetChoice => {
+    const now = choice[id] ?? [];
+    return { ...choice, [id]: now.includes(value) ? now.filter(entry => entry !== value) : [...now, value] };
+};
+
+/** Items about the same things, the closest first: what the same tags say, never one of the given items */
+export function relatedItems(items: StoreItem[], to: StoreItem[], limit = 3): StoreItem[] {
+    const tags = new Set(to.flatMap(item => item.tags).map(lower)), given = new Set(to.map(item => item.key));
+    return items.filter(item => item.place && item.state !== 'sample' && item.kind !== 'model' && item.kind !== 'provider' && !given.has(item.key))
+        .map(item => ({ item, shared: item.tags.filter(tag => tags.has(lower(tag))).length })).filter(entry => entry.shared)
+        .sort((a, b) => b.shared - a.shared || a.item.name.localeCompare(b.item.name)).slice(0, limit).map(entry => entry.item);
 }

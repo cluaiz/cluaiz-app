@@ -15,16 +15,15 @@ export const providerSource: StoreSource = {
             const abilities = providerCapabilities(item.models), saved = providers.some(entry => entry.name === item.id);
             return {
                 key: `provider:${item.id}`, kind: 'provider', id: item.id, name: item.name, maker: host(item.api),
-                summary: abilities.length ? `Use its models with your own API key: ${abilities.slice(0, 4).join(', ')}.` : 'Use its models with your own API key.',
-                tags: abilities, icon: { url: providerLogo(item.id), glyph: Cloud }, state: saved ? 'installed' : 'available',
+                summary: '', abilities, tags: abilities, icon: { url: providerLogo(item.id), glyph: Cloud, tone: 'blue' }, state: saved ? 'installed' : 'available',
                 stateLabel: saved ? 'Connected' : undefined, fact: count(item.models), popularity: Number(item.tested) * 1000 + item.models.length,
-                facets: { capability: abilities, checked: item.tested ? ['Chat format tested'] : [] }, place: { store: 'Cloud', provider: item.id },
+                facets: { capability: abilities, checked: item.tested ? ['Chat format tested'] : [] }, place: { store: 'Models', place: 'cloud', provider: item.id },
             };
         });
         const own = providers.filter(entry => !known.some(item => item.id === entry.name)).map((entry): StoreItem => ({
             key: `provider:${entry.name}`, kind: 'provider', id: entry.name, name: entry.name, maker: host(entry.base_url), summary: 'An endpoint you added.',
-            tags: [], icon: { glyph: Cloud }, state: 'installed', stateLabel: 'Connected', fact: count(entry.models), popularity: 2000,
-            place: { store: 'Cloud', provider: entry.name },
+            tags: [], icon: { glyph: Cloud, tone: 'blue' }, state: 'installed', stateLabel: 'Connected', fact: count(entry.models), popularity: 2000,
+            place: { store: 'Models', place: 'cloud', provider: entry.name },
         }));
         const failed = cloud.error && !cloud.reply;
         return {

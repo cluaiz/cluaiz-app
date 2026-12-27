@@ -1,4 +1,5 @@
 import type { IconComponent } from '@cluaiz/ui/icon';
+import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import type { StoreData } from './useStoreData';
 import type { StorePlace } from './storePlace';
 
@@ -17,7 +18,7 @@ export interface StoreItem {
     summary: string;
     /** What the item is about, as its source says it; purposes and search read these */
     tags: string[];
-    icon: { url?: string; glyph: IconComponent; tone?: 'violet' | 'teal' | 'orange' };
+    icon: { url?: string; glyph: IconComponent; tone?: 'violet' | 'teal' | 'orange' | 'blue' };
     state: StoreState;
     /** The state in words where "Installed" is not the word, such as "Connected" or "3 installed" */
     stateLabel?: string;
@@ -27,13 +28,21 @@ export interface StoreItem {
     fact?: string;
     /** How the item fits this computer, for models */
     fit?: { score: number; label: string };
+    /** What a person can ask for with it, in the words its package gives */
+    asks?: string[];
+    /** What it reaches or needs, such as the internet or a key */
+    uses?: { kind: 'internet' | 'key' | 'nothing'; text: string }[];
+    /** What a model or a provider's models can do, for small marks */
+    abilities?: string[];
+    /** The Engine's entries of an installed model, one for each downloaded size */
+    entries?: ModelRegistryEntry[];
     popularity?: number;
     /** ISO date, for "Newest" */
     created?: string;
     /** Values the category's filter menu offers, by filter id */
     facets?: Record<string, string[]>;
-    /** Its page */
-    place: StorePlace;
+    /** Its page; an installed model that is in no public list has none */
+    place?: StorePlace;
     /** Opens it at once: apps only */
     launch?: () => void;
 }
