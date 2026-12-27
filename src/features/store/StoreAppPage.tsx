@@ -31,11 +31,11 @@ export function StoreAppPage({ item }: { item: StoreItem }) {
         {pictures.length > 0 && <section className="store-pictures" aria-label="Pictures">{pictures.map(picture => <figure key={picture.src}>
             <img src={picture.src} alt={picture.text} loading="lazy" /><figcaption className="store-quiet">{picture.text}</figcaption>
         </figure>)}</section>}
-        {about.length > 0 && <section className="space-y-md"><h2 className="store-heading">What it does</h2>
+        <div className="store-app-facts">{about.length > 0 && <section className="space-y-md"><h2 className="store-heading">What it does</h2>
             <ul className="store-points">{about.map(line => <li key={line}>{line}</li>)}</ul></section>}
         {manifest && <section className="space-y-md"><h2 className="store-heading">Permissions</h2>
             {manifest.capabilities.length ? <ul className="flex flex-wrap gap-sm">{manifest.capabilities.map(name => <li key={name}><Badge icon={<ShieldCheck />} title={name}>{PERMISSIONS[name]}</Badge></li>)}</ul>
-                : <p className="text-base text-[var(--text-secondary)]">It is part of Cluaiz and asks for no extra permission.</p>}</section>}
+                : <p className="text-base text-[var(--text-secondary)]">It is part of Cluaiz and asks for no extra permission.</p>}</section>}</div>
         {manifest && <section><h2 className="store-heading">Information</h2>
             <DetailRows rows={[['Version', manifest.version], ['Maker', item.maker], ['Comes with', 'The Cluaiz App'], ['App ID', manifest.id]]} /></section>}
         {!manifest && item.state === 'installed' && <InstalledExtension id={item.id} />}

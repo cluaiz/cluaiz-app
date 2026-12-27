@@ -6,17 +6,26 @@ import { isModelInstalled } from '../extensions/catalogueView';
 import { FamilyPage, ModelPage } from '../extensions/ModelPages';
 import { ProviderPanel } from '../extensions/ProviderPanel';
 import { ToolPackagePanel } from '../extensions/ToolPackagePanel';
-import type { StoreShelf } from './sources';
 import { packageKind } from './sources/packages';
 import { StoreAppPage } from './StoreAppPage';
-import type { StorePlace, StoreTab } from './storePlace';
-import type { StoreData } from './useStoreData';
+import { Related } from './StoreCategory';
+import { useStore } from './storeContext';
+import type { StoreTab } from './storePlace';
 
 const TAB_KIND: Partial<Record<StoreTab, string>> = { Plugins: 'plugin', Skills: 'skill', Connectors: 'mcp', Apps: 'extension' };
 const Loading = () => <PageSkeleton variant="document" label="Loading this page" />;
 
 /** The page of the item the address names, or a plain answer when there is none */
-export function StoreDetail({ place, data, shelf, go }: { place: StorePlace & { store: StoreTab }; data: StoreData; shelf: StoreShelf; go: (place: StorePlace) => void }) {
+export function StoreDetail() {
+    const { place, shelf } = useStore();
+    const { app, family, model, provider } = place, id = place.package;
+    const item = shelf.items.find(entry => entry.kind !== 'provider' && !provider && (app ? entry.kind === 'app' && entry.id === app : id ? entry.place?.package === id && entry.place.store === place.store
+        : model ? entry.kind === 'model' && entry.id === model : entry.kind === 'family' && entry.id === family));
+    return <div className="store-stack" data-tone={provider ? 'blue' : item?.icon.tone}><Page />{item && <Related to={[item]} />}</div>;
+}
+
+function Page() {
+    const { place, data, shelf, go } = useStore();
     const missing = <EmptyState icon={<Search />} title="This item is not in the Store" description="It may have been renamed or removed."
         action={<Button size="sm" variant="secondary" onClick={() => go({})}>Go to the front page</Button>} />;
     if (place.provider) {
@@ -24,7 +33,7 @@ export function StoreDetail({ place, data, shelf, go }: { place: StorePlace & { 
         const preset = own ? undefined : data.cloud.reply?.data.find(item => item.id === name), engine = own ? undefined : data.providers.find(item => item.name === name);
         if (!own && !preset && !engine) return shelf.loading.has('providers') ? <Loading /> : missing;
         return <ProviderPanel name={name} preset={preset} engine={engine} onChanged={() => void data.refreshProviders()}
-            onSaved={saved => { void data.refreshProviders(); if (saved.name !== name) go({ store: 'Cloud', provider: saved.name }); }} />;
+            onSaved={saved => { void data.refreshProviders(); if (saved.name !== name) go({ store: 'Models', place: 'cloud', provider: saved.name }); }} />;
     }
     if (place.app) {
         const item = shelf.items.find(entry => entry.kind === 'app' && entry.id === place.app);
