@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { createContext, useContext, useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, Copy, Maximize2, Minimize2, Table as TableIcon } from '../icon/lucide';
@@ -8,6 +8,22 @@ import { Dialog } from '../overlay';
 import { MermaidDiagram } from './MermaidDiagram';
 import { CodeBlock } from './CodeBlock';
 import { readPre } from './codeBlocks';
+
+/** The number of an item in a numbered list; null in a list with points */
+const ItemNumber = createContext<number | null>(null);
+
+function ListItem({ children }: { children?: React.ReactNode }) {
+    const number = useContext(ItemNumber);
+    return (
+        <li className="flex items-start gap-2.5 text-[1em] text-[var(--text-secondary)] leading-relaxed">
+            {number === null ? <span className="text-[var(--accent-color)] mt-1.5 shrink-0 text-px-8 select-none">■</span>
+                : <span className="min-w-5 shrink-0 text-end tabular-nums text-[var(--text-primary)]">{number}.</span>}
+            <div dir="auto" className="flex-1 min-w-0 text-start">
+                {children}
+            </div>
+        </li>
+    );
+}
 
 /** A file or folder reference found in the Markdown text. */
 export interface MarkdownReference {
@@ -370,27 +386,19 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
         ul({ children }: any) {
             return (
                 <ul className="mb-lg space-y-sm list-none pl-md">
-                    {children}
+                    <ItemNumber.Provider value={null}>{children}</ItemNumber.Provider>
                 </ul>
             );
         },
-        ol({ children }: any) {
+        ol({ children, start }: any) {
+            let number = typeof start === 'number' ? start : 1;
             return (
-                <ol className="mb-lg space-y-sm list-decimal pl-xl text-[1em] text-[var(--text-secondary)] leading-relaxed">
-                    {children}
+                <ol start={start} className="mb-lg space-y-sm list-none pl-md text-[1em] text-[var(--text-secondary)] leading-relaxed">
+                    {React.Children.map(children, child => React.isValidElement(child) ? <ItemNumber.Provider value={number++}>{child}</ItemNumber.Provider> : child)}
                 </ol>
             );
         },
-        li({ children }: any) {
-            return (
-                <li className="flex items-start gap-2.5 text-[1em] text-[var(--text-secondary)] leading-relaxed">
-                    <span className="text-[var(--accent-color)] mt-1.5 shrink-0 text-px-8 select-none">■</span>
-                    <div dir="auto" className="flex-1 min-w-0 text-start">
-                        {children}
-                    </div>
-                </li>
-            );
-        },
+        li: ListItem,
         blockquote({ children }: any) {
             const childArray = React.Children.toArray(children);
             const firstP = childArray.find(
