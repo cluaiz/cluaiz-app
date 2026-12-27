@@ -25,13 +25,14 @@ export function approvalKind(item: PendingPermissionRequest) {
 
 export function useAutomationApprovals(active: boolean) {
     const [items, setItems] = useState<PendingPermissionRequest[]>([]);
+    const [error, setError] = useState('');
     const [tick, setTick] = useState(0);
     useEffect(() => {
         if (!active) { setItems([]); return; }
         let alive = true;
         // The same list again keeps the old array, so a poll does not draw the page again
         const keep = (next: PendingPermissionRequest[]) => setItems(now => now.map(item => item.id).join() === next.map(item => item.id).join() ? now : next);
-        const read = () => listApprovals().then(answer => { if (alive) keep(answer.pending.filter(fromAutomation)); }).catch(() => { if (alive) keep([]); });
+        const read = () => listApprovals().then(answer => { if (alive) { keep(answer.pending.filter(fromAutomation)); setError(''); } }).catch(reason => { if (alive) { keep([]); setError(errorMessage(reason)); } });
         void read();
         const timer = setInterval(read, POLL_MS);
         return () => { alive = false; clearInterval(timer); };
@@ -41,7 +42,7 @@ export function useAutomationApprovals(active: boolean) {
         catch (reason) { toast.error(errorMessage(reason)); }
         setTick(now => now + 1);
     };
-    return { items, decide };
+    return { items, error, decide };
 }
 
 /** One request with Approve and Deny; `inline` is the one-line form for the logs bar */

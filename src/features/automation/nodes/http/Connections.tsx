@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, IconButton } from '@cluaiz/ui/button';
-import { Plus, Trash2 } from '@cluaiz/ui/icon';
+import { Button } from '@cluaiz/ui/button';
+import { Plus } from '@cluaiz/ui/icon';
 import { Input, PasswordInput } from '@cluaiz/ui/input';
-import { toast } from '@cluaiz/ui/feedback';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
 import { errorMessage } from '../../../../api/client/errors';
 import { inProject } from '../../../../api/engine/projects/inProject';
 import { useEditorHome } from '../../studio/editorHome';
 import { projectsApi, type EngineProject } from '../../../../api/engine/projects/projects.api';
-import { connectionNameOk, connectionProblem, connectionRef, listConnections, removeConnection, saveConnection,
+import { connectionNameOk, connectionProblem, connectionRef, listConnections, saveConnection,
     type ConnectionKind, type HttpConnection } from '../../../../api/engine/tools/connections';
 import { toolProblem } from '../../../../api/engine/tools/httpRequest';
 import { Row } from '../fields';
@@ -89,10 +88,9 @@ export function ConnectionDialog({ project, onSaved, onClose }: { project: Engin
     </Dialog>;
 }
 
-/** New connection, and the project's saved connections: with `onChange` (the HTTP node) as a picker of none or one of
- * them; without it (the Connections page) as a list with Remove */
-export function ConnectionField({ value, onChange }: { value?: unknown; onChange?: (ref: string | undefined) => void }) {
-    const { state, reload, setList } = useConnections();
+/** The HTTP node's connection: none, one of the project's, or a new one. The Connections page lists and removes them */
+export function ConnectionField({ value, onChange }: { value?: unknown; onChange: (ref: string | undefined) => void }) {
+    const { state, setList } = useConnections();
     const home = useEditorHome();
     const [adding, setAdding] = useState(false);
     const current = typeof value === 'string' ? value : '';
@@ -100,29 +98,15 @@ export function ConnectionField({ value, onChange }: { value?: unknown; onChange
     if (state.error) return <p className="text-xs text-[var(--status-warning)]">{state.error}</p>;
     if (!state.project) return <p className="text-xs text-[var(--text-muted)]">{home
         ? 'This project is not registered in the Engine.' : 'Personal automations cannot use a connection: the Engine keeps connections per project.'}</p>;
-    const project = state.project;
-    const remove = async (item: HttpConnection) => {
-        if (!window.confirm(`Remove the connection ${item.name}? Steps that name it stop working.`)) return;
-        try { setList(await inProject(project.id, () => removeConnection(item.ref))); if (current === item.ref) onChange?.(undefined); }
-        catch (reason) { void reload(); toast.error(errorMessage(reason)); }
-    };
     return <div className="space-y-sm">
         <div className="flex items-center gap-sm">
-            {onChange ? <Dropdown size="sm" aria-label="Connection" className="min-w-0 flex-1" value={current} placeholder="No connection"
+            <Dropdown size="sm" aria-label="Connection" className="min-w-0 flex-1" value={current} placeholder="No connection"
                 options={[{ value: '', label: 'No connection' }, ...state.list.map(item => ({ value: item.ref, label: item.name, description: item.set ? 'set' : 'not set' })),
                     ...(current && !state.list.some(item => item.ref === current) ? [{ value: current, label: current, description: 'not saved in this project' }] : [])]}
                 onChange={next => onChange(next || undefined)} />
-                : <p className="min-w-0 flex-1 text-sm text-[var(--text-secondary)]">{state.project.name}: {state.list.length ? `${state.list.length} saved` : 'none saved yet'}</p>}
             <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus className="h-3.5 w-3.5" />New connection</Button>
         </div>
-        {!onChange && state.list.length > 0 && <ul aria-label="Connections" className="divide-y divide-[var(--border-color)] rounded-[var(--radius-md)] border border-[var(--border-color)]">
-            {state.list.map(item => <li key={item.ref} className="flex items-center gap-sm px-sm py-xs text-sm">
-                <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]" title={item.ref}>{item.name}</span>
-                <span className="text-xs text-[var(--text-muted)]">{item.set ? 'set' : 'not set'}</span>
-                <IconButton size="xs" aria-label={`Remove ${item.name}`} onClick={() => void remove(item)}><Trash2 /></IconButton>
-            </li>)}
-        </ul>}
         {adding && <ConnectionDialog project={state.project} onClose={() => setAdding(false)}
-            onSaved={(ref, list) => { setList(list); onChange?.(ref); setAdding(false); }} />}
+            onSaved={(ref, list) => { setList(list); onChange(ref); setAdding(false); }} />}
     </div>;
 }

@@ -60,6 +60,23 @@ details beside the list from 1000 px, else in a panel over it. The open run is i
 
 Tests: `test/automation_run_filters.test.ts`, `test/automation_run_pages.test.ts`.
 
+## Approvals and Connections
+
+- **Waiting** (`approvals/ApprovalsPage.tsx`, `approvals/asks.ts`). The requests of `approvals.list` that automations made, each with what it will do in
+  plain words (`askText`), the exact request, who asks and until when. A request names its place only through its run, so the live runs are read
+  for every place. A request whose place is not known is shown in every place, and the page says how many wait elsewhere: something that waits
+  for a person must not be hidden by the place chooser. An approval step is a waiting run and a request too; it is one entry (before, it was
+  counted twice). Runs that wait for a time or an event are not the person's work and are only named with a link to Runs.
+- **History** shows requests that got no yes, read from failed runs (`refusalOf`: `error.kind` `approval_rejected`, or `timeout` with the
+  question). For an approval step the Engine keeps who said no, the note and the time. For an HTTP or database call it keeps no more than "not
+  approved". An approved request is only in the step records of its run, and no list of them exists, so the page says where they are.
+- **Connections** (`connections/ConnectionsPage.tsx`) belong to one project, so the page works in one project; in Personal it says why and offers
+  the projects. `tools.get_settings` gives back a name and whether a key is saved, so address, kind and methods cannot be shown, and there is no
+  safe call to test a connection. "Used by" is read from the files of the project's automations (`useConnectionUse.ts`: four at a time, each once
+  per change). Removing one names the automations that will fail.
+
+Tests: `test/automation_asks.test.ts`.
+
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
 - **Homes.** Personal or one added project is open (`store/workspace/useAgentsHome.ts`); every automation call

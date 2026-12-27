@@ -17,7 +17,9 @@ import { WorkflowsPage } from './workflows/WorkflowsPage';
 import { AgentsPage } from './agents/AgentsPage';
 import { NewAgentDialog } from './agents/NewAgentDialog';
 import { ApprovalsPage } from './approvals/ApprovalsPage';
-import { useAutomationApprovals } from './approvals/RunApprovals';
+import { ApprovalCard } from './approvals/ApprovalCard';
+import { askOf, asksIn, waitingWithout, type Ask } from './approvals/asks';
+import { ofRun, useAutomationApprovals } from './approvals/RunApprovals';
 import { ConnectionsPage } from './connections/ConnectionsPage';
 import { LoadProblem } from './listParts';
 import { RunsPage } from './runs/RunsPage';
@@ -73,6 +75,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const [removing, setRemoving] = useState<FlowSummary[] | null>(null);
     const [moving, setMoving] = useState<FlowSummary[] | null>(null);
     const [movingBusy, setMovingBusy] = useState(false);
+    /** The New connection dialog is open */
+    const [adding, setAdding] = useState(false);
     const [asking, setAsking] = useState<NewWay | null>(null);
     /** The place the chat form or the picked file is for */
     const [newAgent, setNewAgent] = useState<{ home: Home } | null>(null);
@@ -86,14 +90,20 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const { home, setHome } = useAgentsHome();
     const { projects, places, error: placesError, personalFolder, reload: reloadPlaces } = usePlaces();
     const [now] = useState(() => Date.now());
-    const runsAsk = useMemo<RunsAsk>(() => section === 'runs' ? filters.tab === 'activity' ? {} : engineAsk(filters, now) : { since: new Date(now - DAY).toISOString(), page: DAY_RUNS }, [section, filters, now]);
+    const runsAsk = useMemo<RunsAsk>(() => section === 'runs' ? filters.tab === 'activity' ? {} : engineAsk(filters, now)
+        // The requests that got no yes are in failed runs
+        : section === 'approvals' && filters.tab === 'history' ? { status: ['failed'], since: engineAsk({ time: filters.time }, now).since, page: DAY_RUNS } : { since: new Date(now - DAY).toISOString(), page: DAY_RUNS }, [section, filters, now]);
     const data = useFlows({ all, places, runs: runsAsk });
-    const { flows, readHomes, failedPlaces, placesToRead, runs, error, runsError, busy, refresh, refreshFlows, setEnabled, run, remove, rerunFrom, stop, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
+    const { flows, readHomes, failedPlaces, placesToRead, runs, error, runsError, busy, refresh, refreshFlows, refreshRuns, setEnabled, run, remove, rerunFrom, stop, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
     const { folders, reading } = useFlowFolders(flows, section === 'workflows');
     const agents = useMemo(() => (flows ?? []).filter(isAgent), [flows]);
-    const asks = useAutomationApprovals(true).items.length;
-    const { live, refreshLive } = useLiveRuns(all, home, busy);
-    const waiting = live.filter(item => item.status === 'waiting').length + asks;
+    const { live, refreshLive } = useLiveRuns(busy);
+    const liveHere = useMemo(() => all ? live : live.filter(record => placeOfRun(record, places ?? [])?.home === home), [live, all, home, places]);
+    const approvals = useAutomationApprovals(true);
+    const everyAsk = useMemo(() => approvals.items.map(item => askOf(item, live, places ?? [])), [approvals.items, live, places]);
+    const asks = asksIn(everyAsk, all, home), stuck = waitingWithout(liveHere, everyAsk);
+    const waiting = asks.length + stuck.length;
+    const decide = (ask: Ask, approved: boolean) => void approvals.decide(ask.item, approved).then(() => { refreshLive(); void refreshRuns(); });
     /** The address names the home once, when the section opens */
     const [opened, setOpened] = useState(false);
     useEffect(() => { setHome(readPlace().home); setOpened(true); }, [setHome]);
@@ -204,7 +214,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         for (const flow of list) if (flow.enabled !== (kind === 'on')) await setEnabled(flow, kind === 'on');
     };
 
-    const running = live.filter(isMoving).length;
+    const running = liveHere.filter(isMoving).length;
     const homes: AgentsHome[] = [{ id: null, name: 'Personal', bases: personalFolder ? [personalFolder] : [] },
         ...projects.filter(inAgents).map(project => ({ id: project.id, name: project.name, bases: [...new Set([project.work_dir, project.folder])] }))];
     const sections: SidebarSection[] = [
@@ -254,6 +264,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <PageBar onBack={from ? back : undefined} title={TITLES[section].title} actions={<>
                     {section !== 'chat' && <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { void reloadPlaces(); void refresh(); refreshLive(); }}><RefreshCw size={16} /></IconButton>}
+                    {section === 'connections' && home !== null && <Button size="sm" aria-label="New connection" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /><span>New<span className="hidden sm:inline"> connection</span></span></Button>}
                     {(section === 'home' || section === 'workflows' || section === 'agents') && <Button size="sm" aria-label="New" onClick={() => setAsking(section === 'agents' ? 'chat' : 'canvas')}><Plus className="h-4 w-4" />New</Button>}
                 </>}>
                     {places && <PlaceChooser scope={{ all, home }} places={places} withAll={!ONE_PLACE.has(section)} onChange={choosePlace} />}
@@ -265,8 +276,11 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                     {problems && <div className="space-y-sm px-md pt-sm">{problems}</div>}
                     <RunsPage runs={runs} error={runsError} flows={flows ?? []} places={places ?? []} all={all} home={home} placeOf={placeOf} busy={busy} filters={filters} onFilter={filter}
                         onAgain={() => void refresh()} onMore={moreRuns && (() => void moreRuns())} loadingMore={loadingRuns}
-                        onRerun={(record, step) => void rerunFrom(record, step)} onStop={record => void stop(record)} onOpenAutomation={openOfRun} onSeeAutomations={() => go('workflows')} />
-                </> : <main className="flex-1 overflow-y-auto custom-scrollbar">
+                        onRerun={(record, step) => void rerunFrom(record, step)} onStop={record => void stop(record)} onOpenAutomation={openOfRun} onSeeAutomations={() => go('workflows')}
+                        asksOf={record => everyAsk.filter(ask => ofRun(ask.item, record.run_id)).map(ask => <ApprovalCard small key={ask.item.id} ask={ask} onDecide={approved => decide(ask, approved)} />)} />
+                </> : section === 'approvals' ? <ApprovalsPage asks={asks} elsewhere={everyAsk.length - asks.length} stuck={stuck} others={liveHere.filter(record => record.status === 'waiting' && record.waiting_for?.kind !== 'approval').length} asksError={approvals.error} onDecide={decide}
+                    failed={runs} error={runsError} onAgain={() => void refreshRuns()} onMore={moreRuns && (() => void moreRuns())} loadingMore={loadingRuns}
+                    places={places ?? []} all={all} filters={filters} onFilter={filter} onOpenRun={runId => go('runs', { run: runId })} onShowAll={() => choosePlace({ all: true, home: null })} onShowWaiting={() => go('runs', { status: 'waiting' })} /> : <main className="flex-1 overflow-y-auto custom-scrollbar">
                     <div className="mx-auto w-full max-w-[1400px] space-y-md px-md py-md sm:px-xl sm:py-xl">
                         {problems}
                         {(error || runsError) && <LoadProblem text={error || runsError} onAgain={() => void refresh()} />}
@@ -275,8 +289,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         {ready && section === 'workflows' && <WorkflowsPage flows={flows!} today={today} folders={folders} reading={reading} actions={actions} placeOf={placeOf} filters={filters} onFilter={filter}
                             onNew={() => setAsking('canvas')} onBulk={(kind, list) => void bulk(kind, list)} />}
                         {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} placeOf={placeOf} filters={filters} onFilter={filter} onNew={() => setAsking('chat')} onOpen={openFlow} onToggle={actions.onToggle} />}
-                        {ready && section === 'approvals' && <ApprovalsPage runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
-                        {section === 'connections' && <ConnectionsPage />}
+                        {section === 'connections' && places && <ConnectionsPage key={home ?? ''} home={home} places={places} flows={flows} filters={filters} onFilter={filter} onPlace={to => choosePlace({ all: false, home: to })} onOpen={openFlow}
+                            adding={adding} onAdding={setAdding} />}
                     </div>
                 </main>}
             </div>
