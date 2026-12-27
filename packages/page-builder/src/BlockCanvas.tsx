@@ -114,7 +114,7 @@ function SimpleBlockBody({ blk, content, onRunAction }: { blk: PageBlock; conten
     if (blk.kind === 'ask') {
         return (
             <div className="flex flex-col gap-xs">
-                <div onClick={e => e.stopPropagation()}>
+                <div onClick={e => e.stopPropagation()} className="[&_[data-composer-root]]:bg-transparent">
                     <ChatWindowComposer
                         placeholder={blk.subtitle || content.placeholder || 'Write a message…'}
                         showAttach={content.attachments}

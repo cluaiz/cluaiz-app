@@ -299,14 +299,15 @@ export function ChatWindow(props: ChatWindowProps) {
     // scroll, the scroll-to-bottom button with the unread count. A host with its own scrollButton keeps its own.
     const column = React.useRef<HTMLDivElement>(null);
 
-    // The composer moves between the empty state and the bottom (layout), as in the App. The id is per
+    // The composer moves between the empty state and the bottom (layout), as in the App, and only then: without
+    // layoutDependency it also slid after every change of the window's width or place, and hung out of it on the way. The id is per
     // window: with a shared id, two ChatWindows on one page (a split, the showcase) hide all composers but the last.
     const composerLayoutId = `chat-window-composer-${React.useId()}`;
     const meter: ChatContextMeterProps | undefined = context && { ...context, popover: context.popover ?? (chatPart(showContextDetails, contextDetails) ? (api => <ContextWindowPopover {...contextDetails}
         breakdown={contextDetails?.breakdown ?? null} isOpen={api.open} isPinned={api.pinned} onClose={api.close} />) : undefined) };
     // The ring stands in our own message box; a host's box gets the line under it
     const ring = showContext && !empty && !contextMeter && !composer ? meter : undefined;
-    const composerNode = showComposer && <motion.div layout layoutId={composerLayoutId} className="relative w-full">
+    const composerNode = showComposer && <motion.div layout layoutDependency={empty} layoutId={composerLayoutId} className="relative w-full">
         {rest.readOnly && !composer ? <p role="status" className={`text-center text-base text-[var(--text-secondary)] ${empty ? '' : 'pb-md'}`}>{readOnlyLabel ?? 'Read only'}</p>
             : composer ?? <ChatWindowComposer {...rest} composerRef={composerRef} streaming={streaming} floating={empty} context={ring}
                 modelSelector={modelPlacement === 'composer' ? selector : undefined} />}
