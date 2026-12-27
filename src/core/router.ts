@@ -168,7 +168,7 @@ export function parseCurrentRoute(): RouteState {
 /** The Store's own parameters and the ones only old Models & Tools addresses have */
 const STORE_QUERY_PARAMS = [...STORE_PARAMS, 'section', 'place', 'list'];
 /** What the lists of Automation are narrowed to (`features/automation/automationRoute.ts`) */
-export const AUTOMATION_FILTER_PARAMS = ['tab', 'q', 'status', 'trigger', 'auto', 'time', 'sort', 'what', 'folder'] as const;
+export const AUTOMATION_FILTER_PARAMS = ['tab', 'q', 'status', 'trigger', 'auto', 'time', 'sort', 'what', 'folder', 'run'] as const;
 /** Automation's place: `s` the section, `home` Personal, a project or all, `flow` the open automation (its name, or `new`), `from` the list it was opened in */
 export const AUTOMATION_QUERY_PARAMS = ['s', 'flow', 'home', 'from', ...AUTOMATION_FILTER_PARAMS];
 export const WORK_QUERY_PARAMS = ['workView', 'workProject', 'workArea', 'workFolder', 'workFile'] as const;

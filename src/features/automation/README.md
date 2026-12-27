@@ -39,6 +39,27 @@ place is an older link: Personal.
 
 Tests: `test/automation_places.test.ts`.
 
+## Runs and Activity
+
+`runs/RunsPage.tsx` has two tabs, because both answer "what happened". It uses the SDK `DataTable`, a list of two lines below 640 px, and the
+details beside the list from 1000 px, else in a panel over it. The open run is in the address (`run`), so Back closes it.
+
+- **Who filters** (`runs/runFilters.ts`). The Engine filters by automation, place, status and first day (`name`, `project`, `status`,
+  `since`), over every run it has. Words, what started the run, and the last day of a time are filtered here, because
+  `automations.runs` has no field for them. Then 200 runs are read at a time, and the line under the table says how many of the runs read
+  so far match and that older ones are not searched yet (`coverage`).
+- **A row** says why a run failed: the step and its error, or what it waits for. One word for each status everywhere (`statusWord`).
+- **Details** (`runs/RunDetail.tsx`): the steps with what went in and came out (the editor's `RunData`), Run again from the start or from a step
+  (`automations.rerun_from`, which keeps the start data), and Stop for a run that goes on (its Engine task is cancelled).
+- **The sidebar's counts** come from a call of their own (`runs/useLiveRuns.ts`: queued, running and waiting runs), since the list on the page can
+  be narrowed. It is read again every 4 seconds only while a run goes on.
+- **Activity** (`runs/ActivityTab.tsx`, `runs/activity.ts`): one day with every line of `activity.day`, or one month with the totals of
+  `activity.month`. The Engine keeps its days in UTC, so a day of this computer is put together from the two UTC days that hold it; a month is the
+  Engine's and the page says so. Only automation lines name a project: the other lines name a session, and the place and the chat's name come
+  from the chat list. A line whose chat is gone has no place and shows only with All places. The Engine gives no lines for a month.
+
+Tests: `test/automation_run_filters.test.ts`, `test/automation_run_pages.test.ts`.
+
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
 - **Homes.** Personal or one added project is open (`store/workspace/useAgentsHome.ts`); every automation call
@@ -46,10 +67,10 @@ Tests: `test/automation_places.test.ts`.
   Runs follow the home too: a project's lists send its id, Personal's send `automations.runs` `personal: true` (only
   the current folder's runs; without it the Engine lists every project's runs). An Engine from before that field
   answers -32602 unknown field once per address; then the App keeps the runs whose `project` is the `workspace.get`
-  folder, and shows the whole list when the folder cannot be read or a run names no project. Overview, Activity,
+  folder, and shows the whole list when the folder cannot be read or a run names no project. Overview,
   Automations, Runs, Approvals (`useFlows.ts`) and an automation's own runs in the editor (`studio/useFlowRuns.ts`)
   use this call. The Engine answers 20 runs a page with a `next` cursor: the Runs page shows a "Show older runs"
-  button (`RunList.tsx`) and the editor's logs bar a History icon (`studio/RunLogs.tsx`). A click shows 20 runs more:
+  button (`runs/RunsPage.tsx`) and the editor's logs bar a History icon (`studio/RunLogs.tsx`). A click shows 20 runs more:
   the list counts how many runs it shows, and every read (a click, a refresh, the 2-second watch of a running run)
   reads that many again from the newest (`readRuns` in `runPages.ts`) in one `automations.runs` call with `limit` up to
   200 (the Engine's maximum; more than 200 follow `next`), and replaces the list. So the list never has a gap, a run

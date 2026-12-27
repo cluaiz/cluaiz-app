@@ -27,7 +27,7 @@ export function PlaceChooser({ scope, places, onChange, withAll = true, classNam
 /** Where an item lives, on its row or card */
 export function PlaceLabel({ name, personal, className = '' }: { name: string; personal: boolean; className?: string }) {
     const Icon = personal ? User : FolderOpen;
-    return <span className={`inline-flex min-w-0 items-center gap-xs text-sm text-[var(--text-secondary)] ${className}`} title={personal ? 'Personal' : `Project ${name}`}>
+    return <span className={`flex min-w-0 items-center gap-xs text-sm text-[var(--text-secondary)] ${className}`} title={personal ? 'Personal' : `Project ${name}`}>
         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{name}</span>
     </span>;
 }
