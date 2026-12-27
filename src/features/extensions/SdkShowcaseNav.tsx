@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { create } from 'zustand';
 import { buildSections, filterDocs } from '../../../packages/sdk-showcase/src/Showcase';
 import { COMPONENT_DOCS } from '../../../packages/sdk-showcase/src/registry';
 import { docCategories, SDK_DOC_CATEGORIES, type SdkCategoryId as SdkDocCategoryId } from '../../../packages/sdk-showcase/src/categories';
@@ -46,6 +47,12 @@ function initialCategoryFromPanel(panel: string): SdkCategoryId {
     return 'all';
 }
 
+/** The search and the open groups stay while another page or the APIs are open */
+interface NavState { query: string; category?: SdkCategoryId; cepFilter: CepAccessFilter; openGroups: Record<string, boolean>; openSubgroups: Record<string, boolean> }
+const useNavState = create<NavState>(() => ({ query: '', cepFilter: 'all', openGroups: {}, openSubgroups: {} }));
+const setNav = (patch: Partial<NavState>) => useNavState.setState(patch);
+const setQuery = (query: string) => setNav({ query });
+
 /** Single collapsible App SDK sidebar (API Explorer style, all groups collapsed by default). */
 export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
     useToolkitUrl();
@@ -54,18 +61,16 @@ export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
     const activeAppId = toolkitParam('app') || APP_API_ITEMS[0]?.id || '';
     const { apiData, loadApiData, activeEndpoint, selectEndpoint } = useApiStore();
 
-    const [query, setQuery] = useState('');
-    const [category, setCategory] = useState<SdkCategoryId>(() => initialCategoryFromPanel(activePanel));
-    const [cepFilter, setCepFilter] = useState<CepAccessFilter>('all');
-    const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-    const [openSubgroups, setOpenSubgroups] = useState<Record<string, boolean>>({});
+    const { query, category: chosen, cepFilter, openGroups, openSubgroups } = useNavState();
+    // A link to a CEP method shows its list, whatever was chosen before
+    const category = activePanel === 'cep' ? 'cep' : chosen ?? initialCategoryFromPanel(activePanel);
 
     useEffect(() => {
         if (category === 'cep' || activePanel === 'cep') loadApiData();
     }, [category, activePanel, loadApiData]);
 
-    const toggleGroup = (id: string) => setOpenGroups(prev => ({ ...prev, [id]: !prev[id] }));
-    const toggleSubgroup = (id: string) => setOpenSubgroups(prev => ({ ...prev, [id]: !prev[id] }));
+    const toggleGroup = (id: string) => setNav({ openGroups: { ...openGroups, [id]: !openGroups[id] } });
+    const toggleSubgroup = (id: string) => setNav({ openSubgroups: { ...openSubgroups, [id]: !openSubgroups[id] } });
     const hasQuery = query.trim().length > 0;
     const isGroupOpen = (id: string) => hasQuery || Boolean(openGroups[id]);
     const isSubOpen = (id: string) => hasQuery || Boolean(openSubgroups[id]);
@@ -124,7 +129,7 @@ export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
     }, [query, category]);
 
     const handleCategoryChange = (next: SdkCategoryId) => {
-        setCategory(next);
+        setNav({ category: next });
         if (next === 'app') setToolkitParams({ panel: 'app', app: activeAppId || null, component: null, endpoint: null, method: null });
         else if (next === 'cep') setToolkitParams({ panel: 'cep', component: null });
         else if (next === 'build') setToolkitParams({ panel: 'build', component: null, endpoint: null, method: null });
@@ -140,7 +145,7 @@ export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
     const isEmpty = sections.length === 0 && appGroups.length === 0 && cepPillars.length === 0 && buildItems.length === 0;
 
     return (
-        <nav aria-label="App SDK" className="flex min-h-0 flex-1 flex-col gap-sm px-sm">
+        <nav aria-label="SDK" className="flex min-h-0 flex-1 flex-col gap-sm px-sm">
             <div className="shrink-0 space-y-sm px-xs">
                 <Input
                     sizeVariant="sm"
@@ -174,7 +179,7 @@ export function SdkShowcaseNav({ onNavigate }: { onNavigate?: () => void }) {
                             { id: 'blocked' as CepAccessFilter, label: 'Blocked' },
                         ]}
                         value={cepFilter}
-                        onChange={setCepFilter}
+                        onChange={value => setNav({ cepFilter: value })}
                     />
                 )}
             </div>

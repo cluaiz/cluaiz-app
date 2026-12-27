@@ -22,7 +22,7 @@ export function AppStudio() {
         <section className="flex h-full min-h-0 flex-col">
             <div className="min-h-0 flex-1 overflow-auto">
                 {panel === 'overview' && <SdkHomePage />}
-                {panel === 'sdk' && <Suspense fallback={<PageSkeleton variant="docs" label="Opening App SDK" />}><Showcase /></Suspense>}
+                {panel === 'sdk' && <Suspense fallback={<PageSkeleton variant="docs" label="Opening SDK" />}><Showcase /></Suspense>}
                 {panel === 'app' && <AppStudioAppTab />}
                 {panel === 'cep' && <CepSdkPanel />}
                 {panel === 'preview' && <Suspense fallback={<PageSkeleton variant="workspace" label="Opening preview" />}><DeveloperPreview /></Suspense>}
