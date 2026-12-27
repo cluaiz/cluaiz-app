@@ -173,7 +173,7 @@ export function SdkOverviewPage(props: SdkOverviewPageProps) {
     ];
 
     return (
-        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-xl px-[var(--sc-s3)] py-[var(--sc-s6)] sm:gap-2xl sm:px-[var(--sc-s6)] sm:py-[var(--sc-s8)] lg:px-[var(--sc-s8)]">
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-xl px-md py-xl sm:gap-2xl sm:px-xl sm:py-2xl lg:px-2xl">
             <header className="flex min-w-0 flex-col gap-md">
                 <div className="flex flex-wrap items-center gap-sm">
                     <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">Cluaiz App SDK</h1>
