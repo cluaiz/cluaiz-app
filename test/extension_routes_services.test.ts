@@ -74,7 +74,7 @@ test('legacy notebook, library, settings and chat deep links retain their public
         ['/work', 'notebook', false, 'general', null],
         ['/#/library', 'library', false, 'general', null],
         ['/settings?tab=security', 'chat', true, 'security', null],
-        ['/settings/tools', 'toolkit', false, 'general', undefined],
+        ['/settings/tools', 'app-store', false, 'general', undefined],
         ['/settings/voice?c=conversation', 'chat', true, 'engine', 'conversation'],
         ['/?c=conversation', 'chat', false, 'general', 'conversation'],
     ] as const;
@@ -120,9 +120,12 @@ test('actual history uses selected Zustand extension and preserves legacy naviga
     } finally { useLayoutStore.setState(previous); page.restore(); }
 });
 
-test('Models & Tools, App Store and Studio restore their routes and accept old links', () => {
+test('the Store and Studio restore their routes and accept old links', () => {
     for (const [path, view, destination] of [
-        ['/toolkit?section=skills', 'toolkit', '/models-and-tools?section=skills'],
+        ['/toolkit?section=skills', 'app-store', '/app-store?store=Skills'],
+        ['/models-and-tools?section=models&family=Qwen&model=qwen-27b', 'app-store', '/app-store?store=Models&family=Qwen&model=qwen-27b'],
+        ['/models-and-tools', 'app-store', '/app-store?store=Models'],
+        ['/app-store?store=Skills&package=deep-research', 'app-store', '/app-store?store=Skills&package=deep-research'],
         ['/toolkit?section=extensions', 'app-store', '/app-store'],
         ['/app-store', 'app-store', '/app-store'],
         ['/toolkit?section=components', 'app-studio', '/app-studio?panel=sdk'],

@@ -63,16 +63,16 @@ async function run() {
     const alternate = Object.entries(THEMES).find(([id]) => id !== current)!;
     button(THEMES[current].name).click(); await pause(); button(alternate[1].name).click(); await pause();
     assert(useThemeStore.getState().theme === alternate[0] && !document.querySelector('select'), 'preview uses shared dropdown and existing theme store');
-    const { AppStore } = await import('../../src/features/extensions/AppStore');
+    const { StorePage } = await import('../../src/features/store/StorePage');
     const { AppStudio } = await import('../../src/features/extensions/AppStudio');
     history.replaceState(null, '', '/app-store');
-    root.render(<ThemeProvider><AppStore /></ThemeProvider>); await pause();
-    assert(document.body.textContent?.includes('App Store') && document.body.textContent.includes('Notebook'), 'App Store displays actual bundled registry');
+    root.render(<ThemeProvider><StorePage /></ThemeProvider>); await pause();
+    assert(document.body.textContent?.includes('Cluaiz Store') && document.body.textContent.includes('Project'), 'The Store displays actual bundled registry');
     history.replaceState(null, '', '/app-studio');
     root.render(<ThemeProvider><AppStudio /></ThemeProvider>); await pause();
     button('UI SDK').click(); await pause();
     assert(location.search.includes('panel=sdk') && Boolean(document.querySelector('[aria-label="Component reference"]')), 'App Studio reuses the gallery and retains its panel URL');
-    root.render(<main><h1>App Studio component reference passed</h1><p>SDK reference and App Store checked.</p></main>);
+    root.render(<main><h1>App Studio component reference passed</h1><p>SDK reference and Store checked.</p></main>);
     await actualFetch(report + '/result', { method: 'POST', body: JSON.stringify({ passed: true, checks, blockedExternalRequests: blocked,
         scope: 'Actual browser UI; clipboard provider controlled; no inference, downloaded installer or native OS acceptance claimed.' }) });
 }

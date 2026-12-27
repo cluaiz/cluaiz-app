@@ -85,12 +85,14 @@ test('[P13] Layout store hydration honors URL route across all top-level pages i
         if (lower.includes('/notebook')) return 'notebook';
         if (lower.includes('/automation')) return 'automation';
         if (lower.includes('/apis')) return 'apis';
-        if (lower.includes('/toolkit')) return 'toolkit';
+        if (lower.includes('/toolkit') || lower.includes('/models-and-tools') || lower.includes('/app-store')) return 'app-store';
         if (lower.includes('/library')) return 'library';
         return 'chat';
     }
     for (const [path, expected] of [
-        ['/toolkit', 'toolkit'],
+        ['/toolkit', 'app-store'],
+        ['/models-and-tools', 'app-store'],
+        ['/app-store', 'app-store'],
         ['/apis', 'apis'],
         ['/notebook', 'notebook'],
         ['/library', 'library'],

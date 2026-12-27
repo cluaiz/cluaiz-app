@@ -41,6 +41,6 @@ test('a call that needs a yes gives the question, and the yes goes with the same
 test('a missing tool says where to install it', async () => {
     engine.fail('tools.call', -32004, 'plugin not installed');
     const error = await sendHttp({ url: 'https://a.b' }).catch(reason => reason);
-    assert.equal(toolProblem(error, 'HTTP Request'), 'Install HTTP Request in Toolkit, then try again.');
+    assert.equal(toolProblem(error, 'HTTP Request'), 'Install HTTP Request in the Store, then try again.');
     assert.equal(toolProblem(new Error('offline'), 'HTTP Request'), 'offline');
 });

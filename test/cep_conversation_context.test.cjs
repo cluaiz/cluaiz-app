@@ -496,6 +496,7 @@ test('router pushChatRoute and pushViewRoute strip stale API Explorer endpoint a
     'src/core/router.ts',
     {
       './releaseFeatures': { releaseFeatures: { automation: false } },
+      '../features/store/storePlace': load('src/features/store/storePlace.ts', {}, { URL, URLSearchParams }),
       '../store/ui/useLayoutStore': {
         useLayoutStore: { getState: () => ({ activeExtension: null }) },
       },

@@ -2,50 +2,46 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('./cepHarness.cjs');
 
-const { toolkitSection, TOOLKIT_SECTIONS, toolkitSectionUrl } = load(
-  'src/features/extensions/toolkitNavigation.ts',
-  // The real router imports the layout store, which imports the router back, so it cannot load here;
-  // supply only the Toolkit path constant it exports (src/core/router.ts MODELS_TOOLS_PATH).
-  { '../../core/router': { MODELS_TOOLS_PATH: '/models-and-tools' } },
-  { URLSearchParams, URL },
-);
+const { SECTION_TABS, storeSection, storeUrlFromOld } = load('src/features/store/storePlace.ts', {}, { URLSearchParams, URL });
+// The section an old Models & Tools address names, as the Store reads it
+const section = search => storeSection(new URLSearchParams(search).get('section'));
 
-test('toolkitSection accurately resolves deep categories and defaults to models without hub', () => {
-  assert.equal(toolkitSection(''), 'models');
-  assert.equal(toolkitSection('?section=models'), 'models');
-  assert.equal(toolkitSection('?section=mcp'), 'mcp');
-  assert.equal(toolkitSection('?section=skills'), 'skills');
-  assert.equal(toolkitSection('?section=plugins'), 'plugins');
-  assert.equal(toolkitSection('?section=extensions'), 'models');
-  assert.equal(toolkitSection('?section=components'), 'models');
+test('an old section address accurately resolves deep categories and defaults to models without hub', () => {
+  assert.equal(section(''), 'models');
+  assert.equal(section('?section=models'), 'models');
+  assert.equal(section('?section=mcp'), 'mcp');
+  assert.equal(section('?section=skills'), 'skills');
+  assert.equal(section('?section=plugins'), 'plugins');
+  assert.equal(section('?section=extensions'), 'models');
+  assert.equal(section('?section=components'), 'models');
 });
 
-test('toolkitSectionUrl produces clean routes for sidebar 1-click drill down', () => {
-  assert.equal(toolkitSectionUrl('models'), '/models-and-tools?section=models');
-  assert.equal(toolkitSectionUrl('mcp'), '/models-and-tools?section=mcp');
-  assert.equal(toolkitSectionUrl('skills'), '/models-and-tools?section=skills');
-  assert.equal(toolkitSectionUrl('plugins'), '/models-and-tools?section=plugins');
+test('old section addresses lead to clean Store addresses', () => {
+  assert.equal(storeUrlFromOld('?section=models'), '/app-store?store=Models');
+  assert.equal(storeUrlFromOld('?section=mcp'), '/app-store?store=Connectors');
+  assert.equal(storeUrlFromOld('?section=skills'), '/app-store?store=Skills');
+  assert.equal(storeUrlFromOld('?section=plugins'), '/app-store?store=Plugins');
 });
 
-test('TOOLKIT_SECTIONS has 4 dedicated sections without landing hub', () => {
-  const sections = Array.from(TOOLKIT_SECTIONS);
+test('the 4 old sections keep their order', () => {
+  const sections = Object.keys(SECTION_TABS);
   assert.equal(sections.length, 4);
-  assert.equal(sections[0].id, 'models');
-  assert.equal(sections[1].id, 'mcp');
-  assert.equal(sections[2].id, 'skills');
-  assert.equal(sections[3].id, 'plugins');
+  assert.equal(sections[0], 'models');
+  assert.equal(sections[1], 'mcp');
+  assert.equal(sections[2], 'skills');
+  assert.equal(sections[3], 'plugins');
 });
 
 test('dock search tooltip accurately reflects activeView and retains text on hover', () => {
   function getSearchTooltip(activeView) {
     if (activeView === 'apis') return 'Search Endpoints';
-    if (activeView === 'toolkit') return 'Search Toolkit';
+    if (activeView === 'app-store') return 'Search Store';
     return 'Search & Chats';
   }
 
   assert.equal(getSearchTooltip('chat'), 'Search & Chats');
   assert.equal(getSearchTooltip('apis'), 'Search Endpoints');
-  assert.equal(getSearchTooltip('toolkit'), 'Search Toolkit');
+  assert.equal(getSearchTooltip('app-store'), 'Search Store');
 });
 
 test('toolkit navigation store state transitions toggle back button in title bar', () => {

@@ -10,7 +10,7 @@ const { useLayoutStore } = await import('../src/store/ui/useLayoutStore');
 // After the modules: some of them look for a real document when they load
 Object.assign(globalThis, { document: { dispatchEvent: (event: Event) => { events.push(event.type); return true; } } });
 
-const pages = ['chat', 'notebook', 'automation', 'apis', 'toolkit', 'library', 'app-store', 'app-studio', 'extensions', 'profile'] as const;
+const pages = ['chat', 'notebook', 'automation', 'apis', 'library', 'app-store', 'app-studio', 'extensions', 'profile'] as const;
 for (const page of pages) test(`a link pressed on ${page} opens beside the main chat`, () => {
     useBrowserStore.setState({ tabs: [], activeTabId: null, standaloneOpen: false });
     useLayoutStore.setState({ activeView: page, settingsOpen: false, splitPaneWidth: 100 });

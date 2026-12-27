@@ -13,22 +13,16 @@ const react = { useState: first => [typeof first === 'function' ? first() : firs
 react.default = react;
 const parts = names => Object.fromEntries(names.map(name => [name, name]));
 
-test('a family card of the App Store can be opened without a mouse', () => {
-  const opened = [], models = ['Alpha', 'Beta'].map(family => ({ id: family, name: family, family, provider: 'P', repo: family, tasks: [], variants: [] }));
-  const state = { family: '', selectedModel: null, query: '', providers: [], task: '', format: '', sort: 'popular', view: 'families', setFamily: name => opened.push(name), setView() {} };
-  const store = value => Object.assign(select => select ? select(value) : value, { getState: () => value });
-  const { ModelCatalogue } = load('src/features/extensions/ModelCatalogue.tsx', {
-    react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' }, '../../api/catalogue/models': api, '../../api/catalogue/public': {}, './catalogueView': view,
-    '../../api/engine/models/models.api': {}, '../../api/engine/models/actions': {}, '../../store/engine/useConnectionStore': { useConnectionStore: store({ getBaseUrl: () => '' }) },
-    '@cluaiz/ui/button': parts(['Button']), '@cluaiz/ui/layout': parts(['PageBar']), '@cluaiz/ui/display': parts(['Badge', 'Card']), '@cluaiz/ui/feedback': parts(['PageSkeleton']),
-    '@cluaiz/ui/select': { Dropdown: 'Dropdown', filterEntries: () => [] }, '@cluaiz/ui/icon': parts(['SlidersHorizontal']), './CatalogueUI': {}, './FamilyModelSliderRow': {}, './ModelPackagePanel': {},
-    './useCatalogue': { useCatalogue: () => ({ busy: false, reply: { data: models } }) }, './useCatalogueTask': { useCatalogueTask: () => ({}) }, './familyFilter': { useFamilyFilter: () => ({ matches: () => true }) },
-    './modelDownloadStore': { downloadPercent: () => undefined, useModelDownloadStore: store({ setPaused() {} }) }, './modelCatalogueStore': { useModelCatalogueStore: store(state) },
-    './toolkitNavigation': { onToolkitHistory() {}, setToolkitParams() {}, toolkitParam: () => '' }, './hardwareRecommendation': {},
+test('a card of the Store can be opened without a mouse', () => {
+  const { StoreItemCard, StoreGrid } = load('src/features/store/StoreItemCard.tsx', {
+    react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@cluaiz/ui/display': parts(['Badge', 'Card']), '@cluaiz/ui/button': parts(['Button']),
+    '@cluaiz/ui/feedback': parts(['PageSkeleton']), '@cluaiz/ui/icon': parts(['CheckCircle2', 'Download', 'RefreshCw']), './StoreIcon': parts(['StoreIcon']),
   });
-  const cards = nodes(ModelCatalogue({ store: { search: '', installed: false } })).filter(item => item.props.className === 'store-family-card');
-  assert.deepEqual(cards.map(card => reachable(card).map(button => button.props['aria-label'])), [['Browse family Alpha'], ['Browse family Beta']]);
-  cards[1].props.onClick();
+  const opened = [], items = ['Alpha', 'Beta'].map(name => ({ key: `family:${name}`, kind: 'family', id: name, name, maker: 'P', summary: '', tags: [], icon: {}, state: 'available', place: {} }));
+  const grid = StoreGrid({ items, label: 'Families', onOpen: item => opened.push(item.name) });
+  const cards = nodes(grid).filter(item => item.type === StoreItemCard).map(item => StoreItemCard(item.props));
+  assert.deepEqual(cards.map(card => reachable(card).map(text)), [['Alpha'], ['Beta']]);
+  reachable(cards[1])[0].props.onClick();
   assert.deepEqual(opened, ['Beta']);
 });
 
