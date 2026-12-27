@@ -36,7 +36,7 @@ On the far left is a thin column of icons, the **rail**. From top to bottom:
 | + (New Chat) | An empty chat |
 | Magnifier (Search & Chats) | The search and command launcher |
 | Picture (Library) | Files and images from your chats, see [Library](../library/library.md) |
-| `< >` (APIs) | The API explorer, see [APIs](../apis/apis.md) |
+| `< >` (Developer, above Settings) | The API explorer and the SDK, see [APIs](../apis/apis.md) |
 | Box (Toolkit) | Models, skills, connectors and plugins, see [Toolkit](../toolkit/toolkit.md) |
 | Gear, at the bottom (Settings) | All settings, see [Settings](../settings/overview.md) |
 

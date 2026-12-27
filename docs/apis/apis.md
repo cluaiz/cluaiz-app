@@ -4,7 +4,7 @@ description: How to use the APIs screen of the Cluaiz App: the map of the Engine
 # APIs explorer in the Cluaiz App
 
 The Engine has an API: a list of addresses (routes) and methods that programs use to talk to it. The App
-itself uses them. The **APIs** screen (the `< >` icon in the rail) shows all of them and lets you try each one
+itself uses them. The **APIs** side of **Developer** (the `< >` icon at the bottom of the rail) shows all of them and lets you try each one
 on your own Engine. You do not need it to chat; it is for the curious and for people who build their own
 programs on Cluaiz.
 
