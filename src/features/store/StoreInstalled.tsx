@@ -59,7 +59,7 @@ export function StoreInstalled() {
         </header>
         <Downloads />
         {(!only || only === 'model') && <ModelNotes tasks={data.models} />}
-        {data.tools.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">Installed tools could not be read from the Engine.</p>}
+        {data.tools.engineError && !data.models.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">Installed tools could not be read from the Engine.</p>}
         {updates.length > 0 && <StoreSection title="Updates" text="A newer version is published."><InstalledRows items={updates} /></StoreSection>}
         {shown.map(({ kind, items }) => ({ kind, items: items.filter(item => item.state !== 'update') })).filter(row => row.items.length)
             .map(({ kind, items }) => <StoreSection key={kind} title={KINDS[kind].many}><InstalledRows items={items} /></StoreSection>)}

@@ -43,7 +43,7 @@ function Page() {
         const kind = TAB_KIND[place.store], { tools } = data;
         const item = tools.packages.find(entry => entry.id === place.package && (!kind || packageKind(entry) === kind));
         return <>
-            {tools.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">{tools.engineError}</p>}
+            {tools.engineError && !data.models.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">{tools.engineError}</p>}
             {tools.installation.error && <CatalogueTaskStatus {...tools.installation} />}
             {item ? <ToolPackagePanel key={`${packageKind(item)}:${item.id}`} item={item} installing={tools.installing(item)} canInstall={tools.canInstall(item)} onInstall={() => void tools.install(item)} />
                 : shelf.loading.has('packages') ? <Loading /> : missing}

@@ -71,7 +71,7 @@ export function StorePage() {
         <Tabs<StoreTab> aria-label="Store categories" variant="underline" size="lg" value={tab} onChange={store => go({ store })}
             items={TABS.map(item => item.id === 'Installed' && owned ? { ...item, badge: owned } : item)} />
         {models.engineError && <div role="alert" className="store-note"><WifiOff size={16} aria-hidden="true" />
-            <p className="min-w-0 flex-1">The Engine did not answer. You can look around; installing needs a connection.</p>
+            <p className="min-w-0 flex-1" title={models.engineError}>The Engine did not answer. You can look around; installing needs a connection.</p>
             <Button variant="secondary" size="sm" onClick={models.retry}>Retry Engine connection</Button></div>}
         {shelf.problems.filter(problem => !(models.engineError && problem.id === 'providers')).map(problem => <div key={problem.id} role="alert" className="store-note"><p className="min-w-0 flex-1">{problem.text}</p>
             {problem.retry && <Button variant="secondary" size="sm" onClick={problem.retry}>Try again</Button>}</div>)}

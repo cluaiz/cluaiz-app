@@ -36,13 +36,10 @@ const SORT_LABELS: Record<FamilySort, string> = {
 
 export interface ModelPageProps { tasks: ModelTasks; hardware: CachedHardwareProfile | null; refresh: () => void }
 
-/** Why the installed models are unknown, and the last download's failure */
+/** That the installed models are being read, and the last download's failure. An Engine that does not answer is said by the page, once. */
 export function ModelNotes({ tasks }: { tasks: ModelTasks }) {
   return <>
-    {!tasks.inventoryReady && <div className="flex flex-wrap items-center gap-md text-base text-[var(--text-secondary)]">
-      <p role={tasks.engineError ? 'alert' : 'status'}>{tasks.engineError || 'Checking installed models…'}</p>
-      {tasks.engineError && <Button variant="secondary" size="sm" onClick={tasks.retry}>Retry Engine connection</Button>}
-    </div>}
+    {!tasks.inventoryReady && !tasks.engineError && <p role="status" className="text-base text-[var(--text-secondary)]">Checking installed models…</p>}
     {tasks.installError && <p role="alert" className="text-base text-[var(--status-error)]">{tasks.installError}</p>}
   </>;
 }

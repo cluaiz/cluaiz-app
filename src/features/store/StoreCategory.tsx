@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { create } from 'zustand';
 import { Button } from '@cluaiz/ui/button';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { Code2, Plus, Search, SlidersHorizontal } from '@cluaiz/ui/icon';
+import { Code2, Plus, Search, SlidersHorizontal, WifiOff } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Drawer } from '@cluaiz/ui/overlay';
@@ -36,6 +36,8 @@ export function StoreCategory({ category }: { category: Category }) {
     const asked = view.query.trim(), found = asked ? all.filter(item => matchScore(item, asked) > 0) : all;
     const shown = sortItems(filterItems(found, view.choice), view.sort), filters = usefulFilters(shelf, found, view.choice);
     const loading = store.loading.has(shelf.source) || (mine && shelf.owns === 'model' && !data.models.inventoryReady && !data.models.engineError);
+    /* What is installed is unknown, which is not the same as nothing */
+    const unknown = mine && !owned.length && (shelf.owns === 'model' ? data.models.engineError : shelf.owns === 'provider' ? data.providersError : shelf.owns === 'app' ? '' : data.tools.engineError);
     const few = all.length <= FEW, active = chosen(view.choice).length, narrowed = Boolean(asked || active);
     const best = kind === 'family' && !narrowed && view.sort === 'suggested' ? recommended(all) : undefined;
     const clear = () => update({ choice: {}, query: '' }), choose = (choice: FacetChoice) => update({ choice });
@@ -77,6 +79,7 @@ export function StoreCategory({ category }: { category: Category }) {
                 {mine && !loading ? shelf.owns === 'model' ? <InstalledRows items={shown} /> : <StoreGrid items={[...shown].sort((a, b) => Number(b.state === 'update') - Number(a.state === 'update'))} label={shelf.installed.label} size={few ? 'large' : 'card'} /> : <StoreGrid items={shown.filter(item => item !== best)} loading={loading} label={shelf.label} size={few ? 'large' : 'card'} />}
                 {!loading && !shown.length && (narrowed
                     ? <EmptyState icon={<Search />} title="Nothing matches" description="Take a filter away or try another word." action={<Button variant="secondary" size="sm" onClick={clear}>Clear search and filters</Button>} />
+                    : unknown ? <EmptyState icon={<WifiOff />} title="The Engine did not answer" description={`What is ${shelf.installed.label.toLowerCase()} is not known until it does.`} />
                     : mine ? <><EmptyState icon={<shelf.icon />} title={shelf.installed.title} description={shelf.installed.text} action={category.tab === 'Apps' ? undefined : <Button size="sm" onClick={() => at({ view: undefined })}>Browse {KINDS[shelf.lists[0].kind].many.toLowerCase()}</Button>} />
                         <Suggestions kind={shelf.lists[0].kind} /></>
                     : <EmptyState icon={<shelf.icon />} title={`No ${shelf.label.toLowerCase()} to show`} description="The list is empty right now." />)}
