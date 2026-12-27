@@ -30,7 +30,7 @@ function PackageReadme({ item }: { item: ToolPackage }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one read per package, not per render of its object
     const load = useCallback((refresh?: boolean) => tool ? toolCatalogue.readme(tool, refresh) : Promise.resolve({ data: '', saved: 0 }), [tool?.manifest]);
     const readme = useCatalogue(load);
-    const body = parseMarkdownWithFrontmatter(readme.reply?.data ?? '').cleanBody.trim();
+    const body = parseMarkdownWithFrontmatter(readme.reply?.data ?? '').cleanBody.replace(/^\s*(<!--[\s\S]*?-->\s*)+/, '').trim(); // a note for tools at the top is not text for people
     if (readme.busy) return <PageSkeleton variant="document" label="Loading README" />;
     if (!body) return null;
     return <Card><CardHeader><CardTitle className="flex items-center gap-sm"><FileText size={15} /> README</CardTitle></CardHeader>

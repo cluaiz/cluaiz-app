@@ -4,8 +4,6 @@ import { toolCatalogue, type RegistryDetails, type RegistryKind, type RegistryTo
 import { isToolKind, listTools, type ToolCatalogEntry } from '../../api/engine/tools/catalog';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { useCatalogue } from './useCatalogue';
-import { toolkitParam } from './toolkitNavigation';
-import { useToolkitUrl } from './useToolkitUrl';
 
 /** The package kind each Toolkit section lists */
 export const SECTION_KIND = { mcp: 'mcp', skills: 'skill', plugins: 'plugin' } as const;
@@ -39,12 +37,6 @@ export const installStep = (stage?: string): { step: number; label: string } => 
     const [step, label] = (stage && Object.prototype.hasOwnProperty.call(STAGES, stage) ? STAGES[stage] : [0, 'Starting']);
     return { step, label };
 };
-
-/** Toolkit URL view of a tools section: `list` (browse | installed, as for models) and the open `package` */
-export function useToolView() {
-    useToolkitUrl();
-    return { listing: toolkitParam('list') === 'installed' ? 'installed' as const : 'browse' as const, open: toolkitParam('package') };
-}
 
 /** A section's packages: the registry's (with their manifests read) joined with the Engine's installed ones. */
 export function useToolPackages(kind?: RegistryKind) {

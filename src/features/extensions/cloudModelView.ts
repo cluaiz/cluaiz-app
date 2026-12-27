@@ -1,5 +1,3 @@
-import { create } from 'zustand';
-
 import type { DropdownFilterCategory } from '@cluaiz/ui/select';
 import type { CloudModel, CloudModelKind } from '../../api/catalogue/providers';
 import { setToolkitParams, toolkitParam } from './toolkitNavigation';
@@ -112,15 +110,4 @@ const setFilterUrl: SetFilter = next => {
 export function useCloudFilter(listed?: Set<string>, available?: CloudModel[]) {
     useToolkitUrl();
     return filterControls(filterFromUrl(), setFilterUrl, listed, available);
-}
-
-const useDirectoryFilterStore = create<{ filter: CloudFilter; setFilter: SetFilter }>(set => ({
-    filter: NO_FILTER,
-    setFilter: next => set(state => ({ filter: typeof next === 'function' ? next(state.filter) : next })),
-}));
-
-/** The Cloud sidebar's filter: it narrows the provider list and the overview of all providers. */
-export function useCloudDirectoryFilter() {
-    const { filter, setFilter } = useDirectoryFilterStore();
-    return filterControls(filter, setFilter);
 }

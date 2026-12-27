@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PublicModel } from '../../api/catalogue/models';
 import { Button } from '@cluaiz/ui/button';
-import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
+import { EmptyState } from '@cluaiz/ui/feedback';
 import { Dropdown, filterEntries } from '@cluaiz/ui/select';
 import { Boxes, Search, SlidersHorizontal } from '@cluaiz/ui/icon';
 import { StoreIcon } from '../store/StoreIcon';
@@ -130,4 +130,3 @@ export function FamilyPage({ family, models, ...page }: ModelPageProps & { famil
   </div>;
 }
 
-export const ModelPageLoading = () => <PageSkeleton variant="document" label="Loading model" />;
