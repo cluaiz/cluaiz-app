@@ -41,6 +41,7 @@ export const VALID_SETTINGS_TABS: SettingsTabId[] = [
 ];
 
 import { releaseFeatures } from './releaseFeatures';
+import { keepDeveloperPlace, SDK_PARAMS } from '../features/developer/developerPlace';
 import { isOldStorePath, STORE_PARAMS, STORE_URL_EVENT, storeUrl, storeUrlFromOld } from '../features/store/storePlace';
 
 export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio' | 'profile';
@@ -190,12 +191,13 @@ export function pushChatRoute(chatId: string | null, replace: boolean = false): 
             window.dispatchEvent(new Event(WORK_URL_EVENT));
             return;
         }
+        keepDeveloperPlace(window.location);
         // Explicitly set pathname to root for chat and clear any settings, API Explorer, or Store query params
         url.pathname = '/';
         url.searchParams.delete('tab');
         url.searchParams.delete('endpoint');
         url.searchParams.delete('method');
-        url.searchParams.delete('panel');
+        for (const p of SDK_PARAMS) url.searchParams.delete(p);
         for (const p of STORE_QUERY_PARAMS) url.searchParams.delete(p);
         for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
         for (const p of WORK_QUERY_PARAMS) url.searchParams.delete(p);
@@ -220,6 +222,7 @@ export function pushChatRoute(chatId: string | null, replace: boolean = false): 
  * Updates URL to reflect active settings tab without reloading.
  */
 export function pushSettingsRoute(tab: SettingsTabId, replace: boolean = false): void {
+    keepDeveloperPlace(window.location);
     const targetUrl = `/settings?tab=${tab}`;
     const currentTab = new URLSearchParams(window.location.search).get('tab');
     const isCurrentSettings = window.location.pathname === '/settings' || window.location.pathname === '/setting';
@@ -243,6 +246,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
     if (view === 'automation' && !releaseFeatures.automation) return;
     if (typeof window === 'undefined') return;
     try {
+        keepDeveloperPlace(window.location);
         const url = new URL(window.location.href);
         const selectedExtension = useLayoutStore.getState().activeExtension;
         const targetPath = view === 'chat' ? '/' : view === 'notebook' ? WORK_PATH : view === 'extensions' && selectedExtension
@@ -252,7 +256,8 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             url.searchParams.set('panel', 'sdk');
             if (wasSdkPath) url.hash = '';
         }
-        if (view !== 'app-studio') url.searchParams.delete('panel');
+        // `app` names an App API on the SDK side and an app in the Store
+        for (const p of SDK_PARAMS) if (view !== 'app-studio' && !(p === 'app' && view === 'app-store')) url.searchParams.delete(p);
         const wasSettings = url.pathname === '/settings' || url.pathname === '/setting' || url.pathname.startsWith('/settings/') || url.pathname.startsWith('/setting/');
         if (view === 'app-store') {
             const old = isOldStorePath(url.pathname) ? storeUrlFromOld(url.search)
@@ -282,7 +287,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             url.searchParams.delete('c');
         }
         if (view !== 'app-store') {
-            for (const p of STORE_QUERY_PARAMS) url.searchParams.delete(p);
+            for (const p of STORE_QUERY_PARAMS) if (view !== 'app-studio' || p !== 'app') url.searchParams.delete(p);
         }
         if (view !== 'automation') {
             for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);

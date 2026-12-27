@@ -1,4 +1,5 @@
 import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
+import { keepDeveloperPlace } from '../developer/developerPlace';
 import { railPlace, STORE_URL_EVENT, storeUrl, type StorePlace } from './storePlace';
 
 /**
@@ -7,6 +8,7 @@ import { railPlace, STORE_URL_EVENT, storeUrl, type StorePlace } from './storePl
  */
 export function openStore(place: StorePlace = {}, { replace = false } = {}) {
     if (useLayoutStore.getState().settingsOpen) document.dispatchEvent(new CustomEvent('close-settings'));
+    keepDeveloperPlace(window.location);
     const url = storeUrl(place);
     if (window.location.pathname + window.location.search !== url) window.history[replace ? 'replaceState' : 'pushState']({ isSettings: false, view: 'app-store' }, '', url);
     if (useLayoutStore.getState().activeView !== 'app-store') useLayoutStore.getState().setActiveView('app-store');
