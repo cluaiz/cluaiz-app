@@ -5,15 +5,6 @@ capabilities gets an explicit desktop-access error. Optional unavailable service
 are absent from the granted capability descriptor. Trusted test services can still
 be injected explicitly.
 
-**Installed count refresh.** `ModelCatalogue` reads the installed models again (its own list and, through
-`modelDownloadStore.installedChanged`, the sidebar's "Installed N") whenever a download stops being tracked,
-not only when the task returns a result. `ToolkitSidebar` also reads them again when the shared download entry
-goes away and when Local or Cloud is chosen. Before, only a result counted: a download that finished while the
-model page was closed (for example while Cloud was open) left "Installed N" at the old number until a reload.
-Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine (port 8012, its own
-`CLUAIZ_HOME`). Downloading with Cloud open, then going back to Local: the count stayed at 1 before this change
-(the Engine listed 2) and shows 2 after it. The Engine-restart path was not run.
-
 # Extension workspace view host
 
 - **Purpose:** mount an App-owned bundled contribution inside the existing shell; optionally reuse the chat workspace alongside it.
@@ -21,44 +12,23 @@ Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine 
 - **Core owner:** [manifest, SDK and lifetime contract](../../extensions/README.md).
 - **Design:** existing Button, theme variables, App shell and ChatWorkspace. No separate theme/chat implementation.
 
-## Models & Tools navigation
+## Pages the Cluaiz Store shows
 
-Phone and tablet (src/core/README.md, Screen sizes): a Toolkit section, a family or an installed model
-row calls `showPage()`, so a phone shows that page with Back and a tablet closes the sidebar drawer.
+The Store (`../store/README.md`) owns the page, its address and its lists. This folder owns what an open item shows and the
+work behind the buttons: `ModelPages.tsx` (a family, a model), `ToolPackagePanel.tsx` (a plugin, skill or connector),
+`ProviderPanel.tsx` (a cloud provider or your own endpoint), `useModelTasks`, `useToolTasks`, `modelDownloadStore`.
 
-A family card of the App Store and the header of a family row open on a click anywhere; for the keyboard and a screen reader
-the "Browse family" button and the family's name are the way in. A `role="button"` on the whole card was not taken, because
-the card has a button inside. Test: `node --test test/model_family_keyboard.test.cjs`.
+The header of a family row opens on a click anywhere; for the keyboard and a screen reader the family's name is the way in.
+Test: `node --test test/model_family_keyboard.test.cjs`.
 
 `ModelPackagePanel` is the family view's single package selector. Slider cards summarize package
 counts/formats; they keep no independent quantization state. Selection uses variant IDs, and the
 existing `chooseModelVariant`/`modelInstallReference` contract owns the command and install target.
-Shared Button/Card/Badge components supply theme styling. Invalid or ambiguous package references
-are shown before dispatch. `ModelCatalogue` reuses `useCatalogueTask` and `CatalogueTaskStatus` for
-progress, errors, rechecks and explicit forgetting; it never automatically discards failed tracking.
-An unavailable installed-model inventory is visible with a connection retry action.
+Invalid or ambiguous package references are shown before dispatch. `useModelTasks` reuses `useCatalogueTask` and
+`CatalogueTaskStatus` for progress, errors, rechecks and explicit forgetting; it never automatically discards failed tracking.
 
-`ToolkitWorkspace.tsx` loads Models & Tools at `/models-and-tools`. It
-composes the model catalogue and the Connectors, Agent Skills, and Plugins &
-Tools listings. These sections restore from the URL. Existing `/toolkit` links
-continue to work.
-
-The Apps popup opens App Store (`/app-store`) or App Studio (`/app-studio`).
-The rail has a button for the store too, called Cluaiz Store like the page.
-`AppStore.tsx` has the tabs Discover, Apps, Models, Plugins, Skills and Connectors, the Installed button and one
-search over all of them. It opens bundled contributions and uses the existing package importer,
-permission review, and installed app list. Models and packages are `ModelCatalogue` and `ToolCatalogue` with a
-`store` prop, which takes their own header and search away and passes the search of the page; downloads and
-installs are the same code as in Models & Tools. The tab is `store` in the URL, an open family, model or package
-is `family`, `model` or `package`. The App removes these at its start on other pages than Models & Tools, so
-`AppStore` keeps the ones of a direct link and puts them back once. With Installed open, a link to a model that is
-not installed shows no model page. Installed also names the models that the public list does not have, such as a file
-of your own, and says when the Engine does not answer, with a button to try again. The rail's store button leaves an
-open model page: `pushViewRoute` tells the page that the URL changed. `store.css` and `store-art.png` hold the look. `test/store_browser.py` checks
-the page in a browser with made-up models. App Studio links the devkit build
-flow, the component SDK reference, and package import. In developer builds,
-its Preview tab opens the existing built-HTML and grant flow. Links to the old
-extensions and SDK sections open the corresponding Apps pages.
+The SDK reference, package import and the developer preview are on the SDK side of Developer
+(`../developer`, `/app-studio`). Links to the old extensions and SDK sections open there.
 
 The Create tab's terminal steps, the developer guide (`src/components/showcase/DeveloperGuide.tsx`) and the
 showcase quick start all come from `extensionCreateSteps` in `packages/extension-devkit/src/createSteps.ts`:
@@ -129,9 +99,10 @@ Only full workspace/on-demand WebView documents are accepted; external with-chat
 background/floating/native-worker surfaces and publisher authentication remain separate.
 See ../../extensions/surfaces/README.md for exact resource and trust boundaries.
 
-## Installed UI packages in App Store
+## Installed UI packages in the Store
 
-`AppStore` shows the bundled apps and `InstalledExtensions` under Discover, Apps and Installed.
+The Store lists the website widget and imported packages under Apps and Installed; an imported package's page is `InstalledExtension`.
+Workspaces that are part of Cluaiz (`builtIn` in `../../extensions/bundled.ts`: Project, Library) are not listed.
 `ExtensionPackageImport` reads
 a local devkit `.tgz` while inert and shows explicit approval with shared
 `ExtensionPermissions`; developer preview reuses that permission control too.
@@ -147,7 +118,7 @@ that the selected installed view is enabled before navigating.
 
 ```mermaid
 flowchart LR
-  T[Toolkit package review] --> P[Shared App package store]
+  T[Store package review] --> P[Shared App package store]
   P --> R[Installed route / receipt verification]
   R --> G[Existing GuestWorkspaceHost]
   G --> S[Existing SDK / jobs / state / App services]
@@ -164,7 +135,7 @@ introduced. See ../../extensions/packages/README.md for storage and trust limits
 - **Owner:** ExtensionActivities is mounted beside MainAppContent under the same
   ThemeProvider, outside route selection. Only this owner keeps a floating session
   alive while the user changes the selected App screen.
-- **Entry:** Toolkit's Open floating requests one installed package/view. The
+- **Entry:** The Store's Open floating requests one installed package/view. The
   existing InstalledExtensionWorkspace still reads enabled receipts/digests/grants;
   no alternate downloaded loader is introduced.
 - **Browser:** a themed drag/resize panel hosts the existing opaque document shell.
@@ -172,13 +143,13 @@ introduced. See ../../extensions/packages/README.md for storage and trust limits
 - **Desktop:** an offscreen host container owns the existing SDK/bridge and creates
   a separate native guest-only window. Closing the window removes that activity;
   late async opening after Stop closes the returned surface.
-- **Controls:** at most three requests, one per package/view; Toolkit exposes Stop.
+- **Controls:** at most three requests, one per package/view; the app's page in the Store exposes Stop.
   Errors stop execution and stay visible until dismissed. Disable/uninstall revokes
   the matching session, and unrelated package changes leave other sessions alone.
 
 ```mermaid
 flowchart TD
-  T["Toolkit Open floating"] --> A["Bounded host activity requests"]
+  T["Store: Open floating"] --> A["Bounded host activity requests"]
   A --> R["App-root ExtensionActivities"]
   R --> V["Existing installed receipt verification"]
   V --> G["Existing GuestWorkspaceHost / SDK"]
@@ -200,28 +171,17 @@ existing guests can continue using the same SDK. No extension gains permission
 to inspect/change background policy, restore main or quit the platform. Existing
 General Settings remains the user control; see ../../core/README.md.
 
-## Catalogue-first onboarding in Toolkit
+## Catalogue first
 
-- **Models:** Toolkit section=models reads the website family/variant list through the public catalogue API. Existing themed family cards/single-model cards, local search/capability/format filters and bounded Show more rendering share the returned snapshot. Actual quantization/package bytes/readiness/support notes come from metadata. Ambiguous/incomplete variants cannot initiate an invented file selection.
-- **Install:** one explicit selected catalogue-id:quant is passed to the existing models.download task owner. No download starts on browsing. Final acknowledgment precedes the success notice and real installed-inventory refresh. A refresh failure is distinguished from failed installation. Source/connection/unmount guards suppress stale UI; stopping observation does not cancel server work.
-- **Tools:** existing ToolsWorkspace now has Available and Installed views. Installed reuses ToolsSettings and existing offline handling. Available reads root/family pointers, filters locally, loads manifests on deliberate detail opening and uses existing tools.install only for supported skill/plugin/MCP ids. A missing family is an explicit warning. Legacy extension/soul metadata is not executable App UI-package provenance.
-- **Common owner:** useCatalogue owns read-view lifetime; api/catalogue owns network/cache/schema. Engine credentials never travel to public website/GitHub. Main App ThemeProvider and existing components remain the design system; no separate dropdown/theme palette or raw HTML renderer is added.
-
-```mermaid
-flowchart TD
-  T["Toolkit"] --> M["Models: families / models / variants"]
-  T --> W["Tools: Available / Installed"]
-  M --> P["Public catalogue API / local cache"]
-  W --> P
-  M --> E["Existing models.download / final task result"]
-  W --> I["Existing tools.install / acknowledged result"]
-  T --> X["Existing Extensions package admission"]
-```
-
-Catalogue availability is not runtime certification. Public signed distribution,
-legacy extension conversion and Engine crash recovery remain separate work. The live website
-and repository may publish older data than local checkouts; the App displays the
-real source or its explicit failure instead of filling missing entries itself.
+- **Models** come from the website's public family and variant list. Sizes, readiness and support notes come from that
+  metadata; an ambiguous or incomplete variant cannot be installed.
+- **Install:** one chosen `id:quant` goes to `models.download`. Nothing is downloaded by looking around. The success notice
+  and a real read of the installed models come after the last acknowledgement; a failed read is told apart from a failed
+  install. Leaving the page stops watching, not the Engine's work.
+- **Tools:** the registry's lists and manifests are joined with the Engine's installed ones (`useToolPackages`). A missing
+  list is said on the page.
+- `useCatalogue` owns the read's lifetime; `api/catalogue` owns network, cache and schema. Engine credentials never go to a
+  public website.
 
 Models now compose the existing `CatalogueUI` logo/card/search/filter controls and
 `catalogueView` filtering: family/model views, provider multi-select, capability,
@@ -324,8 +284,8 @@ notice "Internet, Engine methods allowed by your security mode".
 
 ## Download and install tracking
 
-**Installed count refresh.** `ModelCatalogue` reads the installed models again (its own list and, through
-`modelDownloadStore.installedChanged`, the sidebar's "Installed N") whenever a download stops being tracked,
+**Installed count refresh.** `useModelTasks` reads the installed models again (its own list and, through
+`modelDownloadStore.installedChanged`, the Store's "Installed N") whenever a download stops being tracked,
 not only when the task returns a result. Before, only a result counted, so a download that ended any other way
 (the Engine restarted or dropped the task while the model was already on disk) left the old number until a
 reload. Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test Engine (port 8012, own

@@ -8,7 +8,7 @@ restores the action's default binding.
 `SettingsOverlay.tsx` renders the settings panel. AppShell routes the user's
 Close Overlay shortcut to the App's Settings close handler.
 Dictate defaults to Ctrl+D. Alt+Shift+W, Alt+Shift+L, and Alt+Shift+M
-open Work, Library, and Models & Tools. The shortcut store keeps saved
+open Work, Library, and the Cluaiz Store. The shortcut store keeps saved
 bindings and resolves collisions when it adds these actions.
 In the chat composer, Ctrl+D goes to Dictate even if an older saved
 global binding also uses Ctrl+D.

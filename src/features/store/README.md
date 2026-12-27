@@ -1,0 +1,86 @@
+# Cluaiz Store
+
+One page for everything a person can add to Cluaiz: models on this computer and from a provider, plugins, skills, connectors
+and apps. It replaced the page Models & Tools and the old App Store page. The rail's shop button opens it; the address is `/app-store`.
+
+## Parts
+
+| File | What it does |
+| --- | --- |
+| `storePlace.ts` | The address: reading, writing, old addresses, what the rail button opens |
+| `storeTypes.ts` | `StoreItem`: the one shape every card, row, section and search result is drawn from |
+| `sources/` | Where items come from: apps, models, packages, providers, samples. `sources/index.ts` joins them |
+| `storeSections.ts` | Tabs, filters, orders, texts, front page rows, featured places and purposes, all as data |
+| `storeSearch.ts` | Search, order, filters with counts, related items |
+| `storeActions.ts` | The one main button of an item and what it runs |
+| `useStoreData.ts` | Everything the page reads, once: public lists, installed models and tools, the running download and install |
+| `StorePage.tsx` | Header, tabs, notices, and which page is shown |
+| `StoreHome.tsx`, `StoreCategory.tsx`, `StoreInstalled.tsx`, `StoreDetail.tsx`, `StoreAppPage.tsx` | The pages |
+| `StoreItemCard.tsx`, `StoreFilters.tsx`, `StoreIcon.tsx`, `store.css` | Cards in three sizes, filters, icon tile, layout |
+
+```mermaid
+flowchart LR
+  D["useStoreData: public lists, Engine, downloads"] --> S["sources: StoreItem[]"]
+  S --> P["pages, from storeSections"]
+  P --> C["cards"]
+  C --> A["storeActions"]
+  A --> W["existing work: useModelTasks, useToolTasks, chatWithModel"]
+```
+
+## Address
+
+`/app-store?store=Models&place=cloud&view=installed&q=…&purpose=…` and one open item: `family`, `model`, `package`, `provider`
+or `app`. No `store` is Discover. `/models-and-tools`, `/toolkit` and `?store=Cloud` land on their new place (`storeUrlFromOld`).
+Code opens the Store only with `openStore({ … })`.
+
+## Add something
+
+- **A new kind or place items come from:** a file in `sources/` with `read(data)`, added to `STORE_SOURCES`, and a category in
+  `storeSections.ts`. The page does not change.
+- **A row on the front page, a featured place, a purpose, a filter:** one entry in `storeSections.ts`.
+- **An app that comes with Cluaiz:** its entry in `src/extensions/bundled.ts`, its text in `sources/apps.ts`, pictures as
+  `pictures/<app id>-<n>.webp`. A workspace that is a part of Cluaiz (Project, Library) has `builtIn: true` there and is not listed.
+
+## Decisions
+
+- **Cloud is a place inside Models, not a tab.** A person looks for a model first and then for where it runs. A Cloud tab of its
+  own was built and taken away.
+- **Every category has the same bar** (Discover or Installed, search, order, filters) from one component. Separate pages per
+  kind were the state before; each had other filters and other words.
+- **Up to eight items** are shown as large cards with an example question and what they reach, with filters as chips. More items
+  get small cards and a filter panel at the side. Below 32rem of page width both are a sheet. A filter with one value is not shown.
+- **The main button is on the card** and calls the same functions as the item's page. No download, install or size choice is
+  written again here. A family's button downloads its best fitting model that can chat, and the card names it.
+- **The recommendation** is the family with the best `hardwareRecommendation` score that fits, can chat and is not installed.
+- **An Engine that does not answer is said once, at the top.** Installed then says that it is not known, never that nothing is installed.
+- **Colours** of a kind are mixed from the theme's own surfaces (`--tone` in `store.css`), so every theme keeps its look. The page
+  answers to its own width with container queries, because it also stands beside a chat.
+- **Samples** (`sources/samples.ts`) exist in development builds only, are named "Sample", and have no button, maker or numbers.
+
+## Tests
+
+```
+node --test test/store.test.mjs test/model_family_keyboard.test.cjs
+python test/store_browser.py <folder for pictures>
+```
+
+The first (14 and 2 tests) bundle the real modules as a development build and as a release. The second opens the running dev App
+(`PAGE`, default port 1420) with made-up models and a made-up Engine: 15 groups of checks, about two minutes on a laptop. It starts no
+Engine and downloads nothing. Last run on 2026-12-27: all passed.
+
+## When something fails
+
+| What | What the person sees | Way back |
+| --- | --- | --- |
+| A public list cannot be read | A line that names the list; the last saved list is used when there is one | Try again |
+| The Engine does not answer | A line at the top; looking around works, installing does not | Retry Engine connection |
+| A download stops | "Resume 42%" on the card, and the download at the top of Discover and Installed | Resume, or hold to delete |
+| An address names an unknown item | "This item is not in the Store" | Go to the front page |
+
+## Pending
+
+| What | Why |
+| --- | --- |
+| Card, filter panel, filter chips, icon tile and the head of an item page as SDK parts | They use SDK parts and theme tokens, but stand here because the App reads the built SDK |
+| A real download and a real install through a card | Checked with a made-up Engine only |
+| A check of the page with a screen reader | Names and roles are tested, a reader was not run |

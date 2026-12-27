@@ -61,7 +61,7 @@ unchanged; phones and tablets get their own flow.
 | Class | Width | Layout |
 | --- | --- | --- |
 | phone | under 640px | One pane: the list (icon rail and sidebar panel, full width) or the page with a Back bar (MobilePageBar), which names the open page or extension. Settings covers the rail and shows its menu, then one page with Back. |
-| tablet | 640px to 1023px | The rail stays; the sidebar panel opens over the page as a drawer (logo, Search, APIs or Toolkit opens it; a tap beside it closes it). |
+| tablet | 640px to 1023px | The rail stays; the sidebar panel opens over the page as a drawer (logo, Search or Developer opens it; a tap beside it closes it). |
 | desktop | 1024px and up | As before. |
 
 Decisions:
@@ -73,7 +73,7 @@ Decisions:
   `sidebarCollapsed`, so a narrow window never changes the desktop layout. `useSidebarPanel()`
   (components/layout) picks the right one.
 - `showPage()` (useLayoutStore) is called by rows that open a page: chat rows, New chat, Library, API
-  endpoints, Toolkit sections and families. Phone: the page replaces the list. Tablet: the drawer closes.
+  endpoints and SDK pages. The Store has no sidebar: its tabs and address are on the page. Phone: the page replaces the list. Tablet: the drawer closes.
 - Back on a phone: the bar's arrow, the system Back gesture (popstate) and a swipe right from the left edge.
 - Touch screens (`pointer: coarse`, base.css): no tap flash, no double-tap zoom delay. Mouse: unchanged.
 - `index.html` sets `viewport-fit=cover`; AppShell and phone Settings pad by `env(safe-area-inset-*)`, which
