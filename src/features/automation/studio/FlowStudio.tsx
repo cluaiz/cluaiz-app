@@ -188,7 +188,8 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const pickRef = useRef(pick);
     pickRef.current = pick;
     const stablePick = useCallback((item: PaletteItem, place?: InsertAt, pin?: { x: number; y: number }) => pickRef.current(item, place, pin), []);
-    const closeInsert = useCallback(() => setInsertTarget(null), []);
+    /** Closed without a choice; on a phone the canvas comes back in the place of the nodes */
+    const closeInsert = useCallback(() => { setInsertTarget(null); showPage(); }, []);
 
     /** A whole flow file from a chat answer replaces the open one, as one undo step, and is marked for review */
     const applyFromChat = (incoming: string) => {
@@ -262,7 +263,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
 
     useEffect(() => {
         const keys = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && insertTarget) { setInsertTarget(null); return; }
+            if (event.key === 'Escape' && insertTarget) { closeInsert(); return; }
             const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea, [contenteditable="true"], .monaco-editor');
             // N opens the nodes panel for a step after the selected one, as n8n's keymap `n` (create:node)
             if (!typing && event.key === 'n' && !event.ctrlKey && !event.metaKey && !event.altKey && doc.value) {

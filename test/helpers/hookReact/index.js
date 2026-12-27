@@ -13,5 +13,5 @@ const R=module.exports={
  useMemo(f,d){const s=slot(()=>({}));if(!same(s.d,d)){s.d=d;s.f=f();}return s.f;},
  useEffect(f,d){const c=cur,s=slot(()=>({}));if(!d||!same(s.d,d)){s.d=d;c.fx.push({s,f});}},
  useSyncExternalStore(sub,get){const c=cur;const s=slot(()=>({}));if(!s.on){s.on=true;let l=get();s.clean=sub(()=>{const n=s.get();if(!Object.is(n,l)){l=n;c.sched();}});}s.get=get;return get();},
- useDebugValue(){},memo:x=>x,forwardRef:x=>x,createContext:v=>({v,Provider:{}}),useContext:c=>c.v,createElement(){return null},cloneElement(){},isValidElement:()=>false,Children:{},Fragment:{},lazy:x=>x,Component:class{},PureComponent:class{},createRef:()=>({current:null}),useId:()=>'i',startTransition:f=>f(),
+ useDebugValue(){},memo:x=>x,forwardRef:x=>x,createContext:v=>({v,Provider:{}}),useContext:c=>c.v,createElement(){return null},cloneElement(){},isValidElement:()=>false,createPortal:node=>node,Children:{},Fragment:{},lazy:x=>x,Component:class{},PureComponent:class{},createRef:()=>({current:null}),useId:()=>'i',startTransition:f=>f(),
 };R.useLayoutEffect=R.useEffect;R.useInsertionEffect=R.useEffect;R.default=R;R.__esModule=false;R.version='19.2.7';R.jsx=R.jsxs=()=>null;R.useReducer=(r,i)=>{const [s,set]=R.useState(i);return[s,a=>set(x=>r(x,a))]};R.useImperativeHandle=()=>{};R.useTransition=()=>[false,f=>f()];R.useDeferredValue=x=>x;
