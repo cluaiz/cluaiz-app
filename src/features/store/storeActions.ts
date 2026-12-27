@@ -1,7 +1,7 @@
 import { Download, KeyRound, MessageSquare, Play, RefreshCw, Settings2, ShieldAlert, type IconComponent } from '@cluaiz/ui/icon';
 import { modelInstallReference, type PublicModel } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import { chooseModelVariant } from '../extensions/catalogueView';
+import { chooseModelVariant, isModelInstalled } from '../extensions/catalogueView';
 import { chatWithModel } from '../extensions/chatWithModel';
 import { modelTypes, TYPE_LABELS } from '../extensions/familyFilter';
 import { calculateModelHardwareScore, modelFit, TOO_LARGE } from '../extensions/hardwareRecommendation';
@@ -52,6 +52,12 @@ export function bestModel(models: PublicModel[], { hardware }: Pick<StoreData, '
     return models.filter(model => modelFit(model, hardware)?.label !== TOO_LARGE).sort((a, b) => Number(chats(b)) - Number(chats(a)) || score(b) - score(a) || (b.downloads ?? 0) - (a.downloads ?? 0))[0];
 }
 
+/** The model the button downloads, never one that is installed */
+function bestLeft(models: PublicModel[], item: StoreItem, data: StoreData): PublicModel | undefined {
+    const left = models.filter(model => !isModelInstalled(data.models.installed, model));
+    return item.kind === 'model' ? item.entries?.length ? undefined : left[0] : bestModel(left, data);
+}
+
 /** What the button of an item does now; nothing for a sample or an item that only has a page */
 export function actionOf(item: StoreItem, data: StoreData, go: Go): StoreAction | undefined {
     if (item.state === 'sample') return;
@@ -64,9 +70,8 @@ export function actionOf(item: StoreItem, data: StoreData, go: Go): StoreAction 
         if (running) return running;
         const talk = models.filter(chats).map(model => model.repo), entry = item.entries?.find(found => !models.length || talk.some(repo => repo === found.huggingface_repo));
         if (entry && canChat(item)) return { ...chatAction(entry), quiet: true };
-        if (item.kind === 'model' && item.entries?.length) return item.place && { label: 'Manage', icon: Settings2, run: open, quiet: true };
-        const model = item.kind === 'model' ? models[0] : bestModel(models, data);
-        return model && downloadOf(model, data);
+        const model = bestLeft(models, item, data), download = model && downloadOf(model, data);
+        return download ?? (item.entries?.length && item.place ? { label: 'Manage', icon: Settings2, run: open, quiet: true } : undefined);
     }
     const { tools } = data, tool = tools.packages.find(entry => packageKey(entry) === item.key);
     if (!tool) return;

@@ -53,6 +53,8 @@ Code opens the Store only with `openStore({ … })`.
   written again here. A family's button downloads its best fitting model that can chat, and the card names it.
 - **The recommendation** is the family with the best `hardwareRecommendation` score that fits, can chat and is not installed.
 - **An Engine that does not answer is said once, at the top.** Installed then says that it is not known, never that nothing is installed.
+- **A family's button never offers a model that is installed.** When the others are installed, too large or cannot be named, it is Manage.
+- **A package whose details did not load is under no Internet filter.** "No internet asked for" is said only when its manifest was read.
 - **A number of installed items** appears when all of them are read. Before that the tab has none: a first number that changes is a wrong number.
 - **Colours** of a kind are mixed from the theme's own surfaces (`--tone` in `store.css`), so every theme keeps its look. The page
   answers to its own width with container queries, because it also stands beside a chat.
@@ -65,7 +67,7 @@ node --test test/store.test.mjs test/model_family_keyboard.test.cjs
 python test/store_browser.py <folder for pictures>
 ```
 
-The first (15 and 2 tests) bundle the real modules as a development build and as a release. The second opens the running dev App
+The first (17 and 2 tests) bundle the real modules as a development build and as a release. The second opens the running dev App
 (`PAGE`, default port 1420) with made-up models and a made-up Engine: 15 groups of checks, about two minutes on a laptop. It starts no
 Engine and downloads nothing. Last run on 2026-12-27: all passed.
 

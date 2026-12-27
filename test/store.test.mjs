@@ -180,6 +180,24 @@ test('the main button of each kind follows its state and uses the page\'s own wo
     assert.equal(actionOf(item('plugin', 'math'), data({ tools: { ...tools, installing: () => ({ step: 1, label: 'Fetching' }) } }), () => {}).busy.label, 'Fetching');
 });
 
+test('a family without a model to chat with never downloads the model that is installed', () => {
+    const calls = [], vector = (id, downloads) => model(id, 'Vectors', { tasks: ['feature-extraction'], downloads, variants: [{ id: 'q4', format: 'gguf', quant: 'Q4', file: `${id}.gguf`, files: [], bytes: 1024 ** 3 }] });
+    const tasks = { installed: [{ id: 'mine', huggingface_repo: 'lab/first', format: 'gguf', files: [{ is_primary: true, name: 'first.gguf' }] }], inventoryReady: true, canStart: true, install: chosen => calls.push(chosen.id) };
+    const button = models => { const all = data({ models: tasks, catalogue: list(models) }); return actionOf(readStore(all).items.find(entry => entry.key === 'family:Vectors'), all, place => calls.push(place.family)); };
+    const alone = button([vector('first', 9)]);
+    assert.equal(alone.label, 'Manage'); alone.run(); assert.equal(calls.at(-1), 'Vectors', 'it opens the family');
+    const other = button([vector('first', 9), vector('second', 1)]);
+    assert.deepEqual([other.label, other.detail], ['Download', 'second · 1.0 GiB']); other.run(); assert.equal(calls.at(-1), 'second');
+});
+
+test('a package whose details did not load claims nothing about the internet', () => {
+    const tool = (id, details) => ({ id, name: id, tool: { kind: 'plugin', manifest: '' }, details }), known = { tags: [], env: [], triggers: [] };
+    const { items } = readStore(data({ tools: { catalogue: list([]), packages: [tool('unread'), tool('offline', { ...known, network: null }), tool('online', { ...known, network: { info: '', hosts: [] } })] } }));
+    const by = id => items.find(entry => entry.key === `plugin:${id}`);
+    assert.deepEqual(['unread', 'offline', 'online'].map(id => by(id).facets.runs), [[], ['No internet asked for'], ['Uses the internet']]);
+    assert.equal(by('unread').uses, undefined);
+});
+
 test('a number of installed items is shown only when they are counted', () => {
     const known = { model: true, tool: false, provider: true, app: true };
     assert.deepEqual([isKnown({ known }), isKnown({ known }, 'model'), isKnown({ known }, 'skill'), isKnown({ known }, 'provider')], [false, true, false, true]);
