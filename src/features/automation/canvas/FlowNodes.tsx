@@ -119,7 +119,7 @@ const SLOT_VIEW: Record<SlotId, { icon: typeof Play; tint: string }> = {
 
 /** A card's own inputs, as n8n draws an AI agent's (`CanvasHandleNonMainInput.vue`): a diamond for each on its lower side
  * with its name, dashed lines to the round cards it holds, and a "+" that opens the nodes panel with only what fits */
-function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
+export function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
     const { onSlot, onSlotClear, insertTarget } = useCanvas();
     /** The round card that was tapped: with a finger its remove button shows, and goes with the next tap (`flowTheme.css`) */
     const [shown, setShown] = useState<string | null>(null), onCard = useRef(false), show = (key: string) => setShown(old => (old === key ? null : key));
@@ -139,10 +139,10 @@ function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
         {places.items.map(({ slot: at, index, x }) => {
             const slot = slots[at], item = slot.items[index], { icon: Icon, tint } = SLOT_VIEW[slot.id], key = `${slot.id}-${index}-${item.detail}`;
             return <div key={`${slot.id}-${index}`} data-slot-item={`${slot.id}:${item.detail}`} data-shown={shown === key || undefined} onClick={() => show(key)}
-                onPointerDown={event => { const { left, top: up, width } = event.currentTarget.getBoundingClientRect(); onCard.current = Math.hypot(event.clientX - left - width / 2, event.clientY - up - width / 2) <= width / 2; }} title={`${slot.label}: ${item.detail}`} className="group/slot absolute" style={{ left: x - SLOT.size / 2, top, width: SLOT.size, height: SLOT.size }}>
+                onPointerDown={event => { const { left, top: up, width } = event.currentTarget.getBoundingClientRect(); onCard.current = event.pointerType !== 'mouse' && Math.hypot(event.clientX - left - width / 2, event.clientY - up - width / 2) <= width / 2; }} title={`${slot.label}: ${item.detail}`} className="group/slot absolute" style={{ left: x - SLOT.size / 2, top, width: SLOT.size, height: SLOT.size }}>
                 <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[var(--text-muted)]/40 bg-[var(--bg-secondary)]"><Icon className={`h-6 w-6 ${tint}`} /></div>
                 <button type="button" aria-label={`Remove ${item.title} from ${slot.label}`} title={`Remove from ${slot.label}`}
-                    // A browser gives a tap close to a button to the button, but a finger that came down on the round card did not mean it. A key has no `detail`
+                    // A browser gives a tap close to a button to the button, but a finger that came down on the round card did not mean it. A mouse means what it points at, and a key has no `detail`
                     onClick={event => press(() => (event.detail !== 0 && onCard.current ? show(key) : onSlotClear?.(id, slot.id, index)))(event)}
                     className="nodrag nopan absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[var(--status-error)]/40 bg-[var(--bg-primary)] text-[var(--status-error)] opacity-0 transition-opacity duration-fast focus-visible:opacity-100 group-hover/slot:opacity-100">
                     <Lucide.X className="h-3 w-3" /></button>
