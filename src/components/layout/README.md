@@ -23,6 +23,9 @@ The shell dispatches each action through one handler table. The close action
 uses the App's current launcher, preview, dialog, and Settings state, then
 the sidebar drawer or phone list.
 
+On a phone only the list or the page is there. The Agents page is the exception: it draws its menu into the list, so it stays
+in the page, unseen, while the list is open. Without that the list of Agents was empty.
+
 The rail lists Models & Tools, Cluaiz Store (`/app-store`) and the nine-dot Apps button. Apps opens the
 existing `BubbleLauncher` beside the rail with App Store and App Studio.
 Both destinations use their own URLs.

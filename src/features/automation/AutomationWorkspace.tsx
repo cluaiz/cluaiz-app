@@ -29,7 +29,7 @@ import { useAgentsPaths } from './files/useAgentsPaths';
 import { ActivityPage } from './home/ActivityPage';
 import { AgentsChat } from './chat/AgentsChat';
 import type { AgentsHome } from './chat/useSlashItems';
-import { useLayoutStore } from '../../store/ui/useLayoutStore';
+import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { WORK_URL_EVENT } from '../../core/router';
 
 /** `undefined`: the sections; `null`: a new workflow; a flow: that flow's file */
@@ -170,6 +170,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         setEditing(undefined);
         setPendingFlow(null);
         setSection(id as Section);
+        showPage();
         void refresh();
     };
     const navigation = <SidebarNav aria-label="Automation" sections={sections} activeId={shownSection} onSelect={select} />;

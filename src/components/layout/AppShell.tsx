@@ -38,6 +38,8 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
     const mobilePane = useLayoutStore(state => state.mobilePane);
     const drawerOpen = useLayoutStore(state => state.drawerOpen);
     const phoneList = viewport === 'phone' && !!sidebarContent && mobilePane === 'list';
+    // The Agents page draws its own menu in the list, so it stays there, unseen, while the list is open
+    const pageBehindList = useLayoutStore(state => state.activeView === 'automation') && phoneList;
     const phonePage = viewport === 'phone' && (!sidebarContent || mobilePane === 'page');
     // Auto: only from 19:00 to 07:00; the clock is read again every minute
     const [hour, setHour] = React.useState(() => new Date().getHours());
@@ -249,14 +251,14 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
 
             {/* Central Workspace Canvas */}
             {/* Floating: the main area is a rounded panel set into the window (Settings > Theme > Panel style) */}
-            {!phoneList && <main
-                className={`flex-1 flex flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden ${
+            {(!phoneList || pageBehindList) && <main
+                className={`flex-1 ${pageBehindList ? 'hidden' : 'flex'} flex-col min-w-0 bg-[var(--bg-primary)] relative overflow-hidden ${
                     floating ? `my-sm ${panelClass} ${sidebarPosition === 'right' ? 'ml-sm' : 'mr-sm'} ${islands ? (sidebarPosition === 'right' ? 'mr-sm' : 'ml-sm') : ''}` : ''
                 }`}
                 style={panelStyle}
             >
                 {/* Phone: a bar with Back to the list above the page; desktop and tablet render the page as before */}
-                {phonePage && sidebarContent ? (
+                {(phonePage || pageBehindList) && sidebarContent ? (
                     <>
                         <MobilePageBar />
                         <div className="flex-1 min-h-0 flex flex-col relative">{mainContent}</div>
