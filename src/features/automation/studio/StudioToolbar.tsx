@@ -34,7 +34,7 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
     const [listOpen, setListOpen] = useState(false);
     const errors = problems.filter(problem => problem.severity === 'error').length;
     const name = typeof doc.value?.name === 'string' ? doc.value.name : doc.summary?.name ?? 'Flow';
-    const icon = 'w-4 h-4';
+    const icon = 'w-4 h-4', state = doc.checking ? 'Checking' : problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'Valid';
 
     // The page bar rule (PageBar): 40px high and 12px padding, so the arrow has 12px on every side; to the flow's
     // icon it is the 6px gap and the name button's own 6px (measured in .agent/back-spacing-browser.cjs)
@@ -47,11 +47,12 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
         </button>
         <div className="relative shrink-0">
-            <button type="button" onClick={() => problems.length && setListOpen(open => !open)}
+            <button type="button" aria-label={state} title={state} onClick={() => problems.length && setListOpen(open => !open)}
                 className={`flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
                     errors ? 'border-[var(--status-error)]/40 text-[var(--status-error)]' : problems.length ? 'border-[var(--status-warning)]/40 text-[var(--status-warning)]' : 'border-[var(--border-color)] text-[var(--text-muted)]'}`}>
                 {doc.checking ? <Loader2 className="w-3 h-3 animate-spin" /> : problems.length ? <TriangleAlert className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3 text-[var(--status-success)]" />}
-                {doc.checking ? 'Checking' : problems.length ? `${problems.length} problem${problems.length === 1 ? '' : 's'}` : 'Valid'}
+                {/* On a phone the icon and the number say it, so that Save stays in sight */}
+                <span className="hidden @[480px]:inline">{state}</span>{problems.length > 0 && !doc.checking && <span className="@[480px]:hidden">{problems.length}</span>}
             </button>
             {listOpen && problems.length > 0 && <ul className="absolute left-0 top-full mt-xs z-30 w-80 max-w-[calc(100vw-1rem)] max-h-72 overflow-y-auto custom-scrollbar rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-[var(--shadow-overlay)] p-xs">
                 {problems.map((problem, index) => <li key={index}>
@@ -75,8 +76,8 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
         <div className="shrink-0 flex items-center gap-0.5">
         {onPalette && <IconButton title="Add a step or trigger" active={paletteOpen} disabled={yamlView} onClick={onPalette}><Plus className={icon} /></IconButton>}
         <IconButton title="Undo (Ctrl+Z)" disabled={!doc.canUndo} onClick={doc.undo}><Undo2 className={icon} /></IconButton>
-        <IconButton title="Redo (Ctrl+Y)" disabled={!doc.canRedo} onClick={doc.redo}><Redo2 className={icon} /></IconButton>
-        <IconButton title="Tidy up the layout" disabled={yamlView} onClick={onTidy}><LayoutGrid className={icon} /></IconButton>
+        <span className="hidden @[480px]:contents"><IconButton title="Redo (Ctrl+Y)" disabled={!doc.canRedo} onClick={doc.redo}><Redo2 className={icon} /></IconButton></span>
+        <span className="hidden @[480px]:contents"><IconButton title="Tidy up the layout" disabled={yamlView} onClick={onTidy}><LayoutGrid className={icon} /></IconButton></span>
         <IconButton title={yamlView ? 'Back to the canvas' : 'The whole file as YAML'} active={yamlView} onClick={onYaml}><FileCode2 className={icon} /></IconButton>
         <Button size="sm" variant="outline" disabled={doc.isNew || runs.starting || running || errors > 0} onClick={onRun}
             title={doc.isNew ? 'Save the automation before running it' : running ? 'Running' : 'Run'}>

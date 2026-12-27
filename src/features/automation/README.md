@@ -92,7 +92,8 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
 - **Ask AI** opens the App chat beside the files with the open file in its message box; a change the AI makes shows in
   the open page.
 - **An open automation** (`studio/FlowStudio.tsx`) puts its nodes panel (`studio/NodePalette.tsx`) in the App
-  sidebar in place of the section menu; the toolbar's back arrow brings the menu back. The panel has a search box and
+  sidebar in place of the section menu; the toolbar's back arrow brings the menu back. On a phone an automation opens on its
+  canvas; a + shows the nodes in its place, and a chosen node goes back to the canvas. The bar leaves out Redo and Tidy up there, so that Save fits. The panel has a search box and
   category tabs, grouped the way n8n's nodes panel groups its nodes: All, Triggers, AI (`ask`, `agent`), Flow (branches,
   loops, `wait`, `run`, `emit`, `return`, `fail`), Data (`set`, `code`), Human (`approve`), Tools (installed tools) and
   Engine (methods from `automations.nodes`). A click adds the node after the selected step (or where + was pressed);

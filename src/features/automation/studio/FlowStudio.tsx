@@ -35,7 +35,8 @@ import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
 import { FlowChats, type ChatContext } from './FlowChats';
 import { useStudioPane } from './studioPane';
-import { useLayoutStore } from '../../../store/ui/useLayoutStore';
+import { currentViewport } from '../../../core/viewport';
+import { showPage, useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { useAgentsHome } from '../../../store/workspace/useAgentsHome';
 import { addNote, changeNotes, notesOf, NOTE_PREFIX, removeNotes, splitNoteIds } from '../model/notes';
 import type { NoteChange } from '../canvas/canvasContext';
@@ -80,8 +81,11 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const [opened, setOpened] = useState<string | null>(null);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [insertTarget, setInsertTarget] = useState<InsertAt | null>(null);
-    // + on the canvas or the toolbar asks for a node: the Nodes tab shows
-    useEffect(() => { if (insertTarget || paletteOpen) setPane('nodes'); }, [insertTarget, paletteOpen]);
+    // + on the canvas or the toolbar asks for a node: the Nodes tab shows; on a phone it takes the place of the canvas until one is chosen
+    useEffect(() => {
+        if (insertTarget || paletteOpen) setPane('nodes');
+        if (insertTarget && currentViewport() === 'phone') useLayoutStore.getState().setMobilePane('list');
+    }, [insertTarget, paletteOpen]);
     const [yamlView, setYamlView] = useState(false);
     const [menu, setMenu] = useState<CanvasMenu | null>(null);
     const controls = useRef<CanvasControls | null>(null);
@@ -162,6 +166,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     /** A palette item into the file: at `place` when it was dropped (kept at `pin` when let go off a line), else where + or the selection says */
     const pick = (item: PaletteItem, place?: InsertAt, pin?: { x: number; y: number }) => {
         if (!doc.value) return;
+        showPage();
         const slot = place ? undefined : insertTarget?.slot;
         if (slot) {
             if (!putInput(slot.step, slot.id, item)) toast.info('It is in this input already');

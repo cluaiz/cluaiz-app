@@ -121,6 +121,10 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         return () => window.removeEventListener('popstate', back);
     }, [editing, section, home, setHome]);
 
+    // On a phone an automation opens on its canvas; Back shows its nodes
+    const inEditor = editing !== undefined;
+    useEffect(() => { if (inEditor) showPage(); }, [inEditor]);
+
     const importFile = async (picked: File) => {
         try {
             const saved = await flowsApi.save({ text: await picked.text(), format: /\.json$/i.test(picked.name) ? 'json' : 'yaml' });
