@@ -14,6 +14,8 @@ export interface BundledExtension {
     manifest: ExtensionManifest;
     contract: ExtensionContract;
     grants: readonly ExtensionCapability[];
+    /** A feature of the App that is built with the extension host, such as Projects; the Store does not list it as an app */
+    builtIn: boolean;
     load(): Promise<ExtensionModule>;
 }
 
@@ -22,7 +24,7 @@ export class WorkspaceExtensionRegistry {
     private readonly entries = new Map<string, BundledExtension>();
     private readonly aliases = new Map<string, string>();
     readonly host = EXTENSION_HOST;
-    registerBundled(input: { manifest: unknown; aliases?: readonly string[]; grants: readonly ExtensionCapability[]; load: BundledExtension['load'] }): void {
+    registerBundled(input: { manifest: unknown; aliases?: readonly string[]; grants: readonly ExtensionCapability[]; builtIn?: boolean; load: BundledExtension['load'] }): void {
         const manifest = validateExtensionManifest(input.manifest);
         if (this.entries.has(manifest.id)) throw new Error(`Duplicate extension: ${manifest.id}`);
         if (typeof input.load !== 'function') throw new Error('A bundled extension loader is required.');
@@ -34,11 +36,13 @@ export class WorkspaceExtensionRegistry {
             || aliases.some(alias => !validLegacyId(alias) || this.aliases.has(alias))) {
             throw new Error('Invalid, duplicate or conflicting legacy extension alias.');
         }
-        this.entries.set(manifest.id, Object.freeze({ manifest, contract, grants: Object.freeze([...input.grants]), load: input.load }));
+        this.entries.set(manifest.id, Object.freeze({ manifest, contract, grants: Object.freeze([...input.grants]), builtIn: input.builtIn === true, load: input.load }));
         for (const alias of aliases) this.aliases.set(alias, manifest.id);
     }
     get(id: string): BundledExtension | undefined { return this.entries.get(this.aliases.get(id) || id); }
     list(): readonly ExtensionManifest[] { return [...this.entries.values()].map(entry => entry.manifest); }
+    /** The bundled extensions a person thinks of as apps */
+    apps(): readonly ExtensionManifest[] { return [...this.entries.values()].filter(entry => !entry.builtIn).map(entry => entry.manifest); }
     inspectCatalogue(input: unknown, selection: CatalogueSelection) {
         const metadata = resolveCatalogueContract(input, selection);
         const bound = this.aliases.get(metadata.catalogueId);

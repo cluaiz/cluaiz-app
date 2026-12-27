@@ -1,4 +1,4 @@
-import { Blocks, Folder, Image, MessageSquare, type IconComponent } from '@cluaiz/ui/icon';
+import { Blocks, MessageSquare, type IconComponent } from '@cluaiz/ui/icon';
 import { workspaceExtensions } from '../../../extensions/bundled';
 import type { ExtensionManifest } from '../../../extensions/manifest';
 import { openExtensionWorkspace, openInstalledExtensionWorkspace } from '../../../extensions/navigation';
@@ -12,18 +12,8 @@ import type { StoreData } from '../useStoreData';
 /** What the Store says about the apps that ship with Cluaiz; an app without an entry still shows its name */
 interface AppText { name?: string; summary: string; about: string[]; tags: string[]; glyph: IconComponent; tone: NonNullable<StoreItem['icon']['tone']> }
 export const APP_TEXT: Record<string, AppText> = {
-    'cluaiz.notebook': {
-        name: 'Project', summary: 'Folders, files and chats of one piece of work, together.', tags: ['Projects', 'Files', 'Documents', 'Chat', 'Writing'], glyph: Folder, tone: 'violet',
-        about: ['Create a project with its own folder, or link a folder you already have.', 'Read and edit its files beside the chat; text files save by themselves.',
-            'Keep every chat of the project in one list and drag a file into a chat to use it.', 'Open the same project in the IDE.'],
-    },
-    'cluaiz.library': {
-        summary: 'Everything the AI made and every file you sent, in one place.', tags: ['Files', 'Documents', 'Images'], glyph: Image, tone: 'teal',
-        about: ['Find a page, document or picture again without looking for its chat.', 'Search and filter by type, and show the list as a grid or a table.',
-            'Open the earlier versions of an item.', 'Files you sent are listed with the chat they belong to.'],
-    },
     'cluaiz.website-widget': {
-        summary: 'A chat for your website that answers visitors with your own knowledge.', tags: ['Website', 'Web', 'Chat', 'Support'], glyph: MessageSquare, tone: 'orange',
+        summary: 'A chat for your website that answers visitors with your own knowledge.', tags: ['Website', 'Web', 'Chat', 'Support'], glyph: MessageSquare, tone: 'violet',
         about: ['Design the launcher and the chat window and see each change at once.', 'Give the AI the knowledge it answers from and set how it behaves.',
             'Read conversations in the inbox and keep the leads they bring.', 'Copy the code for HTML, React, Next.js, Vue, Angular or WordPress.'],
     },
@@ -69,7 +59,7 @@ function publishedItems(data: StoreData, taken: Set<string>): StoreItem[] {
 export const appSource: StoreSource = {
     id: 'apps',
     read: data => {
-        const here = [...workspaceExtensions.list().map(bundledItem), ...importedItems(data)];
+        const here = [...workspaceExtensions.apps().map(bundledItem), ...importedItems(data)];
         return { items: [...here, ...publishedItems(data, new Set(here.map(item => item.id)))], loading: false,
             error: data.imported.error ? 'The imported apps could not be read.' : undefined, retry: data.imported.read };
     },
