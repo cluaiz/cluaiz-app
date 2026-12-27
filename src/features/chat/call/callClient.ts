@@ -4,7 +4,7 @@ import { errorMessage } from '../../../api/client/errors';
 import { voiceApi, type VoiceChunk, type VoiceCommand, type VoiceCommandReply, type VoiceLease, type VoiceOpened, type VoicePage, type VoiceState } from '../../../api/engine/voice/voice.api';
 import type { CallEvent } from '../utils/callState';
 import { isTransient, refusalOf } from './openCall';
-import { NO_ANSWER, reportNote, turnNote } from './callNotes';
+import { NO_ANSWER, reportNote, turnNote, waitNote } from './callNotes';
 import { CallPlayer } from './callPlayer';
 import type { WordTime } from './spokenWord';
 import { appSound } from '../../../services/audio/appSound';
@@ -19,6 +19,8 @@ const RETRY_MS = [300, 1000, 2000, 5000];
 
 /** Voice that is shorter was a sound of the room, and nobody waits for an answer to it. */
 const SPOKE_MS = 600;
+/** A model that has written nothing this long after the user's last words is waited for, and the call says so. */
+const WAITS_MS = 1500;
 /** What needs no action is said for this long. */
 const BRIEF_MS = 4000;
 
@@ -112,6 +114,8 @@ export class CallClient {
     /** The Engine has understood words of the turn that runs, and written an answer to them. */
     private understood = false;
     private wrote = false;
+    /** The user's turn runs and nothing of its answer was heard: when its recording ended (`performance.now()`). */
+    private waits: number | null = null;
 
     /** `handsFree`: the call finds out itself when the user talks; without it, `talk` says so. */
     constructor(opened: VoiceOpened, private readonly owner: CallOwner, private readonly player = new CallPlayer(), handsFree = false) {
@@ -171,7 +175,19 @@ export class CallClient {
         }
         this.recording = null;
         this.owner.emit({ type: action });
-        if (action === 'send') { this.busy = true; now!.end(); } else this.drop(now!);
+        if (action === 'send') { this.begun(); now!.end(); } else this.drop(now!);
+    }
+
+    /** A recording is complete, and its turn runs until the Engine says that it is over. */
+    private begun(): void {
+        this.busy = true;
+        this.waits = performance.now();
+    }
+
+    /** Says that the model is waited for, once that has taken a moment. */
+    private tellWait(): void {
+        const long = this.waits !== null && performance.now() - this.waits >= WAITS_MS;
+        this.owner.emit({ type: 'waits', to: 'thinking', note: long && this.understood && !this.wrote ? waitNote() : undefined });
     }
 
     /** Stops what the Engine makes of the last recording: its text, the answer or the speech. */
@@ -243,6 +259,7 @@ export class CallClient {
                     this.owner.over?.('ended');
                     this.owner.emit({ type: 'listen' });
                     this.busy = false;
+                    this.waits = null;
                     this.done = this.seen;
                 }
                 missed = false;
@@ -270,6 +287,7 @@ export class CallClient {
     private restored(state: VoiceState): void {
         const to = this.paused ? 'paused' : !this.busy ? 'ready' : state === 'processing' ? 'thinking' : state === 'speaking' ? 'speaking' : 'transcribing';
         this.owner.emit({ type: 'restored', to, note: this.paused ? this.pauseNote : undefined });
+        if (to === 'thinking' && this.waits !== null) this.tellWait();
     }
 
     private take(page: VoicePage): void {
@@ -285,7 +303,10 @@ export class CallClient {
             if (type === 'job.report' && !late) { if (this.recording || this.busy) this.hush(generation!); else this.reported(generation!, data); }
             if (generation !== null && generation === this.silent && type.startsWith('answer.')) continue;
             if (type === 'transcript.final') { this.understood = true; this.owner.said?.(String(data?.text ?? '')); }
-            if (type.startsWith('answer.') && String(data?.text ?? '').trim()) this.wrote = true;
+            if (type.startsWith('answer.') && String(data?.text ?? '').trim() && !this.wrote) {
+                this.wrote = true;
+                if (!late && this.waits !== null && !this.recording) this.tellWait();
+            }
             if (type === 'answer.final') this.owner.answered?.(String(data?.text ?? ''));
             // Also the stop of a pause, which names no turn
             if (LAST.includes(type)) this.owner.over?.(type === 'voice.error' ? 'failed' : type === 'voice.stop' ? 'stopped' : 'ended');
@@ -298,7 +319,8 @@ export class CallClient {
             else if (type === 'voice.shortened') this.note = turnNote(type, data, generation === this.report);
             else if (PHASES[type]) this.owner.emit(PHASES[type]);
             else if (LAST.includes(type)) this.listens(this.lastNote(type, data, generation) ?? this.note);
-            if (LAST.includes(type)) { this.busy = false; this.done = generation; this.note = undefined; }
+            if (type === 'transcript.final') this.waitLong();
+            if (LAST.includes(type)) { this.busy = false; this.waits = null; this.done = generation; this.note = undefined; }
         }
         // The event that announced a report was missed
         if (page.audio.length && page.generation > this.done) { if (this.recording) this.hush(page.generation); else if (!this.busy) this.reported(page.generation, null); }
@@ -309,6 +331,13 @@ export class CallClient {
             return;
         }
         for (const chunk of page.audio) this.play(page.generation, chunk);
+    }
+
+    /** The model may need long: then the call says that it waits for it. */
+    private waitLong(): void {
+        const since = this.waits;
+        if (since === null) return;
+        setTimeout(() => { if (this.waits === since && !this.closed && !this.lost && !this.recording && !this.wrote) this.tellWait(); }, Math.max(0, since + WAITS_MS - performance.now()));
     }
 
     /** What the strip says after a turn. Nothing after a noise or an echo: nobody asked anything. */
@@ -350,6 +379,7 @@ export class CallClient {
         if (this.chunk?.generation !== generation) this.player.stop();
         else if (chunk.chunk <= this.chunk.after_chunk) return;
         this.chunk = { generation, after_chunk: chunk.chunk };
+        this.waits = null;
         this.owner.emit({ type: 'audio' });
         this.player.play(chunk, samples => {
             this.heard = this.heard.then(() => this.keepAsking(() => voiceApi.played(this.lease, { generation, chunk: chunk.chunk, samples })))
@@ -361,6 +391,7 @@ export class CallClient {
     /** Nothing more of the turn that runs now is shown or heard. */
     private quiet(): void {
         this.busy = false;
+        this.waits = null;
         this.done = this.seen;
         this.note = undefined;
         this.player.stop();
@@ -409,7 +440,7 @@ export class CallClient {
                     // The Engine names the packet it waits for: one it has not got yet, or this one with another number
                     const missing = recording.packets.findIndex(item => item.seq === expected);
                     if (missing >= 0 && missing !== at) at = missing; else packet.seq = expected;
-                } else if (data.type === 'too_long') { packet.pcm_b64 = ''; packet.final = true; this.recording = null; this.busy = true; this.owner.emit({ type: 'send' }); }
+                } else if (data.type === 'too_long') { packet.pcm_b64 = ''; packet.final = true; this.recording = null; this.begun(); this.owner.emit({ type: 'send' }); }
                 else if (data.type === 'stale_epoch') { this.inEpoch(data.epoch as number, expected); return this.lose(recording); }
                 // A report began to sound just now. It is stopped, and the same packet goes out again
                 else if (data.type === 'not_listening' && data.state !== 'paused') await this.stopNow('speech');
@@ -424,6 +455,7 @@ export class CallClient {
         if (this.recording === recording) this.recording = null;
         recording.drop();
         this.busy = false;
+        this.waits = null;
         this.owner.emit({ type: 'cancel', note: { title, hint: 'Say it again' } });
     }
 
@@ -512,6 +544,7 @@ export class CallClient {
         this.player.close();
         this.recording?.drop();
         this.recording = null;
+        this.waits = null;
         this.owner.unsent?.();
         this.owner.emit(event);
     }

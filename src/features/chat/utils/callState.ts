@@ -17,6 +17,8 @@ export interface CallState {
 export type CallEvent =
     | { type: 'start' } | { type: 'blocked'; note: ChatCallNote } | { type: 'connected'; at: number }
     | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel'; note?: ChatCallNote }
+    /** The answer is still waited for. */
+    | { type: 'waits'; to: ChatCallPhase; note?: ChatCallNote }
     | { type: 'report'; note?: ChatCallNote } | { type: 'transcript' } | { type: 'answer' } | { type: 'audio' } | { type: 'listen'; note?: ChatCallNote } | { type: 'stopped' }
     /** `note`: why it is still off. */
     | { type: 'mute'; note?: ChatCallNote } | { type: 'unmute' }
@@ -38,6 +40,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not 
     cancel: { from: ['listening', 'transcribing'], to: 'ready' },
     /** An agent's result is told: a turn without words of the user. */
     report: { from: ['ready'], to: 'thinking' },
+    waits: { from: ['transcribing', 'thinking'] },
     transcript: { from: ['transcribing'], to: 'thinking' },
     answer: { from: ['transcribing', 'thinking'], to: 'voicing' },
     audio: { from: ['transcribing', 'thinking', 'voicing'], to: 'speaking' },
@@ -66,7 +69,7 @@ export function nextCall(state: CallState, event: CallEvent): CallState {
     const move = MOVES[event.type];
     if (!move || !at || !move.from.includes(at)) return state;
     return {
-        phase: shown(event.type === 'restored' ? event.to : move.to!),
+        phase: shown('to' in event ? event.to : move.to!),
         muted: state.muted && event.type !== 'pause' && event.type !== 'end',
         note: 'note' in event ? event.note ?? null : null,
         connectedAt: event.type === 'connected' ? event.at : state.connectedAt,

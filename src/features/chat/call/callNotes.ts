@@ -11,6 +11,9 @@ export const reasonText = (reason: string): string => REASONS[reason] ?? (reason
 /** The model gave back nothing: no failure, and no silence either. */
 export const NO_ANSWER: ChatCallNote = { title: 'No answer came', hint: 'You can go on talking' };
 
+/** The words were understood and the model has written nothing yet. */
+export const waitNote = (): ChatCallNote => ({ title: 'Waiting for the model' });
+
 /** The voice of this call can give no work to agents (`no_jobs` of `voice.start`). Undefined: it can, or the Engine does not tell. */
 export function noJobsNote(why: { reason?: string; message?: string } | null | undefined): ChatCallNote | undefined {
     if (!why?.reason && !why?.message) return undefined;

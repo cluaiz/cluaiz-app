@@ -14,7 +14,7 @@ user sees of a call is `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them wit
 | `turnDetector.ts` | When the user begins and ends to talk, from the loudness of the microphone and the speech check |
 | `recording.ts` | One utterance, cut into packets |
 | `callPlayer.ts` | Plays the parts of an answer back to back, and its loudness |
-| `callNotes.ts` | What the strip says after a turn that did not go to its end |
+| `callNotes.ts` | What the strip says while the model is waited for, and after a turn that did not go to its end |
 | `spokenTurns.ts` | The spoken texts in the chat: shown as they come, read from the Engine's log, saved once |
 | `loggedRows.ts` | The messages of the chat's log as rows of the chat; also used by `../jobs` |
 | `spokenWord.ts` | Which word is heard now, from the sound that was played |
@@ -204,6 +204,12 @@ Loudspeaker at normal volume, no headphones. Start a call.
 
 When 1 fails or 2 works less than four times, note the device, the volume and what happened: these numbers are the ones to tune with.
 
+## The model is waited for
+
+A cloud model can take 20 s for its first word. The call says "Waiting for the model" from 1.5 s after the recording (`WAITS_MS`), once its words are known. It goes with
+the first text or sound of the answer, an error, a stop and the end of the call. It is a note of the call (`waitNote`, the event `waits` in `utils/callState.ts`), so it stands where the
+other notes do and a screen reader says it. Shown from the first moment, it would flash in every turn of a fast model.
+
 ## The user goes on after a stop
 
 A stop of 700 ms ends a turn, and people often go on after it. The App then stops the turn with `voice.interrupt` and the reason `speech`, and sends
@@ -258,6 +264,7 @@ heap 109 MB and process 887 MB after the same 60 minutes, measured in Edge on an
 lost microphone), `test/call_lost.test.ts` (outages of 0.1 to 2.5 s while talking, in a pause and in silence, missed events),
 `test/call_texts.test.ts` (a chat model that loads for 10 s, End and Stop during a save, answers over 8 KB) and
 `test/call_type.test.ts` (when a message may be typed), `test/call_detector.test.ts` (the detector alone: echo, loudspeaker turned up, "hmm", fan, typing, long turns, a user who talks as soon as an answer begins),
+`test/call_waiting.test.ts` (what the call says while the model is waited for),
 `test/call_speech.test.ts` (noises and real words with the real network: nothing sent, no answer stopped, lowered or lost, and calls without the check), `test/speech_check_browser.mjs` (the same in a real browser),
 `test/call_hands_free.test.ts` (turns without a button), `test/call_echo.test.ts` (the App's own sounds in a call, and what is said after a recording without words), `test/call_says.test.ts` (the voice speaks first), `test/call_words.test.ts` (the marked word) and `test/chat_waiting_send.test.ts` (Send and Retry of the real
 `ChatWorkspace` during the wait: another chat, New chat, a deleted chat, a replaced view, words and files added meanwhile) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
