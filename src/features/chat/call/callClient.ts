@@ -19,8 +19,11 @@ const RETRY_MS = [300, 1000, 2000, 5000];
 
 /** Voice that is shorter was a sound of the room, and nobody waits for an answer to it. */
 const SPOKE_MS = 600;
-/** A model that has written nothing this long after the user's last words is waited for, and the call says so. */
-const WAITS_MS = 1500;
+/**
+ * Who talks again this soon after the last words goes on with them: the turn is stopped, and the Engine asks both as one
+ * question. Later the user has been waiting, and a stop would only begin the wait again: the new words are kept instead.
+ */
+const GOES_ON_MS = 1500;
 /** What needs no action is said for this long. */
 const BRIEF_MS = 4000;
 
@@ -116,6 +119,10 @@ export class CallClient {
     private wrote = false;
     /** The user's turn runs and nothing of its answer was heard: when its recording ended (`performance.now()`). */
     private waits: number | null = null;
+    /** What the user said meanwhile, or still says. It goes out as a turn of its own when the turn that runs is over. */
+    private kept: Recording | null = null;
+    /** Sound that came while the user said it: the voice waits until the user has finished. */
+    private unheard: { generation: number; chunk: VoiceChunk }[] = [];
 
     /** `handsFree`: the call finds out itself when the user talks; without it, `talk` says so. */
     constructor(opened: VoiceOpened, private readonly owner: CallOwner, private readonly player = new CallPlayer(), handsFree = false) {
@@ -161,21 +168,43 @@ export class CallClient {
         const now = this.recording;
         if (this.closed || this.lost || this.paused || this.muted || (action === 'start') === Boolean(now)) return;
         if (action === 'start') {
+            const before = this.kept;
+            // A press of the talk button is meant as an interruption, however long the user has waited
+            if (this.turns && this.busy && this.waits !== null && performance.now() - this.waits > GOES_ON_MS) {
+                this.cut = false;
+                appSound.stop();
+                this.recording = this.kept = before?.goOn() ?? new Recording();
+                this.owner.emit({ type: 'talk', at: Date.now() });
+                return;
+            }
             // Talking over the answer stops it. The recording runs meanwhile, so no word is lost. After a stop for
             // `speech` the Engine puts what the chat does not have yet before the next turn: it is not sent again
             this.cut = this.busy;
             if (this.busy) this.interrupt('speech');
             appSound.stop();
-            this.understood = this.wrote = false;
-            this.sent = this.hushed = false;
-            const recording = this.recording = new Recording();
+            this.fresh();
+            // Words that waited for the end of that answer go out together with these
+            const recording = this.recording = before?.goOn() ?? new Recording();
             this.owner.emit({ type: 'talk', at: Date.now() });
             this.sending = this.send(recording);
             return;
         }
         this.recording = null;
+        if (now === this.kept) {
+            if (action === 'send') now!.end(); else this.kept = now!.earlier();
+            return this.waitOn();
+        }
         this.owner.emit({ type: action });
-        if (action === 'send') { this.begun(); now!.end(); } else this.drop(now!);
+        if (action === 'send') { this.begun(); now!.end(); return; }
+        const earlier = now!.earlier();
+        this.drop(now!);
+        if (earlier) this.sendWhole(earlier);
+    }
+
+    /** Nothing is known of the turn that comes next. */
+    private fresh(): void {
+        this.understood = this.wrote = this.sent = this.hushed = false;
+        this.kept = null;
     }
 
     /** A recording is complete, and its turn runs until the Engine says that it is over. */
@@ -184,10 +213,34 @@ export class CallClient {
         this.waits = performance.now();
     }
 
+    private sendWhole(recording: Recording): void {
+        this.owner.emit({ type: 'talk', at: Date.now() });
+        this.owner.emit({ type: 'send' });
+        this.begun();
+        this.sending = this.send(recording);
+    }
+
+    /** The turn is over: what the user said while it was waited for is the next one. */
+    private sendKept(): void {
+        const kept = this.kept;
+        if (!kept) return;
+        this.fresh();
+        // Still being said: from now on it is a recording like any other
+        if (this.recording === kept) this.sending = this.send(kept); else this.sendWhole(kept);
+    }
+
+    /** The user has said something while the answer is waited for: the call waits on, or the voice that waited for the user begins. */
+    private waitOn(): void {
+        this.tellWait(this.understood ? 'thinking' : 'transcribing');
+        this.playUnheard();
+    }
+
+    private playUnheard(): void { for (const { generation, chunk } of this.unheard.splice(0)) this.sound(generation, chunk); }
+
     /** Says that the model is waited for, once that has taken a moment. */
-    private tellWait(): void {
-        const long = this.waits !== null && performance.now() - this.waits >= WAITS_MS;
-        this.owner.emit({ type: 'waits', to: 'thinking', note: long && this.understood && !this.wrote ? waitNote() : undefined });
+    private tellWait(to: 'thinking' | 'transcribing' = 'thinking'): void {
+        const long = this.waits !== null && performance.now() - this.waits >= GOES_ON_MS;
+        this.owner.emit({ type: 'waits', to, note: long && this.understood && !this.wrote ? waitNote(this.kept !== null) : undefined });
     }
 
     /** Stops what the Engine makes of the last recording: its text, the answer or the speech. */
@@ -197,6 +250,7 @@ export class CallClient {
         // Nothing more is written for the user; what the Engine still logs of it is waited for
         this.owner.over?.('stopped');
         this.owner.emit({ type: 'stopped' });
+        this.sendKept();
     }
 
     get isMuted(): boolean { return this.muted; }
@@ -208,7 +262,8 @@ export class CallClient {
     mute(): void {
         if (this.closed || this.paused || this.muted) return;
         if (!this.busy) this.owner.unsent?.();
-        if (this.recording) this.talk('cancel');
+        // Nothing of kept words was understood, so they could not go to the user: they are sent as far as they were said
+        if (this.recording) this.talk(this.recording === this.kept ? 'send' : 'cancel');
         this.muted = true;
         // The microphone hears nothing more that could bring the voice back to its loudness
         if (this.turns) { appSound.lower(false); this.turns.reset(); }
@@ -223,7 +278,7 @@ export class CallClient {
         this.pauseNote = note;
         this.owner.unsent?.();
         this.recording?.drop();
-        this.recording = null;
+        this.recording = this.kept = null;
         this.quiet();
         this.owner.emit({ type: 'pause', note });
         this.clear = Promise.all([this.clear, this.sending]).then(() => this.command(c => voiceApi.pause(this.lease, c, 'device_lost'))).catch(error => this.fail(error));
@@ -261,6 +316,7 @@ export class CallClient {
                     this.busy = false;
                     this.waits = null;
                     this.done = this.seen;
+                    this.sendKept();
                 }
                 missed = false;
             } catch (error) {
@@ -320,10 +376,10 @@ export class CallClient {
             else if (PHASES[type]) this.owner.emit(PHASES[type]);
             else if (LAST.includes(type)) this.listens(this.lastNote(type, data, generation) ?? this.note);
             if (type === 'transcript.final') this.waitLong();
-            if (LAST.includes(type)) { this.busy = false; this.waits = null; this.done = generation; this.note = undefined; }
+            if (LAST.includes(type)) { this.busy = false; this.waits = null; this.done = generation; this.note = undefined; this.unheard = []; this.sendKept(); }
         }
         // The event that announced a report was missed
-        if (page.audio.length && page.generation > this.done) { if (this.recording) this.hush(page.generation); else if (!this.busy) this.reported(page.generation, null); }
+        if (page.audio.length && page.generation > this.done) { if (this.recording && this.recording !== this.kept) this.hush(page.generation); else if (!this.busy) this.reported(page.generation, null); }
         if (page.generation <= this.done) {
             // Marked as received, else the Engine sends the sound of a stopped turn again at once until it has the stop
             const last = page.audio.at(-1);
@@ -337,7 +393,7 @@ export class CallClient {
     private waitLong(): void {
         const since = this.waits;
         if (since === null) return;
-        setTimeout(() => { if (this.waits === since && !this.closed && !this.lost && !this.recording && !this.wrote) this.tellWait(); }, Math.max(0, since + WAITS_MS - performance.now()));
+        setTimeout(() => { if (this.waits === since && !this.closed && !this.lost && !this.recording && !this.wrote) this.tellWait(); }, Math.max(0, since + GOES_ON_MS - performance.now()));
     }
 
     /** What the strip says after a turn. Nothing after a noise or an echo: nobody asked anything. */
@@ -379,6 +435,10 @@ export class CallClient {
         if (this.chunk?.generation !== generation) this.player.stop();
         else if (chunk.chunk <= this.chunk.after_chunk) return;
         this.chunk = { generation, after_chunk: chunk.chunk };
+        if (this.recording && this.recording === this.kept) this.unheard.push({ generation, chunk }); else this.sound(generation, chunk);
+    }
+
+    private sound(generation: number, chunk: VoiceChunk): void {
         this.waits = null;
         this.owner.emit({ type: 'audio' });
         this.player.play(chunk, samples => {
@@ -392,6 +452,7 @@ export class CallClient {
     private quiet(): void {
         this.busy = false;
         this.waits = null;
+        this.unheard = [];
         this.done = this.seen;
         this.note = undefined;
         this.player.stop();
@@ -516,7 +577,8 @@ export class CallClient {
                 if (tellLost && tries > 0 && !this.lost) {
                     this.lost = true;
                     this.owner.emit({ type: 'lost' });
-                    // A recording that is still made ends here; one that was sent goes on
+                    // A recording that is still made ends here; one that was sent goes on, and one that is kept is still to be sent
+                    if (this.recording && this.recording === this.kept) { this.kept.end(); this.recording = null; this.playUnheard(); }
                     if (this.recording) { this.drop(this.recording); this.recording = null; }
                 }
                 await wait(RETRY_MS[Math.min(tries, RETRY_MS.length - 1)]);
@@ -543,7 +605,7 @@ export class CallClient {
         this.speech?.close();
         this.player.close();
         this.recording?.drop();
-        this.recording = null;
+        this.recording = this.kept = null;
         this.waits = null;
         this.owner.unsent?.();
         this.owner.emit(event);

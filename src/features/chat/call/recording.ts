@@ -28,6 +28,19 @@ export class Recording {
     private total = 0;
     private wake: (() => void) | null = null;
 
+    /** `before`: what the user said earlier and nobody was sent yet; this recording goes on behind it. */
+    constructor(private readonly before?: Int16Array) { if (before) this.add(before); }
+
+    /** Goes on behind this one, of which nothing was sent. */
+    goOn(): Recording { return new Recording(this.take(this.held)); }
+    /** Only what was said earlier, as a finished recording; null when there is nothing. */
+    earlier(): Recording | null {
+        if (!this.before) return null;
+        const recording = new Recording(this.before);
+        recording.end();
+        return recording;
+    }
+
     /** Takes samples; true when the 60 s are full. */
     add(samples: Int16Array): boolean {
         if (this.ended || this.dropped) return false;

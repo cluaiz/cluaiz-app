@@ -25,11 +25,15 @@ function refusal(call: Call): string | null {
 export async function answerInstead(call: () => Pick<ChatCall, 'phase' | 'handsFree' | 'onStopTurn'>): Promise<void> {
     if (!call().handsFree) return;
     const chat = openChat(), heard = () => call().phase === 'listening' || call().phase === 'transcribing';
-    for (const end = Date.now() + TALK_MS; heard() && Date.now() < end && openChat() === chat;) await new Promise(done => setTimeout(done, 50));
-    if (openChat() !== chat || !['thinking', 'voicing', 'speaking'].includes(call().phase ?? '')) return;
-    call().onStopTurn?.();
-    // The page draws the stop before the message asks for the phase
-    await new Promise(done => setTimeout(done));
+    const end = Date.now() + TALK_MS;
+    // Twice: behind the answer that is stopped, the words can come that were said while it was waited for
+    for (let turn = 0; turn < 2; turn++) {
+        while (heard() && Date.now() < end && openChat() === chat) await new Promise(done => setTimeout(done, 50));
+        if (openChat() !== chat || !['thinking', 'voicing', 'speaking'].includes(call().phase ?? '')) return;
+        call().onStopTurn?.();
+        // The page draws the stop before the message asks for the phase
+        await new Promise(done => setTimeout(done));
+    }
 }
 
 /**

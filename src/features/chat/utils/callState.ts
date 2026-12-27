@@ -17,7 +17,7 @@ export interface CallState {
 export type CallEvent =
     | { type: 'start' } | { type: 'blocked'; note: ChatCallNote } | { type: 'connected'; at: number }
     | { type: 'talk'; at: number } | { type: 'send' } | { type: 'cancel'; note?: ChatCallNote }
-    /** The answer is still waited for. */
+    /** The answer is still waited for; also after the user has said something else meanwhile. */
     | { type: 'waits'; to: ChatCallPhase; note?: ChatCallNote }
     | { type: 'report'; note?: ChatCallNote } | { type: 'transcript' } | { type: 'answer' } | { type: 'audio' } | { type: 'listen'; note?: ChatCallNote } | { type: 'stopped' }
     /** `note`: why it is still off. */
@@ -40,7 +40,7 @@ const MOVES: Partial<Record<CallEvent['type'], { from: ChatCallPhase[]; /** Not 
     cancel: { from: ['listening', 'transcribing'], to: 'ready' },
     /** An agent's result is told: a turn without words of the user. */
     report: { from: ['ready'], to: 'thinking' },
-    waits: { from: ['transcribing', 'thinking'] },
+    waits: { from: ['listening', 'transcribing', 'thinking'] },
     transcript: { from: ['transcribing'], to: 'thinking' },
     answer: { from: ['transcribing', 'thinking'], to: 'voicing' },
     audio: { from: ['transcribing', 'thinking', 'voicing'], to: 'speaking' },

@@ -1,7 +1,7 @@
 # Voice call
 
 A hands-free call on the open chat, over the Engine's `voice.*` methods (`src/api/engine/voice`): the user talks, stops,
-and is answered; talking over the answer stops it. `CallClient` can also be driven by a talk button (`handsFree` off). What the
+and is answered; talking over the answer stops it, and what is said before the answer is heard waits for its end. `CallClient` can also be driven by a talk button (`handsFree` off). What the
 user sees of a call is `@cluaiz/ui/chat`; `hooks/useVoiceCall.ts` joins them with the files here.
 
 | File | Owns |
@@ -55,7 +55,7 @@ The states of the strip are in `utils/callState.ts`; what is checked before `voi
 | What the App read aloud during a recording goes with its last packet (`heard`), to an Engine that has the field | The Engine can tell the App's words from the user's | Always send it: an older Engine refuses the packet |
 | The Engine writes the spoken turn. In a chat where only the Engine wrote, its messages are read; in a chat with messages of the App, the logged message is saved as an App message with the ID `voice-<event ID>` | `sessions.messages` shows the App's messages only, once there is one. The ID from the log keeps a message from being there twice | Write the texts from the events: two writers of the same message |
 | A typed message is answered in the chat, not aloud, and the strip says so; talking waits for that answer | The Engine speaks the answers to spoken words only | Read it aloud with the message reader, outside the call |
-| A typed message stops the spoken answer (`answerInstead`). Words that are just being said are waited for, 15 s at most, and stand before the message | There is no other button that stops the answer, and nobody writes to an answer and wants to hear the rest | Refuse it while the answer is written. That is still so with a talk button |
+| A typed message stops the spoken answer (`answerInstead`), and that of words which were kept behind it. Words that are just being said are waited for, 15 s at most, and stand before the message | There is no other button that stops the answer, and nobody writes to an answer and wants to hear the rest | Refuse it while the answer is written. That is still so with a talk button |
 | The App looks for the logged question until the turn has ended, then for about 8 s more | The Engine logs it when the chat model has loaded, which can take minutes; typing stays closed for that time | A fixed time from the recognised words |
 | A logged text over 8 KB is read with `sessions.get_blob`; when that fails, the sentences that arrived are shown | The log holds a reference for it, and a stopped answer has no `answer.final` | Show the last known text only |
 | A failed message is tried again under the same check as a typed one | It would be written into the middle of the spoken turn | Check it in the composer only |
@@ -204,15 +204,33 @@ Loudspeaker at normal volume, no headphones. Start a call.
 
 When 1 fails or 2 works less than four times, note the device, the volume and what happened: these numbers are the ones to tune with.
 
-## The model is waited for
+## The user talks again before the answer
 
-A cloud model can take 20 s for its first word. The call says "Waiting for the model" from 1.5 s after the recording (`WAITS_MS`), once its words are known. It goes with
+A cloud model can take 20 s for its first word. Until 2026-12-27 every new sound of the user stopped the turn, so a second "hello" threw the
+answer away, the third one threw the next answer away, and the user heard nothing. In hands-free calls the time since the last recording ended decides now (`GOES_ON_MS`, 1.5 s):
+
+| The user talks again | What happens |
+|---|---|
+| within 1.5 s | The user goes on with the sentence: the turn is stopped, and the Engine asks both parts as one question (next section) |
+| later, before any sound of the answer | The turn runs on. The new words are recorded and kept (`kept`), and go out as the next turn when this one is over: after its answer, an error, or a stop |
+| while the answer is heard | The answer stops, and kept words go out in front of the new ones, as one recording |
+
+| Decision | Why | Alternative not taken |
+|---|---|---|
+| Keep the words and answer both, in their order | A stop begins the wait again, however often the user speaks. A changed request is not lost, and the model has the first question and its answer before it. The price: a changed request is answered after the first one. Escape goes to it at once | Stop the turn and let the model answer all at once: right for a changed request, but who asks "can you hear me?" every few seconds never hears anything |
+| Time decides, not the words | It needs no language. The App cannot know the new words either: the Engine takes no sound while it answers (`not_listening`) | Compare the words, or a list of greetings |
+| 1.5 s after the end of the recording, which is 2.2 s after the last word | A pause in a sentence is shorter. In the call that showed the problem the user spoke again about 3 s after the first word was written | Always keep: "I want to go" and "to Delhi" would be two questions |
+| The voice waits while the user still talks when its first sound arrives (`unheard`) | Nobody is talked over, and the answer is not lost | Play it at once: the user would interrupt it with the words that already run |
+| Kept words are sent as far as they were said when the microphone goes off or the connection breaks | Nothing of them was understood yet, so there is no text for the message box | Drop them |
+| A press of the talk button (`handsFree` off) still stops the turn at any time | It is meant as an interruption | The same rule for both |
+
+The call says "Waiting for the model" from 1.5 s after the recording, once its words are known, and "Your words come next" beside it when some are kept. It goes with
 the first text or sound of the answer, an error, a stop and the end of the call. It is a note of the call (`waitNote`, the event `waits` in `utils/callState.ts`), so it stands where the
 other notes do and a screen reader says it. Shown from the first moment, it would flash in every turn of a fast model.
 
 ## The user goes on after a stop
 
-A stop of 700 ms ends a turn, and people often go on after it. The App then stops the turn with `voice.interrupt` and the reason `speech`, and sends
+A stop of 700 ms ends a turn, and people often go on after it. Within 1.5 s the App then stops the turn with `voice.interrupt` and the reason `speech`, and sends
 only the new words. The Engine keeps what the chat does not have yet, the sound or the recognised words, and puts it before the next turn. So:
 
 | Decision | Why | Alternative not taken |
@@ -264,7 +282,7 @@ heap 109 MB and process 887 MB after the same 60 minutes, measured in Edge on an
 lost microphone), `test/call_lost.test.ts` (outages of 0.1 to 2.5 s while talking, in a pause and in silence, missed events),
 `test/call_texts.test.ts` (a chat model that loads for 10 s, End and Stop during a save, answers over 8 KB) and
 `test/call_type.test.ts` (when a message may be typed), `test/call_detector.test.ts` (the detector alone: echo, loudspeaker turned up, "hmm", fan, typing, long turns, a user who talks as soon as an answer begins),
-`test/call_waiting.test.ts` (what the call says while the model is waited for),
+`test/call_waiting.test.ts` (words said while the model is waited for, with an answer, an error, a stop, a typed message, the microphone off, an outage and the end of the call; what the call says meanwhile),
 `test/call_speech.test.ts` (noises and real words with the real network: nothing sent, no answer stopped, lowered or lost, and calls without the check), `test/speech_check_browser.mjs` (the same in a real browser),
 `test/call_hands_free.test.ts` (turns without a button), `test/call_echo.test.ts` (the App's own sounds in a call, and what is said after a recording without words), `test/call_says.test.ts` (the voice speaks first), `test/call_words.test.ts` (the marked word) and `test/chat_waiting_send.test.ts` (Send and Retry of the real
 `ChatWorkspace` during the wait: another chat, New chat, a deleted chat, a replaced view, words and files added meanwhile) run the real hook and API client against `test/helpers/fakeVoiceEngine.ts`, which follows the Engine's
@@ -277,6 +295,9 @@ contract and timing without models. How to run: `test/README.md`.
 | The question for the microphone on a real Mac | Not seen yet. A signed macOS build with the hardened runtime also needs the entitlement `com.apple.security.device.audio-input`; the release is not signed now |
 | The echo in WebView2 on Windows | Measured only in Chromium on Linux; the check by hand above is for it |
 | A user with many pauses who begins in the first moment of an answer | Not heard within 3 s in about 6 of 60 made-up cases; nothing is known of the echo then |
+| Words said while the model is waited for are not shown until they are sent | The Engine writes down only what it takes, and it takes no sound while it answers. The place for it is the Engine |
+| Words that are kept when the call ends or the microphone is unplugged | They are dropped, because no text of them exists. Same place |
+| A kept question of more than 12 letters that repeats what the answer has just said | The Engine compares a recording with what sounded in the same length of time before its last packet arrived, and can take it for an echo. It needs the time at which the recording was made |
 | A quiet user against a strong echo | Heard in 20 to 26 of 39 at an echo of 0.3 and more. Better needs the echo itself taken out of the signal, not only its loudness compared |
 | The memory outside the JavaScript heap that a call leaves (about 250 MB after 60 minutes, see above) | Its owner is not found. Next: the same at the speed of speech and in WebView2, where the browser has time to clean up, and the speech check with arrays that are used again |
 | Spoken turns of a chat with typed messages when the page closes before they are saved | They stay in the Engine's log, but `sessions.messages` does not show them. The place for it is the Engine |
