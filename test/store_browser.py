@@ -122,11 +122,20 @@ MOCK_INSTALLED = [
 OWN_MODEL = {"id": "my-own-7b", "name": "My Own 7B", "huggingface_repo": "somebody/my-own-7b", "format": "gguf", "supported_tasks": ["chat"]}
 
 
+HALF_INSTALLED = "plugin 'math' is installed, but these tools it needs could not be installed: number-reader (404 Not Found)"
+REGISTRY = {
+    "registry.json": {"routing": {"plugins": "plugins/registry.json"}},
+    "plugins/registry.json": {"category": "plugins", "items": {"math": "math/package.json"}},
+    "plugins/math/package.json": {"id": "math", "hub_type": "plugin", "name": "math", "description": "Exact sums.", "latest_version": "1.0.0", "author": "Cluaiz"},
+}
+
+
 class Engine:
     """What the Engine answers; `installed = None` is an Engine that cannot be reached"""
 
     def __init__(self):
         self.installed = MOCK_INSTALLED
+        self.tools = []
 
     def answer(self, route):
         if self.installed is None:
@@ -137,7 +146,10 @@ class Engine:
         if not route.request.url.endswith("/v1/cep"):
             return route.fulfill(json={"status": "ok"}, headers=cors)
         body = route.request.post_data_json
-        known = {"models.list": self.installed, "tools.list": [], "providers.list": {}}
+        known = {"models.list": self.installed, "tools.list": self.tools, "providers.list": {}}
+        if body["method"] == "tools.install":  # the package is there, a tool it needs is not
+            self.tools = [{"id": "math", "name": "math", "category": "plugin", "version": "1.0.0", "enabled": True, "description": "", "functions": []}]
+            return route.fulfill(json={"jsonrpc": "2.0", "id": body.get("id"), "error": {"code": -32000, "message": HALF_INSTALLED}}, headers=cors)
         reply = {"result": known[body["method"]]} if body["method"] in known else {"error": {"code": -32601, "message": "not in this test"}}
         return route.fulfill(json={"jsonrpc": "2.0", "id": body.get("id"), **reply}, headers=cors)
 
@@ -381,6 +393,46 @@ def run():
         set_download(None)
         expect(card("Beta Vision").get_by_role("button", name=re.compile("^Download"))).to_be_enabled()
         passed("a running download, live")
+
+        # 16. What failed is said once, stays in sight where the button was pressed, on every tab, and goes with Dismiss
+        def published(route):
+            name = route.request.url.split("/cluaiz-tools/main/")[1].split("?")[0]
+            return route.fulfill(json=REGISTRY[name], headers={"Access-Control-Allow-Origin": "*"}) if name in REGISTRY else route.abort()
+
+        context.route("**/cluaiz-tools/main/**", published)
+        visit("/app-store?store=Models")
+        page.set_viewport_size({"width": 1440, "height": 420})
+        failed = store.locator(".store-failed").get_by_role("alert")
+        button = card("Beta Vision").get_by_role("button", name=re.compile("^Download"))
+        expect(button).to_be_enabled()
+        store.evaluate("el => el.scrollTo(0, el.scrollHeight)")
+        assert store.evaluate("el => el.scrollTop") > 0
+        button.click()
+        expect(failed).to_have_count(1)
+        expect(failed).to_contain_text("Download failed: not in this test")
+        expect(failed).to_be_in_viewport(ratio=1)
+        shot("failed-scrolled")
+        page.set_viewport_size({"width": 1440, "height": 940})
+        tab("Plugins").click()
+        card("math").get_by_role("button", name=re.compile("^Install")).click()
+        expect(failed).to_have_count(2)
+        expect(failed.last).to_contain_text(HALF_INSTALLED)
+        expect(card("math").get_by_role("button", name=re.compile("^Manage"))).to_be_visible()
+        shot("failed-1440")
+        card("math").get_by_role("button", name="math", exact=True).click()
+        expect(store.get_by_text(HALF_INSTALLED)).to_have_count(1)
+        for _ in range(2):
+            failed.first.get_by_role("button", name="Dismiss").click()
+        expect(failed).to_have_count(0)
+        engine.tools = []
+        page.set_viewport_size({"width": 400, "height": 840})
+        visit("/app-store?store=Plugins")
+        card("math").get_by_role("button", name=re.compile("^Install")).click()
+        expect(failed).to_contain_text(HALF_INSTALLED)
+        expect(failed).to_be_in_viewport(ratio=1)
+        assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        shot("failed-phone")
+        passed("what failed is said, once")
 
         assert not page_errors, page_errors
         print("BLOCKED:", sorted({re.sub(r"^(https?://[^/]+).*", r"\1", url) for url in outside}))

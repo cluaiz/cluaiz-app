@@ -33,17 +33,19 @@ export function useStoreData() {
     const providers = useProvidersStore(state => state.providers), providersError = useProvidersStore(state => state.error);
     const refreshProviders = useProvidersStore(state => state.refresh);
     const engine = useConnectionStore(state => state.getBaseUrl());
-    const [providersRead, setProvidersRead] = useState(false);
+    const [providersRead, setProvidersRead] = useState(false), [attempt, setAttempt] = useState(0);
     useEffect(() => {
         let current = true;
         setProvidersRead(false);
         void refreshProviders().then(() => { if (current) setProvidersRead(true); });
         return () => { current = false; };
-    }, [engine, refreshProviders]);
+    }, [engine, refreshProviders, attempt]);
+    /** Reads everything the Engine holds again: installed models, installed tools and providers */
+    const retryEngine = () => { models.retry(); useToolInventory.getState().changed(); setAttempt(value => value + 1); };
     const [hardware, setHardware] = useState<CachedHardwareProfile | null>(null);
     useEffect(() => { void getSystemHardwareProfile().then(setHardware); }, []);
     return {
-        catalogue, cloud, models, tools, imported, providers, providersError, refreshProviders, hardware,
+        catalogue, cloud, models, tools, imported, providers, providersError, refreshProviders, retryEngine, hardware,
         download: useModelDownloadStore(state => state.download), paused: useModelDownloadStore(state => state.paused),
         install: useToolInventory(state => state.install),
         /** Whose installed items are read: a number is shown for a kind only then */

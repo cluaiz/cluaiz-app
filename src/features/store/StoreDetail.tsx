@@ -1,7 +1,6 @@
 import { Button } from '@cluaiz/ui/button';
 import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
 import { Search } from '@cluaiz/ui/icon';
-import { CatalogueTaskStatus } from '../extensions/CatalogueTaskStatus';
 import { isModelInstalled } from '../extensions/catalogueView';
 import { FamilyPage, ModelPage } from '../extensions/ModelPages';
 import { ProviderPanel } from '../extensions/ProviderPanel';
@@ -44,7 +43,6 @@ function Page() {
         const item = tools.packages.find(entry => entry.id === place.package && (!kind || packageKind(entry) === kind));
         return <>
             {tools.engineError && !data.models.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">{tools.engineError}</p>}
-            {tools.installation.error && <CatalogueTaskStatus {...tools.installation} />}
             {item ? <ToolPackagePanel key={`${packageKind(item)}:${item.id}`} item={item} installing={tools.installing(item)} canInstall={tools.canInstall(item)} onInstall={() => void tools.install(item)} />
                 : shelf.loading.has('packages') ? <Loading /> : missing}
         </>;

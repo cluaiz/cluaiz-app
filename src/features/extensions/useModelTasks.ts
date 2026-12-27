@@ -4,7 +4,7 @@ import { modelsApi } from '../../api/engine/models/models.api';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
 import { resumeModelDownload } from '../../api/engine/models/actions';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
-import { useCatalogueTask } from './useCatalogueTask';
+import { useCatalogueTask, withoutAddress } from './useCatalogueTask';
 import { downloadPercent, useModelDownloadStore } from './modelDownloadStore';
 
 const resumeDownload: Parameters<typeof useCatalogueTask<Awaited<ReturnType<typeof resumeModelDownload>>>>[1] =
@@ -53,13 +53,25 @@ export function useModelTasks() {
   const engineScope = useConnectionStore(state => state.getBaseUrl());
   const setPaused = useModelDownloadStore(state => state.setPaused);
   useEffect(() => { useModelDownloadStore.getState().loadPaused(engineScope); }, [engineScope]);
-  useEffect(() => { if (download.result && download.receipt) setPaused(download.receipt.target, undefined); }, [download.result, download.receipt, setPaused]);
+  /* Why the Engine refused a pause or a cancel; it says nothing any more once the download has finished */
+  const refusal = useRef('');
+  useEffect(() => {
+    if (!download.result || !download.receipt) return;
+    setPaused(download.receipt.target, undefined);
+    if (refusal.current) setInstallError(now => now === refusal.current ? '' : now);
+  }, [download.result, download.receipt, setPaused]);
+  /** Stops the running download. False: the Engine did not, so it still runs, and the page says why */
+  const stop = async (what: 'paused' | 'cancelled') => {
+    setInstallError('');
+    const { done, problem } = await download.cancel();
+    if (problem) setInstallError(refusal.current = `The download could not be ${what}: ${withoutAddress(problem)}`);
+    return done;
+  };
   /** Stops the running download and keeps what arrived */
   const pause = async () => {
     if (!downloading) return;
     const target = downloading, at = percent ?? null;
-    await download.cancel();
-    setPaused(target, at);
+    if (await stop('paused')) setPaused(target, at);
   };
   /** Deletes what a stopped download of `target` left */
   const discard = async (target: string) => {
@@ -70,8 +82,7 @@ export function useModelTasks() {
   const cancel = async () => {
     if (!downloading) return;
     const target = downloading;
-    await download.cancel();
-    await discard(target);
+    if (await stop('cancelled')) await discard(target);
   };
   /* Read the installed models again whenever a download stops being tracked: with a result, and also without one
      (the Engine restarted or dropped the task, or it failed), since the model may be on disk anyway. Only a
@@ -111,9 +122,9 @@ export function useModelTasks() {
   };
 
   return {
-    installed, inventoryReady, installError, busy: download.busy || download.cancelling, canStart: download.canStart,
+    installed, inventoryReady, installError, dismissError: () => setInstallError(''), busy: download.busy || download.cancelling, canStart: download.canStart,
     /** Why the installed models are unknown, without the Engine's internal address */
-    engineError: engineError.replace(/\s*\([^)]*https?:\/\/[^)]*\)/gi, '').replace(/^(ApiError|Error):\s*/i, ''),
+    engineError: withoutAddress(engineError),
     retry: () => setConnection(value => value + 1),
     target: download.receipt?.target, downloading, percent, start, install, uninstall, pause, cancel, discard,
   };

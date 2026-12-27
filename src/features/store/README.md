@@ -53,6 +53,10 @@ Code opens the Store only with `openStore({ … })`.
   written again here. A family's button downloads its best fitting model that can chat, and the card names it.
 - **The recommendation** is the family with the best `hardwareRecommendation` score that fits, can chat and is not installed.
 - **An Engine that does not answer is said once, at the top.** Installed then says that it is not known, never that nothing is installed.
+  Its Retry reads the models, the tools and the providers again (`retryEngine` in `useStoreData.ts`); with the models alone the
+  other lists stayed unknown.
+- **A failed download or install is said once, by `StorePage`,** on every page of the Store, until Dismiss or the next start. It stays at the top
+  edge while the page scrolls (`.store-failed`), because the pressed button can be far down. Before, each page had to draw it, and most did not.
 - **A family's button never offers a model that is installed.** When the others are installed, too large or cannot be named, it is Manage.
 - **A package whose details did not load is under no Internet filter.** "No internet asked for" is said only when its manifest was read.
 - **A number of installed items** appears when all of them are read. Before that the tab has none: a first number that changes is a wrong number.
@@ -63,12 +67,13 @@ Code opens the Store only with `openStore({ … })`.
 ## Tests
 
 ```
-node --test test/store.test.mjs test/model_family_keyboard.test.cjs
+node --test test/store.test.mjs test/store_tasks.test.mjs test/model_family_keyboard.test.cjs
 python test/store_browser.py <folder for pictures>
 ```
 
-The first (17 and 2 tests) bundle the real modules as a development build and as a release. The second opens the running dev App
-(`PAGE`, default port 1420) with made-up models and a made-up Engine: 15 groups of checks, about two minutes on a laptop. It starts no
+The first (17, 9 and 2 tests) bundle the real modules: the Store as a development build and as a release, and the page with its download and install
+hooks against a made-up Engine that refuses, fails or answers late. The second opens the running dev App
+(`PAGE`, default port 1420) with made-up models and a made-up Engine: 16 groups of checks, about three minutes on a laptop. It starts no
 Engine and downloads nothing. Last run on 2026-12-27: all passed.
 
 ## When something fails
@@ -77,6 +82,8 @@ Engine and downloads nothing. Last run on 2026-12-27: all passed.
 | --- | --- | --- |
 | A public list cannot be read | A line that names the list; the last saved list is used when there is one | Try again |
 | The Engine does not answer | A line at the top; looking around works, installing does not | Retry Engine connection |
+| A download or an install fails | The reason at the top. A package that is installed while a tool it needs is not is shown as installed | Dismiss, or start again |
+| The Engine refuses a pause or a cancel | The reason at the top; the download or install runs on, and nothing is deleted | Press it again |
 | A download stops | "Resume 42%" on the card, and the download at the top of Discover and Installed | Resume, or hold to delete |
 | An address names an unknown item | "This item is not in the Store" | Go to the front page |
 

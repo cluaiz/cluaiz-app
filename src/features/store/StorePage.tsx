@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { HardDrive, LayoutGrid, Search, WifiOff } from '@cluaiz/ui/icon';
+import { AlertCircle, HardDrive, LayoutGrid, Search, WifiOff } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 import { PageBar } from '@cluaiz/ui/layout';
 import { Tabs } from '@cluaiz/ui/navigation';
@@ -72,7 +72,9 @@ export function StorePage() {
             items={TABS.map(item => item.id === 'Installed' && owned && isKnown(data) ? { ...item, badge: owned } : item)} />
         {models.engineError && <div role="alert" className="store-note"><WifiOff size={16} aria-hidden="true" />
             <p className="min-w-0 flex-1" title={models.engineError}>The Engine did not answer. You can look around; installing needs a connection.</p>
-            <Button variant="secondary" size="sm" onClick={models.retry}>Retry Engine connection</Button></div>}
+            <Button variant="secondary" size="sm" onClick={data.retryEngine}>Retry Engine connection</Button></div>}
+        {(models.installError || tools.installError) && <div className="store-failed">{[models, tools].map(({ installError, dismissError }, at) => installError && <div key={at} role="alert" className="store-note"><AlertCircle size={16} aria-hidden="true" color="var(--status-error)" />
+            <p className="min-w-0 flex-1 break-words">{installError}</p><Button variant="secondary" size="sm" onClick={dismissError}>Dismiss</Button></div>)}</div>}
         {shelf.problems.filter(problem => !(models.engineError && problem.id === 'providers')).map(problem => <div key={problem.id} role="alert" className="store-note"><p className="min-w-0 flex-1">{problem.text}</p>
             {problem.retry && <Button variant="secondary" size="sm" onClick={problem.retry}>Try again</Button>}</div>)}
         {detail ? <div className="space-y-xl"><PageBar className="store-back" onBack={() => go(parent.place)} backLabel={parent.label} title={parent.label.replace('Back to ', '')} />

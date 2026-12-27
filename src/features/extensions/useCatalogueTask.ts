@@ -14,6 +14,11 @@ interface State<T> {
 const taskGone = (failure: unknown) => (failure as { data?: { type?: unknown } } | null)?.data?.type === 'task_not_found';
 const terminal = (task?: TaskView) => task && !['working', 'input_required'].includes(task.status);
 
+/** What a cancel did. `problem`: why the Engine refused; without one there was nothing to cancel any more */
+export interface Cancelled { done: boolean; problem?: string }
+/** An error without the Engine's internal address */
+export const withoutAddress = (text: string) => text.replace(/\s*\([^)]*https?:\/\/[^)]*\)/gi, '').replace(/^(ApiError|Error):\s*/i, '');
+
 /** View-owned observation of an Engine-owned operation; remount resumes the saved id, never its start. */
 export function useCatalogueTask<T>(method: CatalogueTaskMethod, resume: Resume<T>) {
   const scope = useConnectionStore(s => JSON.stringify([s.protocol, s.host, s.port]));
@@ -22,6 +27,9 @@ export function useCatalogueTask<T>(method: CatalogueTaskMethod, resume: Resume<
   const live = useRef(scope); live.current = scope;
   const job = useRef<{ controller: AbortController; scope: string } | null>(null);
   const cancelJob = useRef<AbortController | null>(null);
+  /* Cancels pressed before the Engine gave the running task an id */
+  const waiting = useRef(new Set<(id?: string) => void>());
+  const arrived = (id?: string) => { for (const tell of [...waiting.current]) tell(id); waiting.current.clear(); };
   const snapshot = useRef(state); snapshot.current = state;
   const validScope = () => JSON.stringify((() => {
     const s = useConnectionStore.getState(); return [s.protocol, s.host, s.port];
@@ -63,6 +71,7 @@ export function useCatalogueTask<T>(method: CatalogueTaskMethod, resume: Resume<
           return;
         }
         receipt = accepted.receipt;
+        arrived(task.task_id);
       }
       setState(previous => ({ ...previous, receipt, task, warning: readTaskReceipt(scope, method).warning }));
     };
@@ -77,7 +86,7 @@ export function useCatalogueTask<T>(method: CatalogueTaskMethod, resume: Resume<
       else if (valid()) setState(previous => ({ ...previous, busy: false,
         error: previous.task?.status === 'cancelled' ? undefined : errorMessage(failure) }));
     } finally {
-      if (job.current === active) job.current = null;
+      if (job.current === active) { job.current = null; arrived(); }
     }
   }, [scope, method, resume]);
 
@@ -98,21 +107,34 @@ export function useCatalogueTask<T>(method: CatalogueTaskMethod, resume: Resume<
     };
   }, [scope, method, run, connectionEpoch]);
 
-  const cancel = async () => {
+  /** The id of the running task; a start on its way is waited for. Nothing when it ends without one */
+  const startedId = (target: string, signal: AbortSignal) => new Promise<string | undefined>(resolve => {
+    const saved = readTaskReceipt(scope, method).receipt, id = saved?.target === target ? saved.taskId : undefined;
+    if (id || !job.current) { resolve(id); return; }
+    waiting.current.add(resolve);
+    signal.addEventListener('abort', () => resolve(undefined), { once: true });
+  });
+
+  const cancel = async (): Promise<Cancelled> => {
     const current = snapshot.current;
-    if (current.scope !== scope || !validScope() || !current.receipt?.taskId || terminal(current.task) || cancelJob.current) return;
+    if (current.scope !== scope || !validScope() || !current.receipt || terminal(current.task) || cancelJob.current) return { done: false };
     const controller = new AbortController(); cancelJob.current = controller;
+    const valid = () => cancelJob.current === controller && !controller.signal.aborted && live.current === scope && validScope();
     setState(previous => ({ ...previous, cancelling: true, error: undefined }));
     try {
-      const task = await cancelCepTask(method, current.receipt.taskId, controller.signal);
-      if (cancelJob.current === controller && !controller.signal.aborted && live.current === scope && validScope()) {
-        job.current?.controller.abort(); job.current = null;
-        setState(previous => ({ ...previous, task, busy: false, cancelling: false, result: undefined }));
-      }
+      const id = current.receipt.taskId ?? await startedId(current.receipt.target, controller.signal);
+      if (!valid()) return { done: false };
+      if (!id) { setState(previous => ({ ...previous, cancelling: false })); return { done: false }; }
+      const task = await cancelCepTask(method, id, controller.signal);
+      if (!valid()) return { done: false };
+      job.current?.controller.abort(); job.current = null;
+      setState(previous => ({ ...previous, task, busy: false, cancelling: false, result: undefined }));
+      return { done: true };
     } catch (failure) {
-      if (!controller.signal.aborted && live.current === scope && validScope()) {
-        setState(previous => ({ ...previous, cancelling: false, error: errorMessage(failure) }));
-      }
+      if (!valid()) return { done: false };
+      const problem = errorMessage(failure), finished = snapshot.current.result !== undefined;
+      setState(previous => ({ ...previous, cancelling: false, error: previous.result === undefined ? problem : previous.error }));
+      return finished ? { done: false } : { done: false, problem };
     } finally { if (cancelJob.current === controller) cancelJob.current = null; }
   };
 

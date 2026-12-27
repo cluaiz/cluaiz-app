@@ -36,12 +36,9 @@ const SORT_LABELS: Record<FamilySort, string> = {
 
 export interface ModelPageProps { tasks: ModelTasks; hardware: CachedHardwareProfile | null; refresh: () => void }
 
-/** That the installed models are being read, and the last download's failure. An Engine that does not answer is said by the page, once. */
+/** That the installed models are being read. What failed is said once, by `StorePage`. */
 export function ModelNotes({ tasks }: { tasks: ModelTasks }) {
-  return <>
-    {!tasks.inventoryReady && !tasks.engineError && <p role="status" className="text-base text-[var(--text-secondary)]">Checking installed models…</p>}
-    {tasks.installError && <p role="alert" className="text-base text-[var(--status-error)]">{tasks.installError}</p>}
-  </>;
+  return !tasks.inventoryReady && !tasks.engineError ? <p role="status" className="text-base text-[var(--text-secondary)]">Checking installed models…</p> : null;
 }
 
 /** The package bar of one model: choose a size, download, pause, continue, cancel, uninstall */

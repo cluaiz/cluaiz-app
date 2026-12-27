@@ -10,6 +10,8 @@
 .store-quiet { font-size: var(--text-sm); color: var(--text-muted); }
 .store-stack { display: flex; flex-direction: column; gap: calc(2 * var(--space-xl)); }
 .store-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-secondary); }
+/* What failed stays in sight: the button that was pressed can be far down the page */
+.store-failed { position: sticky; top: 0; z-index: var(--z-sticky); display: grid; gap: var(--space-sm); }
 .store-back { padding-inline: 0; border: 0; }
 
 /* The colour of a kind, from its picture: models blue, skills violet, connectors teal, plugins orange. Mixed into the theme's own surfaces. */

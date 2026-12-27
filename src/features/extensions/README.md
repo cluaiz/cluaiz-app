@@ -24,8 +24,15 @@ Test: `node --test test/model_family_keyboard.test.cjs`.
 `ModelPackagePanel` is the family view's single package selector. Slider cards summarize package
 counts/formats; they keep no independent quantization state. Selection uses variant IDs, and the
 existing `chooseModelVariant`/`modelInstallReference` contract owns the command and install target.
-Invalid or ambiguous package references are shown before dispatch. `useModelTasks` reuses `useCatalogueTask` and
-`CatalogueTaskStatus` for progress, errors, rechecks and explicit forgetting; it never automatically discards failed tracking.
+Invalid or ambiguous package references are shown before dispatch. `useModelTasks` and `useToolTasks` follow the Engine's task with
+`useCatalogueTask`. An ended task is forgotten at once, so its button works again; why it failed is kept in `installError` until
+`dismissError` or the next start, and the Store's page shows it. The installed tools are read again after a failed install too: the Engine also
+reports a failure when the package is installed and only a tool it needs is not.
+
+`cancel` of `useCatalogueTask` says whether the Engine did it (`done`) and why not (`problem`). Only then is a download marked as paused or are its
+files deleted; before, a refused cancel deleted the files of a download that still ran. Pressed before the Engine has named the task, it waits for the name:
+stopping only the request would leave a download running that nobody follows.
+Test: `node --test test/store_tasks.test.mjs`.
 
 The SDK reference, package import and the developer preview are on the SDK side of Developer
 (`../developer`, `/app-studio`). Links to the old extensions and SDK sections open there.
@@ -292,8 +299,8 @@ reload. Checked on 2026-11-30 with a real Qwen3.5 0.8B Q4_K_M download on a test
 `CLUAIZ_HOME`): the count went from 1 to 2 when the download finished, also after switching to Cloud during the
 download and back to Local. The Engine-restart path itself was not run.
 
-`useCatalogueTask` and `CatalogueTaskStatus` share the existing CEP task owner.
-They keep one local receipt per Engine protocol/host/port and model/tool domain:
+`useCatalogueTask` uses the existing CEP task owner.
+It keeps one local receipt per Engine protocol/host/port and model/tool domain:
 target plus actual task id, never auth tokens or event logs. The in-memory scope
 cache is bounded to32 entries; browser storage remains subject to its quota.
 Closing the view aborts its reads, not the Engine task. Returning resumes the same
