@@ -37,7 +37,7 @@ On the far left is a thin column of icons, the **rail**. From top to bottom:
 | Magnifier (Search & Chats) | The search and command launcher |
 | Picture (Library) | Files and images from your chats, see [Library](../library/library.md) |
 | `< >` (Developer, above Settings) | The API explorer and the SDK, see [APIs](../apis/apis.md) |
-| Box (Toolkit) | Models, skills, connectors and plugins, see [Toolkit](../toolkit/toolkit.md) |
+| Shop (Cluaiz Store) | Models, plugins, skills, connectors and apps, see [Cluaiz Store](../toolkit/toolkit.md) |
 | Gear, at the bottom (Settings) | All settings, see [Settings](../settings/overview.md) |
 
 Next to the rail is the **chat list** (All, Old, Archive), and the big area on the right is the chat itself.
@@ -50,7 +50,7 @@ The model name sits at the top of the chat, and the input box is at the bottom (
 Click the model name at the top of the chat. The menu has two tabs:
 
 - **Local**: models installed in the Engine on this computer, grouped by family (for example LLAMA and QWEN).
-- **Cloud**: models from cloud providers you connected in [Toolkit > AI Models > Cloud](../models/models.md#cloud-models).
+- **Cloud**: models from cloud providers you connected in [Cluaiz Store > Models > Cloud](../models/models.md#cloud-models).
 
 At the bottom of the menu, **Install models** opens the model catalogue and **Add provider** opens the cloud
 provider screen.
@@ -129,7 +129,7 @@ Limits:
 ## Tools with @ and the + menu
 
 Tools give the model new abilities: a skill (instructions for a task), a plugin (for example Math or Time) or a
-connector (an MCP server). Install them in the [Toolkit](../toolkit/toolkit.md) first.
+connector (an MCP server). Install them in the [Cluaiz Store](../toolkit/toolkit.md) first.
 
 ![Opening the + menu in the chat box: Upload File, Skills, Plugins, Connectors, Thinking Mode and Chat settings](../assets/chat/chat-plus-menu.gif "The + menu of the chat box")
 
@@ -141,7 +141,7 @@ There are two ways to add a tool to a message:
 
 ![Typing @ in the chat box and choosing the Math plugin so the model can use it for this message](../assets/chat/chat-at-tools.gif "Use a tool with @")
 
-If nothing is installed, typing @ shows no list. Install something in the Toolkit first.
+If nothing is installed, typing @ shows no list. Install something in the Cluaiz Store first.
 
 The same **+** menu also has **Thinking Mode** (Auto, On or Off) and **Chat settings** (see below). Like the
 effort button, Thinking Mode is saved in the Engine as the default for all chats.

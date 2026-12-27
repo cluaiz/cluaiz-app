@@ -1,5 +1,5 @@
 <!-- name: Install a model in the Cluaiz App
-description: Step by step: download a local AI model in the Cluaiz App from Toolkit > AI Models (pick a family, a model and a package such as Q4_K_M), follow the download, then pick the model in a chat, load it and unload it. -->
+description: Step by step: download a local AI model in the Cluaiz App from the Cluaiz Store (pick a family, a model and a package such as Q4_K_M), follow the download, then pick the model in a chat, load it and unload it. -->
 
 # Install a model in the Cluaiz App
 
@@ -11,8 +11,8 @@ every model in the catalogue.
 
 ![Opening Toolkit > AI Models, clicking the Qwen family, typing 0.8B in its search box, opening the package menu (Q4_K_M or Q8_0), pressing Download and the card showing Downloading with a progress bar](../assets/models/models-install-download.gif "Download a model from the catalogue")
 
-1. Click the **box icon** (Toolkit) in the icon rail. The App opens **AI Models** with **Local > Browse**.
-2. Click a **family** in the list on the left, for example **Qwen**. The page shows what the family is for and
+1. Click the **shop icon** (Cluaiz Store) in the icon rail, then **Models**. **Local** is open.
+2. Click a **family**, for example **Qwen**. The page shows what the family is for and
    its models as cards.
 3. Find the model. Scroll the cards, or type in the family's search box (for example `0.8B`). Each card shows the
    size in parameters (752M means 752 million), the tasks (for example text-to-text), the context length and
@@ -36,7 +36,7 @@ The line under the package shows the same download as a terminal command, for ex
 
 ## 2. Follow the download
 
-The card shows **Downloading...** with a progress bar, and the AI Models header shows a **Downloading** badge.
+The card shows **Downloading...** with a progress bar, and the front page of the Store shows it at the top with **Pause**.
 The download runs in the Engine, so you can leave the page or use the chat while it runs. You can also follow it
 in **Settings > Engine & Models > Background Tasks**.
 
@@ -86,5 +86,5 @@ package. **Model Load History** in Settings > Engine & Models shows where it was
 
 ### Connect a cloud model instead
 
-Open **Toolkit > AI Models > Cloud**, or **Add provider** in the model menu. See
+Open **Cluaiz Store > Models > Cloud**, or **Add provider** in the model menu. See
 [Models](models.md#cloud-models).

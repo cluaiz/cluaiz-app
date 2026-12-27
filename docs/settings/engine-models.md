@@ -122,7 +122,7 @@ memory and loses the most quality. Pick Kv8 or Kv4 when you need a longer contex
 
 ### My model is not in the Chat Model menu
 
-Only installed chat models are listed. Check **Toolkit > AI Models > Installed**. An embedding or speech model
+Only installed chat models are listed. Check **Cluaiz Store > Models > Installed**. An embedding or speech model
 never shows in the Chat Model slot. See [Install a model](../models/install-a-model.md).
 
 ### The first answer takes long

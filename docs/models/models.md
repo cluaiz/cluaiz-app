@@ -3,15 +3,18 @@ description: How the Cluaiz App shows local and cloud models: browsing the model
 
 # Models in the Cluaiz App
 
-Models live in **Toolkit > AI Models** (the box icon in the rail). The screen has two tabs at the top:
+Models live in the **Cluaiz Store** (the shop icon in the rail) under **Models**. A switch at the top has two sides:
 **Local** (models that run on your computer) and **Cloud** (models from online providers).
 
 ## Browse the catalogue
 
 ![Opening Toolkit > AI Models, clicking a model family and reading its README with sizes and packages](../assets/models/models-browse.gif "Browse the model catalogue")
 
-**Local > Browse** lists the model catalogue from cluaiz.com, grouped by family (for example BGE, Bonsai,
-Gemma, Llama, Mistral, Nomic, Qwen and Whisper). Click a family to read its README: what the models are for,
+**Local > Discover** lists the model catalogue from cluaiz.com, grouped by family (for example BGE, Bonsai,
+Gemma, Llama, Mistral, Nomic, Qwen and Whisper). The large card is
+the model that fits this computer best. **Download** on a card gets the model named on it. **All models** shows single
+models, and the filters narrow the list by what a model can do, its maker, its format and whether it fits this
+computer. Click a family to read its README: what the models are for,
 their sizes, their context length and the packages (files) you can install.
 
 How to choose:
@@ -48,7 +51,7 @@ To use an installed model:
 
 ![Opening the Cloud tab of AI Models with the provider list and the Add custom screen for your own endpoint](../assets/models/models-cloud.gif "Cloud model providers")
 
-**Cloud** lists model providers (from the models.dev list) and the ones you connected. **Add custom** connects
+**Cloud** lists model providers (from the models.dev list); **Connected** shows the ones you connected. **Add your own endpoint** connects
 your own endpoint or API with your own key. A connected provider's models appear in the **Cloud** tab of the
 chat's model menu.
 

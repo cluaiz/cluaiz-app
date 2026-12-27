@@ -51,14 +51,16 @@ A map of the Engine's 127 HTTP routes and CEP methods, grouped by what they do. 
 request, press Send and read the raw reply from your own Engine. Code snippets and documentation sit next to
 each one.
 
-### Toolkit
+### Cluaiz Store
 
-| Section | What is there |
+| Tab | What is there |
 | :--- | :--- |
-| AI Models | The model catalogue from cluaiz.com with each family's README, and the models you already installed |
-| Agent Skills | Skills from [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools) |
+| Models | Local: the model catalogue from cluaiz.com with each family's README. Cloud: providers you connect with your own key |
+| Plugins | Small programs a model can call |
+| Skills | Ways of working from [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools) |
 | Connectors | MCP servers and bridges |
-| Plugins & Tools | Runtime plugins |
+| Apps | Workspaces made with the Cluaiz SDK, such as the website widget |
+| Installed | Everything you have, in one place |
 
 ### Settings
 

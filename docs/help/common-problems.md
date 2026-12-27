@@ -23,7 +23,7 @@ Details: [Install and first start](../get-started/install.md#common-problems) an
 ## My model is not showing in the model menu
 
 - The download did not finish. Look in **Settings > Engine & Models > Background Tasks**, or in
-  **Toolkit > AI Models > Installed**.
+  **Cluaiz Store > Models > Installed**.
 - It is not a chat model. Embedding, speech and OCR models never appear in the chat model menu; they go in their
   own slots in [Engine and models](../settings/engine-models.md).
 - It is a cloud model and the provider is not connected. See [Models](../models/models.md#cloud-models).

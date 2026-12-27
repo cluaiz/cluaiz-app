@@ -83,8 +83,9 @@ left opens every part of the App. [Chat](../chat/chat.md) explains each icon.
 
 If the model name at the top of the chat is empty, no model is installed yet.
 
-1. Open **Toolkit** (the box icon) and then **AI Models**.
-2. In **Browse**, pick a small model family (for example Qwen) and download a small size.
+1. Open the **Cluaiz Store** (the shop icon) and then **Models**.
+2. Under **Local**, the large card shows a model that fits this computer. Press **Download** on it, or open a family
+   (for example Qwen) and choose a small size.
 3. Come back to the chat and pick the model at the top.
 
 [Install a model](../models/install-a-model.md) shows every step with a GIF.
