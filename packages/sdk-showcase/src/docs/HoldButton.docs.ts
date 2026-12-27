@@ -22,7 +22,7 @@ const doc: ComponentDoc = {
     id: 'hold-button',
     title: 'HoldButton',
     group: 'Inputs',
-    description: 'Press and hold to confirm a final action (delete, uninstall, cancel a download). The fill grows while held and drains back on an early release; a short tap can do something else.',
+    description: 'Press and hold to confirm a final action (delete, uninstall, cancel a download). The fill grows while held and drains back on an early release; a short tap can do something else. A click of a screen reader or of voice control cannot be held: it is the tap, or without one a second click within 5 seconds confirms.',
     importLine: "import { HoldButton } from '@cluaiz/ui/button';",
     props: [
         { name: 'onHold', type: '() => void', description: 'Called when the hold reaches the end.' },

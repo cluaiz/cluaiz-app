@@ -65,6 +65,9 @@ for c in web none failed pictures; do CASE=$c node node_modules/.cache/cluaiz-te
 while speech becomes text, another chat opened meanwhile, the note for a slow send, and a chat with sound that goes on with an
 installed model or a connection without sound, by a send and by compaction.
 
+## Hold button
+
+`hold_button.test.tsx` checks that a screen reader click asks for confirmation and a click after a pointer gesture does nothing.
 ## Native transport checks
 
 `native_transport.test.ts` exercises the actual fetch-compatible native adapter with an injected Tauri command boundary: request encoding, real Response streams, bounded reads, abort/start/header/body races, origin refusal, status/errors and no TCP fallback. It also checks that Developer Hub native mode returns the actual response status/body and refuses the old browser simulation. Bundle with the same esbuild/Node workflow below.

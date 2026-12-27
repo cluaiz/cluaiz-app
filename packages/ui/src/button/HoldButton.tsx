@@ -49,6 +49,8 @@ interface Gesture {
   pointerId: number | null;
   start: number;
   rect: DOMRect | null;
+  /** When a mouse, pen or finger last pressed or let go: the click that follows belongs to it */
+  touched: number;
 }
 
 interface ReleaseOptions {
@@ -57,6 +59,10 @@ interface ReleaseOptions {
 
 const TAP_MS = 250;
 const HIT_PAD = 10;
+/** How long after the pointer was let go its own click can still come */
+const CLICK_AFTER_MS = 500;
+/** A click without a pointer waits this long for the second one */
+const CONFIRM_MS = 5000;
 const LINEAR = (t: number) => t;
 const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -93,6 +99,7 @@ const STYLE = `
 .hb-fill{clip-path:inset(0)!important;opacity:0;transition:opacity var(--hb-release) ease!important}
 .hb-crest{display:none}
 .hb-root[data-phase=holding] .hb-fill,.hb-root[data-phase=done] .hb-fill{opacity:1;transition:opacity var(--hb-hold) linear!important}
+.hb-root[data-armed=true][data-phase=idle] .hb-fill{opacity:.5}
 .hb-pulse{animation:none!important}
 .hb-label>span{filter:none!important;transition:opacity 200ms ease!important}
 }`;
@@ -100,7 +107,9 @@ const STYLE = `
 /**
  * Press and hold to confirm a destructive or final action (delete, uninstall, cancel a download). The fill grows
  * for holdTime while held; release early and it drains back. A short tap calls onTap instead. Keyboard: hold
- * Space or Enter; Escape cancels. Sizes, radius, colours and motion come from the foundation tokens.
+ * Space or Enter; Escape cancels. A click that no pointer or key made (a screen reader, voice control) cannot be
+ * held: it is the tap when there is an onTap, else the fill stops half way and a second click within 5 s confirms.
+ * Sizes, radius, colours and motion come from the foundation tokens.
  */
 const HoldButton: React.FC<HoldButtonProps> = ({
   children = 'Hold to delete',
@@ -131,11 +140,13 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const holdTime = holdTimeProp ?? colours.hold;
   const [phase, setPhase] = useState<Phase>('idle');
   const [input, setInput] = useState<Input>(null);
+  const [armed, setArmed] = useState(false);
+  const armedRef = useRef(false);
   const phaseRef = useRef<Phase>('idle');
   const inputRef = useRef<Input>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const gesture = useRef<Gesture>({ pointerId: null, start: 0, rect: null });
-  const timers = useRef({ complete: 0, reset: 0 });
+  const gesture = useRef<Gesture>({ pointerId: null, start: 0, rect: null, touched: -Infinity });
+  const timers = useRef({ complete: 0, reset: 0, disarm: 0 });
   const hintId = useId();
 
   const go = (next: Phase, kind: Input = null) => {
@@ -171,9 +182,19 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     m.raf = requestAnimationFrame(step);
   };
 
+  const arm = (on: boolean) => {
+    clearTimeout(timers.current.disarm);
+    armedRef.current = on;
+    setArmed(on);
+  };
+
   const complete = () => {
     if (phaseRef.current !== 'holding') return;
     if (performance.now() - gesture.current.start < holdTime - 50) return;
+    finish();
+  };
+
+  const finish = () => {
     clearTimers();
     go('done', inputRef.current);
     onHold?.();
@@ -189,6 +210,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     if (disabled || phaseRef.current !== 'idle') return false;
     const button = buttonRef.current;
     if (!button) return false;
+    if (armedRef.current) arm(false);
     gesture.current.start = performance.now();
     gesture.current.rect = button.getBoundingClientRect();
     go('holding', kind);
@@ -208,7 +230,26 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const releaseRef = useRef(release);
   releaseRef.current = release;
 
+  /** The click of a pointer was a hold or a tap already, and a key makes none. What is left comes from an assistive tool */
+  const handleClick = () => {
+    if (disabled || performance.now() - gesture.current.touched < CLICK_AFTER_MS || phaseRef.current !== 'idle') return;
+    if (onTap) { onTap(); return; }
+    if (armedRef.current) {
+      arm(false);
+      drive(1, releaseTime, EASE_OUT);
+      finish();
+      return;
+    }
+    arm(true);
+    drive(0.5, releaseTime, EASE_OUT);
+    timers.current.disarm = window.setTimeout(() => {
+      arm(false);
+      if (phaseRef.current === 'idle') drive(0, releaseTime, EASE_OUT);
+    }, CONFIRM_MS);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    gesture.current.touched = performance.now();
     if (e.button !== 0 || !e.isPrimary || gesture.current.pointerId !== null) return;
     if (!begin('pointer')) return;
     gesture.current.pointerId = e.pointerId;
@@ -293,6 +334,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     return () => {
       clearTimeout(t.complete);
       clearTimeout(t.reset);
+      clearTimeout(t.disarm);
       cancelAnimationFrame(m.raf);
     };
   }, []);
@@ -339,18 +381,20 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       className={`hb-root group relative isolate m-0 inline-grid cursor-pointer touch-manipulation select-none place-items-center border-0 font-medium leading-none tracking-[0.01em] outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [background:var(--hb-bg)] [border-radius:var(--hb-radius)] [color:var(--hb-text)] [transition:transform_var(--motion-fast)_var(--hb-ease-out),background-color_var(--motion-fast)_ease,box-shadow_var(--hb-release)_var(--hb-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--hb-bg)_92%,var(--text-primary))] data-[phase=holding]:data-[input=pointer]:[transform:scale(var(--hb-press))] data-[glow=true]:data-[phase=holding]:shadow-[${GLOW}] data-[glow=true]:data-[phase=done]:shadow-[${GLOW}] data-[glow=true]:data-[phase=holding]:[transition:transform_160ms_var(--hb-ease-out),background-color_160ms_ease,box-shadow_var(--hb-hold)_linear] focus-visible:[outline:var(--focus-ring-w)_solid_var(--focus-ring-color)] focus-visible:outline-offset-[var(--focus-ring-w)] disabled:pointer-events-none disabled:cursor-default disabled:opacity-disabled contrast-more:[outline:1px_solid_var(--hb-text)] ${SIZES[size] || SIZES.md}${className ? ` ${className}` : ''}`}
       data-phase={phase}
       data-input={input ?? undefined}
+      data-armed={armed || undefined}
       data-direction={direction}
       data-glow={glow ? 'true' : undefined}
       aria-describedby={hintId}
       style={cssVars}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
-      onPointerUp={e => endPointer(e)}
+      onPointerUp={e => { gesture.current.touched = performance.now(); endPointer(e); }}
       onPointerCancel={e => endPointer(e, { drifted: true })}
       onLostPointerCapture={e => endPointer(e, { drifted: true })}
       onPointerLeave={handlePointerLeave}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
+      onClick={handleClick}
       onContextMenu={e => e.preventDefault()}
     >
       <style>{STYLE}</style>
@@ -370,8 +414,8 @@ const HoldButton: React.FC<HoldButtonProps> = ({
           <span className="hb-label grid place-items-center">{labels}</span>
         </span>
       </span>
-      <span id={hintId} className="absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">
-        Press and hold for {Math.round(holdTime / 100) / 10} seconds to confirm
+      <span id={hintId} aria-live="polite" className="absolute h-px w-px overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">
+        {armed ? 'Press again to confirm' : `Press and hold for ${Math.round(holdTime / 100) / 10} seconds to confirm`}
       </span>
     </button>
   );
