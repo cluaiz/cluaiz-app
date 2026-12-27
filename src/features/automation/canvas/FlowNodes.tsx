@@ -180,9 +180,10 @@ export const StepNode = memo(({ id, data, selected }: NodeProps<Node<StepData>>)
         {/* As n8n marks a node with pinned data: runs started in the editor use its pinned output */}
         {pinnedOutputs?.[id] && <Lucide.Pin className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-[var(--accent-color)]" aria-label="Output pinned" data-pinned="true" />}
         {outlets.length ? outlets.map((outlet, index) => {
-            const top = `${((index + 1) / (outlets.length + 1)) * 100}%`;
+            const top = `${((index + 1) / (outlets.length + 1)) * 100}%`, share = { '--flow-share': `${NODE_SIZE.step.height / (outlets.length + 1)}px` };
+            const touch = outlets.length < 2 ? '' : index === 0 ? 'flow-outlet flow-outlet-first' : index === outlets.length - 1 ? 'flow-outlet flow-outlet-last' : 'flow-outlet';
             return <div key={outlet.id}>
-                <Handle type="source" id={outlet.id} position={Position.Right} style={{ top }} className={outlet.tone === 'error' ? '!border-[var(--status-error)]' : ''} />
+                <Handle type="source" id={outlet.id} position={Position.Right} style={{ top, ...share }} className={`${touch} ${outlet.tone === 'error' ? '!border-[var(--status-error)]' : ''}`} />
                 <span className={`absolute left-full ml-3 -translate-y-1/2 whitespace-nowrap text-px-9 leading-4 pointer-events-none ${
                     outlet.tone === 'error' ? 'text-[var(--status-error)]' : outlet.tone === 'loop' ? 'text-orange-400' : 'text-[var(--text-secondary)]'}`} style={{ top }}>
                     {outlet.label}
@@ -223,7 +224,7 @@ export const AddNode = memo(({ data }: NodeProps<Node<{ at: InsertAt }>>) => {
     const { onInsert, insertTarget } = useCanvas();
     const active = sameInsert(insertTarget, data.at);
     return <button type="button" title="Add a step here" onClick={event => { event.stopPropagation(); onInsert(data.at); }}
-        className={`nodrag flex items-center justify-center rounded-lg border-2 border-dashed cursor-pointer transition-colors ${
+        className={`flow-add nodrag flex items-center justify-center rounded-lg border-2 border-dashed cursor-pointer transition-colors ${
             active ? 'border-[var(--accent-color)] text-[var(--accent-color)] bg-[var(--accent-glow)]'
                 : 'border-[var(--text-muted)]/60 text-[var(--text-muted)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--accent-color)]'}`}
         style={NODE_SIZE.add}>

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import * as runtime from 'react';
 import './helpers/callHarness';
 import { flowsApi } from '../src/api/engine/automation';
-import { FlowCanvas } from '../src/features/automation/canvas/FlowCanvas';
+import { FlowCanvas, touchSize } from '../src/features/automation/canvas/FlowCanvas';
 import { NodePalette } from '../src/features/automation/studio/NodePalette';
 import { FlowStudio } from '../src/features/automation/studio/FlowStudio';
 import { useLayoutStore } from '../src/store/ui/useLayoutStore';
@@ -33,4 +33,10 @@ test('on a phone, closing the nodes without a choice brings the canvas back', as
     await nap();
     assert.deepEqual([pane(), find(view.out, NodePalette).onClose], ['page', undefined]);
     view.unmount();
+});
+
+test('an area for a finger is 40 px of the screen at every zoom, and stops growing below half size', () => {
+    for (const zoom of [0.5, 0.815, 1, 1.75]) assert.ok(Math.abs(touchSize(zoom).area * zoom - 40) <= zoom, `zoom ${zoom}`);
+    assert.deepEqual([touchSize(0.2).area, touchSize(0.5).area], [80, 80], 'or it would cover the whole card');
+    for (const zoom of [0.2, 0.43, 1, 1.75]) assert.ok(touchSize(zoom).button * zoom >= 40, 'buttons in a bar are never smaller');
 });

@@ -171,3 +171,53 @@
 
 /* A field dragged from the logs (RunData.tsx): the settings' text fields show they take it, as n8n marks mapping targets */
 body[data-mapping] .flow-inspector :is(input[type='text'], input:not([type]), textarea) { outline: 1px dashed var(--accent-color); outline-offset: 1px; }
+
+/* A finger needs 40 px. The canvas is drawn smaller or larger than its own pixels, so `--flow-press` is 40 px of the screen in
+   pixels of the canvas, and `--flow-touch` the same but not more than 80, half size (`TouchSize` in FlowCanvas.tsx). Dots and round
+   buttons keep their look and get a clear area around them; buttons that stand side by side get larger, because areas that
+   overlap would press the wrong one. A mouse sees none of this. */
+@media (pointer: coarse) {
+    .flow-canvas { --flow-touch: 40px; --flow-press: 40px; }
+    .flow-canvas .react-flow__controls-button { width: 40px; height: 40px; }
+
+    .flow-canvas :is(.flow-node-bar, .flow-group-bar, .flow-note-bar) button { width: var(--flow-press); height: var(--flow-press); }
+    .flow-canvas :is(.flow-node-bar, .flow-group-bar, .flow-note-bar) button svg { width: calc(var(--flow-press) * 0.4); height: calc(var(--flow-press) * 0.4); }
+    .flow-canvas .flow-note-bar { top: auto; bottom: calc(100% + 4px); }
+    .flow-canvas .flow-selection-bar button { width: 40px; height: 40px; }
+    /* A tap selects a card and there is no hover to wait for; more than one selected card has the bar of the selection */
+    .flow-canvas:not(:has(.flow-selection-bar)) .react-flow__node.selected .flow-node-bar { opacity: 1; pointer-events: auto; }
+
+    /* Two cards in a row stand 80 apart: a dot takes at most 22 of that, so the line between them can be tapped too. The rest lies on
+       its card, whose middle and corners stay free to tap and drag */
+    .flow-canvas .react-flow__handle { --out: min(var(--flow-touch) * 0.4, 22px); --in: min(var(--flow-touch) * 0.6, 34px); }
+    .flow-canvas .react-flow__handle.connectable::after {
+        content: ''; position: absolute; top: 50%; width: calc(var(--out) + var(--in)); height: var(--flow-touch); transform: translateY(-50%);
+    }
+    .flow-canvas .react-flow__handle-left.connectable::after { right: calc(50% - var(--in)); }
+    .flow-canvas .react-flow__handle-right.connectable::after { left: calc(50% - var(--in)); }
+    .flow-canvas .react-flow__handle-bottom.connectable::after { top: calc(50% - var(--in)); left: 50%; width: var(--flow-touch); height: calc(var(--out) + var(--in)); transform: translateX(-50%); }
+    /* The dots of a branching step share its side: each gets the part between its neighbours, the first and last also what lies beyond */
+    .flow-canvas .react-flow__handle.flow-outlet::after { height: min(var(--flow-touch), var(--flow-share)); }
+    .flow-canvas .react-flow__handle.flow-outlet-first::after { top: auto; bottom: calc(50% - var(--flow-share) / 2); height: max(var(--flow-touch), var(--flow-share)); transform: none; }
+    .flow-canvas .react-flow__handle.flow-outlet-last::after { top: calc(50% - var(--flow-share) / 2); height: max(var(--flow-touch), var(--flow-share)); transform: none; }
+
+    /* The buttons of a line: shown when the line is tapped, one over the other; before that they take no tap that nobody can see */
+    .flow-canvas .flow-edge-tools { flex-direction: column; gap: calc(var(--flow-touch) - 20px); }
+    .flow-canvas .flow-edge-tools:not(.is-shown) { pointer-events: none; }
+    .flow-canvas .flow-edge-tools button { position: relative; }
+    .flow-canvas :is(.flow-edge-tools button, .flow-add)::after {
+        content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--flow-touch)); height: max(100%, var(--flow-touch)); transform: translate(-50%, -50%);
+    }
+    .flow-canvas .flow-add { position: relative; }
+    /* What a card holds (`Slots`): "+" stand 36 apart; the remove button takes a tap only once its round card was tapped and it shows */
+    .flow-canvas :is([data-slot-add], [data-slot-item] button)::after { content: ''; position: absolute; left: 50%; top: 50%; width: min(var(--flow-touch), 36px); height: var(--flow-touch); transform: translate(-50%, -50%); }
+    .flow-canvas [data-slot-item] button::after { width: var(--flow-touch); }
+    .flow-canvas [data-slot-item]:not(:hover) button:not(:focus-visible) { pointer-events: none; }
+
+    /* The bar over the canvas, 40 px high: less room between its parts gives the arrow back its own */
+    .flow-bar { gap: 4px; }
+    .flow-bar :is(.flow-back, .flow-bar-name, .flow-bar-state, [role='switch']) { position: relative; }
+    .flow-back { margin-right: 4px; }
+    .flow-bar :is(.flow-back, .flow-bar-name, .flow-bar-state, [role='switch'])::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: 40px; transform: translate(-50%, -50%); }
+    .flow-bar .flow-bar-name::after { width: 100%; }
+}

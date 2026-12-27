@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Lucide } from '@cluaiz/ui/icon';
 import {
-    Background, BackgroundVariant, ControlButton, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow,
+    Background, BackgroundVariant, ControlButton, Controls, MarkerType, MiniMap, ReactFlow, ReactFlowProvider, useNodesState, useReactFlow, useStore,
     type Connection, type Edge, type Node,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -108,6 +108,16 @@ const MAP_KEY = 'cluaiz_flow_map';
 const MAP_CORNER = { width: 216, height: 166 };
 /** How far one press of an arrow key moves the canvas (held, it repeats) */
 const ARROW_PAN = 80;
+
+/** 40 px of the screen in pixels of the canvas, for the areas a finger taps (flowTheme.css). Below half size a card is about as small as a
+ * finger, and an area of 40 px would cover it: the areas then shrink with the canvas. A mouse needs none of it, so nothing follows the zoom there. */
+export const touchSize = (zoom: number): { area: number; button: number } => ({ area: Math.round(40 / Math.max(zoom, 0.5)), button: Math.ceil(40 / zoom) });
+function TouchSize() {
+    const area = useStore(state => touchSize(state.transform[2]).area), button = useStore(state => touchSize(state.transform[2]).button), box = useStore(state => state.domNode);
+    useEffect(() => { box?.style.setProperty('--flow-touch', `${area}px`); box?.style.setProperty('--flow-press', `${button}px`); }, [box, area, button]);
+    return null;
+}
+const FINGER = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
 function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConnect, onRelink, onHint, onLinkOut, onRemove, onCopy, onPaste, alsoSelected, onDuplicate, onRename, onOpen, onContextMenu, controls, onDropItem, canJoin, groups, onSelectionButton, onRegroup, notes, editNote, onAddNote, ...context }: FlowCanvasProps) {
     const [laid, setLaid] = useState<Positions>({});
@@ -655,6 +665,7 @@ function Canvas({ graph, pinned, selected, onSelect, onMoved, canConnect, onConn
                     else onConnect(edge.source, onto, edge.sourceHandle ?? null);
                 }}>
                 <DropPreview show={preview} />
+                {FINGER && <TouchSize />}
                 {pickedIds.length > 1 && <SelectionBar ids={pickedIds} onAction={(action, x, y) => onSelectionButton(pickedIds, action, x, y)} />}
                 <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
                 <Controls showInteractive={false} position="bottom-left">

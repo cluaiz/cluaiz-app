@@ -38,17 +38,17 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
 
     // The page bar rule (PageBar): 40px high and 12px padding, so the arrow has 12px on every side; to the flow's
     // icon it is the 6px gap and the name button's own 6px (measured in .agent/back-spacing-browser.cjs)
-    return <div className="@container shrink-0 flex h-10 items-center gap-1.5 px-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
-        <BackButton label="All flows" onClick={onBack} />
+    return <div className="flow-bar @container shrink-0 flex h-10 items-center gap-1.5 px-md border-b border-[var(--border-color)] bg-[var(--bg-secondary)]">
+        <BackButton className="flow-back" label="All flows" onClick={onBack} />
         <button type="button" onClick={onFlowSettings} title="Flow settings"
-            className="flex items-center gap-sm min-w-0 shrink rounded-[var(--radius-md)] px-1.5 py-xs hover:bg-[var(--state-hover)] cursor-pointer">
+            className="flow-bar-name flex items-center gap-sm min-w-0 shrink rounded-[var(--radius-md)] px-1.5 py-xs hover:bg-[var(--state-hover)] cursor-pointer">
             <Workflow className="w-4 h-4 text-[var(--accent-color)] shrink-0" />
             <span className="text-base font-semibold text-[var(--text-primary)] truncate">{name}</span>
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
         </button>
         <div className="relative shrink-0">
             <button type="button" aria-label={state} title={state} onClick={() => problems.length && setListOpen(open => !open)}
-                className={`flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
+                className={`flow-bar-state flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${
                     errors ? 'border-[var(--status-error)]/40 text-[var(--status-error)]' : problems.length ? 'border-[var(--status-warning)]/40 text-[var(--status-warning)]' : 'border-[var(--border-color)] text-[var(--text-muted)]'}`}>
                 {doc.checking ? <Loader2 className="w-3 h-3 animate-spin" /> : problems.length ? <TriangleAlert className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3 text-[var(--status-success)]" />}
                 {/* On a phone the icon and the number say it, so that Save stays in sight */}

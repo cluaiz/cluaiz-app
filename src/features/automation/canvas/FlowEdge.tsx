@@ -46,7 +46,7 @@ export const FlowEdge = memo(({ id, source, target, sourceX, sourceY, targetX, t
         </g>}
         <EdgeLabelRenderer>
             <div data-edge={id} onMouseEnter={() => setOverButtons(true)} onMouseLeave={() => setOverButtons(false)}
-                className={`absolute flex items-center gap-xs pointer-events-auto transition-opacity duration-fast ${shown ? 'opacity-100' : 'opacity-0'}`}
+                className={`flow-edge-tools ${shown ? 'is-shown' : ''} absolute flex items-center gap-xs pointer-events-auto transition-opacity duration-fast ${shown ? 'opacity-100' : 'opacity-0'}`}
                 style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
                 {edge?.insert && <button type="button" title="Add a step here" onClick={() => onInsert(edge.insert!)}
                     className={`${button} ${active ? 'border-[var(--accent-color)] text-[var(--accent-color)]'
