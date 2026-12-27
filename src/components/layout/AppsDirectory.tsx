@@ -5,19 +5,11 @@ import { installedExtensions, type InstalledExtensionRecord } from '../../extens
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Package } from '@cluaiz/ui/icon';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
-import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
 
-const SdkShowcaseNav = lazy(() => import('../../features/extensions/SdkShowcaseNav').then(m => ({ default: m.SdkShowcaseNav })));
 const WidgetSidebarNav = lazy(() => import('../../features/website-widget/WidgetSidebarNav').then(m => ({ default: m.WidgetSidebarNav })));
 
-/** The Apps sidebar: the App SDK component list while App SDK is open, the Website Widget menu while it is open, else the Apps directory. */
+/** The sidebar of the Store and of an open app: the Website Widget's menu while it is open, else the installed apps. */
 export function AppsSidebarBody(props: { activeView: MainViewId; activeExtensionId?: string; onNavigate: () => void }) {
-    useToolkitUrl();
-    if (props.activeView === 'app-studio') {
-        return <Suspense fallback={<PageSkeleton variant="list" label="Loading components" />}>
-            <SdkShowcaseNav onNavigate={props.onNavigate} />
-        </Suspense>;
-    }
     if (props.activeView === 'extensions' && props.activeExtensionId === 'cluaiz.website-widget') {
         return <Suspense fallback={<PageSkeleton variant="list" label="Loading widget navigation" />}>
             <WidgetSidebarNav onNavigate={props.onNavigate} />

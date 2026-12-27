@@ -5,6 +5,7 @@ import { StudioPaneTabs } from '../../features/automation/studio/studioPane';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
 import { LabelModal } from '@cluaiz/ui/overlay';
+import { developerSideOf } from '../../features/developer/developerPlace';
 import { CloseSidebarButton } from './SidebarButtons';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import type { SidebarChatItem } from './sidebarChatGrouping';
@@ -39,14 +40,14 @@ interface SidebarFlyoutPortalProps {
     sidebarTitle: string;
     /** An open automation's Nodes | Chat tabs take the title's place */
     studioTabs?: boolean;
-    appsView: boolean;
+    storeView: boolean;
     filteredChatsCount: number;
     startSidebarChat: () => void;
     onCloseFlyout: () => void;
     projectChatsId?: string;
     automationFlyoutRef: (node: HTMLDivElement | null) => void;
     renderChatDirectory: (inFlyout: boolean) => React.ReactNode;
-    renderAppsDirectory: () => React.ReactNode;
+    renderStoreDirectory: () => React.ReactNode;
 }
 
 /** Portaled context menu, label modal, and collapsed-sidebar floating flyout drawer. */
@@ -57,9 +58,10 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
         onSelectMessages, onOpenLabelModal, onToggleFavourite, onArchiveChat, onToggleMute,
         isLabelModalOpen, onCloseLabelModal, poolRibbons, targetChatTags, onApplyLabel,
         onCreateLabel, onDeleteLabel, sidebarCollapsed, isFlyoutOpen, flyoutRef,
-        handleFlyoutOpen, handleFlyoutLeave, sidebarPosition, activeView, sidebarTitle, studioTabs, appsView, filteredChatsCount, startSidebarChat,
-        onCloseFlyout, projectChatsId, automationFlyoutRef, renderChatDirectory, renderAppsDirectory,
+        handleFlyoutOpen, handleFlyoutLeave, sidebarPosition, activeView, sidebarTitle, studioTabs, storeView, filteredChatsCount, startSidebarChat,
+        onCloseFlyout, projectChatsId, automationFlyoutRef, renderChatDirectory, renderStoreDirectory,
     } = props;
+    const developer = developerSideOf(activeView);
     const menuChat = chats.find(c => c.id === contextMenu?.chatId);
 
     return createPortal(
@@ -113,14 +115,14 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                                     {sidebarTitle}
                                 </h3>
                             )}
-                            {!appsView && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <span className="text-2xs px-sm py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
-                                    {activeView === 'apis' ? '' : filteredChatsCount}
+                                    {filteredChatsCount}
                                 </span>
                             )}
                         </div>
                         <div className="flex items-center gap-xs">
-                            {!appsView && activeView !== 'apis' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         onClick={startSidebarChat}
@@ -136,12 +138,12 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
 
                     <SidebarBodySwitch
                         activeView={activeView}
-                        appsView={appsView}
+                        storeView={storeView}
                         inFlyout
                         projectChatsId={projectChatsId}
                         automationRef={automationFlyoutRef}
                         renderChatDirectory={renderChatDirectory}
-                        renderAppsDirectory={renderAppsDirectory}
+                        renderStoreDirectory={renderStoreDirectory}
                         onCloseFlyout={onCloseFlyout}
                     />
                 </div>

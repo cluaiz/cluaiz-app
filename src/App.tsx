@@ -21,6 +21,7 @@ import { ApiWorkspace } from './features/api/ApiWorkspace';
 import { AutomationWorkspace } from './features/automation';
 import { AssetPreviewModal } from './features/library';
 import { StorePage } from './features/store/StorePage';
+import { openDeveloper } from './features/developer/openDeveloper';
 import { AppStudio } from './features/extensions/AppStudio';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
@@ -97,7 +98,6 @@ function MainAppContent() {
 
     const initialRoute = parseCurrentRoute();
     const [isLauncherOpen, setIsLauncherOpen] = useState(false);
-    const [launcherMode, setLauncherMode] = useState<'commands' | 'apps'>('commands');
     const [launcherCoords, setLauncherCoords] = useState<{x: number, y: number} | null>(null);
     const [settingsState, setSettingsState] = useState<{isOpen: boolean, tab: SettingsTabId}>({
         isOpen: initialRoute.isSettingsOpen,
@@ -202,7 +202,6 @@ function MainAppContent() {
     useEffect(() => {
 
         const handleOpenLauncher = (e: any) => {
-            setLauncherMode(e.detail?.mode === 'apps' ? 'apps' : 'commands');
             if (e.detail && typeof e.detail.x === 'number') {
                 setLauncherCoords({ x: e.detail.x, y: e.detail.y });
             } else {
@@ -214,6 +213,8 @@ function MainAppContent() {
             else setIsLauncherOpen(true);
         };
         document.addEventListener('open-launcher', handleOpenLauncher);
+        const openApis = () => openDeveloper('apis');
+        document.addEventListener('open-apis', openApis);
 
         // Popstate handler for browser back/forward buttons
         const handlePopState = () => {
@@ -270,6 +271,7 @@ function MainAppContent() {
 
         return () => {
             document.removeEventListener('open-launcher', handleOpenLauncher);
+            document.removeEventListener('open-apis', openApis);
             document.removeEventListener('contextmenu', handleContextMenu);
             window.removeEventListener('dragover', preventWindowDrop);
             window.removeEventListener('drop', preventWindowDrop);
@@ -292,7 +294,6 @@ function MainAppContent() {
                         automationSidebarRef={setAutomationSidebar}
                         automationFlyoutRef={setAutomationFlyout}
                         onOpenLauncher={(e) => {
-                            setLauncherMode('commands');
                             if (e) {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 setLauncherCoords({ x: rect.left, y: rect.bottom + 8 });
@@ -329,7 +330,6 @@ function MainAppContent() {
             {/* Launcher overlay containing the staggered bubbles and aesthetic controls */}
             <BubbleLauncher 
                 isOpen={isLauncherOpen} 
-                mode={launcherMode}
                 coords={launcherCoords}
                 onClose={() => setIsLauncherOpen(false)} 
                 onOpenSettings={handleOpenSettings}

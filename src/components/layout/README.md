@@ -26,11 +26,11 @@ the sidebar drawer or phone list.
 On a phone only the list or the page is there. The Agents page is the exception: it draws its menu into the list, so it stays
 in the page, unseen, while the list is open. Without that the list of Agents was empty.
 
-The rail lists Models & Tools, Cluaiz Store (`/app-store`) and the nine-dot Apps button. Apps opens the
-existing `BubbleLauncher` beside the rail with App Store and App Studio.
-Both destinations use their own URLs.
+The rail has one button for the Cluaiz Store (`/app-store`), which is lit too while an app opened from it is on the
+page, and one for Developer (`src/features/developer/README.md`) in the lower group, above Settings: it is for building,
+not for daily use. There is no menu of apps beside the rail: the Store shows them.
 `AppsDirectory.tsx` reads installed package receipts from the existing package
-store and shows them below App Store and App Studio. It subscribes to package
+store and shows them in the sidebar of the Store. It subscribes to package
 changes, so install, enable, disable and uninstall update the same sidebar.
 Opening a package uses the installed workspace route, which rechecks the
 receipt and enabled state before navigation. Disabled apps stay visible but

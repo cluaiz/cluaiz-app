@@ -26,11 +26,10 @@ import { StudioPaneTabs, useStudioPane } from '../../features/automation/studio/
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '@cluaiz/ui/display';
 import { SwipeableChatCard } from './SwipeableChatCard';
-import { APP_DESTINATIONS } from './appsIcons';
+import { developerSideOf } from '../../features/developer/developerPlace';
 import { AppsSidebarBody } from './AppsDirectory';
-import { useToolkitUrl } from '../../features/extensions/useToolkitUrl';
-import { toolkitParam } from '../../features/extensions/toolkitNavigation';
 import { CloseSidebarButton } from './SidebarButtons';
+import { useExtensionName } from './useExtensionName';
 import { SidebarIconRail } from './SidebarIconRail';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import { SidebarSelectionBar } from './SidebarSelectionBar';
@@ -66,13 +65,11 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         if (viewport === 'tablet') layout.setDrawerOpen(true);
         else if (viewport === 'desktop') layout.setSidebarCollapsed(false);
     }, [projectChatsId, viewport]);
-    const appsView = activeView === 'extensions' || APP_DESTINATIONS.some(destination => destination.view === activeView);
-    useToolkitUrl();
-    const sdkList = activeView === 'app-studio' && toolkitParam('panel') === 'sdk';
-    const widgetNav = activeView === 'extensions' && activeExtension?.extensionId === 'cluaiz.website-widget';
+    const storeView = activeView === 'extensions' || activeView === 'app-store', developer = developerSideOf(activeView);
+    const extensionName = useExtensionName(activeView === 'extensions' ? activeExtension?.extensionId : undefined);
     // An open automation puts its Nodes | Chat tabs in the title's row
     const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
-    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : widgetNav ? 'Website Widget' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
+    const sidebarTitle = projectChatsId ? 'Chats' : developer ? 'Developer' : activeView === 'extensions' ? extensionName ?? 'App' : activeView === 'app-store' ? 'Cluaiz Store' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
         : activeView === 'profile' ? 'Profile' : 'Chats';
     const { theme } = useThemeStore();
     const [inTauri, setInTauri] = useState(false);
@@ -245,7 +242,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     // 🚀 Collapsed Sidebar Floating Flyout State
     const [isFlyoutOpen, setIsFlyoutOpen] = useState(false);
-    const renderAppsDirectory = () => <AppsSidebarBody activeView={activeView}
+    const renderStoreDirectory = () => <AppsSidebarBody activeView={activeView}
         activeExtensionId={activeExtension?.extensionId} onNavigate={() => setIsFlyoutOpen(false)} />;
     const startSidebarChat = () => {
         const projectId = activeFilter === 'Project' ? projectFilter : null;
@@ -641,7 +638,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         <>
             {/* Two columns (owner, 2026-11-28): the icon rail is always shown, like the ChatGPT and
                 Codex desktop apps, so every view is one click away without a menu. The panel next to
-                it (chats, APIs, Automation) opens and closes; when it is closed, hovering
+                it (chats, Developer, Agents) opens and closes; when it is closed, hovering
                 the rail's Search shows the same panel as a flyout. */}
             <div
                 className={`flex h-full font-[family-name:var(--font-family)] select-none relative ${islands ? 'gap-sm' : 'bg-[var(--bg-secondary)] overflow-hidden'} ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
@@ -653,7 +650,6 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     viewport={viewport}
                     sidebarCollapsed={sidebarCollapsed}
                     setSidebarCollapsed={setSidebarCollapsed}
-                    appsView={appsView}
                     isFlyoutOpen={isFlyoutOpen}
                     setIsFlyoutOpen={setIsFlyoutOpen}
                     handleFlyoutOpen={handleFlyoutOpen}
@@ -681,7 +677,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             </h2>
                         )}
                         <div className="flex items-center gap-xs">
-                            {!appsView && activeView !== 'apis' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         ref={plusBtnRef}
@@ -705,15 +701,15 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         </div>
                     </div>
 
-                {/* Search & List Body (Chats or APIs) */}
+                {/* Search & List Body */}
                 <SidebarBodySwitch
                     activeView={activeView}
-                    appsView={appsView}
+                    storeView={storeView}
                     inFlyout={false}
                     projectChatsId={projectChatsId}
                     automationRef={automationSidebarRef}
                     renderChatDirectory={renderChatDirectory}
-                    renderAppsDirectory={renderAppsDirectory}
+                    renderStoreDirectory={renderStoreDirectory}
                 />
                 </div>
                 )}
@@ -747,14 +743,14 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 activeView={activeView}
                 sidebarTitle={sidebarTitle}
                 studioTabs={studioTabs}
-                appsView={appsView}
+                storeView={storeView}
                 filteredChatsCount={filteredChats.length}
                 startSidebarChat={startSidebarChat}
                 onCloseFlyout={() => setIsFlyoutOpen(false)}
                 projectChatsId={projectChatsId}
                 automationFlyoutRef={automationFlyoutRef}
                 renderChatDirectory={renderChatDirectory}
-                renderAppsDirectory={renderAppsDirectory}
+                renderStoreDirectory={renderStoreDirectory}
             />
         </>
     );

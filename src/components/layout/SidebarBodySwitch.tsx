@@ -1,33 +1,33 @@
 import React from 'react';
-import { ApiSidebar } from '../../features/api/components/ApiSidebar';
+import { DeveloperSidebar } from '../../features/developer/DeveloperSidebar';
+import { developerSideOf } from '../../features/developer/developerPlace';
 import { ProfileNavigation } from '../../features/profile/ProfileNavigation';
 import { WorkSidebar } from '../../features/notebook/components/WorkSidebar';
 
 interface SidebarBodySwitchProps {
     activeView: string;
-    appsView: boolean;
+    storeView: boolean;
     inFlyout: boolean;
     projectChatsId?: string;
     automationRef: (node: HTMLDivElement | null) => void;
     renderChatDirectory: (inFlyout: boolean) => React.ReactNode;
-    renderAppsDirectory: () => React.ReactNode;
+    renderStoreDirectory: () => React.ReactNode;
     onCloseFlyout?: () => void;
 }
 
 /** Renders the active view's sidebar body inside either the docked panel or the flyout drawer. */
 export const SidebarBodySwitch: React.FC<SidebarBodySwitchProps> = ({
     activeView,
-    appsView,
+    storeView,
     inFlyout,
     projectChatsId,
     automationRef,
     renderChatDirectory,
-    renderAppsDirectory,
+    renderStoreDirectory,
     onCloseFlyout,
 }) => {
-    if (activeView === 'apis') {
-        return <div className="flex-1 overflow-hidden flex flex-col min-h-0"><ApiSidebar /></div>;
-    }
+    const developer = developerSideOf(activeView);
+    if (developer) return <DeveloperSidebar side={developer} onNavigate={onCloseFlyout} />;
     if (activeView === 'notebook') {
         return projectChatsId
             ? <>{renderChatDirectory(inFlyout)}</>
@@ -39,5 +39,5 @@ export const SidebarBodySwitch: React.FC<SidebarBodySwitchProps> = ({
     if (activeView === 'profile') {
         return <ProfileNavigation sidebar onNavigate={onCloseFlyout} />;
     }
-    return <>{appsView ? renderAppsDirectory() : renderChatDirectory(inFlyout)}</>;
+    return <>{storeView ? renderStoreDirectory() : renderChatDirectory(inFlyout)}</>;
 };

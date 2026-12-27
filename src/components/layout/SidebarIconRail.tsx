@@ -8,8 +8,9 @@ import { CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as Sear
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
+import { developerSideOf } from '../../features/developer/developerPlace';
+import { openDeveloper } from '../../features/developer/openDeveloper';
 import { openStoreFromRail } from '../../features/store/openStore';
-import { AppsGridIcon } from './appsIcons';
 import { DockIconButton, ExpandSidebarButton } from './SidebarButtons';
 
 interface SidebarIconRailProps {
@@ -18,7 +19,6 @@ interface SidebarIconRailProps {
     viewport: 'desktop' | 'tablet' | 'phone';
     sidebarCollapsed: boolean;
     setSidebarCollapsed: (collapsed: boolean) => void;
-    appsView: boolean;
     isFlyoutOpen: boolean;
     setIsFlyoutOpen: React.Dispatch<React.SetStateAction<boolean>>;
     handleFlyoutOpen: () => void;
@@ -33,7 +33,6 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
     viewport,
     sidebarCollapsed,
     setSidebarCollapsed,
-    appsView,
     isFlyoutOpen,
     setIsFlyoutOpen,
     handleFlyoutOpen,
@@ -42,6 +41,8 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 }) => {
     const { activeView, sidebarPosition, settingsOpen } = useLayoutStore();
     const [isLogoHovered, setIsLogoHovered] = useState(false);
+    // An app opened from the Store keeps the Store's button lit
+    const developer = developerSideOf(activeView), inStore = activeView === 'app-store' || activeView === 'extensions';
 
     return (
         <div
@@ -78,7 +79,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
                         <DockIconButton
-                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
+                            tooltip={developer === 'apis' ? "Search Endpoints" : developer ? "Search SDK" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
                             icon={SearchIcon}
                             isActive={!settingsOpen && isFlyoutOpen}
                             onClick={() => setIsFlyoutOpen(prev => !prev)}
@@ -136,46 +137,14 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                         }}
                     />}
 
-                    <div
-                        onMouseEnter={() => { if (activeView === 'apis') handleFlyoutOpen(); }}
-                        onMouseLeave={handleFlyoutLeave}
-                        className="relative flex items-center justify-center"
-                    >
-                        <DockIconButton
-                            tooltip="APIs"
-                            icon={Code2}
-                            isActive={!settingsOpen && activeView === 'apis'}
-                            onClick={() => {
-                                const isCurrent = activeView === 'apis';
-                                useLayoutStore.getState().setActiveView('apis');
-                                document.dispatchEvent(new CustomEvent('open-apis'));
-                                setIsFlyoutOpen(prev => isCurrent ? !prev : true);
-                            }}
-                        />
-                    </div>
-
                     <DockIconButton
                         tooltip="Cluaiz Store"
                         icon={Store}
-                        isActive={!settingsOpen && activeView === 'app-store'}
-                        className={activeView === 'app-store' && !settingsOpen ? '!text-[var(--accent-color)]' : ''}
+                        isActive={!settingsOpen && inStore}
+                        className={inStore && !settingsOpen ? '!text-[var(--accent-color)]' : ''}
                         onClick={() => {
                             setIsFlyoutOpen(false);
                             openStoreFromRail();
-                        }}
-                    />
-                    <DockIconButton
-                        tooltip="Apps"
-                        icon={AppsGridIcon}
-                        opensDialog
-                        isActive={!settingsOpen && appsView && activeView !== 'app-store'}
-                        onClick={(event) => {
-                            const rect = event.currentTarget.getBoundingClientRect();
-                            setIsFlyoutOpen(false);
-                            document.dispatchEvent(new CustomEvent('open-launcher', { detail: {
-                                mode: 'apps', x: sidebarPosition === 'right' ? rect.left - 8 : rect.right + 8,
-                                y: rect.top, toggle: true,
-                            } }));
                         }}
                     />
                 </div>
@@ -183,6 +152,17 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                 <div className="flex flex-col items-center gap-sm w-full pb-xs">
                     <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
                     <AppUpdateNotice />
+                    <div onMouseEnter={() => { if (developer) handleFlyoutOpen(); }} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
+                        <DockIconButton
+                            tooltip="Developer"
+                            icon={Code2}
+                            isActive={!settingsOpen && Boolean(developer)}
+                            onClick={() => {
+                                openDeveloper();
+                                setIsFlyoutOpen(prev => developer ? !prev : true);
+                            }}
+                        />
+                    </div>
                     <div data-rail-settings>
                         <DockIconButton
                             tooltip={settingsOpen ? 'Close settings' : 'Settings'}

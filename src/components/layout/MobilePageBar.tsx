@@ -1,32 +1,18 @@
-import { useEffect, useState } from 'react';
 import { BackButton } from '@cluaiz/ui/button';
-import { workspaceExtensions } from '../../extensions/bundled';
-import { installedExtensions } from '../../extensions/packages/store';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useChatStore } from '../../store/chat/useChatStore';
+import { useExtensionName } from './useExtensionName';
 
 const VIEW_TITLES: Record<string, string> = {
-    apis: 'APIs',
+    apis: 'Developer',
     'app-store': 'Cluaiz Store',
-    'app-studio': 'App SDK',
+    'app-studio': 'Developer',
     library: 'Library',
     automation: 'Agents',
     notebook: 'Projects',
     extensions: 'Extension',
     profile: 'Profile',
 };
-
-/** What the open extension is called; one that was installed is looked up in the list of installed apps. */
-function useExtensionName(id?: string): string | undefined {
-    const own = id ? workspaceExtensions.get(id)?.manifest.name : undefined, [found, setFound] = useState<{ id: string; name: string }>();
-    useEffect(() => {
-        if (!id || own) return;
-        let active = true;
-        installedExtensions.list().then(records => { const name = records.find(record => record.id === id)?.name; if (active && name) setFound({ id, name }); }, () => undefined);
-        return () => { active = false; };
-    }, [id, own]);
-    return own ?? (found?.id === id ? found?.name : undefined);
-}
 
 /**
  * Phone layout: the bar above a page with Back to the list (the icon rail and the sidebar panel) and the page
