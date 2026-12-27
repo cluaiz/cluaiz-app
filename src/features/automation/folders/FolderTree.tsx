@@ -37,7 +37,7 @@ export function FolderTree({ tree, total, unfiled, value, reading, onPick }: {
             <Layers className="h-4 w-4 shrink-0" /><span className="flex-1">All automations</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{total}</span>
         </button>
         <button type="button" onClick={() => onPick('')} className={rowClass(value === '')}>
-            <Inbox className="h-4 w-4 shrink-0" /><span className="flex-1">No folder</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{unfiled}</span>
+            <Inbox className="h-4 w-4 shrink-0" /><span className="flex-1">No folder</span><span className="text-sm tabular-nums text-[var(--text-muted)]">{reading && !tree.length ? '' : unfiled}</span>
         </button>
         <div className="px-sm pb-xs pt-md text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Folders</div>
         {tree.length === 0

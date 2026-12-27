@@ -6,6 +6,8 @@ import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { ago, errorsOf, nextRun } from './homeText';
+import { PlaceLabel } from '../places/PlaceChooser';
+import { homeOfFlow } from '../useFlows';
 import { TriggerNotes } from './TriggerNotes';
 
 export interface WorkflowActions {
@@ -24,7 +26,7 @@ const LAST: Record<string, { icon: typeof CheckCircle2; tone: string; word: stri
 };
 
 /** Shared columns of the header and every row, so they line up */
-export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md lg:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_auto]';
+export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md lg:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_140px]';
 
 export const isAgent = (flow: FlowSummary) => Boolean(flow.triggers?.some(item => item.kind === 'tool'));
 
@@ -36,8 +38,8 @@ function FlowIcon({ flow }: { flow: FlowSummary }) {
 }
 
 /** One workflow: select box, what it is and where it is filed, what starts it, its last run, runs today, controls */
-export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, busy, onToggle, onRun, onOpen, onRemove, onMove }: WorkflowActions & {
-    flow: FlowSummary; flowId: string; folder: string; today: number; selected: boolean; onSelect: (on: boolean) => void;
+export function WorkflowRow({ flow, flowId, place, folder, today, selected, onSelect, busy, onToggle, onRun, onOpen, onRemove, onMove }: WorkflowActions & {
+    flow: FlowSummary; flowId: string; /** Shown when the list holds more than one place */ place?: string; folder: string; today: number; selected: boolean; onSelect: (on: boolean) => void;
 }) {
     const [menu, setMenu] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -55,6 +57,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
             <span className="min-w-0">
                 <span className="flex items-center gap-sm">
                     <span className="truncate text-base font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)]">{flow.name}</span>
+                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="max-w-40 shrink-0 text-xs" />}
                     {folder && <span className="hidden shrink-0 items-center gap-xs text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
                 </span>
                 <span className="block truncate text-sm text-[var(--text-muted)]">
@@ -69,7 +72,7 @@ export function WorkflowRow({ flow, flowId, folder, today, selected, onSelect, b
                 const view = TRIGGER_KINDS[kind];
                 const Icon = kind === 'tool' ? Bot : view?.icon;
                 return <span key={kind} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] px-sm py-0.5 text-sm text-[var(--text-secondary)]">
-                    {Icon && <Icon className="h-3.5 w-3.5" />}{kind === 'tool' ? 'Agent in chat' : view?.label ?? kind}
+                    {Icon && <Icon className="h-3.5 w-3.5" />}{kind === 'tool' ? 'Used in chat' : view?.label ?? kind}
                 </span>;
             })}
         </div>

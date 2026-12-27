@@ -8,6 +8,8 @@ import type { FlowDocument } from './useFlowDocument';
 import type { useFlowRuns } from './useFlowRuns';
 
 interface StudioToolbarProps {
+    /** Where the automation is kept: Personal or its project */
+    place?: React.ReactNode;
     doc: FlowDocument;
     runs: ReturnType<typeof useFlowRuns>;
     problems: FlowProblem[];
@@ -29,7 +31,7 @@ function IconButton({ title, onClick, active, disabled, children }: { title: str
 }
 
 /** The flow's name and checks on the left; building, viewing, running and saving on the right */
-export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBack, onPalette, onTidy, onYaml,
+export function StudioToolbar({ doc, place, runs, problems, yamlView, paletteOpen, onBack, onPalette, onTidy, onYaml,
     onRun, onSave, onFlowSettings, onProblem, onTurn, running }: StudioToolbarProps) {
     const [listOpen, setListOpen] = useState(false);
     const errors = problems.filter(problem => problem.severity === 'error').length;
@@ -46,6 +48,7 @@ export function StudioToolbar({ doc, runs, problems, yamlView, paletteOpen, onBa
             <span className="text-base font-semibold text-[var(--text-primary)] truncate">{name}</span>
             {doc.dirty && <span title="Not saved" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />}
         </button>
+        {place && <span className="hidden min-w-0 max-w-40 shrink-0 @[640px]:flex">{place}</span>}
         <div className="relative shrink-0">
             <button type="button" aria-label={state} title={state} onClick={() => problems.length && setListOpen(open => !open)}
                 className={`flow-bar-state flex items-center gap-1.5 rounded-full border px-sm py-0.5 text-xs font-medium ${problems.length ? 'cursor-pointer' : 'cursor-default'} ${

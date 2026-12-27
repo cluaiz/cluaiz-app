@@ -85,9 +85,9 @@ export function summary(flows: FlowSummary[], runs: FlowRun[], now = Date.now())
     };
 }
 
-/** How many times each automation ran in the last 24 hours, by name */
-export function runsToday(runs: FlowRun[], now = Date.now()) {
+/** How many times each automation ran in the last 24 hours, by the key `keyOf` gives (two places can hold the same name) */
+export function runsToday(runs: FlowRun[], now = Date.now(), keyOf: (run: FlowRun) => string = run => run.automation) {
     const out = new Map<string, number>();
-    for (const run of runs) if (time(run.created_at) >= now - DAY) out.set(run.automation, (out.get(run.automation) ?? 0) + 1);
+    for (const run of runs) if (time(run.created_at) >= now - DAY) { const key = keyOf(run); out.set(key, (out.get(key) ?? 0) + 1); }
     return out;
 }

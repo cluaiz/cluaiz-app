@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { flowsApi, type FlowSummary, type Home } from '../../../api/engine/automation';
 import { editFlow, readFlow, setValue, removeAt, valueAt } from '../model/flowDoc';
-import { flowKey } from '../useFlows';
+import { idIn } from '../places/places';
+import { flowId, homeOfFlow } from '../useFlows';
 
 /**
  * A workflow's folder lives in its own file, at `meta.folder` ("Clients/Acme"): Automation keeps `meta` as it is and
@@ -9,7 +10,7 @@ import { flowKey } from '../useFlows';
  * (Engine gap), so the folder is read with `flows.get` once per file version (its `hash`) and remembered.
  */
 const PATH = ['meta', 'folder'];
-const STORE = 'cluaiz_flow_folders_v1';
+const STORE = 'cluaiz_flow_folders_v2';
 const PARALLEL = 4;
 
 type Cache = Record<string, { hash: string; folder: string }>;
@@ -23,17 +24,18 @@ const folderOf = (text: string) => {
     return typeof value === 'string' ? cleanFolder(value) : '';
 };
 
-/** The folder of every workflow, by name; '' is no folder. Missing ones are read in the background */
-export function useFlowFolders(flows: FlowSummary[] | null) {
+/** The folder of every workflow, by `flowId`; '' is no folder. Missing ones are read in the background, one call a file, so
+ *  only while `needed` (the page that shows folders) */
+export function useFlowFolders(flows: FlowSummary[] | null, needed = true) {
     const [folders, setFolders] = useState<Record<string, string>>({});
     const [reading, setReading] = useState(0);
 
     useEffect(() => {
-        if (!flows) return;
+        if (!flows || !needed) return;
         const controller = new AbortController();
-        const known = () => Object.fromEntries(flows.map(flow => [flowKey(flow), memory[flowKey(flow)]?.folder ?? '']));
+        const known = () => Object.fromEntries(flows.map(flow => [flowId(flow), memory[flowId(flow)]?.folder ?? '']));
         setFolders(known());
-        const stale = flows.filter(flow => !flow.hash || memory[flowKey(flow)]?.hash !== flow.hash);
+        const stale = flows.filter(flow => !flow.hash || memory[flowId(flow)]?.hash !== flow.hash);
         if (!stale.length) return;
         setReading(stale.length);
         let next = 0;
@@ -41,32 +43,34 @@ export function useFlowFolders(flows: FlowSummary[] | null) {
             while (next < stale.length && !controller.signal.aborted) {
                 const flow = stale[next++];
                 try {
-                    const file = await flowsApi.get({ name: flow.name }, controller.signal);
-                    memory[flowKey(flow)] = { hash: flow.hash ?? '', folder: folderOf(file.text) };
+                    const file = await flowsApi.get({ name: flow.name }, controller.signal, homeOfFlow(flow, null));
+                    memory[flowId(flow)] = { hash: flow.hash ?? '', folder: folderOf(file.text) };
                 } catch { /* an unreadable file stays without a folder */ }
                 if (!controller.signal.aborted) setReading(left => left - 1);
             }
         };
         void Promise.all(Array.from({ length: PARALLEL }, worker)).then(() => {
             if (controller.signal.aborted) return;
-            for (const key of Object.keys(memory)) if (!flows.some(flow => flowKey(flow) === key)) delete memory[key];
+            // Only the places in this list: the folders of the others are still known when they are shown again
+            const homes = new Set(flows.map(flow => idIn(homeOfFlow(flow, null), '')));
+            for (const key of Object.keys(memory)) if (homes.has(key.slice(0, key.indexOf('/') + 1)) && !flows.some(flow => flowId(flow) === key)) delete memory[key];
             persist();
             setFolders(known());
         });
         return () => controller.abort();
-    }, [flows]);
+    }, [flows, needed]);
 
     return { folders, reading };
 }
 
-/** Writes `meta.folder` into the workflow's file and saves it; '' takes it out of any folder */
-/** `home`: the home the automation was listed in (`homeOfFlow`); the file is read and saved there */
+/** Writes `meta.folder` into the workflow's file and saves it; '' takes it out of any folder.
+ * `home`: the home the automation was listed in (`homeOfFlow`); the file is read and saved there */
 export async function moveToFolder(flow: FlowSummary, folder: string, home?: Home) {
     const file = await flowsApi.get({ name: flow.name }, undefined, home);
     const clean = cleanFolder(folder);
     const text = editFlow(file.text, file.format, clean ? setValue(PATH, clean) : removeAt(PATH));
     const saved = await flowsApi.save({ text, format: file.format, overwrite: true }, undefined, home);
-    memory[flowKey(flow)] = { hash: saved.hash ?? '', folder: clean };
+    memory[flowId(flow)] = { hash: saved.hash ?? '', folder: clean };
     persist();
 }
 

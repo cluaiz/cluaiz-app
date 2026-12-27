@@ -6,15 +6,38 @@ rail as "Agents"; the view id and the address stay `automation`.
 
 ## How it is laid out
 
-The sidebar (SDK `SidebarNav`) follows the folders on disk, in the order the Engine reads them:
+The sidebar (SDK `SidebarNav`) has the pages:
 
 ```text
-New chat · Overview · Activity · Runs · Approvals · Connections
-Personal    one row -> its whole folder        <home>/workspace/.agents/
-Projects +  <project>  -> the same page        <project folder>/.agents/
-Bottom      Settings: agent_files.json     <home>/config/agent_files.json
-            Settings: CLUAIZ.md                <home>/CLUAIZ.md            (read first in every chat)
+New chat · Overview · Automations · Used in chat · Runs · Approvals · Connections
 ```
+
+The agent files of Personal and of each project (`.agents/`) are in Work (`notebook/agents/`), which uses the parts described below.
+
+## Places: Personal, a project, or all of them
+
+An automation is kept in Personal or in one project, and cannot be anywhere else. The page bar has one place chooser
+(`places/PlaceChooser.tsx`): All places, Personal, or a project. It is kept in the address with the filters of the page
+(`automationRoute.ts`): `/automation?s=runs&home=all|personal|<project id>&status=failed`. A section, a place, a tab and an open
+automation are steps for Back; a filter replaces the address. `from=all` says that the open automation was opened from the list of
+all places, so closing it goes back there. An older `s=activity` opens the Activity tab of Runs. An address with an automation and no
+place is an older link: Personal.
+
+- **All places** (`useFlows({ all, places })`). `automations.list` answers one place, so the lists are read four at a time and shown as
+  they come (`fewAtOnce`); `automations.runs` without `project` and `personal` answers every place in one call (`EVERY_PLACE`). A place
+  that fails is named with Try again and the others are shown. After an action, or when a run ends, only the list of its place is read again.
+  The watch of a running run reads the runs only, not the lists.
+- **Keys.** Two places can hold the same name, so rows, selection, busy state, folders and counts use `flowId` (place and name).
+  A project's folder can be the folder open in the Engine, which then lists the same files as Personal's: such a file is shown once, as the
+  project's. A run names its place by a folder (`placeOfRun`), compared without case, slashes and the `\\?\` start.
+- **New** asks for the place first (`places/NewDialog.tsx`), beginning with the one on the page, then opens the canvas, the short form of an
+  automation for chats, or the file picker, each saving to that place. The editor's bar names the place.
+- **No move between places.** The Engine has no method for it. Saving in one place and deleting in the other are two calls: a failure
+  between them leaves two copies, and the run history, state and links of other automations would be lost.
+- `core/router.ts` clears the parameters of other views when the view changes. `q`, `status` and `tab` are used by more than one view, so
+  the address that already shows a view keeps its own.
+
+Tests: `test/automation_places.test.ts`.
 
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
@@ -53,7 +76,7 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   when another home was chosen before the dialog was confirmed. Before, a Remove dialog opened in home A deleted the
   same-named automation of home B (`test/automation_home_actions.test.ts`: before `automations.delete` project `B`,
   after `A`). The automation
-  named in that address is looked up only in the list read for its home (`flowsHome` from `useFlows.ts`); before, Back
+  named in that address is looked up only in the list read for its home (`readHomes` from `useFlows.ts`); before, Back
   from home A's list to home B's automation looked it up in A's list, still on screen, showed "Automation onlyB was not
   found" and dropped it from the address (Chrome, stand-in Engine, port 8024 with `*:8000` refused: before
   `afterBack ?home=B` and that toast; after `?home=B&flow=onlyB`, no toast, `automations.get onlyB` in B). Checked in

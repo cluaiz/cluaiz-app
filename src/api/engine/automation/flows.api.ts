@@ -23,6 +23,11 @@ export function automationProject(): string | undefined {
 /** A project id, or null for Personal; left out, the home chosen now */
 export type Home = string | null;
 
+/** Runs of every place at once: `automations.runs` with neither `project` nor `personal` */
+export const EVERY_PLACE = '*';
+/** What the Engine itself sorts out: only these statuses, only runs created at or after this time (RFC 3339) */
+export interface RunFilter { status?: RunStatus[]; since?: string }
+
 /** The params of a call, with `other`'s project when given (null: Personal), else the chosen home's */
 const inProject = <T extends object>(params: T, other?: Home): T & { project?: string } => {
     const project = other === undefined ? automationProject() : other ?? undefined;
@@ -68,7 +73,7 @@ const folderKey = (folder: string) => folder.replace(/\\/g, '/').replace(/\/+$/,
  * project's runs with the others taken out, so a page can be short or empty while older pages still hold Personal runs
  * (`readRuns` goes on through such pages).
  */
-async function personalRuns(params: { name?: string; after?: string; limit?: number }, signal?: AbortSignal): Promise<RunPage> {
+async function personalRuns(params: { name?: string; after?: string; limit?: number } & RunFilter, signal?: AbortSignal): Promise<RunPage> {
     const engine = useConnectionStore.getState().getBaseUrl();
     if (personalKnown.get(engine) !== false) {
         try {
@@ -222,9 +227,12 @@ export const flowsApi = {
     runs: async (ref?: FlowRef, signal?: AbortSignal, project?: Home): Promise<FlowRun[]> =>
         (await flowsApi.runsPage(ref, undefined, signal, project)).runs,
     /** One page of runs; `after` is the `next` of the page before (older runs); `limit`: runs per page, 1-200 (the
-     *  Engine's default 20) */
-    runsPage: async (ref?: FlowRef, after?: string, signal?: AbortSignal, project?: Home, limit?: number): Promise<RunPage> => {
-        const params = inProject({ ...(ref?.name && { name: ref.name }), ...(after && { after }), ...(limit && { limit }) }, project);
+     *  Engine's default 20); `project` `EVERY_PLACE`: Personal and every project in one list */
+    runsPage: async (ref?: FlowRef, after?: string, signal?: AbortSignal, project?: Home, limit?: number, filter: RunFilter = {}): Promise<RunPage> => {
+        const wanted = { ...(ref?.name && { name: ref.name }), ...(after && { after }), ...(limit && { limit }),
+            ...(filter.status?.length && { status: filter.status }), ...(filter.since && { since: filter.since }) };
+        if (project === EVERY_PLACE) return runList(await callCep<unknown>('automations.runs', wanted, { signal }));
+        const params = inProject(wanted, project);
         return params.project ? runList(await callCep<unknown>('automations.runs', params, { signal })) : personalRuns(params, signal);
     },
     /** Every page of the run's step records (`next`), so a loop of many rounds is shown whole, and its trigger data */

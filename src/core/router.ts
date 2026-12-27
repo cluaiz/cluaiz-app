@@ -167,8 +167,10 @@ export function parseCurrentRoute(): RouteState {
 
 /** The Store's own parameters and the ones only old Models & Tools addresses have */
 const STORE_QUERY_PARAMS = [...STORE_PARAMS, 'section', 'place', 'list'];
-/** Automation's place: `s` the section, `flow` the open automation (its name, or `new`) */
-export const AUTOMATION_QUERY_PARAMS = ['s', 'flow'];
+/** What the lists of Automation are narrowed to (`features/automation/automationRoute.ts`) */
+export const AUTOMATION_FILTER_PARAMS = ['tab', 'q', 'status', 'trigger', 'auto', 'time', 'sort', 'what', 'folder'] as const;
+/** Automation's place: `s` the section, `home` Personal, a project or all, `flow` the open automation (its name, or `new`), `from` the list it was opened in */
+export const AUTOMATION_QUERY_PARAMS = ['s', 'flow', 'home', 'from', ...AUTOMATION_FILTER_PARAMS];
 export const WORK_QUERY_PARAMS = ['workView', 'workProject', 'workArea', 'workFolder', 'workFile'] as const;
 export const WORK_URL_EVENT = 'cluaiz:work-url';
 
@@ -251,6 +253,9 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
         const selectedExtension = useLayoutStore.getState().activeExtension;
         const targetPath = view === 'chat' ? '/' : view === 'notebook' ? WORK_PATH : view === 'extensions' && selectedExtension
             ? extensionPath(selectedExtension) : `/${view}`;
+        // `q`, `status` and `tab` are used by more than one view: the address that shows this view already keeps its own
+        const own: readonly string[] = view === 'automation' && url.pathname.startsWith('/automation') ? AUTOMATION_QUERY_PARAMS
+            : view === 'app-store' && url.pathname.startsWith(`/${view}`) ? STORE_QUERY_PARAMS : [];
         const wasSdkPath = isLegacySdkPath(url.pathname, url.hash);
         if (view === 'app-studio' && (wasSdkPath || url.searchParams.get('section') === 'components')) {
             url.searchParams.set('panel', 'sdk');
@@ -276,7 +281,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             }
             url.hash = '';
         }
-        if (view !== 'apis' || wasSettings) {
+        if ((view !== 'apis' && !own.includes('tab')) || wasSettings) {
             url.searchParams.delete('tab');
         }
         if (view !== 'apis') {
@@ -287,10 +292,10 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             url.searchParams.delete('c');
         }
         if (view !== 'app-store') {
-            for (const p of STORE_QUERY_PARAMS) if (view !== 'app-studio' || p !== 'app') url.searchParams.delete(p);
+            for (const p of STORE_QUERY_PARAMS) if ((view !== 'app-studio' || p !== 'app') && !own.includes(p)) url.searchParams.delete(p);
         }
         if (view !== 'automation') {
-            for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
+            for (const p of AUTOMATION_QUERY_PARAMS) if (!own.includes(p)) url.searchParams.delete(p);
         }
         if (view !== 'notebook') {
             for (const p of WORK_QUERY_PARAMS) url.searchParams.delete(p);

@@ -24,7 +24,7 @@ function openAutomations(projectId?: string) {
     const from = window.location.pathname + window.location.search;
     const url = new URL('/automation', window.location.origin);
     url.searchParams.set('s', 'workflows');
-    if (projectId) url.searchParams.set('home', projectId);
+    url.searchParams.set('home', projectId ?? 'personal');
     window.history.pushState({ view: 'automation', from }, '', url.pathname + url.search);
     useLayoutStore.getState().setActiveView('automation');
 }

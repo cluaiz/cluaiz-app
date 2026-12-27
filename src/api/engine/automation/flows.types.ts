@@ -16,10 +16,13 @@ export interface FlowSummary {
 export interface FlowRun {
     run_id: string; automation: string; project?: string; status: RunStatus;
     trigger?: { id?: string; kind: string; at?: string } | null;
-    error?: { message?: string; type?: string; kind?: string } | null;
-    waiting_for?: { kind: string; step?: string; until?: string } | null;
+    /** `step`: the step that failed; `details` of an approval that was refused: `approved`, `by` (owner or timeout), `note`, `at` */
+    error?: { message?: string; type?: string; kind?: string; step?: string | null; details?: unknown } | null;
+    waiting_for?: { kind: string; step?: string; until?: string; question?: string } | null;
     created_at: string; started_at?: string | null; finished_at?: string | null;
     running_ms?: number; steps_done?: number; dry_run?: boolean;
+    /** The run this one was started again from */
+    rerun_of?: { run_id: string; from_step?: string } | null;
     /** The Engine task the run goes on in: cancelling it stops the run */
     task_id?: string | null;
 }

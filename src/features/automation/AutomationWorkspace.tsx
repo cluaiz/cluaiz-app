@@ -1,16 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Activity, Bot, History, KeyRound, LayoutDashboard, MessageSquarePlus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
+import { Bot, History, KeyRound, LayoutDashboard, MessageSquare, MessageSquarePlus, Plus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { BackButton, Button } from '@cluaiz/ui/button';
-import { SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
+import { Button, IconButton } from '@cluaiz/ui/button';
+import { PageBar, SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
+import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { useAgentsHome } from '../../store/workspace/useAgentsHome';
 import { EngineOfflineGuard } from '../settings/EngineOfflineGuard';
-import { flowsApi, type FlowSummary } from '../../api/engine/automation';
+import { flowsApi, type FlowRun, type FlowSummary, type Home } from '../../api/engine/automation';
 import { errorMessage } from '../../api/client/errors';
-import { toast } from '@cluaiz/ui/feedback';
 import { FlowStudio } from './studio/FlowStudio';
-import { AutomationHome, type Section } from './home/AutomationHome';
+import { AutomationHome } from './home/AutomationHome';
+import { runsToday } from './home/homeText';
 import { isAgent } from './home/WorkflowRow';
 import { WorkflowsPage } from './workflows/WorkflowsPage';
 import { AgentsPage } from './agents/AgentsPage';
@@ -18,15 +19,18 @@ import { NewAgentDialog } from './agents/NewAgentDialog';
 import { ApprovalsPage } from './approvals/ApprovalsPage';
 import { useAutomationApprovals } from './approvals/RunApprovals';
 import { ConnectionsPage } from './connections/ConnectionsPage';
-import { RunList } from './RunList';
+import { LoadProblem } from './listParts';
+import { RunsPage } from './runs/RunsPage';
 import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
 import { PermissionsText } from './PermissionsText';
-import { flowKey, homeOfFlow, useFlows } from './useFlows';
-import { readPlace, writePlace } from './automationRoute';
-import { useAgentsProjects } from './projects/useAgentsProjects';
-import { useAgentsPaths } from './files/useAgentsPaths';
-import { ActivityPage } from './home/ActivityPage';
+import { flowId, flowKey, homeOfFlow, useFlows, type RunsAsk } from './useFlows';
+import { readPlace, writePlace, type Filters, type Section } from './automationRoute';
+import { inAgents } from './projects/useAgentsProjects';
+import { NewDialog, type NewWay } from './places/NewDialog';
+import { PlaceChooser } from './places/PlaceChooser';
+import { idIn, placeOfRun, type Scope } from './places/places';
+import { usePlaces } from './places/usePlaces';
 import { AgentsChat } from './chat/AgentsChat';
 import type { AgentsHome } from './chat/useSlashItems';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
@@ -40,44 +44,60 @@ const Pane = ({ children }: { children: React.ReactNode }) =>
 
 const TITLES: Record<Section, { title: string; text: string }> = {
     chat: { title: 'New chat', text: 'Ask the AI to make or change an automation' },
-    home: { title: 'Overview', text: 'Every automation here, and what needs you' },
-    activity: { title: 'Activity', text: 'What the Engine did: models, tools, files, runs' },
-    workflows: { title: 'Automations', text: 'Steps the Engine runs on a trigger' },
-    agents: { title: 'Chat tools', text: 'Automations your chats can use as tools' },
-    runs: { title: 'Runs', text: 'Every run, step by step' },
-    approvals: { title: 'Approvals', text: 'Requests and runs waiting for your yes' },
-    connections: { title: 'Connections', text: 'Saved keys for HTTPS APIs, by name' },
+    home: { title: 'Overview', text: 'What needs you, and how your automations are doing' },
+    workflows: { title: 'Automations', text: 'Steps that run by themselves' },
+    agents: { title: 'Used in chat', text: 'Automations your chats can start' },
+    runs: { title: 'Runs', text: 'Every time an automation ran' },
+    approvals: { title: 'Approvals', text: 'What waits for your yes' },
+    connections: { title: 'Connections', text: 'Saved keys for other services' },
 };
+/** Pages that work in one place at a time */
+const ONE_PLACE = new Set<Section>(['chat', 'connections']);
+const DAY = 86_400_000;
+/** Runs of the last day read for the counts: one call of the Engine's largest page */
+const DAY_RUNS = 200;
 
 /** Owns the Automation section's navigation and renders it in the App shell's sidebar slots. Agent files (Personal and
  * each project's `.agents/`) are in Work; a link from there opens a project's automations here (`home` in the address). */
 export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivElement | null; flyout: HTMLDivElement | null }) {
-    // The address is the source of the place: a refresh or a copied link opens the same section or workflow
+    // The address is the source of the place: a refresh or a copied link opens the same section, place, filters or workflow
     const [section, setSection] = useState<Section>(() => readPlace().section);
+    const [filters, setFilters] = useState<Filters>(() => readPlace().filters);
+    /** Every place at once; else the one in `useAgentsHome`. An automation opened from the list of all has its own home meanwhile */
+    const [all, setAll] = useState(() => readPlace().all);
     const [editing, setEditing] = useState<Editing>(() => readPlace().flow === 'new' ? null : undefined);
     /** A workflow named in the address, opened once the list has it */
     const [pendingFlow, setPendingFlow] = useState<string | null>(() => { const flow = readPlace().flow; return flow && flow !== 'new' ? flow : null; });
     const [removing, setRemoving] = useState<FlowSummary[] | null>(null);
     const [moving, setMoving] = useState<FlowSummary[] | null>(null);
     const [movingBusy, setMovingBusy] = useState(false);
-    const [newAgent, setNewAgent] = useState(false);
+    const [asking, setAsking] = useState<NewWay | null>(null);
+    /** The place the chat form or the picked file is for */
+    const [newAgent, setNewAgent] = useState<{ home: Home } | null>(null);
+    const importHome = useRef<Home>(null);
     const editorDirty = useRef(false);
     const savedFlowKey = useRef<string | null>(null);
     const file = useRef<HTMLInputElement>(null);
-    const data = useFlows();
-    const { flows, flowsHome, runs, error, busy, refresh, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
-    const { folders, reading } = useFlowFolders(flows);
+    /** The next address replaces the one before: a filter is no step for Back */
+    const quiet = useRef(true);
+    // Every list and call works in the home the address names, or in all places
+    const { home, setHome } = useAgentsHome();
+    const { projects, places, error: placesError, personalFolder, reload: reloadPlaces } = usePlaces();
+    const [dayAgo] = useState(() => new Date(Date.now() - DAY).toISOString());
+    const runsAsk = useMemo<RunsAsk>(() => section === 'runs' ? {} : { since: dayAgo, page: DAY_RUNS }, [section, dayAgo]);
+    const data = useFlows({ all, places, runs: runsAsk });
+    const { flows, readHomes, failedPlaces, placesToRead, runs, error, runsError, busy, refresh, refreshFlows, setEnabled, run, remove, rerunFrom, confirmation, confirm, cancelConfirmation, moreRuns, loadingRuns } = data;
+    const { folders, reading } = useFlowFolders(flows, section === 'workflows');
     const agents = useMemo(() => (flows ?? []).filter(isAgent), [flows]);
     const asks = useAutomationApprovals(true).items.length;
     const waiting = (runs ?? []).filter(item => item.status === 'waiting').length + asks;
-    // The home is Personal, or the project the address names; every list and call works in it
-    const { home, setHome } = useAgentsHome();
     /** The address names the home once, when the section opens */
     const [opened, setOpened] = useState(false);
     useEffect(() => { setHome(readPlace().home); setOpened(true); }, [setHome]);
-    const projects = useAgentsProjects();
-    const homeProject = projects.all?.find(project => project.id === home);
-    const homeName = home ? homeProject?.name ?? home : 'Personal';
+    const nameOf = useCallback((of: Home) => of === null ? 'Personal' : places?.find(place => place.home === of)?.name ?? of, [places]);
+    const placeOf = useMemo(() => all ? (flow: FlowSummary) => nameOf(homeOfFlow(flow, null)) : undefined, [all, nameOf]);
+    const today = useMemo(() => runsToday(runs ?? [], Date.now(), (item: FlowRun) => idIn(all ? placeOfRun(item, places ?? [])?.home ?? null : home, item.automation)), [runs, all, places, home]);
+    const homeProject = projects.find(project => project.id === home);
     /** The Work page this was opened from (a project's automations folder), for Back */
     const [from] = useState<string | null>(() => typeof window.history.state?.from === 'string' ? window.history.state.from : null);
     const back = () => {
@@ -91,26 +111,30 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     useEffect(() => {
         // Matched only in the list of the home in the address: after Back to another home, the earlier home's list
         // is still on screen for a moment, and the automation was reported missing there
-        if (!pendingFlow || !flows || flowsHome !== home) return;
-        const found = flows.find(flow => flowKey(flow) === pendingFlow);
+        if (!pendingFlow || !flows || !opened || !readHomes.has(home)) return;
+        const found = flows.find(flow => flowKey(flow) === pendingFlow && homeOfFlow(flow, home) === home);
         setPendingFlow(null);
-        if (found) setEditing(found); else { toast.error(`Automation ${pendingFlow} was not found`); writePlace({ section, home, flow: null }, true); }
-    }, [pendingFlow, flows, flowsHome, home]); // eslint-disable-line react-hooks/exhaustive-deps
+        if (found) setEditing(found); else { toast.error(`Automation ${pendingFlow} was not found`); writePlace({ section, home, all, filters, flow: null }, true); }
+    }, [pendingFlow, flows, readHomes, home, opened]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (pendingFlow || !opened) return;
         if (editing === undefined) savedFlowKey.current = null;
-        writePlace({ section, home, flow: editing === undefined ? null : editing === null ? savedFlowKey.current ?? 'new' : flowKey(editing) });
-    }, [section, editing, pendingFlow, home, opened]);
+        writePlace({ section, home, all, filters, flow: editing === undefined ? null : editing === null ? savedFlowKey.current ?? 'new' : flowKey(editing) }, quiet.current);
+        quiet.current = false;
+    }, [section, editing, pendingFlow, home, all, filters, opened]);
     // Back and Forward move between the places written above
     useEffect(() => {
         const back = () => {
             if (!window.location.pathname.startsWith('/automation')) return;
             if (editorDirty.current && !window.confirm('Leave this automation and discard unsaved changes?')) {
-                writePlace({ section, home, flow: editing ? flowKey(editing) : savedFlowKey.current ?? 'new' });
+                writePlace({ section, home, all, filters, flow: editing ? flowKey(editing) : savedFlowKey.current ?? 'new' });
                 return;
             }
             const place = readPlace();
+            quiet.current = true;
             setSection(place.section);
+            setFilters(place.filters);
+            setAll(place.all);
             setHome(place.home);
             setPendingFlow(null);
             if (!place.flow) setEditing(undefined);
@@ -119,20 +143,43 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         };
         window.addEventListener('popstate', back);
         return () => window.removeEventListener('popstate', back);
-    }, [editing, section, home, setHome]);
+    }, [editing, section, home, all, filters, setHome]);
 
     // On a phone an automation opens on its canvas; Back shows its nodes
     const inEditor = editing !== undefined;
     useEffect(() => { if (inEditor) showPage(); }, [inEditor]);
 
+    const openFlow = useCallback((flow: FlowSummary) => {
+        // The editor works in the home of the moment it opens in
+        useAgentsHome.getState().setHome(homeOfFlow(flow, useAgentsHome.getState().home));
+        setEditing(flow);
+    }, []);
+    const closeFlow = () => { setEditing(undefined); if (all) setHome(null); };
+    const go = (to: Section, narrowed: Filters = {}) => { setSection(to); setFilters(narrowed); };
+    const filter = useCallback((change: Filters) => {
+        // Another tab is a step for Back; a filter is not
+        quiet.current = !('tab' in change);
+        setFilters(now => Object.fromEntries(Object.entries({ ...now, ...change }).filter(([, value]) => value)));
+    }, []);
+    const choosePlace = (scope: Scope) => { setAll(scope.all); setHome(scope.home); setFilters(({ tab }) => tab ? { tab } : {}); };
+
     const importFile = async (picked: File) => {
+        const to = importHome.current;
         try {
-            const saved = await flowsApi.save({ text: await picked.text(), format: /\.json$/i.test(picked.name) ? 'json' : 'yaml' });
-            toast.success(`${saved.name} imported`);
+            const saved = await flowsApi.save({ text: await picked.text(), format: /\.json$/i.test(picked.name) ? 'json' : 'yaml' }, undefined, to);
+            toast.success(`${saved.name} imported to ${nameOf(to)}`);
             await refresh();
         } catch (reason) {
             toast.error(`Could not import ${picked.name}: ${errorMessage(reason)}`);
         }
+    };
+    /** The place was chosen: the lists show it (or stay on all), and the canvas, the form or the file picker opens for it */
+    const startNew = (to: Home, way: NewWay) => {
+        setAsking(null);
+        if (!all) setHome(to);
+        if (way === 'canvas') { setHome(to); setEditing(null); }
+        else if (way === 'chat') setNewAgent({ home: to });
+        else { importHome.current = to; file.current?.click(); }
     };
     const moveAll = async (folder: string) => {
         if (!moving) return;
@@ -149,16 +196,14 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     };
 
     const running = (runs ?? []).filter(item => item.status === 'running' || item.status === 'queued').length;
-    const paths = useAgentsPaths();
-    const homes: AgentsHome[] = [{ id: null, name: 'Personal', bases: paths?.personal ? [paths.personal] : [] },
-        ...projects.added.map(project => ({ id: project.id, name: project.name, bases: [...new Set([project.work_dir, project.folder])] }))];
+    const homes: AgentsHome[] = [{ id: null, name: 'Personal', bases: personalFolder ? [personalFolder] : [] },
+        ...projects.filter(inAgents).map(project => ({ id: project.id, name: project.name, bases: [...new Set([project.work_dir, project.folder])] }))];
     const sections: SidebarSection[] = [
         { id: 'all', items: [
             { id: 'chat', label: 'New chat', icon: MessageSquarePlus },
             { id: 'home', label: TITLES.home.title, icon: LayoutDashboard },
             { id: 'workflows', label: TITLES.workflows.title, icon: Workflow, badge: flows?.length || undefined },
             { id: 'agents', label: TITLES.agents.title, icon: Bot, badge: agents.length || undefined },
-            { id: 'activity', label: TITLES.activity.title, icon: Activity },
             { id: 'runs', label: 'Runs', icon: History, badge: running || undefined },
             { id: 'approvals', label: 'Approvals', icon: ShieldCheck, badge: waiting || undefined },
             { id: 'connections', label: TITLES.connections.title, icon: KeyRound },
@@ -167,13 +212,13 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
 
     const ready = Boolean(flows && runs);
     const actions = { busy, onToggle: (flow: FlowSummary, on: boolean) => void setEnabled(flow, on), onRun: (flow: FlowSummary) => void run(flow),
-        onOpen: setEditing, onRemove: (flow: FlowSummary) => setRemoving([flow]), onMove: setMoving };
+        onOpen: openFlow, onRemove: (flow: FlowSummary) => setRemoving([flow]), onMove: setMoving };
     const shownSection = editing === undefined ? section : section === 'agents' ? 'agents' : 'workflows';
     const select = (id: string) => {
         if (editorDirty.current && !window.confirm('Leave this automation and discard unsaved changes?')) return;
-        setEditing(undefined);
+        closeFlow();
         setPendingFlow(null);
-        setSection(id as Section);
+        go(id as Section);
         showPage();
         void refresh();
     };
@@ -184,38 +229,35 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         {editing === undefined && sidebar && createPortal(navigation, sidebar)}
         {editing === undefined && flyout && createPortal(navigation, flyout)}
         <Pane>
-        {editing !== undefined ? <FlowStudio key={`${home ?? ''}/${editing ? flowKey(editing) : 'new'}`} target={editing ?? undefined} dirtyRef={editorDirty} sidebar={sidebar} flyout={flyout} chatRoot={homeProject?.work_dir ?? paths?.personal}
-            onClose={() => setEditing(undefined)} onSaved={saved => {
+        {editing !== undefined ? <FlowStudio key={`${home ?? ''}/${editing ? flowKey(editing) : 'new'}`} target={editing ?? undefined} dirtyRef={editorDirty} sidebar={sidebar} flyout={flyout} chatRoot={homeProject?.work_dir ?? personalFolder} placeName={nameOf(home)}
+            onClose={closeFlow} onSaved={saved => {
                 savedFlowKey.current = flowKey(saved);
-                writePlace({ section, home, flow: savedFlowKey.current }, true);
+                writePlace({ section, home, all, filters, flow: savedFlowKey.current }, true);
                 void refresh();
             }} onCreated={() => void refresh()} /> : <>
         <input ref={file} type="file" accept=".yaml,.yml,.json" hidden onChange={event => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) void importFile(picked); }} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {/* The page bar rule (PageBar): 40px high, 12px padding, 12px between parts */}
-                <header className="flex h-10 shrink-0 items-center justify-between gap-md border-b border-[var(--border-color)] px-md">
-                    <div className="flex min-w-0 items-center gap-md">
-                        {from && <BackButton onClick={back} />}
-                        <h1 className="text-base font-semibold text-[var(--text-primary)]">{home ? <span className="text-[var(--text-muted)]">{homeName} › </span> : null}{TITLES[section].title}</h1>
-                        <p className="hidden truncate text-sm text-[var(--text-muted)] sm:block">{TITLES[section].text}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-sm">
-                        {section !== 'chat' && <Button size="icon" variant="ghost" title="Refresh" aria-label="Refresh" onClick={() => void refresh()}><RefreshCw className="h-4 w-4" /></Button>}
-                    </div>
-                </header>
+                <PageBar onBack={from ? back : undefined} title={TITLES[section].title} actions={<>
+                    {section !== 'chat' && <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { void reloadPlaces(); void refresh(); }}><RefreshCw size={16} /></IconButton>}
+                    {(section === 'home' || section === 'workflows' || section === 'agents') && <Button size="sm" aria-label="New" onClick={() => setAsking(section === 'agents' ? 'chat' : 'canvas')}><Plus className="h-4 w-4" />New</Button>}
+                </>}>
+                    {places && <PlaceChooser scope={{ all, home }} places={places} withAll={!ONE_PLACE.has(section)} onChange={choosePlace} />}
+                    <p className="m-0 hidden min-w-0 truncate text-sm text-[var(--text-muted)] lg:block">{TITLES[section].text}</p>
+                </PageBar>
                 {section === 'chat' ? <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                    <AgentsChat projectId={home ?? undefined} root={homeProject?.work_dir ?? paths?.personal} homes={homes} onHome={setHome} />
+                    <AgentsChat projectId={home ?? undefined} root={homeProject?.work_dir ?? personalFolder} homes={homes} onHome={to => { setAll(false); setHome(to); }} />
                 </div> : <main className="flex-1 overflow-y-auto custom-scrollbar">
-                    <div className="mx-auto w-full max-w-[1400px] px-xl py-xl">
-                        {error && <p role="alert" className="text-base text-[var(--status-error)]">{error}</p>}
-                        {!error && !ready && <p role="status" className="text-base text-[var(--text-secondary)]">Reading automations…</p>}
-                        {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} busy={busy} onGo={setSection} onOpen={setEditing} onToggle={actions.onToggle}
-                            onNew={() => setEditing(null)} onNewAgent={() => setNewAgent(true)} onImport={() => file.current?.click()} />}
-                        {ready && section === 'activity' && <ActivityPage runs={runs!} />}
-                        {ready && section === 'workflows' && <WorkflowsPage flows={flows!} runs={runs!} folders={folders} reading={reading} actions={actions}
-                            onNew={() => setEditing(null)} onImport={() => file.current?.click()} onBulk={(kind, list) => void bulk(kind, list)} />}
-                        {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} onNew={() => setNewAgent(true)} onOpen={setEditing} onToggle={actions.onToggle} />}
-                        {ready && section === 'runs' && <RunList runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)}
+                    <div className="mx-auto w-full max-w-[1400px] space-y-md px-md py-md sm:px-xl sm:py-xl">
+                        {placesError && <LoadProblem small text={`The projects could not be read, so only Personal is shown. ${placesError}`} onAgain={() => void reloadPlaces()} />}
+                        {placesToRead > 1 && flows && [...failedPlaces].map(([of, reason]) => <LoadProblem small key={of ?? ''} text={`${nameOf(of)} could not be read: ${reason}`} onAgain={() => void refreshFlows([of])} />)}
+                        {placesToRead > 1 && readHomes.size > 0 && readHomes.size + failedPlaces.size < placesToRead && <p role="status" className="m-0 text-sm text-[var(--text-muted)]">Reading places: {readHomes.size + failedPlaces.size} of {placesToRead}</p>}
+                        {(error || runsError) && <LoadProblem text={error || runsError} onAgain={() => void refresh()} />}
+                        {!error && !runsError && !ready && section !== 'connections' && <PageSkeleton variant="workspace" label="Reading automations" />}
+                        {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} busy={busy} placeOf={placeOf} onGo={go} onOpen={openFlow} onToggle={actions.onToggle} onNew={() => setAsking('canvas')} />}
+                        {ready && section === 'workflows' && <WorkflowsPage flows={flows!} today={today} folders={folders} reading={reading} actions={actions} placeOf={placeOf} filters={filters} onFilter={filter}
+                            onNew={() => setAsking('canvas')} onBulk={(kind, list) => void bulk(kind, list)} />}
+                        {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} placeOf={placeOf} filters={filters} onFilter={filter} onNew={() => setAsking('chat')} onOpen={openFlow} onToggle={actions.onToggle} />}
+                        {ready && section === 'runs' && <RunsPage runs={runs!} busy={busy} filters={filters} onFilter={filter} onRerun={(record, step) => void rerunFrom(record, step)}
                             onMore={moreRuns && (() => void moreRuns())} loadingMore={loadingRuns} />}
                         {ready && section === 'approvals' && <ApprovalsPage runs={runs!} busy={busy} onRerun={(record, step) => void rerunFrom(record, step)} />}
                         {section === 'connections' && <ConnectionsPage />}
@@ -224,8 +266,9 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             </div>
 
         {moving && <MoveDialog count={moving.length} folders={[...new Set(Object.values(folders).filter(Boolean))].sort()} busy={movingBusy}
-            start={moving.length === 1 ? folders[flowKey(moving[0])] ?? '' : ''} onMove={folder => void moveAll(folder)} onClose={() => setMoving(null)} />}
-        {newAgent && <NewAgentDialog onClose={() => setNewAgent(false)} onCreated={flow => { setNewAgent(false); toast.success(`${flow.name} created. Turn on Use in chat to offer it to chats.`); setSection('agents'); void refresh(); }} />}
+            start={moving.length === 1 ? folders[flowId(moving[0])] ?? '' : ''} onMove={folder => void moveAll(folder)} onClose={() => setMoving(null)} />}
+        {asking && places && <NewDialog places={places} scope={{ all, home }} way={asking} onNext={startNew} onClose={() => setAsking(null)} />}
+        {newAgent && <NewAgentDialog home={newAgent.home} placeName={nameOf(newAgent.home)} onClose={() => setNewAgent(null)} onCreated={flow => { setNewAgent(null); toast.success(`${flow.name} was made. Turn it on to use it in chats.`); go('agents'); void refresh(); }} />}
         <Dialog open={Boolean(confirmation)} size="sm"
             title={`Enable ${confirmation?.flow.name ?? 'automation'}?`}
             description={confirmation ? <PermissionsText asked={confirmation} /> : ''}

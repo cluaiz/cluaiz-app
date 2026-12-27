@@ -26,6 +26,7 @@ import { NodeDialog } from '../nodes/NodeDialog';
 import { NodePalette, type PaletteItem } from './NodePalette';
 import { clearSlot, dataChoices, fillSlot, SLOTS, takes, type SlotId, type SlotPick } from '../model/slots';
 import { expressionHints } from '../model/hints';
+import { PlaceLabel } from '../places/PlaceChooser';
 import { StudioToolbar } from './StudioToolbar';
 import { RunLogs } from './RunLogs';
 import { useFlowCatalog } from './useFlowCatalog';
@@ -45,7 +46,9 @@ const EMPTY_GRAPH = { nodes: [], edges: [], pointers: new Map<string, string>() 
 /** Canvas, nodes panel, inspector and runs for one flow file. The nodes panel fills the App sidebar (and its flyout) when
  * they are given; without them it floats over the canvas behind the toolbar's +. */
 
-export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, sidebar, flyout, chatRoot }: { target?: FlowSummary; onClose: () => void; onSaved: (flow: FlowSummary) => void;
+export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, sidebar, flyout, chatRoot, placeName }: { target?: FlowSummary; onClose: () => void; onSaved: (flow: FlowSummary) => void;
+    /** The name of the place this automation is kept in */
+    placeName?: string;
     /** The folder the home's chats work in (a project's files, or Personal's) */
     chatRoot?: string;
     /** Another automation made from here (the selection bar's "Move to a new automation"): the list shows it */
@@ -438,7 +441,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
 
     // The pickers in the step panels read this home (`useEditorHome`), never the one chosen later
     return <EditorHome.Provider value={home}><div className="flex flex-col h-full min-h-0 bg-[var(--bg-primary)]">
-        <StudioToolbar doc={doc} runs={runs} problems={doc.problems} yamlView={yamlView}
+        <StudioToolbar place={placeName && <PlaceLabel name={placeName} personal={home === null} />} doc={doc} runs={runs} problems={doc.problems} yamlView={yamlView}
             paletteOpen={paletteOpen} onBack={() => { if (!doc.dirty || window.confirm('Leave this automation and discard unsaved changes?')) onClose(); }} onPalette={docked ? undefined : () => { setPaletteOpen(open => !open); setInsertTarget(null); }}
             onTidy={() => doc.value && doc.change(tidy(doc.value))} onYaml={() => setYamlView(on => !on)}
             onRun={() => void run()} onSave={() => void save()} onFlowSettings={() => setOpened('flow')}
