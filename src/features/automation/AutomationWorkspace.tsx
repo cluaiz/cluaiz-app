@@ -109,7 +109,9 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     useEffect(() => { setHome(readPlace().home); setOpened(true); }, [setHome]);
     const nameOf = useCallback((of: Home) => of === null ? 'Personal' : places?.find(place => place.home === of)?.name ?? of, [places]);
     const placeOf = useMemo(() => all ? (flow: FlowSummary) => nameOf(homeOfFlow(flow, null)) : undefined, [all, nameOf]);
-    const today = useMemo(() => runsToday(runs ?? [], Date.now(), (item: FlowRun) => idIn(all ? placeOfRun(item, places ?? [])?.home ?? null : home, item.automation)), [runs, all, places, home]);
+    /** The automation a run belongs to, as `flowId` names it */
+    const runKey = useCallback((record: FlowRun) => idIn(all ? placeOfRun(record, places ?? [])?.home ?? null : home, record.automation), [all, places, home]);
+    const today = useMemo(() => runsToday(runs ?? [], Date.now(), runKey), [runs, runKey]);
     const homeProject = projects.find(project => project.id === home);
     /** The Work page this was opened from (a project's automations folder), for Back */
     const [from] = useState<string | null>(() => typeof window.history.state?.from === 'string' ? window.history.state.from : null);
@@ -285,7 +287,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         {problems}
                         {(error || runsError) && <LoadProblem text={error || runsError} onAgain={() => void refresh()} />}
                         {!error && !runsError && !ready && section !== 'connections' && <PageSkeleton variant="workspace" label="Reading automations" />}
-                        {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} busy={busy} placeOf={placeOf} onGo={go} onOpen={openFlow} onToggle={actions.onToggle} onNew={() => setAsking('canvas')} />}
+                        {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} capped={Boolean(moreRuns)} live={liveHere} asks={asks} waiting={waiting} places={places ?? []} all={all} busy={busy} keyOf={runKey} placeOf={placeOf}
+                            onDecide={decide} onGo={go} onOpen={openFlow} onToggle={actions.onToggle} onNew={() => setAsking('canvas')} />}
                         {ready && section === 'workflows' && <WorkflowsPage flows={flows!} today={today} folders={folders} reading={reading} actions={actions} placeOf={placeOf} filters={filters} onFilter={filter}
                             onNew={() => setAsking('canvas')} onBulk={(kind, list) => void bulk(kind, list)} />}
                         {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} placeOf={placeOf} filters={filters} onFilter={filter} onNew={() => setAsking('chat')} onOpen={openFlow} onToggle={actions.onToggle} />}

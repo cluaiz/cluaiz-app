@@ -77,6 +77,21 @@ Tests: `test/automation_run_filters.test.ts`, `test/automation_run_pages.test.ts
 
 Tests: `test/automation_asks.test.ts`.
 
+## Overview
+
+`home/AutomationHome.tsx` answers "what needs me" first. Its rules are in `home/overview.ts`.
+
+- **Four counts**, each naming its time and opening the list behind it: waiting now, failed today, running now, worked today. Today begins at
+  midnight of this computer, as "Today" does in Runs, so a count and its list agree. The runs come from one call for the last 24 hours, 200 at
+  most; with more than that the count has a `+`.
+- **Needs you**: the open requests with Approve and Deny, automations whose newest finished run of today failed (one that worked again
+  since is left out; cancelled runs say nothing), and automations that cannot start: an error in the file, or a permission to give (Review
+  opens the same question as the switch). The bars beside a failed one are its last results in these 24 hours, at most 10.
+- **Running now** and **Next by schedule** (automations that are on, by the Engine's `next_at`), then the six automations changed last. Six,
+  because each card reads its file for the picture of its steps (`home/FlowCard.tsx`); all of them are in Automations.
+
+Tests: `test/automation_overview.test.ts`.
+
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
 - **Homes.** Personal or one added project is open (`store/workspace/useAgentsHome.ts`); every automation call
@@ -577,7 +592,7 @@ Tests: `test/automation_asks.test.ts`.
   opens that project in the Engine just for the call that lists, saves or removes one (`api/engine/projects/inProject.ts`);
   a Personal automation says it cannot use one. Lists show only
   the name and "set": `tools.get_settings` never returns the secret. Remove asks first.
-- **Approvals of HTTP requests and database writes** (`approvals/RunApprovals.tsx`): the Approvals page lists the open
+- **Approvals of HTTP requests and database writes** (`approvals/RunApprovals.tsx`): Approvals lists the open
   requests of automations (`approvals.list`) with the method, address, connection and body size the Engine wrote
   (`automation/host/src/http.rs`), with Approve and Deny (`approvals.approve` / `approvals.reject`). The run's logs bar
   shows the request of that run while it runs, and the Approvals menu item counts these requests with the waiting runs
@@ -589,12 +604,8 @@ Tests: `test/automation_asks.test.ts`.
   every change, so after a drag every card and line vanished for 3 frames. The "+" at the end of a list stays under its
   step when that step is moved by hand. Browser script section 2 and 2b (on the code before: 5 cards hidden and 0 lines
   for 3 frames; the "+" stayed behind, 112 px became 248 px).
-- **Automations** is the automation list (`workflows/WorkflowsPage.tsx`); **Overview** (`home/AutomationHome.tsx`)
-  shows four counts and every automation as a card with its steps (`home/FlowCard.tsx`, SDK `StepChain`).
-- **Activity** (`home/ActivityPage.tsx`) reads the Engine's activity log (`activity.month`, `activity.day`:
-  model calls with tokens and time, tool steps, file changes, git commands, agent and automation runs, chats).
-  Runs and running time per automation come from the Engine's month totals (`automations`); the failed count and
-  the last run come from the run records, which hold each run's status. Today's list shows the newest 200 lines.
+- **Automations** is the automation list (`workflows/WorkflowsPage.tsx`). Its status "Needs attention" is an error in the file, a trigger that
+  cannot start, or a last run that failed.
 - **New chat** (`chat/AgentsChat.tsx`) is the App's own chat window (`ChatWorkspace`, as Work's project chats use
   it) inside the section, as a new draft in the open home's project; its file tools change that home's `.agents/`.
 - **The "/" list** (`chat/useSlashItems.tsx`): Personal and the added projects; each opens its AGENTS.md, automations,
