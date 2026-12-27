@@ -51,7 +51,7 @@ export function ModelChoice({ value, onChange, local, cloud, extras = [], placeh
                 <ModelPickerList local={local} cloud={cloud} extras={extras} selected={value}
                     onPick={next => { onChange(next); close(); }}
                     localNotice={local.length === 0 && (localNotice ?? <p className="px-sm py-xs text-sm text-[var(--text-muted)]">No installed model fits here.</p>)}
-                    cloudNotice={cloud.length === 0 && (cloudNotice ?? <p className="px-sm py-xs text-sm text-[var(--text-muted)]">No cloud model of this kind. Add a provider in Toolkit → AI Models → Cloud.</p>)} />
+                    cloudNotice={cloud.length === 0 && (cloudNotice ?? <p className="px-sm py-xs text-sm text-[var(--text-muted)]">No cloud model of this kind. Add a provider in the Cluaiz Store under Models, Cloud.</p>)} />
             </>}
         </Dropdown>
     );
