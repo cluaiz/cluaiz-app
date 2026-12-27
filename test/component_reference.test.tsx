@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { build } from 'esbuild';
+import { build, type Plugin } from 'esbuild';
 import { COMPONENT_GROUPS } from '../src/components/showcase/catalog';
 import { SDK_REFERENCES, componentAvailability } from '../src/components/showcase/reference';
 import { ComponentReference } from '../src/components/showcase/ComponentReference';
@@ -46,9 +47,19 @@ test('direct, refreshed and hash reference routes ignore unrelated API query par
     } finally { Object.assign(globalThis, { window: original }); }
 });
 
+/** Reads @cluaiz/ui from its source: the built package has no file names to check. */
+const sdkFromSource: Plugin = { name: 'sdk-from-source', setup(bundler) {
+    bundler.onResolve({ filter: /^@cluaiz\/ui(\/|$)/ }, async ({ path: name }) => {
+        const { exports } = JSON.parse(await fs.readFile('packages/ui/package.json', 'utf8'));
+        const source = exports[`.${name.slice('@cluaiz/ui'.length)}`]?.default;
+        assert.ok(source, `${name} has no source entry`);
+        return { path: path.resolve('packages/ui', source) };
+    });
+} };
+
 test('SDK UI graph contains no App store, engine client or host API implementation', async () => {
     const result = await build({ entryPoints: ['src/extensions/ui.ts'], bundle: true, write: false,
-        metafile: true, format: 'esm', platform: 'browser', jsx: 'automatic',
+        metafile: true, format: 'esm', platform: 'browser', jsx: 'automatic', plugins: [sdkFromSource], loader: { '.css': 'empty' },
         external: ['react', 'react/*', 'react-dom', 'react-dom/*'] });
     const inputs = Object.keys(result.metafile!.inputs).map(value => value.replaceAll('\\', '/'));
     assert.ok(inputs.some(value => value.endsWith('/select/Dropdown.tsx')));

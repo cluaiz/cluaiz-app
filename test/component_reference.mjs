@@ -14,6 +14,8 @@ await fs.mkdir(output, { recursive: true });
 const bundled = path.join(output, 'checks.test.mjs');
 await build({ entryPoints: ['test/component_reference.test.tsx'], outfile: bundled,
     bundle: true, platform: 'node', format: 'esm', jsx: 'automatic',
+    // CommonJS packages in the bundle ask for the external react with require().
+    banner: { js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);" },
     external: ['react', 'react/*', 'react-dom', 'react-dom/*', 'zustand', 'zustand/*', '@tauri-apps/*', 'esbuild'] });
 const checked = spawnSync(process.execPath, [bundled], { encoding: 'utf8', timeout: 60000, windowsHide: true });
 await fs.writeFile(path.join(output, 'checks.txt'), checked.stdout + checked.stderr);
