@@ -209,13 +209,17 @@ body[data-mapping] .flow-inspector :is(input[type='text'], input:not([type]), te
         content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--flow-touch)); height: max(100%, var(--flow-touch)); transform: translate(-50%, -50%);
     }
     .flow-canvas .flow-add { position: relative; }
-    /* What a card holds (`Slots`): "+" stand 36 apart; the remove button takes a tap only once its round card was tapped and it shows */
+    /* What a card holds (`Slots`): "+" stand 36 apart; the remove button is there only once its round card was tapped (`data-shown`), because a finger has no hover.
+       It stands beside that card, and its area grows away from it, up and to the right, so that a second tap on the card removes nothing */
     .flow-canvas :is([data-slot-add], [data-slot-item] button)::after { content: ''; position: absolute; left: 50%; top: 50%; width: min(var(--flow-touch), 36px); height: var(--flow-touch); transform: translate(-50%, -50%); }
-    .flow-canvas [data-slot-item] button::after { width: var(--flow-touch); }
-    .flow-canvas [data-slot-item]:not(:hover) button:not(:focus-visible) { pointer-events: none; }
+    .flow-canvas [data-slot-item] button { right: -14px; top: -14px; }
+    .flow-canvas [data-slot-item] button::after { left: 0; top: auto; bottom: 0; width: min(var(--flow-touch), 44px); height: min(var(--flow-touch), 68px); transform: none; }
+    .flow-canvas [data-slot-item]:not([data-shown]) button:not(:focus-visible) { opacity: 0; pointer-events: none; }
+    .flow-canvas [data-slot-item][data-shown] button { opacity: 1; }
 
-    /* The bar over the canvas, 40 px high: less room between its parts gives the arrow back its own */
-    .flow-bar { gap: 4px; }
+    /* The bar over the canvas, with buttons of 40 px: less room between its parts gives the arrow back its own */
+    .flow-bar { gap: 4px; height: 48px; }
+    .flow-bar .ui-btn { height: 40px; min-width: 40px; }
     .flow-bar :is(.flow-back, .flow-bar-name, .flow-bar-state, [role='switch']) { position: relative; }
     .flow-back { margin-right: 4px; }
     .flow-bar :is(.flow-back, .flow-bar-name, .flow-bar-state, [role='switch'])::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: 40px; transform: translate(-50%, -50%); }

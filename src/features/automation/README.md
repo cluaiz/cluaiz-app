@@ -95,7 +95,7 @@ Bottom      Settings: agent_files.json     <home>/config/agent_files.json
   sidebar in place of the section menu; the toolbar's back arrow brings the menu back. On a phone an automation opens on its
   canvas; a + shows the nodes in its place, and a chosen node or Close goes back to the canvas. The bar leaves out Redo and Tidy up there, so that Save fits.
   With a finger (`pointer: coarse`, end of `canvas/flowTheme.css`) every control has 40 px of the screen at the usual zoom, without areas that overlap; when a large
-  automation is drawn below about 70%, the areas of its dots get narrower with it, so that cards stay free to tap. A tapped card shows its buttons, a tapped line its + and remove. The panel has a search box and
+  automation is drawn below about 70%, the areas of its dots get narrower with it, so that cards stay free to tap. A tapped card shows its buttons, a tapped line its + and remove, a tapped model or tool under a card its remove button, which stands beside that round card: a second tap on it removes nothing. The panel has a search box and
   category tabs, grouped the way n8n's nodes panel groups its nodes: All, Triggers, AI (`ask`, `agent`), Flow (branches,
   loops, `wait`, `run`, `emit`, `return`, `fail`), Data (`set`, `code`), Human (`approve`), Tools (installed tools) and
   Engine (methods from `automations.nodes`). A click adds the node after the selected step (or where + was pressed);

@@ -1,4 +1,4 @@
-import { memo, type MouseEvent, type ReactNode } from 'react';
+import { memo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { Braces, CheckCircle2, CircleSlash, Loader2, Lucide, MessageSquare, PauseCircle, Play, Plus, SkipForward, TriangleAlert, Wrench, XCircle, Zap } from '@cluaiz/ui/icon';
 import { IconButton } from '@cluaiz/ui/button';
@@ -121,6 +121,8 @@ const SLOT_VIEW: Record<SlotId, { icon: typeof Play; tint: string }> = {
  * with its name, dashed lines to the round cards it holds, and a "+" that opens the nodes panel with only what fits */
 function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
     const { onSlot, onSlotClear, insertTarget } = useCanvas();
+    /** The round card that was tapped: with a finger its remove button shows, and goes with the next tap (`flowTheme.css`) */
+    const [shown, setShown] = useState<string | null>(null), onCard = useRef(false), show = (key: string) => setShown(old => (old === key ? null : key));
     const places = slotPlaces(slots), top = SLOT.row, active = insertTarget?.slot?.step === id ? insertTarget.slot.id : null;
     const curve = (from: number, to: number) => `M ${from} ${SLOT.card + 4} C ${from} ${SLOT.card + 38}, ${to} ${top - 34}, ${to} ${top}`;
     const press = (action: () => void) => (event: MouseEvent) => { event.stopPropagation(); action(); };
@@ -135,10 +137,13 @@ function Slots({ id, slots }: { id: string; slots: SlotView[] }) {
                 {slot.label}{slot.required && !slot.items.length && <span className="text-[var(--status-error)]"> *</span>}</span>
         </div>)}
         {places.items.map(({ slot: at, index, x }) => {
-            const slot = slots[at], item = slot.items[index], { icon: Icon, tint } = SLOT_VIEW[slot.id];
-            return <div key={`${slot.id}-${index}`} data-slot-item={`${slot.id}:${item.detail}`} title={`${slot.label}: ${item.detail}`} className="group/slot absolute" style={{ left: x - SLOT.size / 2, top, width: SLOT.size, height: SLOT.size }}>
+            const slot = slots[at], item = slot.items[index], { icon: Icon, tint } = SLOT_VIEW[slot.id], key = `${slot.id}-${index}-${item.detail}`;
+            return <div key={`${slot.id}-${index}`} data-slot-item={`${slot.id}:${item.detail}`} data-shown={shown === key || undefined} onClick={() => show(key)}
+                onPointerDown={event => { const { left, top: up, width } = event.currentTarget.getBoundingClientRect(); onCard.current = Math.hypot(event.clientX - left - width / 2, event.clientY - up - width / 2) <= width / 2; }} title={`${slot.label}: ${item.detail}`} className="group/slot absolute" style={{ left: x - SLOT.size / 2, top, width: SLOT.size, height: SLOT.size }}>
                 <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[var(--text-muted)]/40 bg-[var(--bg-secondary)]"><Icon className={`h-6 w-6 ${tint}`} /></div>
-                <button type="button" aria-label={`Remove ${item.title} from ${slot.label}`} title={`Remove from ${slot.label}`} onClick={press(() => onSlotClear?.(id, slot.id, index))}
+                <button type="button" aria-label={`Remove ${item.title} from ${slot.label}`} title={`Remove from ${slot.label}`}
+                    // A browser gives a tap close to a button to the button, but a finger that came down on the round card did not mean it. A key has no `detail`
+                    onClick={event => press(() => (event.detail !== 0 && onCard.current ? show(key) : onSlotClear?.(id, slot.id, index)))(event)}
                     className="nodrag nopan absolute -right-1.5 -top-1.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full border border-[var(--status-error)]/40 bg-[var(--bg-primary)] text-[var(--status-error)] opacity-0 transition-opacity duration-fast focus-visible:opacity-100 group-hover/slot:opacity-100">
                     <Lucide.X className="h-3 w-3" /></button>
                 <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 text-center text-2xs leading-tight text-[var(--text-secondary)] line-clamp-2" style={{ width: SLOT.item - 6 }}>{item.title}</span>
