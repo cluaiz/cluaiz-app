@@ -19,10 +19,11 @@ import { CatalogueHero } from './CatalogueUI';
 import { ToolPackageDetails } from './ToolPackageDetails';
 import { catalogueImage } from './catalogueView';
 import { DownloadingButton } from './ModelPackagePanel';
-import { HeroLogo } from './ProviderLogo';
+import { StoreIcon } from '../store/StoreIcon';
+import { newerVersion } from '../store/storeSearch';
 import { INSTALL_STEPS, useToolInventory, type ToolPackage } from './toolPackages';
 import { useCatalogue } from './useCatalogue';
-import { Bell, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal } from '@cluaiz/ui/icon';
+import { Bell, Blocks, Camera, CheckCircle2, Clipboard, Cpu, Download, FileText, FolderOpen, Globe, MapPin, Monitor, Package, KeyRound, Settings2, ShieldAlert, ShieldCheck, Terminal, Wrench, Zap } from '@cluaiz/ui/icon';
 
 function PackageReadme({ item }: { item: ToolPackage }) {
     const tool = item.tool;
@@ -56,6 +57,8 @@ function ApprovalLine({ icon: Icon, title, info }: { icon: LucideIcon; title: st
     </li>;
 }
 
+/** Each kind's icon where a package has no logo */
+const KIND_GLYPH: Partial<Record<RegistryKind, LucideIcon>> = { mcp: Cpu, skill: Zap, plugin: Wrench, extension: Blocks };
 const chip = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] px-sm py-xs text-sm transition-colors hover:bg-[var(--state-hover)] cursor-pointer';
 
 /**
@@ -155,6 +158,8 @@ export function ToolPackagePanel({ item, installing, canInstall, onInstall }: {
     const kind = (tool?.kind ?? installed?.category) as RegistryKind;
     const logo = tool && catalogueImage(details?.icon ?? '', tool.manifest);
     const version = details?.version || installed?.version || '';
+    /* The Engine's install of an installed package fetches the published version and keeps the old one if that fails */
+    const update = newerVersion(details?.version, installed?.version);
     /* Not installed: the files as published in the package's repository folder */
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one source per package, not per render of its object
     const published = useMemo<PackageFiles | undefined>(() => tool && {
@@ -171,41 +176,32 @@ export function ToolPackagePanel({ item, installing, canInstall, onInstall }: {
     const toggle = () => installed && act(`${item.name} ${installed.enabled ? 'disabled' : 'enabled'}`, () =>
         setToolSettings({ component_type: installed.category, component_id: installed.id, settings: { enabled: !installed.enabled } }));
 
-    return <div className="space-y-5">
-        <CatalogueHero title={item.name} by={details?.author || 'Local'}
+    return <div className="space-y-xl">
+        <CatalogueHero title={item.name} by={[details?.author || 'On this computer', (installed?.version || version) && `v${installed?.version || version}`].filter(Boolean).join(' · ')}
             description={details?.description || installed?.description} tags={details?.tags ?? []}
-            logo={logo && <HeroLogo url={logo} />} />
-
-        <Card><CardContent className="p-lg sm:p-5 space-y-md">
-            <div className="flex flex-wrap items-center justify-between gap-md">
-                <div className="min-w-0">
-                    <p className="text-base font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
-                    <p className="text-sm font-mono text-[var(--text-secondary)] truncate">{[kind, item.id, version && `v${version}`].filter(Boolean).join(' · ')}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-sm">
-                    {installed ? <>
-                        <Badge variant="outline"><CheckCircle2 size={14} className="text-[var(--status-success)]" /> Installed</Badge>
-                        <span className="flex items-center gap-sm text-sm text-[var(--text-secondary)]">
-                            {installed.enabled ? 'On' : 'Off'}
-                            <ToggleSwitch active={installed.enabled} onToggle={toggle} loading={busy} disabled={busy} aria-label={`Turn ${item.name} on or off`} />
-                        </span>
-                        <Button size="sm" variant="secondary" onClick={() => setManaging('access')} title="Access, API keys, saved files and uninstall">
-                            <Settings2 size={14} /> Manage
-                        </Button>
-                    </> : installing ? <DownloadingButton label={installing.label} percent={Math.round(installing.step / INSTALL_STEPS * 100)}
-                        progressText={`${installing.step}/${INSTALL_STEPS}`} onCancel={installing.cancel} />
-                        : <Button size="sm" disabled={!canInstall} onClick={onInstall}><Download size={14} /> Install</Button>}
-                </div>
-            </div>
-            {installed && summary && <ToolAccessLine permissions={summary.permissions} settings={summary.settings} open={setManaging} />}
-            {installing?.approval && <InstallApproval event={installing.approval} toolName={item.name} />}
-            {!installed && kind === 'extension' && <p className="text-sm text-[var(--text-secondary)]">
-                App extensions are imported from the Extensions section; they are not installed into the Engine.
-            </p>}
-            {!installed && kind !== 'extension' && <p className="text-sm text-[var(--text-muted)]">
-                Install asks your connected Engine for this release. It may download what the package needs; the Engine's permissions still apply.
-            </p>}
-        </CardContent></Card>
+            logo={<StoreIcon size="lg" icon={{ url: logo || undefined, glyph: KIND_GLYPH[kind] ?? Package }} />}>
+            {installed && !installing ? <>
+                {update && <Button size="sm" disabled={!canInstall} onClick={onInstall} title={`Installed: v${installed.version}`}><Download size={14} /> Update to v{version}</Button>}
+                <Badge variant="outline"><CheckCircle2 size={14} className="text-[var(--status-success)]" /> Installed</Badge>
+                <span className="flex items-center gap-sm text-sm text-[var(--text-secondary)]">
+                    {installed.enabled ? 'On' : 'Off'}
+                    <ToggleSwitch active={installed.enabled} onToggle={toggle} loading={busy} disabled={busy} aria-label={`Turn ${item.name} on or off`} />
+                </span>
+                <Button size="sm" variant="secondary" onClick={() => setManaging('access')} title="Access, API keys, saved files and uninstall">
+                    <Settings2 size={14} /> Manage
+                </Button>
+            </> : installing ? <DownloadingButton label={installing.label} percent={Math.round(installing.step / INSTALL_STEPS * 100)}
+                progressText={`${installing.step}/${INSTALL_STEPS}`} onCancel={installing.cancel} />
+                : <Button size="sm" disabled={!canInstall} onClick={onInstall}><Download size={14} /> Install</Button>}
+        </CatalogueHero>
+        {installed && summary && <ToolAccessLine permissions={summary.permissions} settings={summary.settings} open={setManaging} />}
+        {installing?.approval && <InstallApproval event={installing.approval} toolName={item.name} />}
+        {!installed && kind === 'extension' && <p className="text-sm text-[var(--text-secondary)]">
+            Apps are imported from their package file on the Apps page; they are not installed into the Engine.
+        </p>}
+        {!installed && kind !== 'extension' && <p className="text-sm text-[var(--text-muted)]">
+            Your connected Engine installs it and may download what it needs. Its permissions still apply.
+        </p>}
 
         <ToolPackageDetails item={item} kind={kind} version={version} inspected={inspected} published={published} />
 

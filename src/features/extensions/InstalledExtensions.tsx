@@ -4,7 +4,6 @@ import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
-import { ExtensionPackageImport } from './ExtensionPackageImport';
 import { ExtensionPermissions } from './ExtensionPermissions';
 import type { ExtensionCapability } from '../../extensions/manifest';
 import { extensionActivities } from '../../extensions/activities';
@@ -12,7 +11,8 @@ import { useSyncExternalStore } from 'react';
 import { connectExtensionEngine, revokeExtensionEngine } from '../../extensions/engineConnection';
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof installedExtensions.read>>>;
-export function InstalledExtensions({ search = '' }: { search?: string }) {
+/** An imported app on its Store page: open, open floating, enable, permissions, Engine access and uninstall */
+export function InstalledExtension({ id }: { id: string }) {
     const activities = useSyncExternalStore(extensionActivities.subscribe, extensionActivities.getSnapshot, extensionActivities.getSnapshot);
     const [records, setRecords] = useState<InstalledExtensionRecord[] | null>(null);
     const [error, setError] = useState('');
@@ -37,15 +37,11 @@ export function InstalledExtensions({ search = '' }: { search?: string }) {
     async function configure(record: InstalledExtensionRecord, enabled: boolean) {
         await installedExtensions.configure(record.id, record.revision, record.grants, enabled);
     }
-    const matches = records?.filter(r => [r.id, r.name].some(value => value.toLowerCase().includes(search)));
-    return <section className="space-y-lg" aria-label="Installed extensions">
-        {!search && <ExtensionPackageImport />}
-        <h3 className="font-semibold">Installed packages</h3>
+    const matches = records?.filter(record => record.id === id);
+    return <section className="space-y-lg" aria-label="This app">
         {error && <p role="alert">{error} <Button variant="ghost" onClick={() => setRefresh(value => value + 1)}>Refresh</Button></p>}
         {!records && !error && <p role="status">Reading installed extensions…</p>}
-        {records?.length === 0 && <p className="text-base text-[var(--text-secondary)]">No imported extensions yet.</p>}
-        {matches?.length === 0 && !!records?.length && <p>No matching extensions.</p>}
-        {matches?.map(record => <Card key={record.id}><CardHeader><CardTitle>{record.name}</CardTitle></CardHeader>
+        {matches?.map(record => <Card key={record.id}><CardHeader><CardTitle>Manage</CardTitle></CardHeader>
             <CardContent className="space-y-md">
                 <p className="text-sm">{record.id} · {record.version} · {record.enabled ? 'Enabled' : 'Disabled'}</p>
                 <div className="flex flex-wrap gap-sm">

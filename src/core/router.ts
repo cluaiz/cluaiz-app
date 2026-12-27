@@ -41,11 +41,11 @@ export const VALID_SETTINGS_TABS: SettingsTabId[] = [
 ];
 
 import { releaseFeatures } from './releaseFeatures';
+import { isOldStorePath, STORE_PARAMS, STORE_URL_EVENT, storeUrl, storeUrlFromOld } from '../features/store/storePlace';
 
-export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'toolkit' | 'library' | 'extensions' | 'app-store' | 'app-studio' | 'profile';
+export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio' | 'profile';
 
 export const WORK_PATH = '/work';
-export const MODELS_TOOLS_PATH = '/models-and-tools';
 
 function isLegacySdkPath(path: string, hash: string): boolean {
     return path === '/components' || hash.replace(/^#/, '').split('?')[0] === '/components';
@@ -62,6 +62,8 @@ export interface RouteState {
     activeChatId?: string | null;
     extension?: ExtensionRoute;
 }
+
+const isOldToolsTab = (path: string, tab: string | null) => tab === 'tools' || path === '/settings/tools';
 
 function extractTabFromPath(pathname: string): string | null {
     const parts = pathname.split('/').filter(Boolean);
@@ -105,10 +107,10 @@ export function parseCurrentRoute(): RouteState {
 
     const rawTab = searchParams.get('tab') || extractTabFromPath(pathname) || extractTabFromHash(hash);
 
-    // Redirect the legacy settings tools tab to the Toolkit
-    if (rawTab === 'tools' || pathname === '/settings/tools') {
+    // Tools once were a settings tab; they are in the Store
+    if (isOldToolsTab(pathname, rawTab)) {
         return {
-            view: 'toolkit',
+            view: 'app-store',
             isSettingsOpen: false,
             settingsTab: 'general',
         };
@@ -145,9 +147,8 @@ export function parseCurrentRoute(): RouteState {
         view = 'app-store';
     } else if (pathname === '/app-studio' || pathname === '/app-studio/' || isLegacySdkPath(pathname, hash)) {
         view = 'app-studio';
-    } else if (pathname === MODELS_TOOLS_PATH || pathname === '/toolkit' || pathname === '/toolkit/' || pathname === MODELS_TOOLS_PATH + '/') {
-        const section = searchParams.get('section');
-        view = section === 'extensions' ? 'app-store' : section === 'components' ? 'app-studio' : 'toolkit';
+    } else if (isOldStorePath(pathname)) {
+        view = searchParams.get('section') === 'components' ? 'app-studio' : 'app-store';
     } else if (pathname.includes('/library') || hash.includes('/library')) {
         view = 'library';
     }
@@ -163,10 +164,8 @@ export function parseCurrentRoute(): RouteState {
     };
 }
 
-const TOOLKIT_QUERY_PARAMS = [
-    'section', 'place', 'list', 'show', 'family', 'model', 'pick', 'package',
-    'provider', 'type', 'format', 'traits', 'status', 'picker',
-];
+/** The Store's own parameters and the ones only old Models & Tools addresses have */
+const STORE_QUERY_PARAMS = [...STORE_PARAMS, 'section', 'place', 'list'];
 /** Automation's place: `s` the section, `flow` the open automation (its name, or `new`) */
 export const AUTOMATION_QUERY_PARAMS = ['s', 'flow'];
 export const WORK_QUERY_PARAMS = ['workView', 'workProject', 'workArea', 'workFolder', 'workFile'] as const;
@@ -191,13 +190,13 @@ export function pushChatRoute(chatId: string | null, replace: boolean = false): 
             window.dispatchEvent(new Event(WORK_URL_EVENT));
             return;
         }
-        // Explicitly set pathname to root for chat and clear any settings, API Explorer, or Toolkit query params
+        // Explicitly set pathname to root for chat and clear any settings, API Explorer, or Store query params
         url.pathname = '/';
         url.searchParams.delete('tab');
         url.searchParams.delete('endpoint');
         url.searchParams.delete('method');
         url.searchParams.delete('panel');
-        for (const p of TOOLKIT_QUERY_PARAMS) url.searchParams.delete(p);
+        for (const p of STORE_QUERY_PARAMS) url.searchParams.delete(p);
         for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
         for (const p of WORK_QUERY_PARAMS) url.searchParams.delete(p);
         if (chatId) {
@@ -238,7 +237,7 @@ export function pushSettingsRoute(tab: SettingsTabId, replace: boolean = false):
 
 /**
  * Reverts URL to the underlying active view when Settings is closed or view changes.
- * Preserves view-specific query params (e.g. ?c= on chat, ?endpoint/&method/&tab on apis, ?section/... on toolkit).
+ * Preserves view-specific query params (e.g. ?c= on chat, ?endpoint/&method/&tab on apis, ?store/... on the Store).
  */
 export function pushViewRoute(view: MainViewId, replace: boolean = false): void {
     if (view === 'automation' && !releaseFeatures.automation) return;
@@ -246,7 +245,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
     try {
         const url = new URL(window.location.href);
         const selectedExtension = useLayoutStore.getState().activeExtension;
-        const targetPath = view === 'chat' ? '/' : view === 'notebook' ? WORK_PATH : view === 'toolkit' ? MODELS_TOOLS_PATH : view === 'extensions' && selectedExtension
+        const targetPath = view === 'chat' ? '/' : view === 'notebook' ? WORK_PATH : view === 'extensions' && selectedExtension
             ? extensionPath(selectedExtension) : `/${view}`;
         const wasSdkPath = isLegacySdkPath(url.pathname, url.hash);
         if (view === 'app-studio' && (wasSdkPath || url.searchParams.get('section') === 'components')) {
@@ -255,6 +254,11 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
         }
         if (view !== 'app-studio') url.searchParams.delete('panel');
         const wasSettings = url.pathname === '/settings' || url.pathname === '/setting' || url.pathname.startsWith('/settings/') || url.pathname.startsWith('/setting/');
+        if (view === 'app-store') {
+            const old = isOldStorePath(url.pathname) ? storeUrlFromOld(url.search)
+                : isOldToolsTab(url.pathname.toLowerCase(), url.searchParams.get('tab')) ? storeUrl({ store: 'Plugins' }) : '';
+            if (old) { url.search = new URL(old, url).search; url.hash = ''; }
+        }
         url.pathname = targetPath;
         const [hashPath, hashQuery] = url.hash.slice(1).split('?');
         if (isWorkPath(hashPath)) {
@@ -277,8 +281,8 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
         if (view !== 'chat' && !(view === 'notebook' && url.searchParams.get('workArea') === 'chats')) {
             url.searchParams.delete('c');
         }
-        if (view !== 'toolkit') {
-            for (const p of TOOLKIT_QUERY_PARAMS) url.searchParams.delete(p);
+        if (view !== 'app-store') {
+            for (const p of STORE_QUERY_PARAMS) url.searchParams.delete(p);
         }
         if (view !== 'automation') {
             for (const p of AUTOMATION_QUERY_PARAMS) url.searchParams.delete(p);
@@ -297,9 +301,9 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             window.history.replaceState({ isSettings: false, view }, '', targetUrl);
         } else {
             window.history.pushState({ isSettings: false, view }, '', targetUrl);
-            // The Store reads its place from the URL: without this an open Store stays on the model page it showed.
-            if (view === 'app-store') window.dispatchEvent(new Event('cluaiz:toolkit-url'));
         }
+        // The Store reads its place from the address: without this it would keep the place it showed before.
+        if (view === 'app-store') window.dispatchEvent(new Event(STORE_URL_EVENT));
     } catch {}
 }
 

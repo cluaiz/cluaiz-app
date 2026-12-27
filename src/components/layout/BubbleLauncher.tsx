@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
-import { Boxes, Code2, FolderGit2, MessageSquare, Settings as SettingsIcon } from '@cluaiz/ui/icon';
+import { Code2, FolderGit2, MessageSquare, Settings as SettingsIcon, Store } from '@cluaiz/ui/icon';
 import { motion, AnimatePresence } from 'framer-motion';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo } from '../../core/router';
+import { openStore } from '../../features/store/openStore';
 import { APP_DESTINATIONS } from './appsIcons';
 
 interface BubbleLauncherProps {
@@ -23,7 +24,9 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
 
     const handleSelect = (action: string) => {
         onClose();
-        if (action === 'app-store' || action === 'app-studio') {
+        if (action === 'app-store') {
+            openStore();
+        } else if (action === 'app-studio') {
             document.dispatchEvent(new CustomEvent('close-settings'));
             navigateTo({ view: action });
             showPage();
@@ -41,9 +44,6 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
         } else if (action === 'apis') {
             useLayoutStore.getState().setActiveView('apis');
             document.dispatchEvent(new CustomEvent('open-apis'));
-        } else if (action === 'toolkit') {
-            useLayoutStore.getState().setActiveView('toolkit');
-            document.dispatchEvent(new CustomEvent('open-toolkit'));
         }
     };
 
@@ -51,7 +51,7 @@ export function BubbleLauncher({ isOpen, coords, onClose, onOpenSettings, mode =
         { action: 'new_chat', label: 'New Chat', icon: MessageSquare },
         ...(CODE_WORKSPACE_ENABLED ? [{ action: 'workspace', label: 'Workspace', icon: FolderGit2 }] : []),
         { action: 'apis', label: 'APIs', icon: Code2 },
-        { action: 'toolkit', label: 'Models & Tools', icon: Boxes },
+        { action: 'app-store', label: 'Cluaiz Store', icon: Store },
         { action: 'settings', label: 'Settings', icon: SettingsIcon },
     ];
     // Keep the grid even: up to 4 items is a 2 x 2 grid, more items use rows of 3 (6 = 3 x 2, 9 = 3 x 3).

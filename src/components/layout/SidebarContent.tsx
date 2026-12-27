@@ -23,7 +23,6 @@ import { pushViewRoute, pushChatRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
 import { StudioPaneTabs, useStudioPane } from '../../features/automation/studio/studioPane';
-import { useToolkitNavStore } from '../../features/extensions/toolkitStore';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '@cluaiz/ui/display';
 import { SwipeableChatCard } from './SwipeableChatCard';
@@ -73,10 +72,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const widgetNav = activeView === 'extensions' && activeExtension?.extensionId === 'cluaiz.website-widget';
     // An open automation puts its Nodes | Chat tabs in the title's row
     const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
-    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : widgetNav ? 'Website Widget' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'toolkit'
-        ? 'Models & Tools' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
+    const sidebarTitle = projectChatsId ? 'Chats' : sdkList ? 'Cluaiz SDK' : widgetNav ? 'Website Widget' : appsView ? 'Apps' : activeView === 'apis' ? 'APIs' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
         : activeView === 'profile' ? 'Profile' : 'Chats';
-    const { showSectionPicker: toolkitShowHub, backToHub: toolkitBackToHub } = useToolkitNavStore();
     const { theme } = useThemeStore();
     const [inTauri, setInTauri] = useState(false);
     const [isLogoHovered, setIsLogoHovered] = useState(false);
@@ -270,15 +267,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const flyoutCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const flyoutRef = useRef<HTMLDivElement>(null);
 
-    // When switching to Toolkit view, by default open the sidebar expanded (matching APIs behavior)
-    useEffect(() => {
-        if (activeView === 'toolkit') {
-            if (currentViewport() === 'desktop') useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
-            setIsFlyoutOpen(false);
-        }
-    }, [activeView]);
-
-    // Tablet: no hover flyout; the rail buttons that open it (Search, APIs, Toolkit) open the drawer instead,
+    // Tablet: no hover flyout; the rail buttons that open it (Search, APIs) open the drawer instead,
     // which a touch screen can use (a flyout opens on hover)
     useEffect(() => {
         if (viewport === 'tablet' && isFlyoutOpen) {
@@ -652,7 +641,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         <>
             {/* Two columns (owner, 2026-11-28): the icon rail is always shown, like the ChatGPT and
                 Codex desktop apps, so every view is one click away without a menu. The panel next to
-                it (chats, APIs, Toolkit, Automation) opens and closes; when it is closed, hovering
+                it (chats, APIs, Automation) opens and closes; when it is closed, hovering
                 the rail's Search shows the same panel as a flyout. */}
             <div
                 className={`flex h-full font-[family-name:var(--font-family)] select-none relative ${islands ? 'gap-sm' : 'bg-[var(--bg-secondary)] overflow-hidden'} ${sidebarPosition === 'right' ? 'flex-row-reverse' : 'flex-row'}`}
@@ -685,19 +674,14 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 <div data-sidebar-surface className={`flex-1 min-w-0 flex flex-col h-full min-h-0 ${islands ? `relative overflow-hidden bg-[var(--bg-secondary)] ${sidebarCardClass}` : ''}`}>
                     {/* An open automation's tabs line up with its nodes panel (12px), and have 12px above and below too */}
                     <div className={`${studioTabs ? 'px-md' : 'px-lg'} py-md flex items-center justify-between`}>
-                        {activeView === 'toolkit' && !toolkitShowHub ? (
-                            <div className="flex min-w-0 items-center gap-sm">
-                                <BackButton label="Back to Models & Tools" onClick={() => toolkitBackToHub()} />
-                                <h2 className="truncate text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">Models & Tools</h2>
-                            </div>
-                        ) : studioTabs ? <StudioPaneTabs /> : (
+                        {studioTabs ? <StudioPaneTabs /> : (
                             <h2 className="flex items-end gap-xs text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">
                                 {sidebarTitle}
                                 {activeView === 'notebook' && !projectChatsId && <WorkspaceCount />}
                             </h2>
                         )}
                         <div className="flex items-center gap-xs">
-                            {!appsView && activeView !== 'apis' && activeView !== 'toolkit' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!appsView && activeView !== 'apis' && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         ref={plusBtnRef}
@@ -721,7 +705,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         </div>
                     </div>
 
-                {/* Search & List Body (Chats, APIs, or Toolkit) */}
+                {/* Search & List Body (Chats or APIs) */}
                 <SidebarBodySwitch
                     activeView={activeView}
                     appsView={appsView}
@@ -761,8 +745,6 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 handleFlyoutLeave={handleFlyoutLeave}
                 sidebarPosition={sidebarPosition}
                 activeView={activeView}
-                toolkitShowHub={toolkitShowHub}
-                toolkitBackToHub={toolkitBackToHub}
                 sidebarTitle={sidebarTitle}
                 studioTabs={studioTabs}
                 appsView={appsView}

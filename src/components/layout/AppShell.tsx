@@ -5,6 +5,7 @@ import { ResizableSidebar } from './ResizableSidebar';
 import { TitleBar } from './TitleBar';
 import { useThemeStore, isThemeDark } from '../../store/ui/useThemeStore';
 import { usePanelStyle } from '../../core/panelStyle';
+import { openStore } from '../../features/store/openStore';
 import { useViewport } from '../../core/viewport';
 import { MobilePageBar } from './MobilePageBar';
 import { isWorkPath, parseCurrentRoute, navigateTo, type MainViewId } from '../../core/router';
@@ -108,7 +109,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
             settingsMenu: () => { document.dispatchEvent(new CustomEvent('open-settings')); },
             openWork: () => openView('notebook'),
             openLibrary: () => openView('library'),
-            openModelsTools: () => openView('toolkit'),
+            openStore: () => openStore(),
             pushToTalk: (event) => {
                 if (useLayoutStore.getState().settingsOpen || document.querySelector('[aria-modal="true"]')) return false;
                 return !document.dispatchEvent(new CustomEvent(DICTATION_SHORTCUT, {

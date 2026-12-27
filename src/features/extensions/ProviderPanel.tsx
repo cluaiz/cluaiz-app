@@ -1,25 +1,19 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 
-import { CatalogueChips, CatalogueHero, CatalogueImageFilters } from './CatalogueUI';
-import { CloudModelCard, CloudModelGrid } from './CloudModelGrid';
-import { compareModels, providerCapabilities } from './cloudModelView';
-import { FamilyRow, ModelCardTrack } from './FamilyModelSliderRow';
-import { ProviderHeroLogo, ProviderLogo } from './ProviderLogo';
-import { useCloudDirectory } from './useCloudDirectory';
+import { StoreIcon } from '../store/StoreIcon';
+import { CatalogueHero } from './CatalogueUI';
+import { CloudModelGrid } from './CloudModelGrid';
+import { providerCapabilities } from './cloudModelView';
 import { Card, CardContent } from '@cluaiz/ui/display';
 import { Button } from '@cluaiz/ui/button';
-import { PageBar } from '@cluaiz/ui/layout';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
+import { toast } from '@cluaiz/ui/feedback';
 import { errorMessage } from '../../api/client/errors';
-import type { CloudProvider } from '../../api/catalogue/providers';
+import { providerLogo, type CloudProvider } from '../../api/catalogue/providers';
 import { PROVIDER_NAME, providersApi, type ModelProvider } from '../../api/engine/providers';
-import { NEW_PROVIDER, useProvidersStore } from '../../store/cloud/useProvidersStore';
-import { ArrowUpRight, ChevronDown, ChevronUp, Trash2 } from '@cluaiz/ui/icon';
+import { ArrowUpRight, ChevronDown, ChevronUp, Cloud, Trash2 } from '@cluaiz/ui/icon';
 
-/** Model cards shown per provider on the overview; the provider's page shows all */
-const PREVIEW = 12;
 const host = (url?: string) => { try { return url ? new URL(url).hostname : ''; } catch { return ''; } };
 const docsHost = (doc?: string) => doc && /^https:/.test(doc) ? host(doc) : '';
 const providerHost = (url: string) => host(url) || url;
@@ -86,73 +80,39 @@ function ProviderForm({ preset, current, onSaved }: { preset?: CloudProvider; cu
     </CardContent></Card>;
 }
 
-/** Content pane of Toolkit → AI Models → Cloud: the provider chosen in the sidebar, or the custom endpoint form. */
-export function ProviderPanel() {
-    const { providers, selected, select, refresh } = useProvidersStore();
-    const { catalogue, known, entries, filter } = useCloudDirectory();
+/** A cloud provider's page (connect it, its key and URL, its models), or with `name` empty the form for an endpoint of your own. */
+export function ProviderPanel({ name, preset, engine, onSaved, onChanged }: {
+    name: string; preset?: CloudProvider; engine?: ModelProvider; onSaved: (provider: ModelProvider) => void; onChanged: () => void;
+}) {
     const [editing, setEditing] = useState(false);
     const [removing, setRemoving] = useState(false);
-    const preset = known.find(item => item.id === selected);
-    const engine = providers.find(item => item.name === selected);
-    useEffect(() => setEditing(false), [selected]);
-    const saved = (next: ModelProvider) => { void refresh(); select(next.name); setEditing(false); };
+    useEffect(() => setEditing(false), [name]);
+    const saved = (next: ModelProvider) => { setEditing(false); onSaved(next); };
     const remove = async () => {
         if (!engine) return;
-        try { await providersApi.remove(engine.name); toast.success(`${engine.name} disconnected`); void refresh(); }
+        try { await providersApi.remove(engine.name); toast.success(`${engine.name} disconnected`); onChanged(); }
         catch (reason) { toast.error(errorMessage(reason)); }
     };
-    const name = preset?.name ?? engine?.name ?? 'Add custom';
+    const logo = <StoreIcon size="lg" icon={{ url: preset && providerLogo(preset.id), glyph: Cloud }} />;
+    if (!preset && !engine) return <div className="space-y-xl">
+        <CatalogueHero title="Add your own endpoint" tags={[]} logo={logo}
+            description="Any OpenAI-compatible or Anthropic API: a service, a company server or one on this computer." />
+        <ProviderForm onSaved={saved} />
+    </div>;
     const models = preset?.models ?? [];
-
-    return <div className="w-full flex flex-col min-h-full">
-        {/* The page bar rule (PageBar) */}
-        {selected && <PageBar backLabel="Back to All Providers" onBack={() => select(null)}
-            title={<><span className="text-[var(--text-muted)]">All Providers › </span>{name}</>} />}
-        <div className="mx-auto w-full max-w-7xl p-xl space-y-5">
-            {catalogue.busy && !known.length && <PageSkeleton variant="cards" count={8} label="Loading providers" />}
-            {catalogue.error && !known.length && <p role="alert">{catalogue.error}</p>}
-            <CatalogueImageFilters />
-
-            {selected === NEW_PROVIDER && <>
-                <CatalogueHero title="Add custom" tags={[]}
-                    description="Any OpenAI-compatible or Anthropic API: a service, a company server or one on this computer." />
-                <ProviderForm onSaved={saved} />
-            </>}
-
-            {(preset || engine) && <div className="space-y-xl">
-                <CatalogueHero title={name} by={providerHost(engine?.base_url ?? preset!.api)} count={preset ? models.length : engine!.models.length}
-                    description={engine ? `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
-                    tags={[...(preset?.tested ? ['Chat format tested'] : []), ...providerCapabilities(models)]}
-                    logo={preset && <ProviderHeroLogo id={preset.id} />} />
-                <div className="flex flex-wrap gap-sm">
-                    {preset && docsHost(preset.doc) && <Button size="sm" variant="secondary" onClick={() => window.open(preset.doc, '_blank', 'noopener,noreferrer')}>
-                        Docs <ArrowUpRight size={13} />
-                    </Button>}
-                    {engine && <Button size="sm" variant="secondary" onClick={() => setEditing(value => !value)}>{editing ? 'Close' : 'Key & URL'}</Button>}
-                    {engine && <Button size="sm" variant="ghost" onClick={() => setRemoving(true)}><Trash2 size={13} /> Disconnect</Button>}
-                </div>
-                {preset && !engine && <ProviderForm key={preset.id} preset={preset} onSaved={saved} />}
-                {engine && editing && <ProviderForm key={engine.name} preset={preset} current={engine} onSaved={saved} />}
-                <CloudModelGrid providerId={preset?.id ?? engine!.name} preset={preset} engine={engine} onSaved={saved} />
-            </div>}
-
-            {!selected && <div className="space-y-xl">
-                <CatalogueChips values={filter.chips} clear={filter.clear} />
-                {entries.map(({ item, engine: connected, models: matching }) => <FamilyRow key={item.id} header={{
-                    logo: <ProviderLogo id={item.id} large />, name: item.name, count: matching.length,
-                    by: providerHost(connected?.base_url ?? item.api),
-                    description: connected ? 'Connected' : item.tested ? 'Tested with the Engine' : '',
-                    tags: providerCapabilities(matching), onOpen: () => select(item.id),
-                }}>
-                    <ModelCardTrack items={[...matching].sort(compareModels('newest')).slice(0, PREVIEW)} keyOf={model => model.id}
-                        renderCard={(model, fill) => <CloudModelCard providerId={item.id} providerName={item.name} model={model}
-                            fill={fill} active={false} onSelect={() => select(item.id)} />} />
-                </FamilyRow>)}
-                {known.length > 0 && !entries.length && <p className="text-base text-[var(--text-secondary)] p-xl text-center border border-dashed border-[var(--border-color)] rounded-[var(--radius-lg)]">
-                    No providers to show here. Pick one in Browse, or clear the filters.
-                </p>}
-            </div>}
-        </div>
+    return <div className="space-y-xl">
+        <CatalogueHero title={preset?.name ?? engine!.name} by={providerHost(engine?.base_url ?? preset!.api)} count={preset ? models.length : engine!.models.length}
+            description={engine ? `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
+            tags={[...(preset?.tested ? ['Chat format tested'] : []), ...providerCapabilities(models)]} logo={logo}>
+            {preset && docsHost(preset.doc) && <Button size="sm" variant="secondary" onClick={() => window.open(preset.doc, '_blank', 'noopener,noreferrer')}>
+                Docs <ArrowUpRight size={13} />
+            </Button>}
+            {engine && <Button size="sm" variant="secondary" onClick={() => setEditing(value => !value)}>{editing ? 'Close' : 'Key & URL'}</Button>}
+            {engine && <Button size="sm" variant="ghost" onClick={() => setRemoving(true)}><Trash2 size={13} /> Disconnect</Button>}
+        </CatalogueHero>
+        {preset && !engine && <ProviderForm key={preset.id} preset={preset} onSaved={saved} />}
+        {engine && editing && <ProviderForm key={engine.name} preset={preset} current={engine} onSaved={saved} />}
+        <CloudModelGrid providerId={preset?.id ?? engine!.name} preset={preset} engine={engine} onSaved={saved} />
         <Dialog open={removing} size="sm" tone="danger"
             title={`Disconnect ${engine?.name ?? 'provider'}?`}
             description="Its models leave the model picker. A key kept in providers.json is deleted with it."

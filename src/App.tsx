@@ -20,8 +20,7 @@ import { bundledWorkspaceRoutes } from './extensions/bundled';
 import { ApiWorkspace } from './features/api/ApiWorkspace';
 import { AutomationWorkspace } from './features/automation';
 import { AssetPreviewModal } from './features/library';
-import { ToolkitWorkspace } from './features/extensions/ToolkitWorkspace';
-import { AppStore } from './features/extensions/AppStore';
+import { StorePage } from './features/store/StorePage';
 import { AppStudio } from './features/extensions/AppStudio';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
@@ -305,10 +304,8 @@ function MainAppContent() {
                     />
                 }
                 mainContent={
-                    activeView === 'toolkit' ? (
-                        <ToolkitWorkspace />
-                    ) : activeView === 'app-store' ? (
-                        <AppStore />
+                    activeView === 'app-store' ? (
+                        <StorePage />
                     ) : activeView === 'app-studio' ? (
                         <AppStudio />
                     ) : activeView === 'profile' ? (

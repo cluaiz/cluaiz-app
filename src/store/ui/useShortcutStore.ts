@@ -12,7 +12,7 @@ export interface ShortcutBinding {
 }
 
 export type ActionId = 'newChat' | 'privateChat' | 'toggleSidebar' | 'hideSidebar' | 'openLauncher' | 'settingsMenu' | 'closeOverlay'
-    | 'pushToTalk' | 'openWork' | 'openLibrary' | 'openModelsTools';
+    | 'pushToTalk' | 'openWork' | 'openLibrary' | 'openStore';
 
 export interface ShortcutItem {
     id: ActionId;
@@ -116,7 +116,7 @@ const defaultShortcuts: ShortcutItem[] = [
     pushToTalk,
     shortcut('openWork', 'Open projects', 'Open your projects.', 'w'),
     shortcut('openLibrary', 'Open Library', 'Open your files and media.', 'l'),
-    shortcut('openModelsTools', 'Open Models & Tools', 'Open models and tools.', 'm'),
+    shortcut('openStore', 'Open Cluaiz Store', 'Open apps, models and tools.', 'm'),
 ];
 
 function updateBinding(shortcuts: ShortcutItem[], id: ActionId, binding: ShortcutBinding): ShortcutItem[] {

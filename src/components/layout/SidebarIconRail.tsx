@@ -4,10 +4,11 @@ import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/u
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Boxes, CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
+import { CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
+import { openStoreFromRail } from '../../features/store/openStore';
 import { AppsGridIcon } from './appsIcons';
 import { DockIconButton, ExpandSidebarButton } from './SidebarButtons';
 
@@ -77,7 +78,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
                         <DockIconButton
-                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'toolkit' ? "Search Models & Tools" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
+                            tooltip={activeView === 'apis' ? "Search Endpoints" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
                             icon={SearchIcon}
                             isActive={!settingsOpen && isFlyoutOpen}
                             onClick={() => setIsFlyoutOpen(prev => !prev)}
@@ -153,31 +154,6 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                         />
                     </div>
 
-                    <div
-                        onMouseEnter={() => { if (activeView === 'toolkit') handleFlyoutOpen(); }}
-                        onMouseLeave={handleFlyoutLeave}
-                        className="relative flex items-center justify-center"
-                    >
-                        <DockIconButton
-                            tooltip="Models & Tools"
-                            icon={Boxes}
-                            isActive={!settingsOpen && activeView === 'toolkit'}
-                            onClick={() => {
-                                const isCurrent = activeView === 'toolkit';
-                                useLayoutStore.getState().setActiveView('toolkit');
-                                pushViewRoute('toolkit');
-                                document.dispatchEvent(new CustomEvent('open-toolkit'));
-                                if (isCurrent) {
-                                    setIsFlyoutOpen(prev => !prev);
-                                } else {
-                                    if (viewport === 'desktop') useLayoutStore.setState({ sidebarOpen: true, sidebarCollapsed: false });
-                                    else setSidebarCollapsed(false);
-                                    setIsFlyoutOpen(false);
-                                }
-                            }}
-                        />
-                    </div>
-
                     <DockIconButton
                         tooltip="Cluaiz Store"
                         icon={Store}
@@ -185,8 +161,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                         className={activeView === 'app-store' && !settingsOpen ? '!text-[var(--accent-color)]' : ''}
                         onClick={() => {
                             setIsFlyoutOpen(false);
-                            navigateTo({ view: 'app-store' });
-                            showPage();
+                            openStoreFromRail();
                         }}
                     />
                     <DockIconButton

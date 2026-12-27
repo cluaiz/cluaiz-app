@@ -23,4 +23,4 @@ export async function sendHttp(input: Record<string, unknown>, approval?: string
 
 /** Why a call to a tool failed, with what to do when the tool is not installed */
 export const toolProblem = (error: unknown, title: string) => error instanceof CepError && error.code === -32004
-    ? `Install ${title} in Toolkit, then try again.` : errorMessage(error);
+    ? `Install ${title} in the Store, then try again.` : errorMessage(error);

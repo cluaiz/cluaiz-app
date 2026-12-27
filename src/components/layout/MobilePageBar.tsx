@@ -7,8 +7,7 @@ import { useChatStore } from '../../store/chat/useChatStore';
 
 const VIEW_TITLES: Record<string, string> = {
     apis: 'APIs',
-    toolkit: 'Models & Tools',
-    'app-store': 'App Store',
+    'app-store': 'Cluaiz Store',
     'app-studio': 'App SDK',
     library: 'Library',
     automation: 'Agents',

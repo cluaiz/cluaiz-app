@@ -1,6 +1,5 @@
 import React from 'react';
 import { ApiSidebar } from '../../features/api/components/ApiSidebar';
-import { ToolkitSidebar } from '../../features/extensions/ToolkitSidebar';
 import { ProfileNavigation } from '../../features/profile/ProfileNavigation';
 import { WorkSidebar } from '../../features/notebook/components/WorkSidebar';
 
@@ -28,9 +27,6 @@ export const SidebarBodySwitch: React.FC<SidebarBodySwitchProps> = ({
 }) => {
     if (activeView === 'apis') {
         return <div className="flex-1 overflow-hidden flex flex-col min-h-0"><ApiSidebar /></div>;
-    }
-    if (activeView === 'toolkit') {
-        return <div className="flex-1 overflow-hidden flex flex-col min-h-0"><ToolkitSidebar /></div>;
     }
     if (activeView === 'notebook') {
         return projectChatsId

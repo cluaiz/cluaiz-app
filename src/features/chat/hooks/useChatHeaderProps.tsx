@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import type { ChatWindowModels } from '@cluaiz/ui/chat';
 import { providerChatModels, useProvidersStore } from '../../../store/cloud/useProvidersStore';
-import { useModelCatalogueStore } from '../../extensions/modelCatalogueStore';
+import { openStore } from '../../store/openStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { errorMessage } from '../../../api/client/errors';
@@ -10,7 +10,7 @@ import { modelsApi } from '../../../api/engine/models/models.api';
 import { systemApi } from '../../../api/engine/system/system.api';
 import { useChatModels } from './useChatModels';
 import { useModelLogos } from '../components/ChatModelLogo';
-import { formatModelName, openToolkitSection } from '../components/chatInputHelpers';
+import { formatModelName } from '../components/chatInputHelpers';
 
 const LOADED_EVERY_MS = 4000;
 
@@ -100,11 +100,8 @@ export function useChatHeaderProps() {
                 toast.error(e instanceof Error ? e.message : 'Failed to select model');
             }
         },
-        // Toolkit → AI Models, on the local catalogue (install) or the cloud providers (add a key)
-        onOpenModelsPage: place => {
-            useModelCatalogueStore.getState().setPlace(place); useModelCatalogueStore.getState().setListing('browse');
-            openToolkitSection('models');
-        },
+        // The Store's local models (install) or its cloud providers (add a key)
+        onOpenModelsPage: place => openStore({ store: place === 'cloud' ? 'Cloud' : 'Models' }),
     };
     return {
         models,

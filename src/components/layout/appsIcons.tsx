@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { LayoutDashboard, Store as StoreIcon, useSectionHover } from '@cluaiz/ui/icon';
 
 export const APP_DESTINATIONS = [
-    { view: 'app-store', label: 'App Store', icon: StoreIcon },
+    { view: 'app-store', label: 'Cluaiz Store', icon: StoreIcon },
     { view: 'app-studio', label: 'App SDK', icon: LayoutDashboard },
 ] as const;
 

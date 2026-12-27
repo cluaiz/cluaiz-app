@@ -1,18 +1,11 @@
 export { MenuIcon, formatBytes, getEffortConfig, getEffortColor, PROMPT_EFFORTS, type EffortVisualConfig } from '@cluaiz/ui/chat';
-import { navigateTo } from '../../../core/router';
-import { toolkitSectionUrl, type ToolkitSectionId } from '../../extensions/toolkitNavigation';
-import { useToolkitNavStore } from '../../extensions/toolkitStore';
-
+import { openStore } from '../../store/openStore';
+import { SECTION_TABS, type StoreSection } from '../../store/storePlace';
 
 export { BASE_DOC_AND_CODE_ACCEPT, VISION_MEDIA_ACCEPT } from '@cluaiz/ui/chat';
 
-/** Opens a Toolkit section with its own sidebar, updating URL and store first. */
-export function openToolkitSection(section: ToolkitSectionId) {
-    window.history.pushState(window.history.state, '', toolkitSectionUrl(section, window.location.href));
-    useToolkitNavStore.getState().setActiveSection(section);
-    navigateTo({ view: 'toolkit' });
-    window.dispatchEvent(new CustomEvent('toolkit-section-change', { detail: { section } }));
-}
+/** Opens the Store on its models, connectors, skills or plugins. */
+export const openToolkitSection = (section: StoreSection) => openStore({ store: SECTION_TABS[section] });
 
 /** Formats raw model identifiers into readable full and short display names. */
 export const formatModelName = (rawFilename: string) => {

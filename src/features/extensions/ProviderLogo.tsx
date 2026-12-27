@@ -1,8 +1,8 @@
 import React from 'react';
 
 import { providerLogo } from '../../api/catalogue/providers';
-import { CatalogueHeroImage, LogoBox } from './CatalogueUI';
-import { Cloud, LogoMark, useOneColourLogo } from '@cluaiz/ui/icon';
+import { LogoBox } from './CatalogueUI';
+import { Cloud, LogoMark } from '@cluaiz/ui/icon';
 
 /** A logo image, boxed or bare; a one-colour logo is drawn in the theme's text colour so it shows in light and dark */
 export function ThemedLogo({ url, fallback, large = false, boxed = true, className }: {
@@ -18,15 +18,3 @@ export function ProviderLogo({ id, large = false, boxed = true }: { id: string; 
     return <ThemedLogo url={providerLogo(id)} large={large} boxed={boxed}
         fallback={<Cloud className="w-4 h-4 text-[var(--accent-color)]" aria-hidden="true" />} />;
 }
-
-/** A logo, large and dimmed, for the page head */
-export function HeroLogo({ url }: { url: string }) {
-    const oneColour = useOneColourLogo(url);
-    if (!url || oneColour === undefined) return null;
-    return oneColour
-        ? <LogoMark url={url} oneColour className="absolute right-[8%] top-1/2 -translate-y-1/2 w-56 h-56 opacity-20" />
-        : <CatalogueHeroImage src={url} />;
-}
-
-/** A provider's logo, large and dimmed, for the page head. */
-export const ProviderHeroLogo = ({ id }: { id: string }) => <HeroLogo url={providerLogo(id)} />;
