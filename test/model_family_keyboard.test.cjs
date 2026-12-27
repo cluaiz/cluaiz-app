@@ -14,16 +14,23 @@ react.default = react;
 const parts = names => Object.fromEntries(names.map(name => [name, name]));
 
 test('a card of the Store can be opened without a mouse', () => {
+  const opened = [], installed = [], run = item => ({ label: 'Install', hint: undefined, run: () => installed.push(item.name) });
   const { StoreItemCard, StoreGrid } = load('src/features/store/StoreItemCard.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@cluaiz/ui/display': parts(['Badge', 'Card']), '@cluaiz/ui/button': parts(['Button']),
-    '@cluaiz/ui/feedback': parts(['PageSkeleton']), '@cluaiz/ui/icon': parts(['CheckCircle2', 'Download', 'RefreshCw']), './StoreIcon': parts(['StoreIcon']),
+    '@cluaiz/ui/feedback': parts(['PageSkeleton']), '@cluaiz/ui/icon': parts(['CheckCircle2', 'Download', 'Globe', 'KeyRound', 'ShieldCheck']), './StoreIcon': parts(['StoreIcon']), './storeActions': { actionOf: run },
+    './storeContext': { useStore: () => ({ data: {}, go() {}, open: item => opened.push(item.name) }) }, './storeSearch': { isInstalled: item => item.state === 'installed' },
+    '../extensions/ModelPackagePanel': parts(['DownloadingButton']),
   });
-  const opened = [], items = ['Alpha', 'Beta'].map(name => ({ key: `family:${name}`, kind: 'family', id: name, name, maker: 'P', summary: '', tags: [], icon: {}, state: 'available', place: {} }));
-  const grid = StoreGrid({ items, label: 'Families', onOpen: item => opened.push(item.name) });
-  const cards = nodes(grid).filter(item => item.type === StoreItemCard).map(item => StoreItemCard(item.props));
-  assert.deepEqual(cards.map(card => reachable(card).map(text)), [['Alpha'], ['Beta']]);
-  reachable(cards[1])[0].props.onClick();
-  assert.deepEqual(opened, ['Beta']);
+  const drawn = tree => !tree || typeof tree !== 'object' ? tree : Array.isArray(tree) ? tree.map(drawn) : typeof tree.type === 'function' ? drawn(tree.type(tree.props)) : { ...tree, props: { ...tree.props, children: drawn(tree.props?.children) } };
+  const items = ['Alpha', 'Beta'].map(name => ({ key: `family:${name}`, kind: 'family', id: name, name, maker: 'P', summary: '', tags: [], icon: {}, state: 'available', place: {} }));
+  const grid = StoreGrid({ items, label: 'Families' });
+  const cards = nodes(grid).filter(item => item.type === StoreItemCard).map(item => drawn(StoreItemCard(item.props)));
+  assert.deepEqual(cards.map(card => reachable(card).map(text)), [['Alpha', 'Install'], ['Beta', 'Install']]);
+  const [name, action] = reachable(cards[1]);
+  name.props.onClick();
+  assert.deepEqual([opened, installed], [['Beta'], []]);
+  action.props.onClick();
+  assert.deepEqual([opened, installed], [['Beta'], ['Beta']], 'the main button does its work and does not open the page');
 });
 
 test('the header of a family row can be opened without a mouse', () => {
