@@ -57,7 +57,7 @@ export function ChatCallGrip({ sheet: { way, held, grip } }: { sheet: CallSheet 
     const [left, right] = way === 'up'
         ? ['group-hover/grip:-rotate-[24deg] group-focus-visible/grip:-rotate-[24deg] group-data-[held]/grip:-rotate-[24deg]', 'group-hover/grip:rotate-[24deg] group-focus-visible/grip:rotate-[24deg] group-data-[held]/grip:rotate-[24deg]']
         : ['group-hover/grip:rotate-[24deg] group-focus-visible/grip:rotate-[24deg] group-data-[held]/grip:rotate-[24deg]', 'group-hover/grip:-rotate-[24deg] group-focus-visible/grip:-rotate-[24deg] group-data-[held]/grip:-rotate-[24deg]'];
-    const half = 'w-[1.4rem] h-1 rounded-full bg-[var(--text-secondary)] transition-[rotate,background-color] duration-normal group-hover/grip:bg-[var(--text-primary)] group-focus-visible/grip:bg-[var(--text-primary)] group-data-[held]/grip:bg-[var(--text-primary)]';
+    const half = 'w-[1.4rem] h-1 rounded-full bg-[var(--text-muted)] transition-[rotate,background-color] duration-normal group-hover/grip:bg-[var(--text-primary)] group-focus-visible/grip:bg-[var(--text-primary)] group-data-[held]/grip:bg-[var(--text-primary)]';
     return <Button variant="bare" type="button" data-call-part data-call-grip={way} data-held={held || undefined} aria-label={name} title={name} {...grip}
         className="group/grip absolute left-1/2 -translate-x-1/2 -top-1.5 w-[4.5rem] h-7 flex items-center justify-center touch-none select-none cursor-grab active:cursor-grabbing !outline-none !shadow-none">
         {/* Moved by half the height of the bend, so the arrow stands where the line stood */}
