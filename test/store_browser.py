@@ -339,6 +339,7 @@ def run():
         tab("Installed").click()
         expect(store.get_by_text("The Engine did not answer")).to_be_visible()
         expect(store.get_by_text("No model is installed yet")).to_have_count(0)
+        expect(tab("Installed")).to_have_text("Installed")
         shot("engine-offline")
         tab("Skills").click()
         store.get_by_role("tab", name="Installed", exact=True).first.click()

@@ -18,7 +18,7 @@ const withoutAppPages = { name: 'without-app-pages', setup(bundle) {
 async function store(dev) {
     const outfile = path.join(out, dev ? 'dev.mjs' : 'release.mjs');
     const part = name => `export * from ${JSON.stringify('./src/features/store/' + name)};`;
-    await build({ stdin: { contents: ['storePlace', 'storeSearch', 'storeSections', 'sources', 'sources/samples', 'storeActions', 'StoreFilters'].map(part).join('\n'), resolveDir: root, loader: 'ts' }, outfile,
+    await build({ stdin: { contents: ['storePlace', 'storeSearch', 'storeSections', 'sources', 'sources/samples', 'storeActions', 'StoreFilters', 'useStoreData'].map(part).join('\n'), resolveDir: root, loader: 'ts' }, outfile,
         bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', logLevel: 'error', plugins: [withoutAppPages], loader: { '.webp': 'empty', '.png': 'empty', '.svg': 'empty', '.css': 'empty' },
         define: { 'import.meta.env.DEV': String(dev), 'import.meta.env': '{}' },
         banner: { js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);" } });
@@ -26,7 +26,7 @@ async function store(dev) {
 }
 const released = await store(false), developing = await store(true);
 const { featuredItems, filterItems, facetValues, forPurpose, homeSections, isDetail, matchScore, newerVersion, PURPOSES, railPlace, readStore, readStorePlace, searchStore,
-    sortItems, isInstalled, toggleValue, recommended, relatedItems, usefulFilters, actionOf, storeUrl, storeUrlFromOld, STORE_SOURCES, CATEGORIES, HOME_SECTIONS, KIND_ORDER } = released;
+    sortItems, isInstalled, toggleValue, recommended, relatedItems, usefulFilters, actionOf, isKnown, storeUrl, storeUrlFromOld, STORE_SOURCES, CATEGORIES, HOME_SECTIONS, KIND_ORDER } = released;
 
 const item = (kind, id, more = {}) => ({ key: `${kind}:${id}`, kind, id, name: id, maker: '', summary: '', tags: [], icon: {}, state: 'available', place: {}, ...more });
 const names = items => items.map(entry => entry.name);
@@ -117,6 +117,7 @@ test('real items show what the lists and the Engine say: installed, downloading,
     assert.deepEqual([by('model:a-2b').state, by('model:a-8b').state], ['installed', 'available']);
     assert.equal(by('family:Beta').activity, 'Downloading 42%');
     assert.deepEqual([by('plugin:math').state, by('plugin:ocr').state], ['update', 'available']);
+    assert.deepEqual([by('plugin:math').fact, by('plugin:ocr').fact], ['v1.0.0 to v1.1.0', 'v1.0.0'], 'an update says both versions');
     assert.equal(new Set(items.map(entry => entry.key)).size, items.length, 'keys are unique');
 });
 
@@ -177,4 +178,10 @@ test('the main button of each kind follows its state and uses the page\'s own wo
     const math = { id: 'math', name: 'math', tool: { kind: 'plugin', manifest: '' }, details: {} }, tools = { packages: [math], installing: () => undefined, canInstall: () => true, install: () => calls.push('install') };
     assert.deepEqual(['available', 'update', 'installed'].map(state => label(item('plugin', 'math', { state }), { tools })), ['Install', 'Update', 'Manage']);
     assert.equal(actionOf(item('plugin', 'math'), data({ tools: { ...tools, installing: () => ({ step: 1, label: 'Fetching' }) } }), () => {}).busy.label, 'Fetching');
+});
+
+test('a number of installed items is shown only when they are counted', () => {
+    const known = { model: true, tool: false, provider: true, app: true };
+    assert.deepEqual([isKnown({ known }), isKnown({ known }, 'model'), isKnown({ known }, 'skill'), isKnown({ known }, 'provider')], [false, true, false, true]);
+    assert.equal(isKnown({ known: { ...known, tool: true } }), true);
 });

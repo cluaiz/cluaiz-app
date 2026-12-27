@@ -15,6 +15,7 @@ import { ActiveFilters, chosen, FilterChips, FilterPanel, usefulFilters } from '
 import { StoreGrid, StoreItemCard, StoreSection } from './StoreItemCard';
 import { InstalledRows } from './StoreInstalled';
 import { filterItems, isInstalled, matchScore, relatedItems, sortItems, type FacetChoice, type StoreSort } from './storeSearch';
+import { isKnown } from './useStoreData';
 import { FEW, KINDS, recommended, shelfOf, type StoreCategory as Category } from './storeSections';
 
 const SORT_LABELS: Record<StoreSort, string> = { suggested: 'Suggested', popular: 'Most downloaded', newest: 'Newest', name: 'Name' };
@@ -35,9 +36,10 @@ export function StoreCategory({ category }: { category: Category }) {
     const all = mine ? owned : store.items.filter(item => item.kind === kind);
     const asked = view.query.trim(), found = asked ? all.filter(item => matchScore(item, asked) > 0) : all;
     const shown = sortItems(filterItems(found, view.choice), view.sort), filters = usefulFilters(shelf, found, view.choice);
-    const loading = store.loading.has(shelf.source) || (mine && shelf.owns === 'model' && !data.models.inventoryReady && !data.models.engineError);
+    const known = isKnown(data, shelf.owns);
     /* What is installed is unknown, which is not the same as nothing */
     const unknown = mine && !owned.length && (shelf.owns === 'model' ? data.models.engineError : shelf.owns === 'provider' ? data.providersError : shelf.owns === 'app' ? '' : data.tools.engineError);
+    const loading = store.loading.has(shelf.source) || (mine && !owned.length && !known && !unknown);
     const few = all.length <= FEW, active = chosen(view.choice).length, narrowed = Boolean(asked || active);
     const best = kind === 'family' && !narrowed && view.sort === 'suggested' ? recommended(all) : undefined;
     const clear = () => update({ choice: {}, query: '' }), choose = (choice: FacetChoice) => update({ choice });
@@ -56,7 +58,7 @@ export function StoreCategory({ category }: { category: Category }) {
 
         <div className="store-bar">
             <Tabs aria-label={`${shelf.label} to discover or yours`} variant="track" size="sm" value={mine ? 'installed' : 'discover'} onChange={value => at({ view: value === 'installed' ? 'installed' : undefined })}
-                items={[{ id: 'discover', label: 'Discover' }, { id: 'installed', label: shelf.installed.label, badge: owned.length || undefined }]} />
+                items={[{ id: 'discover', label: 'Discover' }, { id: 'installed', label: shelf.installed.label, badge: known && owned.length || undefined }]} />
             <div className="store-bar-search"><Input type="search" sizeVariant="sm" aria-label={`Search ${shelf.label.toLowerCase()}`} leftIcon={<Search size={14} />} placeholder={mine ? `Search ${shelf.installed.label.toLowerCase()}` : `Search ${KINDS[kind].many.toLowerCase()}`}
                 value={view.query} onChange={event => update({ query: event.target.value })} clearable onClear={() => update({ query: '' })} clearLabel={`Clear search in ${shelf.label.toLowerCase()}`} /></div>
             {filters.length > 0 && <Button className="store-sheet-button" data-side={side || undefined} variant="outline" size="sm" onClick={() => setSheet(true)}><SlidersHorizontal size={14} /> Filters{active ? ` (${active})` : ''}</Button>}

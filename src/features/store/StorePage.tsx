@@ -18,7 +18,7 @@ import { isDetail, readStorePlace, storeUrl, type StorePlace, type StoreTab } fr
 import { isInstalled, searchStore, sortItems } from './storeSearch';
 import { CATEGORIES, categoryOf, forPurpose, KIND_ORDER, KINDS, PURPOSES } from './storeSections';
 import type { StoreItem } from './storeTypes';
-import { useStoreData } from './useStoreData';
+import { isKnown, useStoreData } from './useStoreData';
 import './store.css';
 
 const TABS = [{ id: 'Discover' as StoreTab, label: 'Discover', icon: LayoutGrid }, ...CATEGORIES.map(({ tab, icon }) => ({ id: tab, label: tab, icon })),
@@ -69,7 +69,7 @@ export function StorePage() {
                 onChange={event => type(event.target.value)} clearable onClear={() => type('')} clearLabel="Clear search" /></div>
         </header>
         <Tabs<StoreTab> aria-label="Store categories" variant="underline" size="lg" value={tab} onChange={store => go({ store })}
-            items={TABS.map(item => item.id === 'Installed' && owned ? { ...item, badge: owned } : item)} />
+            items={TABS.map(item => item.id === 'Installed' && owned && isKnown(data) ? { ...item, badge: owned } : item)} />
         {models.engineError && <div role="alert" className="store-note"><WifiOff size={16} aria-hidden="true" />
             <p className="min-w-0 flex-1" title={models.engineError}>The Engine did not answer. You can look around; installing needs a connection.</p>
             <Button variant="secondary" size="sm" onClick={models.retry}>Retry Engine connection</Button></div>}

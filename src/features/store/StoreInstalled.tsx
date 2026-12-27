@@ -12,6 +12,7 @@ import { StoreIcon } from './StoreIcon';
 import { StoreActionButton, StoreGrid, StoreSection, StoreState, meta } from './StoreItemCard';
 import { isInstalled, sortItems } from './storeSearch';
 import { KIND_ORDER, KINDS } from './storeSections';
+import { isKnown } from './useStoreData';
 import type { StoreItem, StoreKind } from './storeTypes';
 
 /** What a person has, as lines: updates first, then the rest by name. A model has one line for each downloaded size. */
@@ -55,7 +56,7 @@ export function StoreInstalled() {
         <header className="space-y-md"><h2 className="store-title">Installed</h2><p className="text-base text-[var(--text-secondary)]">What this App and your connected Engine have.</p>
             {kinds.length > 1 && <div className="store-chips" role="group" aria-label="Kinds">
                 {[{ kind: '' as const, label: 'All', count: total }, ...kinds.map(({ kind, items }) => ({ kind, label: KINDS[kind].many, count: items.length }))].map(({ kind, label, count }) =>
-                    <Button key={kind} size="sm" variant={kind === only ? 'default' : 'outline'} aria-pressed={kind === only} onClick={() => setOnly(kind)}>{label} <span className="opacity-60">{count}</span></Button>)}</div>}
+                    <Button key={kind} size="sm" variant={kind === only ? 'default' : 'outline'} aria-pressed={kind === only} onClick={() => setOnly(kind)}>{label} {isKnown(data, kind || undefined) && <span className="opacity-60">{count}</span>}</Button>)}</div>}
         </header>
         <Downloads />
         {(!only || only === 'model') && <ModelNotes tasks={data.models} />}

@@ -10,15 +10,16 @@ import { useToolInventory } from '../extensions/toolPackages';
 import { useCatalogue } from '../extensions/useCatalogue';
 import { useModelTasks } from '../extensions/useModelTasks';
 import { useToolTasks } from '../extensions/useToolTasks';
+import type { StoreKind } from './storeTypes';
 
 /** Extension packages imported on this computer */
 function useImportedApps() {
     const [records, setRecords] = useState<InstalledExtensionRecord[]>([]);
-    const [error, setError] = useState('');
-    const read = useCallback(() => void installedExtensions.list().then(list => { setRecords(list); setError(''); })
+    const [error, setError] = useState(''), [ready, setReady] = useState(false);
+    const read = useCallback(() => void installedExtensions.list().then(list => { setRecords(list); setError(''); setReady(true); })
         .catch(reason => setError(String(reason))), []);
     useEffect(() => { read(); return installedExtensions.subscribe(read); }, [read]);
-    return { records, error, read };
+    return { records, error, read, ready };
 }
 
 /**
@@ -32,13 +33,24 @@ export function useStoreData() {
     const providers = useProvidersStore(state => state.providers), providersError = useProvidersStore(state => state.error);
     const refreshProviders = useProvidersStore(state => state.refresh);
     const engine = useConnectionStore(state => state.getBaseUrl());
-    useEffect(() => { void refreshProviders(); }, [engine, refreshProviders]);
+    const [providersRead, setProvidersRead] = useState(false);
+    useEffect(() => {
+        let current = true;
+        setProvidersRead(false);
+        void refreshProviders().then(() => { if (current) setProvidersRead(true); });
+        return () => { current = false; };
+    }, [engine, refreshProviders]);
     const [hardware, setHardware] = useState<CachedHardwareProfile | null>(null);
     useEffect(() => { void getSystemHardwareProfile().then(setHardware); }, []);
     return {
         catalogue, cloud, models, tools, imported, providers, providersError, refreshProviders, hardware,
         download: useModelDownloadStore(state => state.download), paused: useModelDownloadStore(state => state.paused),
         install: useToolInventory(state => state.install),
+        /** Whose installed items are read: a number is shown for a kind only then */
+        known: { model: models.inventoryReady, tool: tools.inventoryReady, provider: providersRead && !providersError, app: imported.ready },
     };
 }
 export type StoreData = ReturnType<typeof useStoreData>;
+/** What a person has of this kind (of every kind without one) is counted */
+export const isKnown = ({ known }: Pick<StoreData, 'known'>, kind?: StoreKind) => !kind ? Object.values(known).every(Boolean)
+    : kind === 'family' ? known.model : kind === 'model' || kind === 'provider' || kind === 'app' ? known[kind] : known.tool;

@@ -38,7 +38,7 @@ function packageItem(item: ToolPackage, install: { target: string; step: number;
         state: !installed ? 'available' : newerVersion(details?.version, installed.version) ? 'update' : 'installed',
         stateLabel: installed && !installed.enabled ? 'Installed, off' : undefined,
         activity: install && install.target === `${kind}:${item.id}` ? `${install.label} ${install.step}/${INSTALL_STEPS}` : undefined,
-        fact: version && `v${version}`, created: details?.updated,
+        fact: installed && newerVersion(details?.version, installed.version) ? `v${installed.version} to v${version}` : version && `v${version}`, created: details?.updated,
         facets: { maker: details?.author ? [details.author] : [], topic: details?.tags ?? [], runs: details?.network ? ['Uses the internet'] : ['No internet asked for'] },
         place: { store: known.tab, package: item.id },
     }];
