@@ -15,7 +15,7 @@ const TYPE_TASKS: Record<string, RegExp> = {
   tts: /^text-to-(speech|audio)$/,
   stt: /^automatic-speech-recognition$/,
 };
-const TYPE_LABELS: Record<string, string> = { ...KIND_LABELS, vision: 'Vision' };
+export const TYPE_LABELS: Record<string, string> = { ...KIND_LABELS, vision: 'Vision' };
 
 export const modelTypes = (model: PublicModel) =>
   Object.keys(TYPE_TASKS).filter(type => model.tasks.some(task => TYPE_TASKS[type].test(task.toLowerCase())));

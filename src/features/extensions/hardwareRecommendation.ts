@@ -206,3 +206,14 @@ export function calculateModelHardwareScore(
   };
 }
 
+export const TOO_LARGE = 'Larger than the memory';
+const FIT_LABELS: Record<string, string> = {
+  'Unified GPU Fit': 'Fits the graphics memory', 'Direct GPU': 'Fits the graphics memory',
+  'High RAM Fit': 'Fits in memory', 'Hybrid Fit': 'Fits in memory',
+};
+/** How a model's smallest package fits this computer, in plain words; undefined while its size is unknown */
+export function modelFit(model: PublicModel, hw: CachedHardwareProfile | null): { score: number; label: string } | undefined {
+  if (!hw || (!parseParamBillions(model.parameters) && !model.variants.some(variant => variant.bytes > 0))) return;
+  const { score, badge } = calculateModelHardwareScore(model, hw);
+  return { score, label: FIT_LABELS[badge] ?? TOO_LARGE };
+}

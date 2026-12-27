@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { toolCatalogue, type RegistryDetails, type RegistryKind, type RegistryTool } from '../../api/catalogue/tools';
 import { isToolKind, listTools, type ToolCatalogEntry } from '../../api/engine/tools/catalog';
@@ -63,14 +63,19 @@ export function useToolPackages(kind?: RegistryKind) {
         return () => controller.abort();
     }, [kind, scope, revision]);
 
+    const reply = catalogue.reply;
+    const packages = useMemo(() => joinPackages(reply?.data ?? [], installed), [reply, installed]);
+    return { catalogue, packages, installed: packages.filter(item => item.installed), engineError, inventoryReady };
+}
+
+function joinPackages(list: { tool: RegistryTool; details?: RegistryDetails }[], installed: ToolCatalogEntry[]): ToolPackage[] {
     const byId = new Map(installed.map(entry => [`${entry.category}:${entry.id}`, entry]));
-    const published = (catalogue.reply?.data ?? []).map(({ tool, details }): ToolPackage =>
+    const published = list.map(({ tool, details }): ToolPackage =>
         ({ id: tool.id, name: details?.name || tool.id, tool, details, installed: byId.get(`${tool.kind}:${tool.id}`) }));
     const listed = new Set(published.map(item => `${item.tool!.kind}:${item.id}`));
     const local = installed.filter(entry => !listed.has(`${entry.category}:${entry.id}`))
         .map((entry): ToolPackage => ({ id: entry.id, name: entry.name || entry.id, installed: entry }));
-    const packages = [...published, ...local];
-    return { catalogue, packages, installed: packages.filter(item => item.installed), engineError, inventoryReady };
+    return [...published, ...local];
 }
 
 /** Packages matching the search text (name, id, author, description, tags) */
