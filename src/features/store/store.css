@@ -1,0 +1,80 @@
+/* The Store's layout. Colours, sizes and corners are the SDK's tokens; the page answers to its own width, not the window's. */
+.cl-store { container-type: inline-size; height: 100%; min-height: 0; overflow: auto; padding: var(--space-xl); color: var(--text-primary); }
+.cl-store > * { max-width: 80rem; margin-inline: auto; }
+.cl-store > * + * { margin-top: var(--space-lg); }
+.cl-store > :last-child { margin-top: var(--space-xl); padding-bottom: var(--space-2xl); }
+.store-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md) var(--space-xl); }
+.store-search { flex: 1 1 18rem; max-width: 34rem; }
+.store-title { font-size: var(--text-2xl); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+.store-heading { font-size: var(--text-lg); font-weight: 600; }
+.store-quiet { font-size: var(--text-sm); color: var(--text-muted); }
+.store-stack { display: flex; flex-direction: column; gap: calc(2 * var(--space-xl)); }
+.store-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-secondary); }
+.store-back { padding-inline: 0; border: 0; }
+
+/* Icon tile */
+.store-icon { --tile: calc(var(--space-unit) * 12); flex-shrink: 0; display: grid; place-items: center; overflow: hidden; width: var(--tile); height: var(--tile); border-radius: var(--radius-lg); background: var(--bg-tertiary); color: var(--text-primary); }
+.store-icon[data-size="sm"] { --tile: calc(var(--space-unit) * 9); }
+.store-icon[data-size="lg"] { --tile: calc(var(--space-unit) * 24); }
+.store-icon img { width: 100%; height: 100%; object-fit: cover; }
+.store-icon .store-icon-mark { width: 50%; height: 50%; object-fit: contain; }
+.store-icon[data-tone] { --tone: var(--accent-color); background: color-mix(in srgb, var(--tone) 22%, var(--bg-secondary)); color: color-mix(in srgb, var(--tone) 60%, var(--text-primary)); }
+.store-icon[data-tone="violet"] { --tone: var(--color-violet-500, var(--accent-color)); }
+.store-icon[data-tone="teal"] { --tone: var(--color-teal-500, var(--accent-color)); }
+.store-icon[data-tone="orange"] { --tone: var(--color-orange-500, var(--accent-color)); }
+
+/* Item card: the name's hit area is the whole card, its action lies above it */
+.store-grid { display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.cl-store .store-card, .cl-store .store-feature { position: relative; min-width: 0; transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
+.cl-store .store-card { display: flex; flex-direction: column; gap: var(--space-md); }
+.cl-store .store-card:hover, .cl-store .store-feature:hover { background: var(--bg-tertiary); }
+.store-card-head { display: flex; align-items: center; gap: var(--space-md); }
+.cl-store .store-card-name { position: static; max-width: 100%; justify-content: flex-start; font-size: var(--text-base); font-weight: 600; color: var(--text-primary); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.cl-store .store-card-name::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); cursor: pointer; }
+.cl-store .store-card-name:focus-visible { outline: none; box-shadow: none; }
+.cl-store .store-card-name:focus-visible::after { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+.cl-store .store-card-action { position: relative; z-index: 1; }
+.store-card-text { font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.store-card-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.store-card-foot:empty { display: none; }
+
+/* Featured: one large card and two beside it */
+.store-featured { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(calc(var(--space-unit) * 50), 1fr)); }
+.cl-store .store-feature { display: flex; flex-direction: row; gap: 0; overflow: hidden; }
+.cl-store .store-feature:first-child { grid-row: 1 / -1; flex-direction: column; }
+.cl-store .store-feature:only-child { grid-column: 1 / -1; }
+.store-feature img { display: block; object-fit: cover; }
+.store-feature:first-child img { width: 100%; flex: 1; min-height: 12rem; height: 12rem; object-position: 78% center; }
+.store-feature:not(:first-child) img { width: 34%; height: 100%; min-height: 9rem; flex-shrink: 0; }
+.store-feature-text { position: static; min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-xs); padding: var(--space-lg); }
+.store-feature:first-child .store-feature-text { flex: none; padding: var(--space-xl); }
+.cl-store .store-feature .store-card-name { font-size: var(--text-lg); }
+.cl-store .store-feature:first-child .store-card-name { font-size: var(--text-3xl); letter-spacing: -0.02em; }
+.store-feature-line { font-size: var(--text-base); color: var(--text-secondary); }
+.store-feature .store-card-action { margin-top: var(--space-md); }
+
+.store-purposes { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.cl-store .store-purpose { height: calc(var(--space-unit) * 10); padding-inline: var(--space-md); gap: var(--space-sm); font-size: var(--text-sm); }
+.store-category-art { width: calc(var(--space-unit) * 24); aspect-ratio: 1; border-radius: var(--radius-lg); object-fit: cover; }
+.store-rows { display: grid; gap: var(--space-sm); }
+.cl-store .store-row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.cl-store .store-row-name { font-size: var(--text-base); font-weight: 600; color: var(--text-primary); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.store-pictures { display: flex; gap: var(--space-lg); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--space-sm); }
+.store-pictures figure { flex: 0 0 min(100%, 40rem); scroll-snap-align: start; display: grid; gap: var(--space-sm); }
+.store-pictures img { width: 100%; border: 1px solid var(--border-color); border-radius: var(--radius-lg); }
+.store-points { display: grid; gap: var(--space-sm); padding-left: var(--space-lg); list-style: disc; color: var(--text-secondary); max-width: 44rem; }
+
+@container (width < 52rem) {
+    .store-featured { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .cl-store .store-feature:first-child { grid-row: auto; }
+}
+@container (width < 30rem) {
+    .store-search { flex-basis: 100%; }
+    .store-category-art { width: calc(var(--space-unit) * 16); }
+}
+@media (width < 40rem) {
+    .cl-store { padding: var(--space-lg); }
+    /* The phone's page bar already says "Cluaiz Store" */
+    .store-header > .store-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .store-icon[data-size="lg"] { --tile: calc(var(--space-unit) * 18); }
+}
