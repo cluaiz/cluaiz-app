@@ -111,6 +111,8 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
   const trackStartX = useRef(0);
   const trackStartScrollLeft = useRef(0);
   const localProgress = useMotionValue(0);
+  /* An edge fades only while cards lie beyond it, so the first and the last card are never dimmed */
+  const leftFade = useTransform(localProgress, [0, 0.03], [0, 1]), rightFade = useTransform(localProgress, [0.97, 1], [1, 0]);
 
   // Direct 1:1 instantaneous scroll assignment without lag
   const updateScroll = (prog: number) => {
@@ -221,9 +223,9 @@ export function ModelCardTrack<T>({ items, keyOf, renderCard, borderless = false
       {/* Track Container with Left and Right Edge Fade Shadows */}
       <div className="relative w-full overflow-hidden">
         {/* Left Edge Fade Shadow */}
-        <div className={`absolute top-0 left-0 w-6 sm:w-16 h-full bg-gradient-to-r ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
+        <motion.div style={{ opacity: leftFade }} className={`absolute top-0 left-0 w-6 sm:w-16 h-full bg-gradient-to-r ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
         {/* Right Edge Fade Shadow */}
-        <div className={`absolute top-0 right-0 w-6 sm:w-16 h-full bg-gradient-to-l ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
+        <motion.div style={{ opacity: rightFade }} className={`absolute top-0 right-0 w-6 sm:w-16 h-full bg-gradient-to-l ${borderless ? 'from-[var(--bg-primary,#09090b)]' : 'from-[var(--bg-secondary)]'} to-transparent z-sticky pointer-events-none`} />
 
         {/* Draggable Horizontal Models Track */}
         <div

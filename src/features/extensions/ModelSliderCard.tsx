@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { packagesUnknown, type PublicModel, type PublicVariant } from '../../api/catalogue/models';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
-import { CatalogueLogo } from './CatalogueUI';
+import { CatalogueLogo, tagLabel } from './CatalogueUI';
 import { cleanModelDescription, isModelInstalled } from './catalogueView';
 import { Card } from '@cluaiz/ui/display';
 import { useRepoDownload, useRepoPaused, type ModelDownload } from './modelDownloadStore';
@@ -89,16 +89,16 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
         <div className="flex flex-col gap-0.5 w-full min-w-0 overflow-hidden">
           {/* Top Header Badge & Provider */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-bold text-2xs sm:text-xs px-1.5 py-0.2 tracking-wider uppercase font-mono rounded-sm">
+            <span className="bg-[var(--bg-tertiary)] text-[var(--text-primary)] border border-[var(--border-color)] font-semibold text-xs px-1.5 py-0.2 rounded-sm">
               {badge}
             </span>
-            <span className="text-2xs sm:text-xs font-mono text-[var(--text-muted)] font-bold uppercase tracking-wider truncate">
+            <span className="text-xs text-[var(--text-muted)] truncate">
               {provider}
             </span>
           </div>
 
           {/* Title (Fluid text scaling down to 300px viewports) */}
-          <span className="font-bold text-base sm:text-xl font-mono uppercase text-[var(--text-primary)] group-hover/cardheader:text-[var(--accent-color)] transition-colors leading-tight tracking-tight truncate">
+          <span className="font-semibold text-base sm:text-lg text-[var(--text-primary)] group-hover/cardheader:text-[var(--accent-color)] transition-colors leading-tight tracking-tight truncate">
             {title}
           </span>
 
@@ -107,9 +107,9 @@ export const ModelCardFrame: React.FC<ModelCardFrameProps> = ({
             {tags.map((tag, i) => (
               <span
                 key={i}
-                className="text-px-9 font-mono font-bold border border-[var(--border-color)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 uppercase whitespace-nowrap rounded-sm"
+                className="text-xs bg-[var(--bg-tertiary)] text-[var(--text-secondary)] px-1.5 py-0.2 whitespace-nowrap rounded-sm"
               >
-                {tag}
+                {tagLabel(tag)}
               </span>
             ))}
           </div>
