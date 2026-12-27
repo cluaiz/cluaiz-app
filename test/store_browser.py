@@ -226,12 +226,29 @@ def run():
             expect(page.get_by_role("button", name=gone, exact=True)).to_have_count(0)
         heights = [page.get_by_role("button", name=name, exact=True).first.bounding_box()["y"] for name in ("Cluaiz Store", "Developer", "Settings")]
         assert heights == sorted(heights), heights
-        featured = store.get_by_role("region", name="Featured")
-        expect(featured.get_by_role("article", name="Website Widget")).to_be_visible()
-        expect(featured.get_by_role("article", name="Website Widget").get_by_role("button", name="Open Website Widget")).to_have_text("Open")
+        featured = store.get_by_role("region", name="Recommended for you")
+        expect(featured.get_by_role("article", name="Website Widget").first).to_be_visible()
+        expect(featured.get_by_role("article", name="Website Widget").first.get_by_role("button", name="Open Website Widget")).to_have_text("Open")
         for name in ("Project", "Library"):
             expect(card(name)).to_have_count(0)
         shot("discover-1440-dark")
+        # Each card of the grid slides by itself, waits under the pointer, and a dot leads to its slide; Pause stops all of them
+        apps = featured.get_by_role("region", name="Apps")
+        shown = lambda: apps.locator(".store-slide-dot[aria-current]").get_attribute("aria-label")
+        first = shown()
+        page.wait_for_function("name => document.querySelector('.store-slides[data-look=large] .store-slide-dot[aria-current]').getAttribute('aria-label') !== name", arg=first, timeout=14000)
+        page.wait_for_timeout(700)
+        shot("slides-second-1440-dark")
+        apps.hover()
+        held = shown()
+        page.wait_for_timeout(9000)
+        assert shown() == held, (held, shown())
+        apps.get_by_role("button", name=first).click()
+        page.wait_for_timeout(900)
+        assert shown() == first
+        apps.get_by_role("button", name="Pause all").click()
+        expect(apps.get_by_role("button", name="Play all")).to_be_visible()
+        page.mouse.move(5, 5)
         passed("rail and front page")
 
         # 2. Light theme and a font of 17

@@ -1,12 +1,15 @@
-import { Button } from '@cluaiz/ui/button';
+import { useRef, useState } from 'react';
+import { Button, IconButton } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
-import { ArrowRight, Code2, RefreshCw } from '@cluaiz/ui/icon';
+import { ArrowRight, Code2, Pause, Play, RefreshCw } from '@cluaiz/ui/icon';
 import { openDeveloper } from '../developer/openDeveloper';
 import { useStore } from './storeContext';
 import { Downloads } from './StoreInstalled';
 import { StoreIcon } from './StoreIcon';
 import { StoreActionButton, StoreGrid, StoreItemCard, StoreSection } from './StoreItemCard';
-import { featuredItems, forPurpose, homeSections, KINDS, PURPOSES, recommended, type HomeSection } from './storeSections';
+import { appPictures } from './appPictures';
+import { lessMotion, StoreSlides, type StoreSlide } from './StoreSlides';
+import { FEATURED, forPurpose, homeSections, keptPicks, KINDS, PURPOSES, type FeaturedCard, type HomeSection, type Pick } from './storeSections';
 import type { StoreItem } from './storeTypes';
 
 /** What waits for the person: a slim line for updates, and the downloads that run. Nothing waits, nothing is shown. */
@@ -20,21 +23,36 @@ function Waiting() {
     </>;
 }
 
-/** The picked items: the first one large with its picture, beside it what suits this computer, the others below */
+/** What each card shows; its order stays while a list is read again or an item is being installed */
+function usePicks(): Pick[][] {
+    const { shelf } = useStore(), kept = useRef<Pick[][]>([]);
+    return (kept.current = FEATURED.map((card, at) => keptPicks(kept.current[at] ?? [], shelf.items, card.kind, shelf.loading.size > 0)));
+}
+
+/** The grid at the top: each card slides through the best items of its kind. An app shows each of its pictures. */
 function Featured() {
-    const { data, shelf, open } = useStore(), { hardware } = data, picks = featuredItems(shelf.items), best = recommended(shelf.items);
+    const { data: { hardware }, shelf, open } = useStore(), picks = usePicks(), [stopped, setStopped] = useState(lessMotion);
     const computer = hardware && [`${hardware.ramGb} GB memory`, hardware.vramGb > 0 && `${hardware.vramGb} GB graphics memory`].filter(Boolean).join(', ');
-    return <section className="store-featured" aria-label="Featured">
-        {picks.map(({ slot, item, line }, at) => <Card key={slot.key} role="article" padding="none" className="store-feature" data-first={!at || undefined} data-tone={item.icon.tone} aria-label={item.name}>
-            <div className="store-feature-text">
-                <p className="store-quiet">{KINDS[item.kind].one}</p>
-                <h2><Button variant="bare" className="store-card-name" onClick={() => open(item)}>{item.name}</Button></h2>
-                <p className="store-feature-line">{line}</p>
-                <StoreActionButton item={item} size={at ? 'sm' : 'lg'} />
-            </div>
-            <img src={slot.art} alt="" />
-        </Card>)}
-        {best && <StoreItemCard item={best} size="large" note={<p className="store-pick">{computer ? `For this computer: ${computer}` : 'A model to start with'}</p>} />}
+    const picture = ({ item, line, because }: Pick, { look }: FeaturedCard, art: string) => <Card role="article" padding="none" className="store-feature" data-first={look === 'large' || undefined} data-kind={item.kind} data-tone={item.icon.tone} aria-label={item.name}>
+        <div className="store-feature-text">
+            <p className="store-quiet">{KINDS[item.kind].one}</p>
+            <h2><Button variant="bare" className="store-card-name" onClick={() => open(item)}>{item.name}</Button></h2>
+            <p className="store-feature-line">{line}</p>
+            {because && <p className="store-pick">Goes with {because}, which you have</p>}
+            <StoreActionButton item={item} size={look === 'large' ? 'lg' : 'sm'} />
+        </div>
+        <img src={art} alt="" />
+    </Card>;
+    const slidesOf = (pick: Pick, card: FeaturedCard): StoreSlide[] => {
+        const { item } = pick, one = { key: item.key, name: item.name };
+        if (card.look === 'side') return [{ ...one, content: <StoreItemCard item={item} size="large" note={<p className="store-pick">{computer ? `For this computer: ${computer}` : 'A model to start with'}</p>} /> }];
+        const pictures = item.kind === 'app' ? appPictures(item.id) : [];
+        return pictures.length ? pictures.map(({ src, text }, at) => ({ key: `${item.key}-${at}`, name: text || item.name, content: picture(at && text ? { ...pick, line: text } : pick, card, src) })) : [{ ...one, content: picture(pick, card, card.art) }];
+    };
+    return <section className="store-featured" aria-label="Recommended for you">
+        {FEATURED.map((card, at) => !picks[at].length ? shelf.loading.has(card.source) && <div key={card.kind} className="store-slides" data-look={card.look} aria-hidden="true" /> : <StoreSlides key={card.kind} label={card.label} look={card.look} tone={picks[at][0].item.icon.tone} turn={at} stopped={stopped} slides={picks[at].flatMap(pick => slidesOf(pick, card))}>
+            {!at && <IconButton size="sm" aria-label={stopped ? 'Play all' : 'Pause all'} title={stopped ? 'Move on by itself' : 'Stop all cards'} onClick={() => setStopped(!stopped)}>{stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</IconButton>}
+        </StoreSlides>)}
     </section>;
 }
 
@@ -58,7 +76,7 @@ function Section({ section, items, loading }: { section: HomeSection; items: Sto
     </StoreSection>;
 }
 
-/** The front page: what waits, featured items, what a person wants to do, then the rows of `HOME_SECTIONS` */
+/** The front page: what waits, the grid of recommendations, what a person wants to do, then the rows of `HOME_SECTIONS` */
 export function StoreHome() {
     const { shelf, go } = useStore(), purposes = PURPOSES.map(purpose => ({ purpose, count: forPurpose(shelf.items, purpose).length })).filter(entry => entry.count);
     return <div className="store-stack">

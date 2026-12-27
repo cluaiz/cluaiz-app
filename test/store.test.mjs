@@ -25,8 +25,8 @@ async function store(dev) {
     return import(pathToFileURL(outfile));
 }
 const released = await store(false), developing = await store(true);
-const { featuredItems, filterItems, facetValues, forPurpose, homeSections, isDetail, matchScore, newerVersion, PURPOSES, railPlace, readStore, readStorePlace, searchStore,
-    sortItems, isInstalled, toggleValue, recommended, relatedItems, usefulFilters, actionOf, isKnown, storeUrl, storeUrlFromOld, STORE_SOURCES, CATEGORIES, HOME_SECTIONS, KIND_ORDER } = released;
+const { picksOf, keptPicks, recommended, filterItems, facetValues, forPurpose, homeSections, isDetail, matchScore, newerVersion, PURPOSES, railPlace, readStore, readStorePlace, searchStore,
+    sortItems, isInstalled, toggleValue, relatedItems, usefulFilters, actionOf, isKnown, storeUrl, storeUrlFromOld, STORE_SOURCES, CATEGORIES, HOME_SECTIONS, KIND_ORDER } = released;
 
 const item = (kind, id, more = {}) => ({ key: `${kind}:${id}`, kind, id, name: id, maker: '', summary: '', tags: [], icon: {}, state: 'available', place: {}, ...more });
 const names = items => items.map(entry => entry.name);
@@ -96,9 +96,34 @@ test('rows of the front page, the featured area and purposes come from the items
     assert.deepEqual(homeSections(items, new Set()).map(row => row.section.id), ['skills']);
     const extra = { id: 'new', title: 'New row', limit: 1, look: 'cards', go: {}, pick: all => all.filter(entry => entry.kind === 'skill') };
     assert.deepEqual(names(homeSections(items, new Set(), [...HOME_SECTIONS, extra]).at(-1).items), ['one']);
-    assert.deepEqual(featuredItems(items).map(entry => entry.item.name), ['one']);
     assert.deepEqual(names(forPurpose(items, PURPOSES.find(purpose => purpose.id === 'web'))), ['one']);
     for (const kind of KIND_ORDER) assert.ok(CATEGORIES.some(category => category.shelves.some(shelf => shelf.lists.some(entry => entry.kind === kind))), `${kind} has no category`);
+});
+
+test('the grid of the front page: what fits, what goes with the installed tools, and what a person has only when nothing is new', () => {
+    const fits = (id, score, more) => item('family', id, { abilities: ['Chat'], fit: { score, label: 'Fits this computer' }, ...more });
+    const items = [item('app', 'cluaiz.website-widget', { state: 'installed' }), item('app', 'sample', { state: 'sample' }), fits('small', 5), fits('best', 9), fits('mine', 99, { entries: [{}], state: 'installed' }), fits('huge', 50, { fit: { score: 50, label: 'Larger than the memory' } }),
+        item('skill', 'deep-research', { tags: ['web'] }), item('skill', 'review', { tags: ['git'] }), item('plugin', 'git-log', { tags: ['git'], state: 'installed' }), item('connector', 'popular', { popularity: 900 }), item('connector', 'documents'), item('connector', 'no-page', { place: undefined })];
+    const shown = kind => picksOf(items, kind).map(pick => pick.item.name);
+    assert.deepEqual([shown('app'), shown('family'), shown('skill'), shown('connector')], [['cluaiz.website-widget'], ['best', 'small'], ['review', 'deep-research'], ['documents', 'popular']]);
+    assert.deepEqual(picksOf(items, 'skill').map(pick => pick.because), ['git-log', undefined]);
+    assert.equal(picksOf(items, 'connector')[0].line, 'Answers from PDF, Word and Excel files');
+    assert.deepEqual(shown('plugin'), ['git-log'], 'nothing new of this kind');
+    assert.equal(picksOf([1, 2, 3, 4, 5, 6].map(id => item('skill', `s${id}`)), 'skill').length, 4);
+    assert.deepEqual(HOME_SECTIONS.map(section => section.id), ['models', 'skills', 'plugins', 'connectors', 'cloud', 'apps']);
+});
+
+test('a card that was empty fills when its list arrives; one that is filled keeps its order', () => {
+    const ids = picks => picks.map(pick => pick.item.key), one = item('skill', 'one'), two = item('skill', 'two');
+    assert.deepEqual(keptPicks([], [], 'skill', false), []);
+    const first = keptPicks([], [one], 'skill', false);
+    assert.deepEqual(ids(first), ['skill:one'], 'the list came after the page had stopped loading');
+    const both = keptPicks(first, [two, one], 'skill', false), turned = [...both].reverse();
+    assert.equal(both.length, 2);
+    assert.deepEqual(ids(keptPicks(turned, [one, two], 'skill', false)), ids(turned));
+    const mine = keptPicks(turned, [{ ...one, state: 'installed' }, two], 'skill', false);
+    assert.deepEqual([ids(mine), mine.find(pick => pick.item.key === one.key).item.state], [ids(turned), 'installed']);
+    assert.deepEqual(ids(keptPicks(both, [one], 'skill', false)), ['skill:one']);
 });
 
 test('a new source is in the Store without a change to the page', () => {

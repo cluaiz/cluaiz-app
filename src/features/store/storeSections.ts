@@ -84,9 +84,9 @@ export const PURPOSES: StorePurpose[] = [
 export const forPurpose = (items: StoreItem[], purpose: StorePurpose) =>
     items.filter(item => item.kind !== 'model' && item.kind !== 'provider' && item.tags.some(tag => purpose.match.test(tag.trim())));
 
-/** What fits this computer best and is not here yet, for the large recommendation; without the computer's facts, the most used */
-export const recommended = (items: StoreItem[]): StoreItem | undefined => sortItems(items.filter(item => item.kind === 'family' && !item.entries?.length
-    && item.fit?.label !== TOO_LARGE && item.abilities?.includes('Chat')), 'suggested')[0];
+/** A model family that fits this computer, can chat and is not here yet */
+const fitsHere = (item: StoreItem) => item.kind === 'family' && !item.entries?.length && item.fit?.label !== TOO_LARGE && Boolean(item.abilities?.includes('Chat'));
+export const recommended = (items: StoreItem[]): StoreItem | undefined => sortItems(items.filter(fitsHere), 'suggested')[0];
 
 /**
  * A row of the front page: which items, how they stand there, and where "See all" goes.
@@ -102,9 +102,9 @@ const fresh = (name: StoreKind) => (items: StoreItem[]) => {
 export const HOME_SECTIONS: HomeSection[] = [
     { id: 'models', title: 'Models for this computer', text: 'In the order they fit its memory.', go: { store: 'Models' }, source: 'models', limit: 6, look: 'rows', pick: fresh('family') },
     { id: 'skills', title: 'Skills', text: 'Teach a model how to do a job.', go: { store: 'Skills' }, source: 'packages', limit: 4, look: 'band', art: skillsArt, pick: fresh('skill') },
-    { id: 'cloud', title: 'Cloud models', text: 'Bring your own API key.', go: { store: 'Models', place: 'cloud' }, source: 'providers', limit: 8, look: 'tiles', pick: fresh('provider') },
-    { id: 'connectors', title: 'Connectors', text: 'Let a model reach other programs.', go: { store: 'Connectors' }, source: 'packages', limit: 6, look: 'rows', pick: fresh('connector') },
     { id: 'plugins', title: 'Plugins', text: 'Exact answers from small programs.', go: { store: 'Plugins' }, source: 'packages', limit: 4, look: 'band', art: pluginsArt, pick: fresh('plugin') },
+    { id: 'connectors', title: 'Connectors', text: 'Let a model reach other programs.', go: { store: 'Connectors' }, source: 'packages', limit: 4, look: 'band', art: connectorsArt, pick: fresh('connector') },
+    { id: 'cloud', title: 'Cloud models', text: 'Bring your own API key.', go: { store: 'Models', place: 'cloud' }, source: 'providers', limit: 8, look: 'tiles', pick: fresh('provider') },
     { id: 'apps', title: 'Apps', text: 'Workspaces that open inside Cluaiz.', go: { store: 'Apps' }, source: 'apps', limit: 3, look: 'cards', pick: all('app') },
 ];
 /** The rows that have something to show, or are still loading */
@@ -112,14 +112,44 @@ export const homeSections = (items: StoreItem[], loading: Set<string>, sections 
     .map(section => ({ section, items: section.pick(items).slice(0, section.limit), loading: loading.has(section.source) }))
     .filter(row => row.items.length || row.loading);
 
-/** The featured area: the item by its key, else the first of the kind; without either the place stays empty */
-export interface FeaturedSlot { key: string; kind: StoreKind; line: string; art: string }
-export const FEATURED: FeaturedSlot[] = [
-    { key: 'app:cluaiz.website-widget', kind: 'app', line: 'Put a chat on your website that answers from your own knowledge.', art: widgetArt },
-    { key: 'skill:deep-research', kind: 'skill', line: 'A cited report from a research question', art: skillsArt },
-    { key: 'connector:documents', kind: 'connector', line: 'Answers from PDF, Word and Excel files', art: connectorsArt },
+/** Items a card of the front page puts first when nothing else decides, with a line of their own */
+export const PICKS: Record<string, string> = {
+    'app:cluaiz.website-widget': 'Put a chat on your website that answers from your own knowledge.',
+    'skill:deep-research': 'A cited report from a research question',
+    'connector:documents': 'Answers from PDF, Word and Excel files',
+};
+/** The grid at the top of the front page: each card slides through the best items of one kind. Another card is one more entry. */
+export interface FeaturedCard { kind: StoreKind; source: string; label: string; look: 'large' | 'side' | 'small'; art: string }
+export const FEATURED: FeaturedCard[] = [
+    { kind: 'app', source: 'apps', label: 'Apps', look: 'large', art: widgetArt },
+    { kind: 'family', source: 'models', label: 'Models for this computer', look: 'side', art: modelsArt },
+    { kind: 'skill', source: 'packages', label: 'Skills', look: 'small', art: skillsArt },
+    { kind: 'connector', source: 'packages', label: 'Connectors', look: 'small', art: connectorsArt },
 ];
-export const featuredItems = (items: StoreItem[], slots = FEATURED) => slots.flatMap(slot => {
-    const exact = items.find(item => item.key === slot.key), item = exact ?? items.find(entry => entry.kind === slot.kind && entry.state !== 'sample');
-    return item ? [{ slot, item, line: exact ? slot.line : item.summary }] : [];
-});
+const SLIDES = 4;
+/** `because`: the installed item it goes with */
+export interface Pick { item: StoreItem; line: string; because?: string }
+const purposesOf = (item: StoreItem) => PURPOSES.filter(purpose => item.tags.some(tag => purpose.match.test(tag.trim())));
+
+/**
+ * What is recommended of one kind, from what is on this computer only: a model by how it fits, a tool by how many installed tools
+ * share a purpose with it, then `PICKS`, then the most used. What a person has comes only when there is nothing new; an app opens, so it stays.
+ */
+export function picksOf(items: StoreItem[], kind: StoreKind, most = SLIDES): Pick[] {
+    const known = sortItems(items.filter(item => item.kind === kind && item.state !== 'sample' && item.place), 'suggested');
+    if (kind === 'family') return known.filter(fitsHere).slice(0, most).map(item => ({ item, line: item.summary }));
+    const fresh = kind === 'app' ? known : known.filter(item => !isInstalled(item));
+    const owned = kind === 'app' ? [] : items.filter(item => isInstalled(item) && ['skill', 'plugin', 'connector'].includes(item.kind)).map(item => ({ name: item.name, purposes: purposesOf(item) }));
+    return (fresh.length ? fresh : known).map(item => {
+        const purposes = purposesOf(item), goes = isInstalled(item) ? [] : owned.filter(own => own.purposes.some(purpose => purposes.includes(purpose)));
+        return { item, line: PICKS[item.key] ?? item.summary, score: goes.length, because: goes[0]?.name };
+    }).sort((a, b) => b.score - a.score || Number(b.item.key in PICKS) - Number(a.item.key in PICKS)).slice(0, most).map(({ item, line, because }) => ({ item, line, because }));
+}
+/**
+ * The picks a card already shows, with the present state of their items, so a card does not change its order under a person's eyes.
+ * They are chosen again while lists load, when an item is gone, and when there is now more to show: the lists arrive one after the other.
+ */
+export function keptPicks(kept: Pick[], items: StoreItem[], kind: StoreKind, loading: boolean): Pick[] {
+    const now = picksOf(items, kind), same = kept.flatMap(pick => { const item = items.find(other => other.key === pick.item.key); return item ? [{ ...pick, item }] : []; });
+    return loading || same.length < kept.length || now.length > same.length ? now : same;
+}
