@@ -199,6 +199,7 @@ def run():
             engine.installed = installed
             page.goto(PAGE + "/", wait_until="commit")
             expect(rail).to_be_visible(timeout=60000)
+            expect(page.get_by_role("status", name="Cluaiz is starting")).to_have_count(0, timeout=60000)
             rail.click()
             expect(store).to_be_visible(timeout=60000)
 
@@ -374,7 +375,7 @@ def run():
 
         # 15. A running download shows on its card at once, and goes when it ends
         set_download({"target": "betaorg/beta-vision-3b-onnx:INT4", "percent": 42})
-        expect(card("Beta Vision").get_by_text("Downloading 42%", exact=True)).to_be_visible()
+        expect(card("Beta Vision").get_by_role("button", name=re.compile("Downloading · 42%"))).to_be_visible()
         shot("downloading")
         set_download(None)
         expect(card("Beta Vision").get_by_role("button", name=re.compile("^Download"))).to_be_enabled()

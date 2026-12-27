@@ -50,7 +50,7 @@ export function StoreItemCard({ item, size = 'card', note }: { item: StoreItem; 
             <div className="min-w-0 flex-1">
                 <Name item={item} />
                 <p className="store-quiet truncate">{row ? item.summary || meta(item) : meta(item)}</p>
-                {row && <div className="store-card-foot"><StoreState item={item} />{!item.activity && <span className="store-quiet">{gets || (item.fit?.label ?? item.uses?.[0].text ?? item.fact)}</span>}</div>}
+                {row && <div className="store-card-foot">{!action?.busy && <StoreState item={item} />}{!item.activity && <span className="store-quiet">{gets || (item.fit?.label ?? item.uses?.[0].text ?? item.fact)}</span>}</div>}
             </div>
             <StoreActionButton item={item} action={action} />
         </div>
@@ -58,7 +58,7 @@ export function StoreItemCard({ item, size = 'card', note }: { item: StoreItem; 
         {!row && item.summary && <p className="store-card-text">{item.summary}</p>}
         {!row && asks.length > 0 && <div className="store-asks" aria-label="Ask for it like this">{asks.map(ask => <span key={ask}>“{ask}”</span>)}</div>}
         {!row && abilities.length > 0 && <ul className="store-marks" aria-label="Can do">{abilities.map(name => <li key={name}>{name}</li>)}</ul>}
-        {!row && <div className="store-card-foot"><StoreState item={item} />{item.fit && <span className="store-quiet">{item.fit.label}</span>}{gets && <span className="store-quiet">{gets}</span>}
+        {!row && <div className="store-card-foot">{!action?.busy && <StoreState item={item} />}{item.fit && <span className="store-quiet">{item.fit.label}</span>}{gets && <span className="store-quiet">{gets}</span>}
             {size === 'large' && item.uses?.map(({ kind, text }) => { const Icon = USE_ICONS[kind]; return <span key={kind} className="store-use"><Icon size={14} aria-hidden="true" />{text}</span>; })}</div>}
     </Card>;
 }

@@ -95,7 +95,7 @@
 .store-split[data-side] { grid-template-columns: 13rem minmax(0, 1fr); align-items: start; }
 .cl-store .store-sheet-button, .store-narrow { display: none; }
 .store-filter-panel { display: grid; gap: var(--space-xl); }
-.store-filter-panel fieldset { display: grid; gap: var(--space-xs); min-width: 0; justify-items: start; }
+.store-filter-panel fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); min-width: 0; justify-items: start; }
 .store-filter-panel legend { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-sm); }
 .store-filter { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: calc(var(--space-unit) * 7); font-size: var(--text-sm); color: var(--text-secondary); cursor: pointer; }
 .store-filter:hover { color: var(--text-primary); }
