@@ -101,7 +101,7 @@ export function useChatHeaderProps() {
             }
         },
         // The Store's local models (install) or its cloud providers (add a key)
-        onOpenModelsPage: place => openStore({ store: place === 'cloud' ? 'Cloud' : 'Models' }),
+        onOpenModelsPage: place => openStore({ store: 'Models', place: place === 'cloud' ? 'cloud' : undefined }),
     };
     return {
         models,
