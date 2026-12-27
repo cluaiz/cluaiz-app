@@ -1,76 +1,70 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { Button, HoldButton } from '@cluaiz/ui/button';
-import { Card } from '@cluaiz/ui/display';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { HardDrive, MessageSquare, Pause, Play, X, Boxes } from '@cluaiz/ui/icon';
-import type { PublicModel } from '../../api/catalogue/models';
-import { catalogueImage, groupInstalled } from '../extensions/catalogueView';
-import { chatWithModel } from '../extensions/chatWithModel';
+import { Boxes, HardDrive, Pause, Play, X } from '@cluaiz/ui/icon';
+import { Card } from '@cluaiz/ui/display';
+import { catalogueImage } from '../extensions/catalogueView';
 import { downloadRepo } from '../extensions/modelDownloadStore';
 import { ModelNotes } from '../extensions/ModelPages';
-import type { StoreShelf } from './sources';
+import { canChat, chatAction } from './storeActions';
+import { useStore } from './storeContext';
 import { StoreIcon } from './StoreIcon';
-import { StoreGrid, StoreSection } from './StoreItemCard';
-import type { StorePlace } from './storePlace';
+import { StoreActionButton, StoreGrid, StoreSection, StoreState, meta } from './StoreItemCard';
+import { isInstalled, sortItems } from './storeSearch';
 import { KIND_ORDER, KINDS } from './storeSections';
-import type { StoreItem } from './storeTypes';
-import type { StoreData } from './useStoreData';
+import type { StoreItem, StoreKind } from './storeTypes';
 
-const OTHER = 'Other installed models';
-
-/** A line of the Installed page: icon, name, detail and its buttons */
-function Row({ logo, name, detail, open, children }: { logo?: string; name: string; detail: string; open?: () => void; children: ReactNode }) {
-    return <Card padding="sm" className="store-row" role="group" aria-label={name}>
-        <StoreIcon size="sm" icon={{ url: catalogueImage(logo ?? ''), glyph: Boxes }} />
+/** What a person has, as lines: updates first, then the rest by name. A model has one line for each downloaded size. */
+export function InstalledRows({ items }: { items: StoreItem[] }) {
+    const { open } = useStore(), sorted = [...items].sort((a, b) => Number(b.state === 'update') - Number(a.state === 'update'));
+    return <div className="store-rows">{sorted.flatMap(item => (item.entries?.length ? item.entries : [undefined]).map(entry => <Card key={entry?.id ?? item.key} padding="sm" className="store-row" role="group" aria-label={entry?.name || item.name}>
+        <StoreIcon size="sm" icon={item.icon} />
         <div className="min-w-0 flex-1">
-            {open ? <Button variant="bare" className="store-row-name" onClick={open}>{name}</Button> : <p className="store-row-name">{name}</p>}
-            <p className="store-quiet break-all">{detail}</p>
+            {item.place ? <Button variant="bare" className="store-row-name" onClick={() => open(item)}>{item.name}</Button> : <p className="store-row-name">{item.name}</p>}
+            <p className="store-quiet break-all">{entry ? entry.id : meta(item)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-sm">{children}</div>
-    </Card>;
+        {(item.activity || (item.state === 'installed' && item.stateLabel)) && <StoreState item={item} />}
+        <StoreActionButton item={item} action={entry && !item.activity && canChat(item) ? chatAction(entry) : undefined} />
+    </Card>))}</div>;
 }
 
 /** The running download and the paused ones, with the same actions as the model's page */
-function Downloads({ data, models }: { data: StoreData; models: PublicModel[] }) {
-    const { models: tasks, download, paused } = data, targets = Object.keys(paused);
+export function Downloads() {
+    const { data } = useStore(), { models: tasks, download, paused } = data, targets = Object.keys(paused);
     if (!download && !targets.length) return null;
-    const known = (target: string) => models.find(model => model.repo === downloadRepo(target));
-    const line = (target: string) => ({ logo: known(target)?.logo, name: known(target)?.name ?? downloadRepo(target) });
-    return <StoreSection title="Downloads"><div className="store-rows">
-        {download && <Row {...line(download.target)} detail={download.percent === undefined ? 'Downloading…' : `Downloading · ${download.percent}%`}>
+    const known = (target: string) => data.catalogue.reply?.data.find(model => model.repo === downloadRepo(target));
+    const line = (target: string, detail: string) => <><StoreIcon size="sm" icon={{ url: catalogueImage(known(target)?.logo ?? ''), glyph: Boxes, tone: 'blue' }} />
+        <div className="min-w-0 flex-1"><p className="store-row-name">{known(target)?.name ?? downloadRepo(target)}</p><p className="store-quiet">{detail}</p></div></>;
+    return <div className="store-rows" role="group" aria-label="Downloads">
+        {download && <Card padding="sm" className="store-row" role="group" aria-label={downloadRepo(download.target)}>{line(download.target, download.percent === undefined ? 'Downloading…' : `Downloading · ${download.percent}%`)}
             <Button size="sm" variant="secondary" onClick={() => void tasks.pause()}><Pause size={14} /> Pause</Button>
-            <HoldButton tone="danger" size="sm" icon={<X size={14} />} doneLabel="Cancelling…" onHold={() => void tasks.cancel()}>Hold to cancel</HoldButton>
-        </Row>}
-        {targets.map(target => <Row key={target} {...line(target)} detail={paused[target] === null ? 'Paused' : `Paused · ${paused[target]}%`}>
+            <HoldButton tone="danger" size="sm" icon={<X size={14} />} doneLabel="Cancelling…" onHold={() => void tasks.cancel()}>Hold to cancel</HoldButton></Card>}
+        {targets.map(target => <Card key={target} padding="sm" className="store-row" role="group" aria-label={downloadRepo(target)}>{line(target, paused[target] === null ? 'Paused' : `Paused · ${paused[target]}%`)}
             <Button size="sm" disabled={Boolean(download) || !tasks.inventoryReady || !tasks.canStart} onClick={() => void tasks.start(target)}><Play size={14} /> Continue</Button>
-            <HoldButton tone="danger" size="sm" icon={<X size={14} />} doneLabel="Deleting…" onHold={() => void tasks.discard(target)}>Hold to delete</HoldButton>
-        </Row>)}
-    </div></StoreSection>;
+            <HoldButton tone="danger" size="sm" icon={<X size={14} />} doneLabel="Deleting…" onHold={() => void tasks.discard(target)}>Hold to delete</HoldButton></Card>)}
+    </div>;
 }
 
-/** What is on this computer and on the connected Engine: downloads, updates, apps, models by family, tools and providers */
-export function StoreInstalled({ data, shelf, onOpen, go }: { data: StoreData; shelf: StoreShelf; onOpen: (item: StoreItem) => void; go: (place: StorePlace) => void }) {
-    const models = data.catalogue.reply?.data ?? [], updates = shelf.items.filter(item => item.state === 'update');
-    const groups = shelf.loading.has('models') ? [] : groupInstalled(data.models.installed, models, OTHER);
-    const kinds = KIND_ORDER.filter(kind => kind !== 'family' && kind !== 'model')
-        .map(kind => ({ kind, items: shelf.items.filter(item => item.kind === kind && item.state === 'installed') })).filter(row => row.items.length);
-    const [apps, tools] = [kinds.filter(row => row.kind === 'app'), kinds.filter(row => row.kind !== 'app')];
-    const rows = (list: typeof kinds) => list.map(({ kind, items }) => <StoreSection key={kind} title={KINDS[kind].many}><StoreGrid items={items} label={KINDS[kind].many} onOpen={onOpen} /></StoreSection>);
+/** Everything a person has, on this computer and on the connected Engine, in one place; the chips show one kind alone */
+export function StoreInstalled() {
+    const { data, shelf, go } = useStore(), [only, setOnly] = useState<StoreKind | ''>('');
+    const kinds = KIND_ORDER.filter(kind => kind !== 'family').map(kind => ({ kind, items: sortItems(shelf.items.filter(item => item.kind === kind && isInstalled(item)), 'name') })).filter(row => row.items.length);
+    const shown = kinds.some(row => row.kind === only) ? kinds.filter(row => row.kind === only) : kinds, updates = shown.flatMap(row => row.items).filter(item => item.state === 'update');
+    const total = kinds.reduce((sum, row) => sum + row.items.length, 0);
     return <div className="store-stack">
-        <header><h2 className="store-title">Installed</h2><p className="text-base text-[var(--text-secondary)]">What this App and your connected Engine have.</p></header>
-        <Downloads data={data} models={models} />
-        <ModelNotes tasks={data.models} />
-        {updates.length > 0 && <StoreSection title="Updates" text="Open one to update it."><StoreGrid items={updates} label="Updates" onOpen={onOpen} /></StoreSection>}
-        {rows(apps)}
-        {groups.map(group => <StoreSection key={group.family} title={group.family} all={group.family === OTHER ? undefined : () => go({ store: 'Installed', family: group.family, show: 'installed' })}>
-            <div className="store-rows">{group.entries.map(({ entry, model }) => <Row key={entry.id} logo={group.logo} name={model?.name ?? (entry.name || entry.id)} detail={entry.id}
-                open={model && (() => go({ store: 'Installed', family: model.family, model: model.id }))}>
-                <Button size="sm" variant="secondary" title="Select model and open Chat" onClick={() => void chatWithModel(entry)}><MessageSquare size={14} /> Chat</Button>
-            </Row>)}</div>
-        </StoreSection>)}
-        {data.models.inventoryReady && !data.models.installed.length && <EmptyState icon={<HardDrive />} title="No model is installed yet"
-            description="Pick one that fits this computer." action={<Button size="sm" onClick={() => go({ store: 'Models' })}>Browse models</Button>} />}
+        <header className="space-y-md"><h2 className="store-title">Installed</h2><p className="text-base text-[var(--text-secondary)]">What this App and your connected Engine have.</p>
+            {kinds.length > 1 && <div className="store-chips" role="group" aria-label="Kinds">
+                {[{ kind: '' as const, label: 'All', count: total }, ...kinds.map(({ kind, items }) => ({ kind, label: KINDS[kind].many, count: items.length }))].map(({ kind, label, count }) =>
+                    <Button key={kind} size="sm" variant={kind === only ? 'default' : 'outline'} aria-pressed={kind === only} onClick={() => setOnly(kind)}>{label} <span className="opacity-60">{count}</span></Button>)}</div>}
+        </header>
+        <Downloads />
+        {(!only || only === 'model') && <ModelNotes tasks={data.models} />}
         {data.tools.engineError && <p role="alert" className="text-base text-[var(--text-secondary)]">Installed tools could not be read from the Engine.</p>}
-        {rows(tools)}
+        {updates.length > 0 && <StoreSection title="Updates" text="A newer version is published."><InstalledRows items={updates} /></StoreSection>}
+        {shown.map(({ kind, items }) => ({ kind, items: items.filter(item => item.state !== 'update') })).filter(row => row.items.length)
+            .map(({ kind, items }) => <StoreSection key={kind} title={KINDS[kind].many}><InstalledRows items={items} /></StoreSection>)}
+        {!only && data.models.inventoryReady && !data.models.installed.length && <><EmptyState icon={<HardDrive />} title="No model is installed yet" description="Pick one that fits this computer."
+            action={<Button size="sm" onClick={() => go({ store: 'Models' })}>Browse models</Button>} />
+            <StoreGrid items={sortItems(shelf.items.filter(item => item.kind === 'family'), 'suggested').slice(0, 3)} label="Models to start with" /></>}
     </div>;
 }
