@@ -342,7 +342,7 @@ def run():
         expect(tab("Installed")).to_have_text("Installed")
         shot("engine-offline")
         tab("Skills").click()
-        store.get_by_role("tab", name="Installed", exact=True).first.click()
+        store.get_by_role("tablist", name="Skills to discover or yours").get_by_role("tab", name="Installed").click()
         expect(store.get_by_text("What is installed is not known until it does.")).to_be_visible()
         expect(store.get_by_text("No skill is installed yet")).to_have_count(0)
         engine.installed = MOCK_INSTALLED
