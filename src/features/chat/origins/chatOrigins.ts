@@ -23,6 +23,9 @@ export function originOf(chat: ChatSession, installed: readonly InstalledName[] 
     return name ? { id: chat.extensionId, name } : undefined;
 }
 
+/** The places whose tab the Chats list always shows: the sections and apps of the App itself */
+export const ownOrigins: readonly InstalledName[] = [...(agentsChats ? [{ id: agentsChats.id, name: agentsChats.name }] : []), ...workspaceExtensions.withChats().map(({ id, name }) => ({ id, name }))];
+
 /** `originOf` with the apps that are installed now */
 export function useChatOrigins(): (chat: ChatSession) => ChatOrigin | undefined {
     const [installed, setInstalled] = useState<InstalledName[]>([]);

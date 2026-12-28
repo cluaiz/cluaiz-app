@@ -101,12 +101,13 @@ export const originTab = (id: string) => `origin:${id}`;
 export interface SidebarTab { id: string; label: string }
 /**
  * The tabs of the Chats list: All, Pinned (with pinned chats), Old, Archive, Project, then one per place chats were started
- * in (Automation first), then the user's labels. Those of a place exist only while it has chats that are not archived.
+ * in (Automation first), then the user's labels. The places in `always` keep their tab when they have no chat; that of another exists
+ * only while it has chats that are not archived.
  */
-export function chatTabs(chats: SidebarChatItem[], origins: ReadonlyMap<string, string>, labels: string[], inProject = false): SidebarTab[] {
+export function chatTabs(chats: SidebarChatItem[], origins: ReadonlyMap<string, string>, labels: string[], inProject = false, always: readonly string[] = []): SidebarTab[] {
     const here = chats.filter(chat => !chat.archived), named = (name: string) => ({ id: name, label: name });
     const base = ['All', ...(here.some(chat => chat.pinned) ? ['Pinned'] : []), 'Old', 'Archive', ...(inProject ? [] : ['Project'])];
-    const places = inProject ? [] : [...origins].filter(([id]) => here.some(chat => chat.origin === id))
+    const places = inProject ? [] : [...origins].filter(([id]) => always.includes(id) || here.some(chat => chat.origin === id))
         .sort(([a, name], [b, other]) => Number(b === 'automation') - Number(a === 'automation') || name.localeCompare(other));
     const used = new Set(here.flatMap(chat => chat.tags.map(tag => tag.split(':')[0].toLowerCase())));
     const own = [...new Set(labels.map(label => label.split(':')[0]))].filter(label => label && used.has(label.toLowerCase()) && !base.some(name => name.toLowerCase() === label.toLowerCase()));

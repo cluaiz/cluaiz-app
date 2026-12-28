@@ -49,6 +49,9 @@ test('tabs: Pinned only with pinned chats, then Old, Archive, Project, Automatio
     assert.equal(new Set(chatTabs(labelled, origins, ['Automation:#f00']).map(tab => tab.id)).size, 9, 'a label of the same name is another tab');
     assert.deepEqual(labels(items, [], true), ['All', 'Old', 'Archive'], 'the chats of one project');
     assert.ok(!labels(items.map(item => item.id === 'widget' ? { ...item, archived: true } : item)).includes('Website Widget'), 'a tab goes with its last chat');
+    const always = (list: typeof items, inProject = false) => chatTabs(list, origins, ['Test:#888'], inProject, ['automation', 'cluaiz.website-widget']).map(tab => tab.label);
+    assert.deepEqual(always([]), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Website Widget'], 'the places of the App itself, also without a chat; an installed app only with chats');
+    assert.deepEqual(always([], true), ['All', 'Old', 'Archive']);
     const shown = (tab: string) => filterAndSortSidebarChats(items, '', tab).map(item => item.id).sort();
     assert.deepEqual(shown(originTab('automation')), ['byStep', 'goneProject', 'goneStep', 'inAgents']);
     assert.equal(shown('All').length, chats.length, 'every chat stays under All');

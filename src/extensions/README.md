@@ -83,7 +83,7 @@ The existing bundled v0 manifest uses `hub_type: "extension"`, `id`, `name`, `ve
 - Host API: must equal the supported integer API version.
 - Views: distinct IDs, title, `slot: "workspace"`, optional `layout: "full" | "with-chat"`.
 - Capabilities: recognized operations only. Invalid/incompatible identities, unknown capabilities, duplicate contributions and unrequested grants fail before loading.
-- `chats` (bundled apps only, optional) says which of the App's normal chats were started beside the app (`owns`) and opens one there (`open`). The Chats list makes the app's tab from it, under the name in the manifest.
+- `chats` (bundled apps only, optional) says which of the App's normal chats were started beside the app (`owns`) and opens one there (`open`). The Chats list makes the app's tab from it, under the name in the manifest, also while it is empty (`withChats`).
 - `registerBundled` receives a loader from compiled App composition code. There is no deserialized `trust: true` override. Registration contracts are copied and frozen.
 
 Composition modules register a manifest plus `load(): Promise<ExtensionModule>`. The module supplies named view components and an optional `activate(sdk)` returning a cleanup function, synchronously or asynchronously. Existing registrations are in `bundled.ts`. Imported UI documents use `packages/` and never register a downloaded React loader.

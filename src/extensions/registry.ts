@@ -50,6 +50,8 @@ export class WorkspaceExtensionRegistry {
     list(): readonly ExtensionManifest[] { return [...this.entries.values()].map(entry => entry.manifest); }
     /** The bundled extensions a person thinks of as apps */
     apps(): readonly ExtensionManifest[] { return [...this.entries.values()].filter(entry => !entry.builtIn).map(entry => entry.manifest); }
+    /** The apps of the App beside which normal chats can be started */
+    withChats(): readonly ExtensionManifest[] { return [...this.entries.values()].filter(entry => entry.chats).map(entry => entry.manifest); }
     /** The app a normal chat was started beside */
     chatOwner(chat: ChatSession): BundledExtension & { chats: ExtensionChats } | undefined {
         return [...this.entries.values()].find((entry): entry is BundledExtension & { chats: ExtensionChats } => Boolean(entry.chats?.owns(chat)));

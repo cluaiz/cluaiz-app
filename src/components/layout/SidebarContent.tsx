@@ -34,9 +34,11 @@ import { SidebarIconRail } from './SidebarIconRail';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import { SidebarSelectionBar } from './SidebarSelectionBar';
 import { SidebarFlyoutPortal } from './SidebarFlyoutPortal';
-import { useChatOrigins } from '../../features/chat/origins/chatOrigins';
+import { ownOrigins, useChatOrigins } from '../../features/chat/origins/chatOrigins';
 import { openChat } from '../../features/chat/origins/openChat';
-import { chatTabs, filterAndSortSidebarChats, groupSidebarChats, mapSessionsToSidebarChats, type SidebarChatItem } from './sidebarChatGrouping';
+import { HistoryRows, chatsOf, matchesHistory } from '../../features/automation/chat/HistoryRows';
+import { useHistories } from '../../features/automation/chat/histories';
+import { chatTabs, filterAndSortSidebarChats, groupSidebarChats, mapSessionsToSidebarChats, originTab, type SidebarChatItem } from './sidebarChatGrouping';
 
 interface SidebarContentProps {
     onOpenLauncher: (e?: React.MouseEvent) => void;
@@ -204,8 +206,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     const filterTabs = useMemo(() => {
         const inScope = projectChatsId ? chats.filter(chat => chat.projectId === projectChatsId) : chats;
-        const origins = new Map(Object.values(sessions).flatMap(chat => { const origin = originOf(chat); return origin ? [[origin.id, origin.name] as const] : []; }));
-        return chatTabs(inScope, origins, poolRibbons, Boolean(projectChatsId));
+        const origins = new Map([...ownOrigins.map(({ id, name }) => [id, name] as const), ...Object.values(sessions).flatMap(chat => { const origin = originOf(chat); return origin ? [[origin.id, origin.name] as const] : []; })]);
+        return chatTabs(inScope, origins, poolRibbons, Boolean(projectChatsId), ownOrigins.map(({ id }) => id));
     }, [poolRibbons, chats, sessions, originOf, projectChatsId]);
 
     // Gracefully reset filter to 'All' if active filter tab is no longer in filterTabs
@@ -432,7 +434,17 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         });
     };
 
-    const filteredChats = filterAndSortSidebarChats(chats, searchQuery, activeFilter, projectChatsId, projectFilter);
+    // The Automation tab begins with the automations that have run, each with the chats its steps keep
+    const inAutomation = !projectChatsId && activeFilter === originTab('automation');
+    const { list: histories } = useHistories(inAutomation);
+    const historyPlace = (home: string | null) => home === null ? 'Personal' : workById.get(home)?.name ?? 'A project that is not here';
+    const automations = inAutomation ? (histories ?? []).filter(one => matchesHistory(one, searchQuery, historyPlace(one.home))) : [];
+    const kept = new Map(automations.map(one => [one.id, new Set(chatsOf(one, Object.values(sessions)).map(chat => chat.id))]));
+    const underOne = new Set([...kept.values()].flatMap(ids => [...ids]));
+    const filteredChats = filterAndSortSidebarChats(chats, searchQuery, activeFilter, projectChatsId, projectFilter).filter(chat => !underOne.has(chat.id));
+    /** Why the tab of a place is empty */
+    const emptyOrigin = searchQuery.trim() ? undefined : inAutomation ? 'An automation shows here once it has run, and a chat when you start it in Agents.'
+        : ownOrigins.filter(({ id }) => originTab(id) === activeFilter).map(({ name }) => `A chat shows here when you start it beside ${name}.`)[0];
 
     const targetChatForModal = chats.find(c => c.id === labelTargetId);
 
@@ -599,14 +611,16 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     </button>
                 </div>}
                 <>
+                        {automations.length > 0 && <HistoryRows list={automations} placeOf={one => historyPlace(one.home)} onOpened={() => { if (inFlyout) setIsFlyoutOpen(false); }}
+                            below={one => kept.get(one.id)?.size ? renderRows(chats.filter(chat => kept.get(one.id)!.has(chat.id)), inFlyout, 'sidebar') : null} />}
                         {renderGroups(groupedChats, inFlyout, 'sidebar')}
-                        {filteredChats.length === 0 && !showProjectsSection && (
+                        {filteredChats.length === 0 && automations.length === 0 && !showProjectsSection && (
                             <div className={`py-2xl flex flex-col items-center justify-center text-[var(--text-muted)] ${inFlyout ? 'px-sm' : 'px-lg'}`}>
                                 <MessageCircleWarning className="w-8 h-8 opacity-20 mb-md" />
-                                <span className="text-center text-xs font-medium uppercase tracking-wider opacity-60">
-                                    {((projectChatsId && activeFilter === 'All') || (activeFilter === 'Project' && projectFilter)) && !searchQuery.trim()
+                                <span className={emptyOrigin ? 'text-center text-sm' : 'text-center text-xs font-medium uppercase tracking-wider opacity-60'}>
+                                    {emptyOrigin ?? (((projectChatsId && activeFilter === 'All') || (activeFilter === 'Project' && projectFilter)) && !searchQuery.trim()
                                         ? 'No chats in this project yet'
-                                        : 'No active chats found'}
+                                        : 'No active chats found')}
                                 </span>
                             </div>
                         )}
