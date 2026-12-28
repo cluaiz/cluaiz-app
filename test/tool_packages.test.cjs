@@ -98,3 +98,22 @@ test('an observed task reads only new events and reports the latest stage; insta
   assert.deepEqual({...view.installStep('constructor')},{step:0,label:'Starting'});
   assert.equal(view.INSTALL_STEPS,3);
 });
+
+test('a preview keeps what follows the rules of cluaiz-tools and leaves out the rest',()=>{
+  const {readPreview}=load('src/api/catalogue/tools.ts',{'../../utils/binaryFiles':load('src/utils/binaryFiles.ts',{}),'./public':{}},{URL});
+  const read=value=>{const result=readPreview(value);return result&&JSON.parse(JSON.stringify(result));};
+  const good={url:'https://example.com/one.webp',alt:'A report'},shown={url:good.url,text:'A report'};
+  for(const nothing of [undefined,null,'x',[],{},{images:[]},{images:'x',video:7}])assert.equal(read(nothing),undefined);
+  assert.deepEqual(read({images:[good]}),{images:[shown]});
+  for(const url of ['http://example.com/a.png','javascript:alert(1)//a.png','data:image/png;base64,AAAA','file:///C:/a.png','//example.com/a.png','a.png','https://example.com/a.png?user=1',
+    'https://example.com/a.png#x','https://example.com/pixel','https://example.com/a.svg','https://example.com/a.gif','https://me:pw@example.com/a.png','https://example.com:8443/a.png','https://localhost/a.png',
+    'https://127.0.0.1/a.png','https://2130706433/a.png','https://0x7f.1/a.png','https://192.168.1.1/a.png','https://[::1]/a.png','https://router.local/a.png','https://example.com/a b.png','https://example.com\\a.png','',7,null])
+    assert.deepEqual(read({images:[{...good,url},good]}),{images:[shown]},String(url));
+  assert.deepEqual(read({images:[null,'x',{url:good.url},{...good,alt:' '},good,good]}),{images:[shown]},'no text, or twice');
+  const many=read({images:Array.from({length:40},(_,n)=>({url:`https://example.com/${n}.PNG`,alt:'x'.repeat(500)}))});
+  assert.deepEqual([many.images.length,many.images[0].text.length],[5,160]);
+  for(const video of ['https://www.youtube.com/watch?v=abcdefghijk&t=10s&list=PL1','https://youtube.com/watch?app=desktop&v=abcdefghijk','https://m.youtube.com/watch?v=abcdefghijk','https://youtu.be/abcdefghijk?si=x',
+    'https://www.youtube.com/shorts/abcdefghijk','https://www.youtube.com/embed/abcdefghijk','https://www.youtube.com/live/abcdefghijk'])assert.deepEqual(read({video}),{images:[],video:'abcdefghijk'},video);
+  for(const video of ['https://vimeo.com/123','https://youtube.com.evil.example/watch?v=abcdefghijk','https://evil.example/?u=youtube.com/watch?v=abcdefghijk','http://youtu.be/abcdefghijk','https://www.youtube.com/@channel',
+    'https://www.youtube.com/playlist?list=PL1','https://youtu.be/short','https://youtu.be/abcdefghijk/x','javascript:alert(1)','abcdefghijk',''])assert.equal(read({video}),undefined,video);
+});

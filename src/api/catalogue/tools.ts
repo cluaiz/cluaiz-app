@@ -11,8 +11,13 @@ export interface RegistryDetails { name: string; description: string; version: s
   network: { info: string; hosts: string[] } | null;
   /** Environment settings it reads, and whether each is required */
   env: { name: string; need: string; info: string }[];
+  /** Pictures and a video of the package at work, for the Store; absent when it has none that follow the rules */
+  preview?: PackagePreview;
   /** The manifest as published (package.json), for reading */
   manifest: string; }
+export interface PreviewImage { url: string; text: string }
+/** `video`: the id of one YouTube video */
+export interface PackagePreview { images: PreviewImage[]; video?: string }
 const ROOT = 'https://raw.githubusercontent.com/cluaiz/cluaiz-tools/main/';
 /** The repository, branch and folder (ending in '/') a package's manifest is published in */
 function packageFolder(tool: RegistryTool) {
@@ -26,6 +31,38 @@ const text = (v: unknown) => typeof v === 'string' ? v.slice(0, 4096) : '';
 function path(value: unknown): string {
   if (typeof value !== 'string' || value.length > 256 || value.split('/').some(part => !/^[\w.-]+$/.test(part) || part === '.' || part === '..')) throw new Error('Invalid registry path');
   return value;
+}
+const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'];
+/** A plain address on the public internet: https, a host name (no IP address, no name of the person's own network), no login and no port */
+function publicAddress(value: unknown): URL | undefined {
+  if (typeof value !== 'string' || value.length > 2048 || /[\s\\\x00-\x1f\x7f]/.test(value) || !/^https:\/\//i.test(value)) return;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password || url.port || !/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(url.hostname)
+      || /\.(local|localhost|internal|lan|home|arpa)$/.test(url.hostname)) return;
+    return url;
+  } catch { return; }
+}
+function youtubeId(value: unknown): string | undefined {
+  const url = publicAddress(value);
+  if (!url || !YOUTUBE_HOSTS.includes(url.hostname)) return;
+  const id = url.hostname === 'youtu.be' ? url.pathname.slice(1) : url.pathname === '/watch' ? url.searchParams.get('v') ?? ''
+    : /^\/(?:shorts|embed|live)\/([^/]+)$/.exec(url.pathname)?.[1] ?? '';
+  return /^[\w-]{11}$/.test(id) ? id : undefined;
+}
+/**
+ * A package's `preview`, with the rules of cluaiz-tools (docs/package-spec.md). A package can also live in a repository nobody checks,
+ * so what breaks a rule is left out here and the rest is shown.
+ */
+export function readPreview(value: unknown): PackagePreview | undefined {
+  if (!object(value)) return;
+  const video = youtubeId(value.video), images: PreviewImage[] = [];
+  for (const image of Array.isArray(value.images) ? value.images.slice(0, 32) : []) {
+    if (images.length === 5) break;
+    const url = object(image) ? publicAddress(image.url) : undefined, alt = object(image) ? text(image.alt).trim().slice(0, 160) : '';
+    if (url && alt && !url.search && !url.hash && /\.(png|jpe?g|webp|avif)$/i.test(url.pathname) && !images.some(other => other.url === url.href)) images.push({ url: url.href, text: alt });
+  }
+  return images.length || video ? { images, video } : undefined;
 }
 function routing(value: unknown) {
   if (!object(value) || !object(value.routing)) throw new Error('Invalid tools registry');
@@ -90,6 +127,7 @@ export const toolCatalogue = {
         ? { info: text(value.permissions.network.info), hosts: strings(value.permissions.network.hosts) } : null,
       env: object(value.env) ? Object.entries(value.env).slice(0, 64).map(([name, item]) =>
         ({ name: name.slice(0, 128), need: object(item) ? text(item.need) : '', info: object(item) ? text(item.info) : '' })) : [],
+      preview: readPreview(value.preview),
       manifest: JSON.stringify(value, null, 2).slice(0, 256 * 1024) };
   }, refresh),
   /** The files of a published package: its folder in the repository's git tree, paths relative to that folder */
