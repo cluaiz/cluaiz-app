@@ -39,7 +39,7 @@ shot("library-light")
 page.get_by_title("List View").click() if page.get_by_title("List View").count() else page.locator("header button").nth(1).click()
 shot("library-list-light")
 go("/library", 3000)
-for tab, names in (("Documents", ["Office plan", "inside.txt"]), ("Pictures", ["door.png", "hall.png", "Logo"]), ("Pages", ["March budget"]), ("Data", ["march.csv"])):
+for tab, names in (("Documents", ["Office plan", "inside.txt"]), ("Pictures", ["door.png", "hall.png", "Logo"]), ("Websites and apps", ["March budget"]), ("Data", ["march.csv"])):
     page.locator("button[aria-pressed]", has_text=tab).click()
     page.wait_for_timeout(300)
     shown = sorted(set(page.locator("[data-asset-name]").evaluate_all("all => all.map(one => one.title)")))

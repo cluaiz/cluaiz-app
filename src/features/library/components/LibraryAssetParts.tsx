@@ -131,7 +131,7 @@ export const CategoryTabButton: React.FC<{
             onClick={onClick}
             aria-pressed={isActive}
             {...triggerProps}
-            className={`px-md sm:px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap px-md sm:px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
                 isActive
                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-[var(--shadow-sm)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'

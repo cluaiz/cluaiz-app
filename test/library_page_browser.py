@@ -208,7 +208,84 @@ def run():
         assert max(abs(a - b) for a, b in zip(red, (0x7A, 0x2E, 0x2E))) < 12, ("the page is drawn in its own colours", red)
         shot("library-1440-dark")
         passed("cards show the picture, the page, the first lines or the kind; a hostile page and drawing run nothing and load nothing")
-        assert not outside and not errors, (outside, errors)
+
+        # 3. Tabs, search and what an empty page says
+        tab = lambda: [re.sub(r"\s*\d+$", "", one.strip()) for one in page.locator("button[aria-pressed]", has=page.locator("svg")).all_inner_texts()]
+        cards = page.locator("[data-asset-name]")
+        assert tab() == ["All", "Websites and apps", "Documents", "Pictures", "Data"], tab()
+        page.locator("button[aria-pressed]", has_text="Websites and apps").click()
+        expect(cards).to_have_count(4)
+        page.get_by_placeholder("Search the Library").fill("snake")
+        expect(cards).to_have_count(1)
+        page.get_by_placeholder("Search the Library").fill("zzz")
+        expect(page.get_by_text("Nothing matches")).to_be_visible()
+        page.get_by_role("button", name="Clear search").last.click()
+        expect(cards).to_have_count(4)
+        engine.fill(3, sent=False)
+        visit("/library", named("Office move").first)
+        assert tab() == ["All", "Websites and apps", "Documents", "Pictures"], tab()
+        shot("library-3-items")
+        engine.fill(0)
+        visit("/library", page.get_by_text("Nothing here yet"))
+        assert tab() == [], tab()
+        shot("library-empty")
+        visit("/work?workProject=shop&workArea=artifacts", page.get_by_text("Ask in a chat of Rose bakery shop"))
+        shot("project-empty")
+        page.get_by_role("button", name="Start a chat").click()
+        page.wait_for_url(re.compile("workArea=chats"))
+        expect(page.get_by_text("Project files")).to_be_visible()
+        passed("only tabs with something in them are there, and an empty page says how something gets there and starts a chat in the project")
+
+        # 4. Many items, every width, dark and light
+        engine.fill(200)
+        engine.asked.clear()
+        visit("/library", named("Rose bakery").first)
+        page.wait_for_timeout(2500)
+        read = {params["id"] for method, params in engine.asked if method == "artifacts.get"}
+        assert 0 < len(read) < 40, len(read)
+        for _ in range(40):
+            cards.last.scroll_into_view_if_needed()
+            page.wait_for_timeout(120)
+            assert page.locator("[data-asset-preview] iframe").count() <= 16
+            if cards.count() == 203:
+                break
+        expect(cards).to_have_count(203)
+        passed(f"of 200 items {len(read)} are read at first, never more than 16 pages are drawn, and all can be reached")
+        def open_at(path, width):
+            page.goto(PAGE + path, wait_until="commit")
+            if width == 390:  # a phone opens the list of a section first
+                page.wait_for_function("performance.getEntriesByType('resource').some(one => one.name.includes('/ui/useLayoutStore.ts'))", timeout=60000)
+                page.evaluate("""async () => { const path = performance.getEntriesByType('resource').map(one => one.name).filter(url => url.includes('/ui/useLayoutStore.ts')).at(-1);
+                    (await import(path)).useLayoutStore.getState().setMobilePane('page'); }""")
+            expect(named("Rose bakery").first).to_be_visible(timeout=60000)
+            expect(frame("Rose bakery")).to_have_attribute("data-drawn", "true")
+
+        spread = lambda: page.evaluate("""() => { const over = one => one.scrollWidth > one.clientWidth + 1;
+            return [over(document.documentElement), [...document.querySelectorAll('[data-asset-name]')].filter(over).length]; }""")
+        for theme in ("dark", "light"):
+            page.evaluate("theme => localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme }, version: 5 }))", theme)
+            for width in (390, 1024, 1440):
+                page.set_viewport_size({"width": width, "height": 844 if width == 390 else 940})
+                for name, path in (("library", "/library"), ("project-artifacts", "/work?workProject=shop&workArea=artifacts")):
+                    open_at(path, width)
+                    assert spread() == [False, 0], (name, width, spread())
+                    page.wait_for_timeout(400)
+                    shot(f"{name}-{width}-{theme}")
+            page.get_by_title("List View").click() if page.get_by_title("List View").count() else page.locator("header button").nth(2).click()
+            page.wait_for_timeout(800)
+            shot(f"list-1440-{theme}")
+        # The largest size with the widest font, on the narrowest page
+        page.evaluate("localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: 'dark', fontFamily: MONO, localFontSize: 18 }, version: 5 }))".replace("MONO", "'JetBrains Mono'"))
+        for width in (1024, 390):
+            page.set_viewport_size({"width": width, "height": 844 if width == 390 else 940})
+            open_at("/library", width)
+            assert spread() == [False, 0], (width, spread())
+            assert all(one < 60 for one in page.locator("button[aria-pressed]", has=page.locator("svg")).evaluate_all("all => all.map(one => one.clientHeight)")), "a tab is one line"
+            shot(f"library-{width}-large-font")
+        passed("nothing is wider than the page at 390, 1024 and 1440 px, dark and light")
+        # The App itself asks for the list of tools when a chat opens, and for the font that is chosen
+        strange = [url for url in outside if not url.endswith("/cluaiz-tools/main/registry.json") and not url.startswith("https://fonts.googleapis.com/css2?family=JetBrains+Mono:")]
+        assert not strange and not errors, (strange, errors)
         browser.close()
 
 

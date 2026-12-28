@@ -33,6 +33,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | At most 16 pages are drawn at once, only near the screen, and taken off when far away; the others show their words | Each is a frame of its own | |
 | Content over 1 MB (10 MB for a picture) is not read for a card | The Engine gives only the whole content | |
 | The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
+| A tab with nothing in it is not there, and an empty page says how something gets there | A row of zeros was the first thing to see | |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |
@@ -50,7 +51,7 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 - `test/library_list.test.ts`: groups, filters, search, paging, `building`, deleting, the words on a card, the first lines of a text, four readings at a time.
 - `test/work_home_tiles.test.tsx`: the tile, its count and its address.
 - `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
-  a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing. Nothing outside the page is reached.
+  a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing, the tabs, an empty page, 200 items, and 390, 1024 and 1440 px in dark and light. Nothing outside the page is reached.
 - `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending

@@ -9,6 +9,8 @@ import { useListedChats } from '../../../store/chat/listedChats';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { loadWorkProjects } from '../../../store/notebook/workProjects';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
+import { pushViewRoute } from '../../../core/router';
+import { openWorkRoute } from '../../notebook/workNavigation';
 import { openChatAt } from '../../chat/utils/openChatAt';
 import { useSentFiles } from '../hooks/useSentFiles';
 import { belongsTo, type ArtifactHome } from '../homeArtifacts';
@@ -23,9 +25,9 @@ import { downloadItem, tried, useItemActions } from './useItemActions';
 
 const TABS: { id: 'all' | LibraryGroup; label: string; icon: React.ComponentType<any> }[] = [
     { id: 'all', label: 'All', icon: Icons.Layers },
+    { id: 'pages', label: 'Websites and apps', icon: Icons.Globe },
     { id: 'documents', label: 'Documents', icon: Icons.FileText },
     { id: 'pictures', label: 'Pictures', icon: Icons.Image },
-    { id: 'pages', label: 'Pages', icon: Icons.FileCode },
     { id: 'data', label: 'Data', icon: Icons.Table },
 ];
 const FILTERS: { id: LibraryFilter; label: string; icon: React.ComponentType<any> }[] = [
@@ -137,8 +139,23 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         toast.success(`"${asset.name}" is removed`);
     };
 
+    const inTrash = filter === 'trash';
+    const startChat = () => {
+        if (home?.projectId) return openWorkRoute({ viewId: 'all', projectId: home.projectId, area: 'chats', chatId: null });
+        useLayoutStore.getState().setActiveView('chat');
+        pushViewRoute('chat');
+    };
+    // A tab with nothing in it is not offered
+    const tabs = TABS.filter(({ id }) => id === 'all' || id === tab || counts[id] > 0);
+    const empty = query ? { title: 'Nothing matches', description: `Nothing here has "${query}" in its name, project or chat.` }
+        : inTrash ? { title: 'Trash is empty', description: 'What you move to Trash waits here until you restore it or delete it forever.' }
+            : filter === 'starred' ? { title: 'Nothing is starred', description: 'Star an item in its menu to find it here.' }
+                : tab !== 'all' && picked.length ? { title: `No ${TABS.find(({ id }) => id === tab)!.label.toLowerCase()} here`, description: 'The other tabs have items.' }
+                    : filter === 'sent' ? { title: 'No files from you yet', description: 'Every file and picture you send in a chat is listed here by itself.' }
+                        : { title: made ? 'No artifacts yet' : 'Nothing here yet', start: true, description: `Ask in ${home?.projectId ? `a chat of ${home.name}` : 'a chat'} for a website, a document or a drawing. It is saved here by itself${made ? '.' : ', and so is every file you send.'}` };
+
     const loading = status === 'idle' || status === 'loading' || sent.loading;
-    const problem = status === 'failed' ? error : sent.error, inTrash = filter === 'trash';
+    const problem = status === 'failed' ? error : sent.error;
     const size = inTrash ? shown.reduce((sum, asset) => sum + asset.size, 0) : 0;
     const filters = made ? FILTERS.filter(({ id }) => id !== 'made' && id !== 'sent') : FILTERS;
     const now = FILTERS.find(({ id }) => id === filter)!, FilterIcon = now.icon;
@@ -147,10 +164,10 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
             placeholder={made ? 'Search artifacts' : 'Search the Library'} workspace={!made}
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
-            tabs={<div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
-                {TABS.map(({ id, label, icon }) => <CategoryTabButton key={id} label={label} count={counts[id]} icon={icon} isActive={tab === id} onClick={() => setTab(id)} />)}
+            tabs={tabs.length > 1 && <div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+                {tabs.map(({ id, label, icon }) => <CategoryTabButton key={id} label={label} count={counts[id]} icon={icon} isActive={tab === id} onClick={() => setTab(id)} />)}
             </div>}
-            status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? ' · Reading older chats' : ''}</span>}
+            status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
             controls={<Dropdown align="end" panelClassName="w-44" value={filter} onChange={next => setFilter(next as LibraryFilter)}
                 options={filters.map(({ id, label, icon }) => ({ value: id, label, icon }))}
                 trigger={<Button variant="bare" type="button" title={`Show: ${now.label}`}
@@ -164,10 +181,9 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
             {shown.length ? view === 'grid' ? <AssetGrid assets={shown.slice(0, drawn)} actions={actions} /> : <AssetTable assets={shown.slice(0, drawn)} actions={actions} />
                 : loading ? <PageSkeleton variant="cards" count={8} label="Loading the list" />
                     : !problem && <EmptyState className="min-h-[380px]" icon={query ? <Icons.Search /> : <FilterIcon />}
-                        title={query ? 'Nothing matches' : inTrash ? 'Trash is empty' : filter === 'starred' ? 'Nothing is starred' : made ? 'No artifacts yet' : 'Nothing here yet'}
-                        description={query ? `Nothing here has "${query}" in its name, project or chat.` : inTrash || filter === 'starred' ? undefined
-                            : made ? `Pages, drawings and documents from the answers of ${home ? `the chats of ${home.name}` : 'your chats'} are saved here.` : 'What the AI makes in your chats and the files you send are listed here.'}
-                        action={query ? <Button type="button" size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button> : undefined} />}
+                        title={empty.title} description={empty.description}
+                        action={query ? <Button type="button" size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button>
+                            : 'start' in empty ? <Button type="button" onClick={startChat}>Start a chat</Button> : undefined} />}
             {rest && <div ref={end} aria-hidden="true" className="h-px" />}
         </LibraryLayout>
         {dialogs}
