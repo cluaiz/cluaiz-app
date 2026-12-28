@@ -9,7 +9,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | `components/ArtifactsPage.tsx` | The Artifacts page; `openId` is the item in the address (`workView=artifact:<id>`). `HomeArtifacts` is the page inside a project or Personal (`workArea=artifacts`, the open item in `workFolder`) |
 | `homeArtifacts.ts` | The `artifacts` tile of a project and of Personal, its count, and which items belong to it |
 | `components/LibraryPage.tsx` | The list: tabs, filter, search, order, grid or table |
-| `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order, and the code workspace beside it |
+| `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order and tabs |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
 | `components/useItemActions.tsx` | The "..." menu of an item and its dialogs |
 | `components/LibraryAssetParts.tsx` | Cards, table and tabs; the Library of an older Engine uses them too |
@@ -34,6 +34,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | Content over 1 MB (10 MB for a picture) is not read for a card | The Engine gives only the whole content | |
 | The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
 | A tab with nothing in it is not there, and an empty page says how something gets there | A row of zeros was the first thing to see | |
+| The Library is only the Library: the code workspace opens beside the chat | The width of that pane is kept, so once it had been open anywhere every opening of the Library showed it too | The pane beside the list, which nothing in the Library opened |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |

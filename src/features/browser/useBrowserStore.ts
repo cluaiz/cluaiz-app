@@ -82,9 +82,8 @@ export const useBrowserStore = create<BrowserStoreState>((set, get) => ({
             }));
         }
 
-        // The pane stands beside the main chat (that of a linked IDE project also in the Library). On any other page, and
-        // under Settings, the link would open out of sight.
-        if (layout.activeView !== 'chat' && !(linkedIde && layout.activeView === 'library')) layout.setActiveView('chat');
+        // The pane stands beside the main chat. On any other page, and under Settings, the link would open out of sight.
+        if (layout.activeView !== 'chat') layout.setActiveView('chat');
         if (layout.settingsOpen) document.dispatchEvent(new CustomEvent('close-settings'));
 
         if (!linkedIde) {

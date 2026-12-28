@@ -62,6 +62,8 @@ const ChatFilesLibrary: React.FC = () => {
                 previewUrl: asset.previewUrl,
                 pastedContent: asset.content
             });
+            // The code workspace stands beside the chat
+            handleBackToChat();
         } catch (err) {
             console.error('Failed to open in workspace:', err);
         }

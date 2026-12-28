@@ -162,7 +162,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
     const chatCount = removing ? new Set(removing.usages.map(usage => usage.sessionId)).size : 0;
     return <div className="flex min-w-0 flex-1" inert={hidden || undefined}>
         <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
-            placeholder={made ? 'Search artifacts' : 'Search the Library'} workspace={!made}
+            placeholder={made ? 'Search artifacts' : 'Search the Library'}
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
             tabs={tabs.length > 1 && <div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
                 {tabs.map(({ id, label, icon }) => <CategoryTabButton key={id} label={label} count={counts[id]} icon={icon} isActive={tab === id} onClick={() => setTab(id)} />)}
