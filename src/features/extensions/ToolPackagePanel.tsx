@@ -20,6 +20,7 @@ import { ToolPackageDetails } from './ToolPackageDetails';
 import { catalogueImage } from './catalogueView';
 import { DownloadingButton } from './ModelPackagePanel';
 import { StoreIcon } from '../store/StoreIcon';
+import { StorePreview } from '../store/StorePreview';
 import { newerVersion } from '../store/storeSearch';
 import { INSTALL_STEPS, useToolInventory, type ToolPackage } from './toolPackages';
 import { useCatalogue } from './useCatalogue';
@@ -202,6 +203,8 @@ export function ToolPackagePanel({ item, installing, canInstall, onInstall }: {
         {!installed && kind !== 'extension' && <p className="text-sm text-[var(--text-muted)]">
             Your connected Engine installs it and may download what it needs. Its permissions still apply.
         </p>}
+
+        <StorePreview name={item.name} preview={details?.preview} />
 
         <ToolPackageDetails item={item} kind={kind} version={version} inspected={inspected} published={published} />
 

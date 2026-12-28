@@ -79,6 +79,8 @@
 .cl-store .store-feature { display: flex; flex-direction: row; gap: 0; overflow: hidden; background: var(--tint); }
 .cl-store .store-feature[data-first] { min-height: calc(var(--space-unit) * 88); background: linear-gradient(120deg, var(--tint-strong), var(--tint)); }
 .store-feature img { display: block; object-fit: cover; }
+/* A package's own picture never sets the height of its card, however tall it is */
+.store-feature img[referrerpolicy] { aspect-ratio: 16 / 9; object-position: top; }
 .store-feature:not([data-first]) img { width: 30%; min-height: 9rem; flex-shrink: 0; }
 .store-feature[data-first] img { width: 54%; flex-shrink: 0; align-self: flex-end; height: calc(100% - var(--space-xl)); margin-top: var(--space-xl); object-position: left top; border-top-left-radius: var(--radius-lg); border: 1px solid var(--border-color); border-right: 0; border-bottom: 0; }
 .store-feature-text { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-xs); padding: var(--space-lg) var(--space-xl); }
@@ -133,6 +135,27 @@
 .store-pictures { display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
 .store-pictures figure { display: grid; gap: var(--space-sm); align-content: start; }
 .store-pictures img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border: 1px solid var(--border-color); border-radius: var(--radius-lg); }
+/* A package's preview: a row of tiles, each picture whole on the kind's colour, whatever its shape */
+.store-preview ul { display: flex; gap: var(--space-md); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: var(--space-sm); }
+.store-preview li { flex: 0 0 min(22rem, 82%); scroll-snap-align: start; }
+.store-preview-tile.store-preview-tile { display: flex; width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--tint, var(--bg-tertiary)); color: var(--text-primary); transition: border-color var(--motion-fast) var(--ease-standard); }
+.store-preview-tile.store-preview-tile:hover { border-color: color-mix(in srgb, var(--tone, var(--accent-color)) 45%, var(--border-color)); }
+.store-preview-tile.store-preview-tile:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -2px; }
+.store-preview-tile img { width: 100%; height: 100%; object-fit: contain; }
+.store-preview-video.store-preview-video { flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs); font-size: var(--text-base); font-weight: 600; background: var(--tint-strong, var(--bg-tertiary)); }
+.store-preview-video .store-quiet { font-weight: 400; }
+.store-preview-play { display: grid; place-items: center; width: calc(var(--space-unit) * 14); height: calc(var(--space-unit) * 14); margin-bottom: var(--space-xs); border-radius: var(--radius-full); background: var(--text-primary); color: var(--bg-primary); }
+/* The large view stands over the whole window, outside the Store's own box */
+.store-viewer { display: flex; flex-direction: column; gap: var(--space-md); height: 100%; min-height: 0; }
+.store-viewer-row { display: flex; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.store-viewer-row::-webkit-scrollbar { display: none; }
+.store-viewer-slide { display: grid; place-items: center; flex: 0 0 100%; min-width: 0; min-height: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.store-viewer-slide > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.store-viewer-slide > img[data-waiting] { background: var(--bg-tertiary); border-radius: var(--radius-lg); }
+.store-viewer-slide > iframe, .store-viewer-slide > .store-preview-tile { width: min(100%, calc((100dvh - 12rem) * 16 / 9)); height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); }
+.store-viewer-slide > iframe { border: 0; background: var(--bg-tertiary); }
+.store-viewer-bar { display: flex; align-items: center; justify-content: center; gap: var(--space-lg); min-height: calc(var(--space-unit) * 14); }
+.store-viewer-text { flex: 0 1 44rem; min-width: 0; text-align: center; overflow-wrap: anywhere; }
 .store-app-facts { display: grid; gap: var(--space-xl) calc(2 * var(--space-xl)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .store-points { display: grid; gap: var(--space-sm); padding-left: var(--space-lg); list-style: disc; color: var(--text-secondary); max-width: 44rem; }
 

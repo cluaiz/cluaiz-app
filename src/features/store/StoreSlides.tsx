@@ -4,7 +4,8 @@ import { Button } from '@cluaiz/ui/button';
 /** Long enough to read a name, a line and a reason */
 const STAY_MS = 8_000;
 const FIRST_MS = 2_000;
-export const lessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The system's setting, or the App's own */
+export const lessMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
 
 export interface StoreSlide { key: string; name: string; content: ReactNode }
 
