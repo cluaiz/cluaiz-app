@@ -59,7 +59,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const { activeView, activeExtension, sidebarPosition, toggleSidebar, sidebarPeeked, setSidebarPeeked, setActiveChatData, settingsOpen } = useLayoutStore();
     // Panel open or closed for this screen class: desktop keeps the saved choice, tablet uses a drawer, a phone
     // always shows the panel in its list pane (useSidebarPanel)
-    const { viewport, collapsed: sidebarCollapsed, setCollapsed: setSidebarCollapsed } = useSidebarPanel();
+    const { viewport, collapsed: sidebarCollapsed, setCollapsed: setSidebarCollapsed, none: noPanel } = useSidebarPanel();
     const workRoute = useWorkRoute();
     const projectChatsId = activeView === 'notebook' && workRoute.area === 'chats' ? workRoute.projectId : undefined;
     const scopedProject = useNotebookStore(state => projectChatsId ? state.notebooks[projectChatsId] : undefined);
@@ -645,6 +645,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     islands={islands}
                     sidebarCardClass={sidebarCardClass}
                     viewport={viewport}
+                    noPanel={noPanel}
                     sidebarCollapsed={sidebarCollapsed}
                     setSidebarCollapsed={setSidebarCollapsed}
                     isFlyoutOpen={isFlyoutOpen}
@@ -732,7 +733,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 onCreateLabel={handleCreateLabel}
                 onDeleteLabel={handleDeleteLabel}
                 sidebarCollapsed={sidebarCollapsed}
-                isFlyoutOpen={isFlyoutOpen}
+                isFlyoutOpen={isFlyoutOpen && activeView !== 'library'}
                 flyoutRef={flyoutRef}
                 handleFlyoutOpen={handleFlyoutOpen}
                 handleFlyoutLeave={handleFlyoutLeave}

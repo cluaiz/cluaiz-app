@@ -73,7 +73,7 @@ Decisions:
   `sidebarCollapsed`, so a narrow window never changes the desktop layout. `useSidebarPanel()`
   (components/layout) picks the right one.
 - `showPage()` (useLayoutStore) is called by rows that open a page: chat rows, New chat, Library, API
-  endpoints and SDK pages. The Store has no sidebar: its tabs and address are on the page. Phone: the page replaces the list. Tablet: the drawer closes.
+  endpoints and SDK pages. The Store and the Library have no sidebar panel (`hasNoPanel`): only the icon rail stays, and the saved choice for other pages is not changed there. On a phone the Library is always the page, and Back leads to the chats. Phone: the page replaces the list. Tablet: the drawer closes.
 - Back on a phone: the bar's arrow, the system Back gesture (popstate) and a swipe right from the left edge.
 - Touch screens (`pointer: coarse`, base.css): no tap flash, no double-tap zoom delay. Mouse: unchanged.
 - `index.html` sets `viewport-fit=cover`; AppShell and phone Settings pad by `env(safe-area-inset-*)`, which

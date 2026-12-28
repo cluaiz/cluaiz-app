@@ -7,6 +7,7 @@ import { releaseFeatures } from '../../core/releaseFeatures';
 import { CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
+import { LIBRARY_SEARCH } from '../../features/library/searchEvent';
 import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNotice';
 import { developerSideOf } from '../../features/developer/developerPlace';
 import { openDeveloper } from '../../features/developer/openDeveloper';
@@ -18,6 +19,8 @@ interface SidebarIconRailProps {
     islands: boolean;
     sidebarCardClass: string;
     viewport: 'desktop' | 'tablet' | 'phone';
+    /** A page without a panel: the logo opens nothing */
+    noPanel: boolean;
     sidebarCollapsed: boolean;
     setSidebarCollapsed: (collapsed: boolean) => void;
     isFlyoutOpen: boolean;
@@ -32,6 +35,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
     islands,
     sidebarCardClass,
     viewport,
+    noPanel,
     sidebarCollapsed,
     setSidebarCollapsed,
     isFlyoutOpen,
@@ -42,7 +46,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 }) => {
     const { activeView, sidebarPosition, settingsOpen } = useLayoutStore();
     const [isLogoHovered, setIsLogoHovered] = useState(false);
-    const developer = developerSideOf(activeView), inStore = activeView === 'app-store';
+    const developer = developerSideOf(activeView), inStore = activeView === 'app-store', inLibrary = activeView === 'library';
 
     return (
         <div
@@ -56,11 +60,11 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
             <div
                 onMouseEnter={() => setIsLogoHovered(true)}
                 onMouseLeave={() => setIsLogoHovered(false)}
-                onClick={viewport === 'tablet' && sidebarCollapsed ? () => setSidebarCollapsed(false) : undefined}
+                onClick={viewport === 'tablet' && sidebarCollapsed && !noPanel ? () => setSidebarCollapsed(false) : undefined}
                 className="py-md flex items-center justify-center"
             >
-                <div className={`w-9 h-9 flex items-center justify-center select-none flex-shrink-0 ${sidebarCollapsed ? '' : 'cursor-default'}`}>
-                    {sidebarCollapsed ? (
+                <div className={`w-9 h-9 flex items-center justify-center select-none flex-shrink-0 ${sidebarCollapsed && !noPanel ? '' : 'cursor-default'}`}>
+                    {sidebarCollapsed && !noPanel ? (
                         <Tooltip title="Open Sidebar" position="right">
                             {isLogoHovered ? (
                                 <ExpandSidebarButton sidebarPosition={sidebarPosition} onClick={() => setSidebarCollapsed(false)} />
@@ -77,12 +81,12 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                 <div className="flex shrink-0 flex-col items-center gap-sm w-full">
                     <DockIconButton tooltip="New Chat" icon={Plus} onClick={onNewChatClick} />
 
-                    <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
+                    <div onMouseEnter={inLibrary ? undefined : handleFlyoutOpen} onMouseLeave={inLibrary ? undefined : handleFlyoutLeave} className="relative flex items-center justify-center">
                         <DockIconButton
-                            tooltip={developer === 'apis' ? "Search Endpoints" : developer ? "Search SDK" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
+                            tooltip={inLibrary ? "Search the Library" : developer === 'apis' ? "Search Endpoints" : developer ? "Search SDK" : activeView === 'automation' ? "Agents navigation" : "Search & Chats"}
                             icon={SearchIcon}
-                            isActive={!settingsOpen && isFlyoutOpen}
-                            onClick={() => setIsFlyoutOpen(prev => !prev)}
+                            isActive={!settingsOpen && isFlyoutOpen && !inLibrary}
+                            onClick={() => inLibrary ? document.dispatchEvent(new Event(LIBRARY_SEARCH)) : setIsFlyoutOpen(prev => !prev)}
                         />
                     </div>
 

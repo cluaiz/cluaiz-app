@@ -8,6 +8,7 @@ import { usePanelStyle } from '../../core/panelStyle';
 import { openStore } from '../../features/store/openStore';
 import { useViewport } from '../../core/viewport';
 import { MobilePageBar } from './MobilePageBar';
+import { backToList, hasNoPanel } from './useSidebarPanel';
 import { isWorkPath, parseCurrentRoute, navigateTo, type MainViewId } from '../../core/router';
 
 
@@ -38,10 +39,11 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
     const viewport = useViewport();
     const mobilePane = useLayoutStore(state => state.mobilePane);
     const drawerOpen = useLayoutStore(state => state.drawerOpen);
-    const phoneList = viewport === 'phone' && !!sidebarContent && mobilePane === 'list';
+    const inLibrary = useLayoutStore(state => state.activeView === 'library'), noPanel = useLayoutStore(state => hasNoPanel(state.activeView));
+    const phoneList = viewport === 'phone' && !!sidebarContent && mobilePane === 'list' && !inLibrary;
     // The Agents page draws its own menu in the list, so it stays there, unseen, while the list is open
     const pageBehindList = useLayoutStore(state => state.activeView === 'automation') && phoneList;
-    const phonePage = viewport === 'phone' && (!sidebarContent || mobilePane === 'page');
+    const phonePage = viewport === 'phone' && (!sidebarContent || mobilePane === 'page' || inLibrary);
     // Auto: only from 19:00 to 07:00; the clock is read again every minute
     const [hour, setHour] = React.useState(() => new Date().getHours());
     useEffect(() => {
@@ -65,7 +67,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
         const onPop = () => {
             const layout = useLayoutStore.getState();
             const { view } = parseCurrentRoute();
-            if (isWorkPath(window.location.pathname) || view === 'app-store' || view === 'app-studio') layout.setMobilePane('page');
+            if (isWorkPath(window.location.pathname) || view === 'app-store' || view === 'app-studio' || view === 'library') layout.setMobilePane('page');
             else if (layout.mobilePane === 'page') layout.setMobilePane('list');
         };
         window.addEventListener('popstate', onPop);
@@ -84,12 +86,14 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
         const touch = event.changedTouches[0];
         if (!start || !touch) return;
         const dx = touch.clientX - start.x;
-        if (dx > 80 && Math.abs(touch.clientY - start.y) < dx / 2) useLayoutStore.getState().setMobilePane('list');
+        if (dx > 80 && Math.abs(touch.clientY - start.y) < dx / 2) backToList();
     };
 
     useEffect(() => {
         const collapseSidebar = (clearPeek: boolean) => {
             const layout = useLayoutStore.getState();
+            // Nothing to open or close here, and the choice for the other pages must not change unseen
+            if (hasNoPanel(layout.activeView)) return;
             if (!layout.sidebarOpen) useLayoutStore.setState({ sidebarOpen: true });
             layout.toggleSidebarCollapsed();
             if (clearPeek) layout.setSidebarPeeked(false);
@@ -120,7 +124,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
                 if (onCloseOverlay?.()) return true;
                 const layout = useLayoutStore.getState();
                 if (layout.drawerOpen) layout.setDrawerOpen(false);
-                else if (viewport === 'phone' && layout.mobilePane === 'page' && sidebarContent) layout.setMobilePane('list');
+                else if (viewport === 'phone' && phonePage && sidebarContent) backToList();
                 else return false;
                 return true;
             },
@@ -149,7 +153,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
 
         window.addEventListener('keydown', handleKeyDown, { capture: true });
         return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
-    }, [onStartChat, onCloseOverlay, viewport, sidebarContent]);
+    }, [onStartChat, onCloseOverlay, viewport, phonePage, sidebarContent]);
 
     // 2. Mouse Move Edge Detection (<= 5px to peek, > width + 40px to hide)
     useEffect(() => {
@@ -246,7 +250,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
                 {sidebarPosition === 'right' && renderRightPanel()}
 
             {/* Tablet: an open sidebar drawer lies over the page; a tap beside it closes it */}
-            {viewport === 'tablet' && drawerOpen && sidebarContent && (
+            {viewport === 'tablet' && drawerOpen && !noPanel && sidebarContent && (
                 <div aria-hidden="true" className="absolute inset-0 z-30 bg-black/30" onClick={() => useLayoutStore.getState().setDrawerOpen(false)} />
             )}
 

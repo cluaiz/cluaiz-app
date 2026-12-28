@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { useIconHover } from '@cluaiz/ui/icon';
 import type { LibrarySortOption } from '../types';
@@ -6,6 +6,7 @@ import { Dropdown } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { BackButton, Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
+import { LIBRARY_SEARCH } from '../searchEvent';
 import { LibrarySortButton, LibraryViewToggle, SORT_OPTIONS } from './LibraryAssetParts';
 
 // 💎 Interactive Header Branding with Parent Hover Animation
@@ -59,6 +60,13 @@ export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, place, onBa
     viewMode, setViewMode, sortOption, setSortOption, tabs, status, controls, children }) => {
     const headerMenuRef = useRef<HTMLButtonElement>(null);
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
+    const search = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // After the next drawing: an open item is closed by the same event
+        const focus = () => requestAnimationFrame(() => requestAnimationFrame(() => search.current?.querySelector('input')?.focus()));
+        document.addEventListener(LIBRARY_SEARCH, focus);
+        return () => document.removeEventListener(LIBRARY_SEARCH, focus);
+    }, []);
 
     return (
         <div style={{ fontFamily: 'var(--font-family)' }}
@@ -71,7 +79,7 @@ export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, place, onBa
                 </div>
 
                 {/* Center: Large Prominent Search Bar */}
-                <div className="flex-1 max-w-sm sm:max-w-md mx-sm sm:mx-lg min-w-[90px]">
+                <div ref={search} className="flex-1 max-w-sm sm:max-w-md mx-sm sm:mx-lg min-w-[90px]">
                     <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}

@@ -13,7 +13,8 @@ Work uses the animated Layers icon on the rail.
 
 `SidebarToggleIcon.tsx` shares the animated open and close icons across
 sidebar controls and mirrors them for right-side panels.
-The rail logo opens the sidebar when the panel is closed. The expanded rail
+The rail logo opens the sidebar when the panel is closed. In the Store and the Library there is no panel, so the logo opens nothing;
+in the Library the rail's Search puts the cursor in the search of the page. The expanded rail
 shows the logo with the default cursor.
 Work project chats reuse the Chats directory and its card actions. The Work
 route scopes the shared filters and keeps chat selection in the project view.

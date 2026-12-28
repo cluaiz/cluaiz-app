@@ -17,6 +17,7 @@ import { belongsTo, type ArtifactHome } from '../homeArtifacts';
 import { countGroups, filtered, madeAsset, sentAssets, sentKey, type LibraryFilter } from '../libraryList';
 import { withPreview } from '../cardPreview';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
+import { LIBRARY_SEARCH } from '../searchEvent';
 import type { LibraryAsset, LibraryGroup, LibrarySortOption } from '../types';
 import { ItemView } from './ItemView';
 import { CardsPlaceholder, TabsPlaceholder } from './LibraryOpening';
@@ -56,6 +57,12 @@ interface LibraryPageProps {
 export const LibraryPage: React.FC<LibraryPageProps> = ({ made = false, openId, onOpen, home, onBack }) => {
     const [ownId, setOwnId] = useState<string | null>(null);
     const open = onOpen ?? setOwnId, id = onOpen ? openId : ownId;
+    useEffect(() => {
+        if (!id) return;
+        const close = () => open(null);
+        document.addEventListener(LIBRARY_SEARCH, close);
+        return () => document.removeEventListener(LIBRARY_SEARCH, close);
+    }, [id, open]);
     // The list stays behind an open item, so its search and place are still there
     return <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1">
         <LibraryList made={made} home={home} onBack={onBack} onOpen={open} hidden={Boolean(id)} />
