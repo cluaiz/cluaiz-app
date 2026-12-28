@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { fsApi } from '../../../api/engine/fs';
 import type { DiskItemDto } from '../../../api/engine/fs/fs.types';
-import { isMarkdownFile, isMediaOrBinaryFile, isPdfFile } from '../../../utils/mediaResolver';
+import { isMarkdownFile, isMediaOrBinaryFile } from '../../../utils/mediaResolver';
 import { base64ToBlob, sniffMimeType } from '../../../utils/mimeSniffer';
 import { getFileExtension } from '../../../utils/filePath';
 import { LibraryAsset } from '../types';
+import { FileView, fileKind } from './FileView';
 import { CodeEditor } from '@cluaiz/ui/code';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { detectLanguageFromPath } from '../../../store/workspace/useProjectStore';
@@ -49,18 +50,7 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
         error?: string;
     }>();
     React.useEffect(() => {
-        if (!asset) return;
-        if (!asset.reference) {
-            const data = asset.previewUrl ?? asset.content;
-            if (isPdfFile(asset.name) && data?.startsWith('data:')) {
-                try {
-                    const url = URL.createObjectURL(base64ToBlob(data, 'application/pdf'));
-                    setReferenceResult({ source: asset, url });
-                    return () => URL.revokeObjectURL(url);
-                } catch { /* The normal preview reports unreadable PDF content. */ }
-            }
-            return;
-        }
+        if (!asset?.reference) return;
         const { path, isFolder } = asset.reference;
         const controller = new AbortController();
         let url: string | undefined;
@@ -96,6 +86,9 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
     }, [asset]);
     const reference = referenceResult?.source === asset ? referenceResult : undefined;
     const previewUrl = reference?.url ?? asset?.previewUrl;
+    const ending = getFileExtension(asset?.name) ?? '', kind = fileKind(ending);
+    // A file on another website cannot be read here, only shown
+    const fileUrl = previewUrl ?? (asset?.content?.startsWith('data:') ? asset.content : undefined), here = !fileUrl?.startsWith('http');
     const isFolder = Boolean(asset?.reference?.isFolder || reference?.entries);
 
     const resolvedContent = React.useMemo(() => {
@@ -232,6 +225,9 @@ export const AssetPreviewModal: React.FC<AssetPreviewModalProps> = ({
                             <bdi>{entry.name}</bdi>
                         </li>)}
                     </ul>
+                ) : !canEdit && kind && here && (fileUrl || kind === 'table') ? (
+                    <FileView key={asset.id} extension={ending} name={asset.name}
+                        content={fileUrl ? { url: fileUrl } : { text: resolvedContent }} />
                 ) : !canEdit && isPreviewableFile(asset.name) ? (
                     <FilePreviewDispatcher
                         filePath={asset.name}

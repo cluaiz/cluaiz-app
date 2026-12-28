@@ -2,6 +2,7 @@ import { artifactsApi } from '../../api/engine/artifacts/artifacts.api';
 import { base64ToBlob, sniffMimeType } from '../../utils/mimeSniffer';
 import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
 import { pageLook, type PageLook } from './stillPage';
+import { decodeText, parseRows, partingOf } from './tableText';
 import type { LibraryAsset } from './types';
 
 /** What a card shows of a document or a page; a picture has `thumb` */
@@ -38,25 +39,10 @@ export function documentLines(text: string): DocumentLine[] {
     return found;
 }
 
-/** The first rows of a table that is kept as text, with quotes read as every table program writes them. */
+/** The first rows of a table that is kept as text. */
 export function tableRows(text: string, tabs = false): string[][] {
-    const start = text.slice(0, 20_000).replace(/^\uFEFF/, ''), [first] = start.split('\n', 1);
-    // Some countries write a comma in their numbers and part the cells with ;
-    const parting = tabs ? '\t' : first.split(';').length > first.split(',').length ? ';' : ',';
-    const rows: string[][] = [];
-    let row: string[] = [], cell = '', quoted = false;
-    const endCell = () => { if (row.length < COLUMNS) row.push(cell.trim().slice(0, 60)); cell = ''; };
-    const endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = []; };
-    for (let at = 0; at < start.length && rows.length < ROWS; at++) {
-        const sign = start[at];
-        if (quoted) { if (sign !== '"') cell += sign; else if (start[at + 1] === '"') { cell += '"'; at++; } else quoted = false; }
-        else if (sign === '"' && !cell.trim()) { quoted = true; cell = ''; }
-        else if (sign === parting) endCell();
-        else if (sign === '\n') endRow();
-        else if (sign !== '\r') cell += sign;
-    }
-    if (rows.length < ROWS && (cell || row.length)) endRow();
-    return rows;
+    const start = text.slice(0, 20_000);
+    return parseRows(start, tabs ? '\t' : partingOf(start)).map(row => row.slice(0, COLUMNS).map(cell => cell.trim().slice(0, 60))).filter(row => row.some(Boolean)).slice(0, ROWS);
 }
 
 /** A drawing the AI wrote often has no namespace, and without one it is no picture. */
@@ -77,7 +63,8 @@ export function withPreview(asset: LibraryAsset): LibraryAsset {
     const table = isTable.test(extension);
     if (!(page || text || table) || size > LARGEST_TEXT || !(item || file?.ref)) return asset;
     return { ...asset, glance: async () => {
-        const read = item ? (await artifactsApi.get(item.id)).text ?? '' : await base64ToBlob((await chatRecordsApi.getBlob(file!.session_id, file!.ref!)).base64, 'text/plain').text();
+        const { text: kept, data_base64 } = item ? await artifactsApi.get(item.id) : { text: undefined, data_base64: (await chatRecordsApi.getBlob(file!.session_id, file!.ref!)).base64 };
+        const read = kept ?? decodeText(new Uint8Array(await base64ToBlob(data_base64 ?? '', '').arrayBuffer()));
         return page ? { page: pageLook(read) } : table ? { rows: tableRows(read, extension === 'tsv') } : { lines: documentLines(read) };
     } };
 }

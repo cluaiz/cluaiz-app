@@ -12,6 +12,7 @@ import { loadArtifacts, restoreArtifact, useArtifactItems } from '../../../store
 import { renderCode, renderDocument } from '../../../components/connected/Artifact';
 import { sniffMimeType } from '../../../utils/mimeSniffer';
 import { fileName } from '../libraryList';
+import { FileView, fileKind } from './FileView';
 import { MenuRows } from './LibraryAssetParts';
 import { isTauri } from '../../../api/client/ipc';
 import { FILE_ACTION, fileOf, tried, useItemActions } from './useItemActions';
@@ -56,12 +57,12 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
                 {item.deleted ? 'Restore' : 'Restore this version'}</Button>
         </div>}
         <div className="flex min-h-0 flex-1 flex-col">
-            {content?.text !== undefined && isKind(item.type)
+            {content?.text !== undefined && isKind(item.type) && !fileKind(item.extension)
                 ? <ChatArtifactView key={of} onBack={onBack} download={!isTauri()} actions={isTauri() ? <>{file}{actions}</> : actions} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress}
                     artifact={{ kind: item.type, title: item.title, file: fileName(item.title, item.extension), lines: content.text.trimEnd().split('\n').length, text: content.text }} />
                 : <>
                     <PageBar className="bg-[var(--bg-secondary)]" onBack={onBack} title={item.title} actions={<div className="flex items-center gap-xs">{file}{actions}</div>} />
-                    {content ? <OtherContent item={item} content={content} />
+                    {content ? <OtherContent key={of} item={item} content={content} action={<Button type="button" size="sm" variant="secondary" onClick={() => void tried(fileOf(item, version))}>{FILE_ACTION.label}</Button>} />
                         : read?.of === of ? <EmptyState className="flex-1" title="The content could not be read" description={read.error}
                             action={<Button type="button" size="sm" onClick={() => setAttempt(attempt + 1)}>Try again</Button>} />
                             : <PageSkeleton variant="cards" count={1} label="Loading the item" />}
@@ -71,12 +72,13 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
     </div>;
 }
 
-/** What is no page, drawing or document: a picture as it is, text as it is, and the rest only as a file. */
-function OtherContent({ item, content: { text, data_base64 } }: { item: ArtifactItem; content: ArtifactContent }) {
+/** What is no page, drawing or document: a picture, a table or a PDF as it is, text as it is, and the rest only as a file. */
+function OtherContent({ item, content: { text, data_base64 }, action }: { item: ArtifactItem; content: ArtifactContent; action: React.ReactNode }) {
+    if (fileKind(item.extension)) return <FileView extension={item.extension} name={item.title} content={{ text, base64: data_base64 }} action={action} />;
     if (item.type === 'picture' && data_base64) {
         // An <img> runs nothing and loads nothing, so it needs no frame and no word about what a page can send
         return <div className="flex min-h-0 flex-1 items-center justify-center p-md"><img alt={item.title} src={`data:${sniffMimeType(data_base64, item.extension)};base64,${data_base64}`} className="max-h-full max-w-full object-contain" /></div>;
     }
     if (text !== undefined) return <pre className="m-0 min-h-0 flex-1 overflow-auto whitespace-pre-wrap p-md font-mono text-sm text-[var(--text-primary)] custom-scrollbar [overflow-wrap:anywhere]">{text}</pre>;
-    return <EmptyState className="flex-1" title="There is no preview for this file" description={isTauri() ? 'Show it in its folder to open it in another program.' : 'Download it to open it in another program.'} />;
+    return <EmptyState className="flex-1" title="There is no preview for this file" action={action} />;
 }
