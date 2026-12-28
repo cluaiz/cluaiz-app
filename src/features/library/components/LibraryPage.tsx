@@ -4,7 +4,7 @@ import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { EmptyState, PageSkeleton, toast } from '@cluaiz/ui/feedback';
-import { loadArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
+import { loadArtifacts, refreshArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { useListedChats } from '../../../store/chat/listedChats';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { loadWorkProjects } from '../../../store/notebook/workProjects';
@@ -72,7 +72,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
     const [sort, setSort] = useState<LibrarySortOption>('newest'), [view, setView] = useState<'grid' | 'list'>('grid');
     const [removing, setRemoving] = useState<LibraryAsset | null>(null);
     const { menu, dialogs } = useItemActions({ open: onOpen });
-    useEffect(() => { void loadArtifacts(); }, [epoch]);
+    useEffect(() => { void refreshArtifacts(); }, [epoch]);
     // Only for the names of the projects; without them the entries still stand
     useEffect(() => { if (!Object.keys(useNotebookStore.getState().notebooks).length) void loadWorkProjects().catch(() => undefined); }, [epoch]);
 

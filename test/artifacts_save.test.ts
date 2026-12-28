@@ -13,7 +13,7 @@ import { useProfileAccess } from '../src/features/profile/ProfileAccessState';
 import { useEngineStore } from '../src/store/engine/useEngineStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
-import { artifactsOffered, findChatArtifacts, loadArtifacts, restoreArtifact, separateArtifact, trashArtifact, useArtifactItems } from '../src/store/library/useArtifactItems';
+import { artifactsOffered, findChatArtifacts, loadArtifacts, refreshArtifacts, restoreArtifact, separateArtifact, trashArtifact, useArtifactItems } from '../src/store/library/useArtifactItems';
 import { itemOf, startSavingAnswers } from '../src/features/chat/utils/saveAnswer';
 import { answerArtifacts, readArtifact, type ChatArtifact } from '../packages/ui/src/chat/visual';
 import { codeBlocks } from '../packages/ui/src/markdown/codeBlocks';
@@ -292,4 +292,32 @@ test('a list that could not be read is read again when the next chat asks', asyn
     engine.reply = reply;
     await findChatArtifacts('c');
     assert.equal(useArtifactItems.getState().status, 'ready');
+});
+
+test('a page that opens again keeps its list and gets what changed behind it', async t => {
+    const { engine } = setup(t);
+    const add = (title: string) => engine.reply('artifacts.save', { session_id: 'c', key: title, title, type: 'page', extension: 'html', text: title });
+    add('Plan');
+    await loadArtifacts();
+    await refreshArtifacts();
+    const before = items();
+    assert.deepEqual(before.map(({ title }) => title), ['Plan']);
+    // Put into the folder by hand: no event tells it
+    add('Notes');
+    const reading = refreshArtifacts();
+    assert.equal(useArtifactItems.getState().status, 'ready');
+    assert.equal(items()[0], before[0]);
+    assert.equal(refreshArtifacts(), reading);
+    await reading;
+    assert.deepEqual(items().map(({ title }) => title).sort(), ['Notes', 'Plan']);
+    assert.equal(items().find(({ title }) => title === 'Plan'), before[0]);
+    engine.items.splice(0, 1);
+    await refreshArtifacts();
+    assert.deepEqual(items().map(({ title }) => title), ['Notes']);
+    // An Engine that does not answer takes nothing away
+    const reply = engine.reply.bind(engine);
+    engine.reply = (method, params) => { if (method === 'artifacts.list') throw new Error('away'); return reply(method, params); };
+    await refreshArtifacts();
+    assert.equal(useArtifactItems.getState().status, 'ready');
+    assert.equal(items().length, 1);
 });

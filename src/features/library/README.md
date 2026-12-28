@@ -35,6 +35,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
 | A tab with nothing in it is not there, and an empty page says how something gets there | A row of zeros was the first thing to see | |
 | The Library is only the Library: the code workspace opens beside the chat | The width of that pane is kept, so once it had been open anywhere every opening of the Library showed it too | The pane beside the list, which nothing in the Library opened |
+| A page that opens again shows its last list at once and reads both lists anew behind it (`refreshArtifacts`, `useSentFiles`) | A loading screen on every click said nothing. A folder put into `artifacts` by hand has no event, so without the new reading it was not there until the App started again | Reading the list only once |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |

@@ -38,7 +38,7 @@ const isAway = (error: unknown) => error instanceof ApiError && !(error instance
 let owner = 0;
 const sameKey = (chatId: string, messageId: string, extension: string, size: number) => [chatId, messageId, extension, size].join('\n');
 
-let asking: Promise<boolean> | null = null, loading: Promise<void> | null = null;
+let asking: Promise<boolean> | null = null, loading: Promise<void> | null = null, refreshing: Promise<void> | null = null;
 const chats = new Map<string, Promise<void>>();
 /** Counts the looks at one item, so an answer that comes late does not take the place of a newer one */
 const looks = new Map<string, number>();
@@ -109,27 +109,37 @@ export function loadArtifacts(): Promise<void> {
     return loading ??= read();
 }
 
-async function read(): Promise<void> {
+/** For a page that is opened: shows what is known and reads the list again behind it. A folder that was put into the artifacts by hand has no event. */
+export function refreshArtifacts(): Promise<void> {
+    if (get().status !== 'ready') return loadArtifacts();
+    if (refreshing) return refreshing;
+    const mine: Promise<void> = refreshing = read(true).finally(() => { if (refreshing === mine) refreshing = null; });
+    return mine;
+}
+
+/** `behind`: the list stays as it is until the new one is here, also when the Engine does not answer */
+async function read(behind = false): Promise<void> {
     const { epoch } = get(), seen = new Set<string>();
     if (!await artifactsOffered()) { if (epoch === get().epoch) loading = null; return; }
     changed = new Set();
-    set({ status: 'loading', error: undefined });
+    if (!behind) set({ status: 'loading', error: undefined });
     try {
         for (const trash of [false, true]) {
             let after: string | undefined;
             do {
                 const page = await artifactsApi.list({ limit: PAGE, trash, after });
                 if (epoch !== get().epoch) return;
-                const fresh = page.artifacts.filter(item => !changed.has(item.id));
+                const fresh = page.artifacts.filter(item => !changed.has(item.id) && JSON.stringify(item) !== JSON.stringify(get().items[item.id]));
                 for (const item of page.artifacts) seen.add(item.id);
                 if (fresh.length) set(state => ({ items: { ...state.items, ...Object.fromEntries(fresh.map(item => [item.id, item])) } }));
                 after = page.next && page.next !== after ? page.next : undefined;
             } while (after);
         }
-        set(state => ({ status: 'ready', items: Object.fromEntries(Object.entries(state.items).filter(([id]) => seen.has(id) || changed.has(id))) }));
+        const gone = Object.keys(get().items).some(id => !seen.has(id) && !changed.has(id));
+        set(state => ({ status: 'ready', ...(gone ? { items: Object.fromEntries(Object.entries(state.items).filter(([id]) => seen.has(id) || changed.has(id))) } : {}) }));
     } catch (error) {
         // The next who needs the list reads it again
-        if (epoch === get().epoch) { loading = null; set({ status: 'failed', error: errorMessage(error) }); }
+        if (!behind && epoch === get().epoch) { loading = null; set({ status: 'failed', error: errorMessage(error) }); }
     }
 }
 
@@ -202,7 +212,7 @@ export async function separateArtifact(id: string, version: number): Promise<Art
 function startAgain(back = false): void {
     const { status, epoch, unsaved, same } = get();
     if (!back) owner++;
-    asking = loading = null;
+    asking = loading = refreshing = null;
     chats.clear(); looks.clear();
     set({ offered: null, items: {}, versions: {}, status: 'idle', error: undefined, unsaved: back ? unsaved : {}, same: back ? same : {}, epoch: epoch + 1 });
     if (status !== 'idle') void loadArtifacts();
