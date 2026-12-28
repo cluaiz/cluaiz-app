@@ -45,7 +45,7 @@ export interface UsageRow {
     ms: number;
 }
 
-export interface UsageRange { org_id: string; from: string; to: string }
+export interface UsageRange { org_id?: string; from: string; to: string }
 
 export const profileApi = {
     identity: (signal?: AbortSignal) => callCep<ProfileIdentity>('users.me', {}, { signal }),
