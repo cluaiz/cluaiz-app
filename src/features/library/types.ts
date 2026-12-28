@@ -1,4 +1,5 @@
 import type { ArtifactItem } from '../../api/engine/artifacts/artifacts.api';
+import type { Glance } from './cardPreview';
 import type { SentFile } from '../../api/engine/chat/chatHistory.api';
 
 export type LibraryCategory = 'all' | 'media' | 'files';
@@ -33,6 +34,8 @@ export interface LibraryAsset {
     pinned?: boolean;
     /** Reads its picture when it comes into view. Gives an address of a blob that the caller frees. */
     thumb?: () => Promise<string>;
+    /** Reads what its card shows of a page or a text */
+    glance?: () => Promise<Glance>;
     /** What the tab of the page shows it under; `other` is only under All */
     group?: LibraryGroup;
     /** The AI made it */
