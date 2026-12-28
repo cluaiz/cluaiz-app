@@ -9,6 +9,7 @@ import { WorkspacePicker } from './WorkspaceParts';
 import { openWorkRoute, type WorkRoute } from '../workNavigation';
 import { FolderGrid, ItemDialog } from './FolderGrid';
 import { DiskFolder } from '../disk/DiskFolder';
+import { extOf, type DiskEntry } from '../disk/diskApi';
 import { PROJECT_DESCRIPTION_LIMIT } from '../description';
 import { updateWorkProject } from '../../../store/notebook/workProjects';
 import { toast } from '@cluaiz/ui/feedback';
@@ -28,6 +29,9 @@ import { useProfileAccess } from '../../profile/ProfileAccessState';
 import { isEngineOwner } from '../../../api/engine/profile/profile.api';
 import { Dialog } from '@cluaiz/ui/overlay';
 const { Bot, Edit3, MessageSquare } = NotebookIcons;
+
+/** What Study is for: a note or a PDF */
+const isStudyMaterial = (entry: DiskEntry) => !entry.isFolder && ['md', 'txt', 'pdf'].includes(extOf(entry.name));
 
 function ProjectDescription({ description, onSave }: { description: string; onSave: (description: string) => Promise<unknown> }) {
     const [isEditingDesc, setIsEditingDesc] = useState(false);
@@ -92,6 +96,8 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     const [uploading, setUploading] = useState(0);
     const artifacts = useArtifactsOffered();
     const fileInput = useRef<HTMLInputElement>(null);
+    /** The project folder that has something to study, as last read */
+    const [studyRoot, setStudyRoot] = useState<string>();
 
     // The project's own folder in the Cluaiz workspace holds its `.agents/` and `sources/` (for a linked project it is not the linked folder)
     const base = book.agentFolder ?? book.path;
@@ -158,7 +164,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
 
     const description = <ProjectDescription description={book.description ?? ''}
         onSave={(value) => updateWorkProject(book.id, { description: value })} />;
-    const studying = route.area === 'study' && Boolean(book.modes?.includes('study'));
+    const studying = route.area === 'study' && Boolean(book.path);
     const showCover = book.parentId === null && route.trail.length === 0 && !route.file;
 
     return (
@@ -181,7 +187,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                     {/* No hard line under the banner: it fades into the page's theme background so the two read as one */}
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
                     <div className="absolute right-3 top-3 z-sticky flex gap-sm">
-                        {book.modes?.includes('study') && <Button size="sm" variant="secondary"
+                        {(studying || (book.path && studyRoot === book.path)) && <Button size="sm" variant="secondary"
                             onClick={() => openWorkRoute({ ...route, area: studying ? undefined : 'study' })}>
                             {studying ? 'All files' : 'Study'}
                         </Button>}
@@ -199,6 +205,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
                 {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
+                    onRootRead={(entries) => setStudyRoot(entries.some(isStudyMaterial) ? book.path : undefined)}
                     fixed={home && homeTiles(home.base, book.title, route, book.path, artifacts)} creators={home && addSourceMenu(route, undefined, book.path)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}

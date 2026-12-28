@@ -13,6 +13,9 @@ export const artifactView = (id: string | null) => id ? ARTIFACT + id : ARTIFACT
 export const artifactOfView = (viewId: string): string | null | undefined =>
     viewId === ARTIFACTS_VIEW ? null : viewId.startsWith(ARTIFACT) ? viewId.slice(ARTIFACT.length) || null : undefined;
 
+/** A list of the projects with one mode, which the sidebar had before: a saved address of one shows all projects */
+const OLD_MODE = 'mode:';
+
 export interface WorkRoute {
     viewId: string;
     projectId?: string;
@@ -31,7 +34,7 @@ function validSegment(segment: string): boolean {
 
 export function readWorkRoute(search: string): WorkRoute {
     const params = new URLSearchParams(search);
-    const viewId = params.get(VIEW) || 'all';
+    const asked = params.get(VIEW) || 'all', viewId = asked.startsWith(OLD_MODE) ? 'all' : asked;
     const projectId = params.get(PROJECT) || undefined;
     if (!projectId && viewId !== PERSONAL_VIEW) return { viewId, trail: [] };
     const area = params.get(AREA);

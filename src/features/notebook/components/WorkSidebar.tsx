@@ -9,13 +9,11 @@ import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
 import { artifactOfView, artifactView, ARTIFACTS_VIEW, openWorkRoute, PERSONAL_VIEW, useWorkRoute } from '../workNavigation';
 import { artifactsOffered, loadArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { Lucide, User } from '@cluaiz/ui/icon';
-import { PROJECT_MODES, projectModeView } from '../projectModes';
-import { ClockIcon, LayoutGridIcon, ListChecksIcon } from '@animateicons/react/lucide';
+import { ClockIcon, LayoutGridIcon } from '@animateicons/react/lucide';
 import { Button } from '@cluaiz/ui/button';
 
 const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
-const modeIcons = { code: NotebookIcons.Code, tasks: createAnimateIconsIcon(ListChecksIcon), artifacts: NotebookIcons.Layers, study: NotebookIcons.BookOpen };
 
 const itemIcons = { page: Lucide.FileCode, drawing: Lucide.FileImage, document: Lucide.FileText, picture: Lucide.Image, table: Lucide.Table, slides: Lucide.FileText, file: Lucide.FileBox };
 
@@ -38,7 +36,7 @@ export function WorkSidebar() {
     const roots = useMemo(() => Object.values(notebooks).filter((n) => n.parentId === null), [notebooks]);
     const ordered = useMemo(() => [...workspaces].sort((a, b) => b.usedAt - a.usedAt), [workspaces]);
 
-    // With an Engine that keeps what the AI makes, Artifacts is a page of its own and no mode of the projects
+    // Only an Engine that keeps what the AI makes has an Artifacts page
     const { offered, items, epoch } = useArtifactItems();
     useEffect(() => { void artifactsOffered().then((found) => found ? loadArtifacts() : undefined); }, [epoch]);
     const kept = useMemo(() => Object.values(items).filter((item) => !item.deleted), [items]);
@@ -81,20 +79,6 @@ export function WorkSidebar() {
             })}
         </div>}
 
-        <div className="mt-sm border-t border-[var(--border-color)]/60">
-            <div className={sectionClass}>Modes</div>
-            {PROJECT_MODES.filter(({ id }) => !offered || id !== 'artifacts').map(({ id, label }) => {
-                const view = projectModeView(id);
-                const Icon = modeIcons[id];
-                const count = roots.filter((project) => project.modes?.includes(id)).length;
-                return <Button variant="bare" key={id} type="button" aria-current={activeId === view ? 'page' : undefined}
-                    onClick={() => go(view)} className={navClass(activeId === view)}>
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="flex-1">{label}</span>
-                    <span className="tabular-nums text-[var(--text-muted)]">{count}</span>
-                </Button>;
-            })}
-        </div>
         <div className="mt-sm flex items-center justify-between border-t border-[var(--border-color)]/60 pr-xs">
             <div className={sectionClass}>Collections</div>
             {workspaces.length < MAX_WORKSPACES && <Tooltip title="New collection" position="bottom">

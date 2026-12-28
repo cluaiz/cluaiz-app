@@ -2,7 +2,6 @@ import { projectsApi, type EngineProject } from '../../api/engine/projects/proje
 import { useNotebookStore, type Notebook } from './useNotebookStore';
 import { useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { useConnectionStore } from '../engine/useConnectionStore';
-import { readProjectModes } from '../../features/notebook/projectModes';
 
 const text = (value: unknown) => typeof value === 'string' ? value : undefined;
 const timestamp = (value?: string) => value ? Date.parse(value) || 0 : 0;
@@ -23,7 +22,6 @@ function toNotebook(project: EngineProject): Notebook {
         icon: text(app.icon) ?? 'Folder', coverTheme: text(app.coverTheme) ?? 'aurora',
         coverImage: text(app.coverImage), description: text(app.description) ?? '',
         workspaceId: text(app.workspaceId), favorite: app.favorite === true,
-        modes: readProjectModes(app.modes),
         aiIntent: '', tags: [], content: null, sources: [], chatSessionIds: [],
     };
 }
@@ -48,7 +46,7 @@ export async function loadWorkProjects() {
 }
 
 export async function updateWorkProject(id: string, { title, ...changes }: Partial<Pick<Notebook,
-    'title' | 'description' | 'icon' | 'coverTheme' | 'coverImage' | 'workspaceId' | 'favorite' | 'modes'>>) {
+    'title' | 'description' | 'icon' | 'coverTheme' | 'coverImage' | 'workspaceId' | 'favorite'>>) {
     const current = await projectsApi.get(id);
     const app = { ...current.app, ...changes };
     return rememberWorkProject(await projectsApi.update(id, current.revision, title, app));

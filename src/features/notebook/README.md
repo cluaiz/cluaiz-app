@@ -52,26 +52,26 @@ links open the same destination under `/work`. Folder and file names are relativ
 project or Agent root. Opening a link requires access to that project on the
 connected Engine. Browser Back and Forward replay Work navigation.
 
-In card Edit and Create, the collection dropdown also lets users choose Code,
-Tasks, Artifacts, and Study in any combination. Modes and collection are saved
-together by the card's Save or Create button in the Engine project metadata.
-Cards show up to two badges at the top. With more labels, the second slot
-shows the remaining count. Hover or activate that badge to see the hidden modes.
-The built-in Modes sidebar entries filter projects independently of Collections.
-Creating or linking a project in a mode selects that mode by default.
-The card menu offers Open with IDE for projects with Code enabled and Open
-chat for other projects. Work sidebar icons and emoji animate once when the
+In card Edit and Create, the badge is a dropdown with No collection, every collection, and
+New collection, which makes one and chooses it for this project. The card's Save or Create
+button writes the choice to the Engine project metadata. Outside editing the badge shows the collection.
+Projects have no modes. `app.modes` of a project saved earlier is neither read nor changed: saving
+sends back every `app` field it does not edit (`updateWorkProject`). An address of a list by mode
+(`workView=mode:<id>`) shows All projects, and one with a project in it opens that project (`readWorkRoute`).
+`python test/work_sidebar_browser.py <folder>` checks this in the running App page, at 1440 and 390 pixels, with made-up projects.
+The card menu offers Open chat and Open with IDE for every project with a folder. Work sidebar icons and emoji animate once when the
 pointer enters their row, subject to the App's Reduce motion setting.
+The project page has a Study button when its folder holds a note (`.md`, `.txt`) or a PDF; sub folders are not searched for them.
 Study shows folders, notes, PDFs, and images. New note writes a Markdown file to
 the current folder. Notes open in Markdown preview and can be edited and saved
 through the existing file API. All files returns to the full folder browser.
-When Code is enabled, Project chats can open an existing chat or start a new
+Project chats can open an existing chat or start a new
 one alongside the IDE for the same project. Opening a regular chat hides the
-IDE. Tasks and Artifacts can be assigned to projects for organization.
+IDE.
 
 With an Engine that keeps artifacts, Artifacts is a page of its own under Views (`workView=artifacts`, one item
-`workView=artifact:<id>`), pinned items stand below it, and it is not listed under Modes. The page is
-`features/library/components/ArtifactsPage.tsx`. An older Engine keeps the mode in the list.
+`workView=artifact:<id>`), and pinned items stand below it. The page is
+`features/library/components/ArtifactsPage.tsx`. With an older Engine the sidebar has no Artifacts line.
 
 An empty project card shows Add a description beneath the name. Clicking it
 opens the card editor and focuses the description. Read or edit saved

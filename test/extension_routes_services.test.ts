@@ -164,7 +164,7 @@ test('project chat selection and drafts stay inside the Work URL', () => {
 test('Work links keep relative file names on refresh and clear them when leaving Work', () => {
     const page = browser('/work');
     const route = {
-        viewId: 'mode:study', projectId: 'office-1', area: 'study' as const,
+        viewId: 'favorites', projectId: 'office-1', area: 'study' as const,
         trail: ['Reports + 2026', 'नई फ़ाइलें'], file: 'Notes #1.md',
     };
     try {
@@ -176,6 +176,15 @@ test('Work links keep relative file names on refresh and clear them when leaving
         pushViewRoute('library');
         assert.equal(page.url.pathname + page.url.search, '/library');
     } finally { page.restore(); }
+});
+
+test('an address of a project list by mode shows all projects, and keeps the project it names', () => {
+    for (const mode of ['code', 'tasks', 'artifacts', 'study']) {
+        assert.deepEqual(readWorkRoute(`?workView=mode:${mode}`), { viewId: 'all', trail: [] });
+        const inside = readWorkRoute(`?workView=mode:${mode}&workProject=office-1&workArea=study&workFolder=Notes`);
+        assert.deepEqual([inside.viewId, inside.projectId, inside.area, inside.trail], ['all', 'office-1', 'study', ['Notes']]);
+    }
+    assert.equal(readWorkRoute('?workView=ws-1').viewId, 'ws-1');
 });
 
 test('old Work URLs canonicalize without losing the requested project or folder', () => {

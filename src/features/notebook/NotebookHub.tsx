@@ -23,12 +23,11 @@ import { AddProjectMenu } from './disk/AddProjectMenu';
 import { errorText } from './disk/diskApi';
 import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../api/engine/projects/projects.api';
-import { loadWorkProjects, rememberWorkProject, updateWorkProject, workProjectsKnown } from '../../store/notebook/workProjects';
+import { loadWorkProjects, rememberWorkProject, workProjectsKnown } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
 import { artifactOfView, artifactView, openWorkRoute, PERSONAL_VIEW, useWorkRoute } from './workNavigation';
 import { ArtifactsPage } from '../library/components/ArtifactsPage';
 import { PersonalPage } from './agents/AgentsPage';
-import { modeForWorkView, PROJECT_MODES } from './projectModes';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
 
@@ -61,11 +60,9 @@ export const NotebookHub: React.FC = () => {
     useEffect(() => { void reload(); }, [reload]);
     const route = useWorkRoute();
     const workspaceId = route.viewId;
-    const mode = modeForWorkView(workspaceId);
     const personal = workspaceId === PERSONAL_VIEW;
     const artifact = route.projectId ? undefined : artifactOfView(workspaceId);
     const workspace = useWorkspaceStore((store) => store.workspaces.find((item) => item.id === workspaceId));
-    const modeLabel = PROJECT_MODES.find(({ id }) => id === mode)?.label;
     const sortTriggerRef = useRef<HTMLButtonElement>(null);
 
     // Active item pointers
@@ -98,8 +95,7 @@ export const NotebookHub: React.FC = () => {
 
         // Workspace: "all" shows every project, a workspace shows only its own
         if (workspaceId === 'favorites') items = items.filter((n) => n.favorite);
-        if (mode) items = items.filter((n) => n.modes?.includes(mode));
-        else if (workspace) items = items.filter((n) => n.workspaceId === workspace.id);
+        if (workspace) items = items.filter((n) => n.workspaceId === workspace.id);
         // Recently opened: the last 12 touched, newest first, whatever sort is picked
         if (workspaceId === 'recent') items = items.filter((item) => item.openedAt).sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0)).slice(0, 12);
 
@@ -125,7 +121,7 @@ export const NotebookHub: React.FC = () => {
             }
             return 0;
         });
-    }, [notebooks, workspaceId, workspace, mode, searchQuery, sortOption]);
+    }, [notebooks, workspaceId, workspace, searchQuery, sortOption]);
 
     // Navigation back handler
     const handleBack = () => {
@@ -156,7 +152,7 @@ export const NotebookHub: React.FC = () => {
         if (item.itemType === 'book') {
             setCurrentFolderId(null);
             setActivePageId(null);
-            openWorkRoute({ viewId: workspaceId, projectId: item.id, area: mode === 'study' ? 'study' : undefined });
+            openWorkRoute({ viewId: workspaceId, projectId: item.id });
         } else {
             setActivePageId(item.id);
         }
@@ -216,7 +212,7 @@ export const NotebookHub: React.FC = () => {
                             )}
                         >
                             <NotebookIcons.FolderOpen className="text-[var(--accent-color)]" />
-                            <span className="hidden sm:inline">{modeLabel ?? workspace?.name ?? 'Projects'}</span>
+                            <span className="hidden sm:inline">{workspace?.name ?? 'Projects'}</span>
                         </Button>
 
                         {/* How many projects the cards show right now, small at the bottom right of the title */}
@@ -299,13 +295,9 @@ export const NotebookHub: React.FC = () => {
                     {/* New project: from the workspace, from any folder, or a new folder in the workspace */}
                     {!activePageId && (
                         <AddProjectMenu onNew={() => setIsCreatingInline(true)} onAdd={async (path) => {
-                            const app = mode ? { modes: [mode] } : workspace ? { workspaceId: workspace.id } : undefined;
+                            const app = workspace ? { workspaceId: workspace.id } : undefined;
                             const { project } = await projectsApi.link(path, app);
-                            const item = rememberWorkProject(project);
-                            const modes = item.modes ?? [];
-                            const opened = mode && !modes.includes(mode)
-                                ? await updateWorkProject(item.id, { modes: [...modes, mode] }) : item;
-                            handleOpenItem(opened);
+                            handleOpenItem(rememberWorkProject(project));
                         }} />
                     )}
                 </div>
@@ -343,12 +335,12 @@ export const NotebookHub: React.FC = () => {
                                     <NotebookIcons.BookOpen size={28} className="text-[var(--accent-color)]" />
                                 </div>
                                 <h3 className="text-lg font-bold text-[var(--text-primary)] mb-xs">
-                                    {searchQuery ? 'No matching projects' : modeLabel ? `No ${modeLabel} projects yet` : 'No projects here yet'}
+                                    {searchQuery ? 'No matching projects' : 'No projects here yet'}
                                 </h3>
                                 <p className="text-sm text-[var(--text-muted)] max-w-sm mx-auto mb-5 leading-relaxed">
                                     {searchQuery
                                         ? `No projects match "${searchQuery}". Try a different keyword.`
-                                        : modeLabel ? 'Create a project here, or add this mode to an existing project.' : 'Create a project or link an existing folder.'}
+                                        : 'Create a project or link an existing folder.'}
                                 </p>
                                 <Button
                                     onClick={() => setIsCreatingInline(true)}
@@ -366,7 +358,6 @@ export const NotebookHub: React.FC = () => {
                                         initialEditing={true}
                                         defaultItemType="book"
                                         defaultWorkspaceId={workspace?.id}
-                                        defaultMode={mode}
                                         parentId={null}
                                         onSaveNew={async ({ title, itemType, ...app }) => {
                                             rememberWorkProject(await projectsApi.create(title, app));

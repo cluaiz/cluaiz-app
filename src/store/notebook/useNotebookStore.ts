@@ -121,7 +121,6 @@ export interface Notebook {
     chatSessionIds: string[];
     /** The Work workspace this root item belongs to; none means it shows only under All */
     workspaceId?: string;
-    modes?: import('../../features/notebook/projectModes').ProjectMode[];
     /** A project that is a real folder on disk: its absolute path (read and written through the Engine's fs.*) */
     path?: string;
     agentFolder?: string;

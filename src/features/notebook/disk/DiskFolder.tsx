@@ -166,7 +166,7 @@ function NameDialog({ value, onClose, onSave }: { value: { title: string; initia
  * the Toolkit filter menu and one "+" (new page as a .md file, new folder, upload). Folders open in place with a
  * path bar; files open in DiskFileView. What is added or changed here is changed on disk.
  */
-export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, onlyFixed = false, look, revision, emptyText, onBack }: {
+export function DiskFolder({ root, rootName, description, header, route, study = false, onAddToChat, onRoute = openWorkRoute, creators = [], rich = false, emptyWhenMissing = false, fixed = [], hide = [], tools = true, preferences, onOpenFolder, missingFile, showPath = true, newPage = true, newFolder = true, canUpload = true, onlyFixed = false, look, revision, emptyText, onBack, onRootRead }: {
     root: string; rootName: string; description?: React.ReactNode; header?: React.ReactNode; route: WorkRoute; study?: boolean;
     onAddToChat?: (entry: ChatReference) => void;
     /** Where opening a folder or file goes. Default: the Work address. */
@@ -204,6 +204,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
     missingFile?: (reload: () => void) => React.ReactNode;
     /** Back from the root folder (inside a folder, Back goes up one folder) */
     onBack?: () => void;
+    /** What the root folder holds, each time it was read */
+    onRootRead?: (entries: DiskEntry[]) => void;
 }) {
     const { trail, file } = route;
     const here = joinPath(root, ...trail);
@@ -241,6 +243,8 @@ export function DiskFolder({ root, rootName, description, header, route, study =
      * elsewhere) must not replace the new folder's list */
     const shownPath = useRef(here);
     shownPath.current = here;
+    const rootRead = useRef(onRootRead);
+    rootRead.current = onRootRead;
 
     const load = useCallback(async (background = false) => {
         if (here !== shownPath.current) return;
@@ -250,6 +254,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
             const result = await listFolder(here);
             if (request === listRequest.current) {
                 setEntries(result);
+                if (here === joinPath(root)) rootRead.current?.(result);
                 setError(null);
                 if (background) setFileRevision(revision => revision + 1);
             }
@@ -267,7 +272,7 @@ export function DiskFolder({ root, rootName, description, header, route, study =
                 setLoading(false);
             }
         }
-    }, [here, mayBeMissing]);
+    }, [here, root, mayBeMissing]);
     useEffect(() => {
         setEntries([]);
         setSelection(null);

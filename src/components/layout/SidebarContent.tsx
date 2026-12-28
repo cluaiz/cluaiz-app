@@ -12,7 +12,6 @@ import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { projectsApi, type EngineProject } from '../../api/engine/projects/projects.api';
 import { openWorkRoute, useWorkRoute } from '../../features/notebook/workNavigation';
 import { useNotebookStore } from '../../store/notebook/useNotebookStore';
-import { modeForWorkView } from '../../features/notebook/projectModes';
 import { ProjectIcon } from '../../features/projects/ProjectIcons';
 import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
@@ -598,7 +597,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 )}
                 {(projectChatsId || (activeFilter === 'Project' && projectFilter)) && <div className="flex items-center gap-sm px-sm text-sm">
                     <BackButton label={projectChatsId ? 'Back to projects' : 'Back to project list'} onClick={() => {
-                        if (projectChatsId) openWorkRoute({ ...workRoute, area: modeForWorkView(workRoute.viewId) === 'study' && scopedProject?.modes?.includes('study') ? 'study' : undefined });
+                        if (projectChatsId) openWorkRoute({ ...workRoute, area: undefined });
                         else { setProjectFilter(null); setSearchQuery(''); }
                     }} />
                     {projectChatsId ? <span className="min-w-0 truncate">{scopedProject?.title ?? 'Project'}</span>

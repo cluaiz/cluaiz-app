@@ -12,8 +12,6 @@ import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { openWorkRoute, readWorkRoute } from '../workNavigation';
-import { ProjectModeBadges, ProjectModeChoices } from './ProjectModes';
-import type { ProjectMode } from '../projectModes';
 
 /**
  * Which workspace dialog is open. It lives here, not in the card or menu that asked for it, so the dialog is drawn
@@ -71,9 +69,9 @@ export function WorkspaceRow({ ws, chosen, onPick, onDone }: { ws: Workspace; ch
 }
 
 /** A menu of every workspace, with an optional "No collection" row on top and "New collection" at the bottom */
-function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNone, onCreated, children }: {
+function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNone, onCreated }: {
     open: boolean; onClose: () => void; triggerRef: React.RefObject<HTMLButtonElement | null>; list: Workspace[];
-    value?: string; onPick: (id: string | undefined) => void; withNone?: boolean; onCreated?: (id: string) => void; children?: React.ReactNode;
+    value?: string; onPick: (id: string | undefined) => void; withNone?: boolean; onCreated?: (id: string) => void;
 }) {
     const { edit } = useWorkspaceUi();
     const total = useWorkspaceStore((s) => s.workspaces.length);
@@ -84,7 +82,6 @@ function WorkspaceMenu({ open, onClose, triggerRef, list, value, onPick, withNon
             <div role="separator" className="ui-dd-separator" />
             <DropdownItem icon={NotebookIcons.Plus} onClick={() => { onClose(); edit('new', onCreated); }}>New collection</DropdownItem>
         </>}
-        {children}
     </Dropdown>;
 }
 
@@ -191,9 +188,8 @@ function DeleteDialog({ ws, onClose }: { ws: Workspace | null; onClose: () => vo
  * The workspace a project belongs to, shown on its card. While editing it opens the workspace menu: every
  * workspace, "No collection", and "New collection", which makes one and files the project in it.
  */
-export function WorkspacePicker({ value, onChange, editing = false, fallback, modes, onModesChange, disabled }: {
-    value?: string; onChange?: (id: string | undefined) => void; editing?: boolean; fallback: string;
-    modes?: readonly ProjectMode[]; onModesChange?: (modes: ProjectMode[]) => void; disabled?: boolean;
+export function WorkspacePicker({ value, onChange, editing = false, fallback, disabled }: {
+    value?: string; onChange?: (id: string | undefined) => void; editing?: boolean; fallback: string; disabled?: boolean;
 }) {
     const workspaces = useWorkspaceStore((s) => s.workspaces);
     const [open, setOpen] = useState(false);
@@ -201,22 +197,13 @@ export function WorkspacePicker({ value, onChange, editing = false, fallback, mo
     const current = workspaces.find((ws) => ws.id === value);
     const badge = `inline-flex shrink-0 items-center gap-xs text-2xs font-bold uppercase tracking-wider px-sm py-0.5 rounded-full border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]`;
     const label = <>{current && <ProjectIcon name={current.icon} className="h-3 w-3 shrink-0" size={12} />}<span className="max-w-[120px] truncate">{current?.name ?? fallback}</span></>;
-    const staticBadge = <span className={badge}>{label}</span>;
-    if (!editing || !onChange) return modes?.length
-        ? <ProjectModeBadges modes={modes} leading={current ? staticBadge : undefined} badgeClass={badge} />
-        : staticBadge;
-    const picker = <>
+    if (!editing || !onChange) return <span className={badge}>{label}</span>;
+    return <>
         <Button variant="bare" ref={trigger} type="button" aria-expanded={open} disabled={disabled} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
-            className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title={onModesChange ? 'Choose collection and modes' : 'Choose a collection'}>
+            className={`${badge} cursor-pointer hover:text-[var(--text-primary)]`} title="Choose a collection">
             {label}<NotebookIcons.ChevronDown className="h-3 w-3" />
         </Button>
         <WorkspaceMenu open={open} onClose={() => setOpen(false)} triggerRef={trigger} list={workspaces} value={value}
-            onPick={onChange} withNone onCreated={(id) => onChange(id)}>
-            {modes && onModesChange && <fieldset className="mt-xs border-t border-[var(--border-color)]/60 pt-xs" aria-label="Modes">
-                <div className="px-sm pb-xs pt-xs text-2xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Modes</div>
-                <ProjectModeChoices modes={modes} onChange={onModesChange} disabled={disabled} />
-            </fieldset>}
-        </WorkspaceMenu>
+            onPick={onChange} withNone onCreated={(id) => onChange(id)} />
     </>;
-    return modes?.length ? <ProjectModeBadges modes={modes} leading={picker} badgeClass={badge} /> : picker;
 }

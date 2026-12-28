@@ -34,7 +34,6 @@ function formatDate(timestamp: number): string {
 
 import { updateWorkProject, removeWorkProject } from '../../../store/notebook/workProjects';
 import { openProjectIde } from '../openProjectIde';
-import type { ProjectMode } from '../projectModes';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 
@@ -53,11 +52,9 @@ interface NotebookCardProps {
         coverImage?: string;
         itemType: NotebookItemType;
         workspaceId?: string;
-        modes?: ProjectMode[];
     }) => Promise<void>;
     /** The workspace a new project starts in (the open tab) */
     defaultWorkspaceId?: string;
-    defaultMode?: ProjectMode;
     onCancelNew?: () => void;
 }
 
@@ -71,7 +68,6 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     onSaveNew,
     onCancelNew,
     defaultWorkspaceId,
-    defaultMode,
 }) => {
     const isNew = !item;
     const { createItem } = useNotebookStore();
@@ -87,7 +83,6 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
     const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
     const pointRef = useRef<HTMLSpanElement>(null);
     const [editWorkspace, setEditWorkspace] = useState<string | undefined>(item ? item.workspaceId : defaultWorkspaceId);
-    const [editModes, setEditModes] = useState<ProjectMode[]>(item?.modes ?? (defaultMode ? [defaultMode] : []));
     const [pickerAnchor, setPickerAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
     // Pick a default theme on initial mount
@@ -149,7 +144,6 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                         coverImage: editCoverImage || undefined,
                         itemType: editItemType,
                         workspaceId: editWorkspace,
-                        ...(isBook && { modes: editModes }),
                     });
                 }
             } else if (item) {
@@ -160,7 +154,6 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                     coverTheme: editThemeKey,
                     coverImage: editCoverImage || undefined,
                     workspaceId: editWorkspace,
-                    ...(isBook && { modes: editModes }),
                 });
                 setIsEditing(false);
             }
@@ -176,7 +169,6 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
         setEditThemeKey(item.coverTheme);
         setEditCoverImage(item.coverImage || null);
         setEditWorkspace(item.workspaceId);
-        setEditModes(item.modes ?? []);
         setEditDescriptionFirst(focusDescription);
         setIsEditing(true);
     };
@@ -318,15 +310,14 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
                                 Open
                             </DropdownItem>
 
-                            {item?.path && (item.modes?.includes('code') ? (
+                            {item?.path && <>
+                                <DropdownItem icon={<NotebookIcons.MessageSquare size={14} />}
+                                    onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</DropdownItem>
                                 <DropdownItem icon={<NotebookIcons.Code size={14} />} onClick={() => {
                                     setIsMenuOpen(false);
                                     void openProjectIde(item.id, { reuseProjectChat: true }).catch((error) => toast.error(errorText(error)));
                                 }}>Open with IDE</DropdownItem>
-                            ) : (
-                                <DropdownItem icon={<NotebookIcons.MessageSquare size={14} />}
-                                    onClick={() => { setIsMenuOpen(false); onOpenChats?.(item); }}>Open chat</DropdownItem>
-                            ))}
+                            </>}
                             <DropdownItem icon={<Edit3 size={14} />}
                                 onClick={(e) => {
                                     e.stopPropagation();
@@ -384,9 +375,7 @@ export const NotebookCard: React.FC<NotebookCardProps> = ({
 
                 <div className="flex items-center gap-1.5">
                     <WorkspacePicker value={isEditing ? editWorkspace : item?.workspaceId} onChange={setEditWorkspace} editing={isEditing}
-                        modes={isBook ? (isEditing ? editModes : item?.modes) : undefined}
-                        onModesChange={isBook ? setEditModes : undefined} disabled={saving}
-                        fallback={isBook ? 'Project' : 'Page'} />
+                        disabled={saving} fallback={isBook ? 'Project' : 'Page'} />
                 </div>
             </div>
 
