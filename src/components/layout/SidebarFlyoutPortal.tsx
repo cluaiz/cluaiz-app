@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus as LucidePlus } from '@cluaiz/ui/icon';
 import { StudioPaneTabs } from '../../features/automation/studio/studioPane';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { ChatContextMenu } from '../ui/context-menu/ChatContextMenu';
+import { ChatShareDialog } from '../../features/chat/ChatShareDialog';
 import { LabelModal } from '@cluaiz/ui/overlay';
 import { developerSideOf } from '../../features/developer/developerPlace';
 import { CloseSidebarButton } from './SidebarButtons';
@@ -23,6 +24,8 @@ interface SidebarFlyoutPortalProps {
     onToggleFavourite: (id: string) => void;
     onArchiveChat: (id: string) => void;
     onToggleMute: (id: string) => void;
+    /** The team a chat is saved in; none for a chat of Personal */
+    teamOfChat: (id: string) => string | undefined;
     isLabelModalOpen: boolean;
     onCloseLabelModal: () => void;
     poolRibbons: string[];
@@ -52,10 +55,11 @@ interface SidebarFlyoutPortalProps {
 
 /** Portaled context menu, label modal, and collapsed-sidebar floating flyout drawer. */
 export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) => {
+    const [sharing, setSharing] = useState<{ chatId: string; title: string; orgId: string }>();
     if (typeof document === 'undefined') return null;
     const {
         contextMenu, chats, chatReadOnly, onCloseContextMenu, onEditChat, onPinChat,
-        onSelectMessages, onOpenLabelModal, onToggleFavourite, onArchiveChat, onToggleMute,
+        onSelectMessages, onOpenLabelModal, onToggleFavourite, onArchiveChat, onToggleMute, teamOfChat,
         isLabelModalOpen, onCloseLabelModal, poolRibbons, targetChatTags, onApplyLabel,
         onCreateLabel, onDeleteLabel, sidebarCollapsed, isFlyoutOpen, flyoutRef,
         handleFlyoutOpen, handleFlyoutLeave, sidebarPosition, activeView, sidebarTitle, studioTabs, storeView, filteredChatsCount, startSidebarChat,
@@ -63,6 +67,7 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
     } = props;
     const developer = developerSideOf(activeView);
     const menuChat = chats.find(c => c.id === contextMenu?.chatId);
+    const menuTeam = menuChat && teamOfChat(menuChat.id);
 
     return createPortal(
         <>
@@ -82,8 +87,11 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                 onToggleFavourite={() => { if (contextMenu?.chatId) onToggleFavourite(contextMenu.chatId); }}
                 onArchive={() => { if (contextMenu?.chatId) onArchiveChat(contextMenu.chatId); }}
                 onToggleMute={() => { if (contextMenu?.chatId) onToggleMute(contextMenu.chatId); }}
+                onShare={menuChat && menuTeam ? () => setSharing({ chatId: menuChat.id, title: menuChat.name, orgId: menuTeam }) : undefined}
                 chatId={contextMenu?.chatId || ''}
             />
+
+            {sharing && <ChatShareDialog key={sharing.chatId} {...sharing} onClose={() => setSharing(undefined)} />}
 
             <LabelModal
                 isOpen={isLabelModalOpen}

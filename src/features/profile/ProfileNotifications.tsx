@@ -4,11 +4,10 @@ import { persist } from 'zustand/middleware';
 import { useCallback, useState } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
-import { Card, CardDescription, CardHeader, CardTitle } from '@cluaiz/ui/display';
+import { Dropdown } from '@cluaiz/ui/select';
 import { CepError } from '../../api/client/cep';
 import { securityApi, type SecurityAlert } from '../../api/engine/profile/security.api';
 import { useSystemEventsStore } from '../../store/engine/useSystemEventsStore';
-import { SectionTitle } from './ProfileParts';
 import { useProfileQuery } from './useProfileQuery';
 
 type Notification = { id: string; scope: string; message: string; time: number; read: boolean };
@@ -39,17 +38,6 @@ export function addProfileNotification(scope: string, message: string) {
 /** The changes made on this device, newest first */
 export const useInboxEntries = (scope: string) => useInbox(state => state.entries).filter(entry => entry.scope === scope);
 
-export function ProfileNotificationButton({ scope, onOpen, securityUnread }: { scope: string; onOpen: () => void; securityUnread: number }) {
-    const unread = useInbox(state => state.entries.filter(entry => entry.scope === scope && !entry.read).length) + securityUnread;
-    const { ref, triggerProps } = useIconHover();
-    return <Button type="button" variant="outline" size="icon"
-        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-        onClick={onOpen} {...triggerProps} className="relative">
-        <Icons.Bell ref={ref} size={17} />
-        {unread > 0 && <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--accent-color)]" />}
-    </Button>;
-}
-
 const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export function useSecurityAlerts(owner: boolean, scope?: string) {
@@ -67,44 +55,36 @@ export function useSecurityAlerts(owner: boolean, scope?: string) {
     return { alerts: result.data?.alerts, error: result.error, refresh: () => setRevision(value => value + 1) };
 }
 
-export function ProfileNotifications({ scope, alerts, alertError, busy, run, refreshAlerts }: {
-    scope: string; alerts?: SecurityAlert[]; alertError?: string; busy: boolean; run: ProfileAction; refreshAlerts: () => void;
+/** The bell and what it holds: warnings of the Engine and changes made with this App, the newest first */
+export function ProfileBell({ scope, alerts, alertError, refreshAlerts, busy, run }: {
+    scope: string; alerts?: SecurityAlert[]; alertError?: string; refreshAlerts: () => void; busy: boolean; run: ProfileAction;
 }) {
     const entries = useInboxEntries(scope);
     const markRead = useInbox(state => state.markRead);
-    const unread = entries.filter(entry => !entry.read).length;
-    return <section aria-label="Notifications" className="space-y-lg">
-        <SectionTitle title="Notifications">Warnings of the Engine, and the changes you made on this page.</SectionTitle>
-        {(alerts || alertError) && <Card>
-            <CardHeader actions={alerts?.some(alert => !alert.read) && <Button variant="outline" size="sm" disabled={busy} aria-label="Mark all security alerts as read"
-                onClick={() => run(async () => { await securityApi.markAlertsRead([]); refreshAlerts(); })}>Mark all as read</Button>}>
-                <CardTitle>Engine security alerts</CardTitle>
-                <CardDescription>For example a key that runs out soon, or many tries with a wrong key.</CardDescription>
-            </CardHeader>
-            {alertError && <p role="alert" className="text-base">{alertError}</p>}
-            {alerts?.length === 0 && <p className="text-base text-[var(--text-secondary)]">No security alerts.</p>}
-            {Boolean(alerts?.length) && <List items={alerts!.map(alert => ({ id: String(alert.id), text: alert.message, time: Date.parse(alert.at), read: alert.read,
-                onRead: () => run(async () => { await securityApi.markAlertsRead([alert.id]); refreshAlerts(); }) }))} busy={busy} />}
-        </Card>}
-        <Card>
-            <CardHeader actions={unread > 0 && <Button variant="outline" size="sm" onClick={() => markRead(scope)}>Mark all as read</Button>}>
-                <CardTitle>Changes on this device</CardTitle>
-                <CardDescription>What was changed on this Profile page with this App: keys, people, organizations, backups.</CardDescription>
-            </CardHeader>
-            {entries.length ? <List items={entries.map(entry => ({ id: entry.id, text: entry.message, time: entry.time, read: entry.read, onRead: () => markRead(scope, entry.id) }))} />
-                : <p className="text-base text-[var(--text-secondary)]">No changes yet.</p>}
-        </Card>
-    </section>;
-}
-
-function List({ items, busy }: { items: { id: string; text: string; time: number; read: boolean; onRead: () => void }[]; busy?: boolean }) {
-    return <ul className="divide-y divide-[var(--border-color)]">
-        {items.map(item => <li key={item.id} className="flex items-start justify-between gap-md py-md">
-            <div className="min-w-0">
-                <p className={`text-base [overflow-wrap:anywhere] ${item.read ? '' : 'font-semibold'}`}>{!item.read && <span className="sr-only">Unread. </span>}{item.text}</p>
-                {Number.isFinite(item.time) && <time dateTime={new Date(item.time).toISOString()} className="text-sm text-[var(--text-secondary)]">{timestamp.format(item.time)}</time>}
-            </div>
-            {!item.read && <Button size="sm" variant="ghost" className="shrink-0" disabled={busy} aria-label={`Mark as read: ${item.text}`} onClick={item.onRead}>Mark as read</Button>}
-        </li>)}
-    </ul>;
+    const items = [...(alerts ?? []).map(alert => ({ id: `alert:${alert.id}`, text: alert.message, time: Date.parse(alert.at), read: alert.read })),
+        ...entries.map(entry => ({ id: entry.id, text: entry.message, time: entry.time, read: entry.read }))].sort((a, b) => b.time - a.time);
+    const unread = items.filter(item => !item.read).length;
+    const { ref, triggerProps } = useIconHover();
+    return <Dropdown popupRole="dialog" align="end" panelClassName="w-96 max-w-[90vw]"
+        trigger={<Button type="button" variant="ghost" size="icon" className="relative shrink-0" {...triggerProps}
+            aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
+            <Icons.Bell ref={ref} size={20} />
+            {unread > 0 && <span aria-hidden="true" className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-[var(--accent-color)]" />}
+        </Button>}>
+        {alertError && <p role="alert" className="p-md text-base">Could not load the warnings of the Engine. {alertError}</p>}
+        {!items.length ? !alertError && <div className="p-xl text-center"><p className="text-lg font-semibold">All quiet</p><p className="mt-xs text-base text-[var(--text-secondary)]">Warnings and changes show up here.</p></div>
+            : <div className="max-h-[60vh] overflow-y-auto p-md">
+                <ul className="space-y-lg">{items.map(item => <li key={item.id} className="flex items-baseline gap-md">
+                    <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${item.read ? '' : 'bg-[var(--accent-color)]'}`} />
+                    <div className="min-w-0">
+                        <p className={`text-base [overflow-wrap:anywhere] ${item.read ? 'text-[var(--text-secondary)]' : 'font-semibold'}`}>{!item.read && <span className="sr-only">Unread. </span>}{item.text}</p>
+                        {Number.isFinite(item.time) && <time dateTime={new Date(item.time).toISOString()} className="text-sm text-[var(--text-secondary)]">{timestamp.format(item.time)}</time>}
+                    </div>
+                </li>)}</ul>
+                {unread > 0 && <Button variant="secondary" className="mt-lg w-full" disabled={busy} onClick={() => {
+                    markRead(scope);
+                    if (alerts?.some(alert => !alert.read)) run(async () => { await securityApi.markAlertsRead([]); refreshAlerts(); });
+                }}>Mark all as read</Button>}
+            </div>}
+    </Dropdown>;
 }

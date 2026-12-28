@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { chatStorageApi, type StorageConfig } from '../../api/engine/chat/chatStorage.api';
-import { isEngineOwner } from '../../api/engine/profile/profile.api';
+import { isEngineOwner, profileApi } from '../../api/engine/profile/profile.api';
 import { ApiError } from '../../api/client/errors';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
@@ -174,6 +174,12 @@ function OwnerStorageSettings() {
                     </div>;
                 })}
                 <AddStorageDatabase existing={Object.keys(storage.stores)} onSaved={() => { reload(); setNotice({ text: 'Connection passed. Store saved.' }); }} />
+            </div>
+        </SettingSection>
+        <SettingSection title="Backup">
+            <div className="flex flex-wrap items-center justify-between gap-md p-md text-base">
+                <p>Chats, people and settings of this Engine in one file.</p>
+                <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async () => { setNotice({ text: `Backup saved to ${(await profileApi.backup()).path}` }); }, 'The backup could not be made. Check the free space of this Engine.')}>Back up</Button>
             </div>
         </SettingSection>
         {stores.length > 1 && <SettingSection title="Copy chats between stores">

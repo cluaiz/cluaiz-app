@@ -8,6 +8,7 @@ import type { ComponentDoc, ControlField, ControlValues } from '../types';
 // so the Customize panel switches between them with `component` and every other control applies to all three.
 const fields: ControlField[] = [
     { name: 'component', kind: 'select', options: ['Input', 'PasswordInput', 'TextArea'], default: 'Input' },
+    { name: 'variant', kind: 'select', options: ['default', 'underline'], default: 'default' },
     { name: 'label', kind: 'text', default: 'Model name' },
     { name: 'labelPosition', kind: 'select', options: ['inline', 'stacked'], default: 'inline' },
     { name: 'sizeVariant', kind: 'select', options: ['sm', 'default', 'lg'], default: 'default' },
@@ -26,6 +27,7 @@ function Demo({ values }: { values: ControlValues }) {
     const props: Record<string, unknown> = {
         value,
         onChange: (event: { target: { value: string } }) => setValue(event.target.value),
+        variant: values.variant,
         sizeVariant: values.sizeVariant,
         labelPosition: values.labelPosition,
         disabled: values.disabled === true,
@@ -70,7 +72,7 @@ const doc: ComponentDoc = {
         { name: 'showLabel / hideLabel', type: 'string', default: "'Show password' / 'Hide password'", description: 'PasswordInput: accessible names of the toggle.' },
         { name: 'autoResize', type: 'boolean', default: 'false', description: 'TextArea: grow and shrink with the text between minRows and maxRows.' },
         { name: 'minRows / maxRows', type: 'number', description: 'TextArea: row limits while autoResize is on.' },
-        { name: 'variant', type: "'default' | 'bare'", default: "'default'", description: 'bare draws no box, for a field inside another control (the chat composer, a hidden colour input).' },
+        { name: 'variant', type: "'default' | 'bare' | 'underline'", default: "'default'", description: 'underline is text on a line: it inherits the font and takes the room of the text, for a heading or a paragraph that is edited where it stands. bare draws no box, for a field inside another control (the chat composer, a hidden colour input).' },
         { name: 'wrapperClassName', type: 'string', description: 'Classes on the outer wrapper (width, margins, flex).' },
     ],
     examples: [
@@ -109,6 +111,13 @@ const doc: ComponentDoc = {
             title: 'TextArea',
             code: '<TextArea label="Instructions" autoResize minRows={2} maxRows={6} placeholder="Answer in short sentences" />',
             render: () => h('div', { style: { width: 360 } }, h(TextArea, { label: 'Instructions', autoResize: true, minRows: 2, maxRows: 6, placeholder: 'Answer in short sentences' })),
+        },
+        {
+            title: 'Underline',
+            code: '<h2><Input variant="underline" aria-label="Name" defaultValue="Garden plan" /></h2>\n<TextArea variant="underline" aria-label="About" placeholder="What it is about" />',
+            render: () => h('div', { style: { width: 360, display: 'grid', gap: 16 } },
+                h('h2', { style: { fontSize: 24, fontWeight: 700 } }, h(Input, { variant: 'underline', 'aria-label': 'Name', defaultValue: 'Garden plan' })),
+                h(TextArea, { variant: 'underline', 'aria-label': 'About', placeholder: 'What it is about' })),
         },
         {
             title: 'Disabled',

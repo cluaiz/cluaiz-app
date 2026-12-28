@@ -139,7 +139,7 @@ def run():
             page.goto(f"{PAGE}/settings/security", wait_until="commit")
             expect(page.get_by_text("Require API Authentication")).to_be_visible(timeout=60000)
 
-        row = lambda name: page.get_by_role("listitem").filter(has_text=name).filter(has=page.get_by_role("button", name="Rotate"))
+        row = lambda name: page.get_by_role("listitem").filter(has_text=name).filter(has=page.get_by_role("button", name="Replace"))
         button = lambda name: page.get_by_role("button", name=name, exact=True)
         # Settings is a dialog too: the newest one is what was just opened
         dialog = page.locator("[role=dialog], [role=alertdialog]").last
@@ -170,7 +170,7 @@ def run():
         row("laptop").get_by_role("button", name="Copy", exact=True).click()
         expect(page.get_by_text("Key laptop copied")).to_be_visible()
         row("laptop").get_by_role("button", name="Show key").click()
-        expect(dialog.get_by_label("API key")).to_have_value(engine.keys["laptop"])
+        expect(dialog.get_by_label("API key", exact=True)).to_have_value(engine.keys["laptop"])
         close_key()
         page.get_by_label("API key name").fill("laptop")
         button("Create API key").click()
@@ -179,12 +179,12 @@ def run():
         print("PASS show, copy and a name used twice")
 
         old = engine.keys["laptop"]
-        row("laptop").get_by_role("button", name="Rotate").click()
-        dialog.get_by_role("button", name="Rotate key").click()
+        row("laptop").get_by_role("button", name="Replace").click()
+        dialog.get_by_role("button", name="Replace key").click()
         expect(dialog.get_by_label("New API key")).to_have_value(re.compile("0002abcd$"))
         assert engine.keys["laptop"] != old
         close_key()
-        print("PASS rotate gives a new key")
+        print("PASS replace gives a new key")
 
         page.get_by_label("Maximum API keys").fill("1")
         button("Save rules").click()
@@ -211,10 +211,10 @@ def run():
         assert engine.patches[-1] == {"api_auth": {"required": True}}, engine.patches[-1]
         print("PASS the login goes on alone, after the browser has a working key")
 
-        row("laptop").get_by_role("button", name="Revoke").click()
+        row("laptop").get_by_role("button", name="Remove").click()
         expect(dialog.get_by_text("It is the last key, and the login stays on")).to_be_visible()
         shot("5-last-key")
-        dialog.get_by_role("button", name="Revoke key").click()
+        dialog.get_by_role("button", name="Remove key").click()
         expect(page.get_by_text("0 of 5 API keys used")).to_be_visible()
         assert engine.required
         expect(login).to_be_checked()
@@ -255,7 +255,7 @@ def run():
         engine.old, engine.required = False, False
         print("PASS an older Engine keeps its keys")
 
-        # Hashed keys, and the same manager on the Profile page
+        # Hashed keys, and the way there from the Profile page
         security()
         page.get_by_label("Key storage").click()
         page.get_by_text("Shown once, then only a hash").last.click()
@@ -265,9 +265,12 @@ def run():
         expect(row("first").get_by_role("button", name="Show key")).to_have_count(0)
         shot("7-hashed")
         page.goto(f"{PAGE}/profile", wait_until="commit")
-        expect(row("second").get_by_text("Kept as a hash")).to_be_visible(timeout=60000)
+        page.get_by_role("tab", name="Apps", exact=True).click(timeout=60000)
+        page.get_by_role("button", name=re.compile("^(Manage keys|Create a key)$")).click()
+        expect(page.get_by_role("listitem").filter(has_text="second").get_by_text("cannot be shown again")).to_be_visible()
+        expect(button("Copy key second")).to_have_count(0)
         shot("8-profile")
-        print("PASS hashed keys, the same list in Settings and Profile")
+        print("PASS hashed keys, and Profile > Apps opens the list in Settings")
 
         for width, theme in [(390, "dark"), (1024, "light")]:
             page.set_viewport_size({"width": width, "height": 844})

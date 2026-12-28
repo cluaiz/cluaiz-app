@@ -74,9 +74,9 @@ that folder only.
 | `/motion` | `useReducedMotion`, `Slot`, `Reveal`, `motionDuration`, `motionEase`, `motionSpring` |
 | `/effects` | `Backlight`, `BorderGlow`, `ClickSpark` |
 | `/button` | `Button`, `IconButton`, `HoldButton`, `BackButton` |
-| `/input` | `Input`, `PasswordInput`, `TextArea` |
+| `/input` | `Input`, `PasswordInput`, `TextArea`: a box, or with `variant="underline"` text on a line that is edited where it stands |
 | `/choice` | `Checkbox`, `ToggleSwitch`, `SelectableCard`, `ElasticSlider` |
-| `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` (Dropdown content), `filterEntries` |
+| `/select` | `Dropdown` (selects, filters, action and multi-level menus, any panel content), `DropdownItem`, `Calendar` and `MonthGrid` (Dropdown content), `filterEntries` |
 | `/form` | `Field`, `SchemaForm` |
 | `/display` | `Card` (+ `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardMedia`, `CardStat`), `StepChain` (steps joined in a row or an agent over its own agents, for a card preview), `Accordion`, `Avatar` (picture, letter or unknown person, online dot), `Badge`, `Tag`, `DateDivider`, `ContextChip`, `ChatRibbon`, `TAG_COLORS`, `PLAIN_RIBBON` (a tag without a colour), `FactList`, `TimeLine`, `BarList`, `BarChart`, `CardGrid`, `AreaStrip`, `NumberTable` |
 | `/code` | `CodeEditor` (plain and `diff` mode, plus `editorOptions`), `useEditorTheme`, `LIGHT_THEME_KEYS`, `normalizeLanguage` and the language list |

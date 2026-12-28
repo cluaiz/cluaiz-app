@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Archive, ArchiveRestore, Bell, BellOff, Check, CheckSquare, ChevronRight, Edit2, FolderInput, FolderX, Pin, PinOff, Smile, Tag, Trash2 } from '@cluaiz/ui/icon';
+import { Archive, ArchiveRestore, Bell, BellOff, Check, CheckSquare, ChevronRight, Edit2, FolderInput, FolderX, Pin, PinOff, Smile, Tag, Trash2, Users } from '@cluaiz/ui/icon';
 import { ProjectIcon } from '../../../features/projects/ProjectIcons';
 import type { ChatProject } from '../../../store/chat/useChatProjectsStore';
 
@@ -25,6 +25,8 @@ interface ChatContextMenuProps {
     onToggleFavourite?: () => void;
     onArchive: () => void;
     onToggleMute?: () => void;
+    /** Who can open the chat; given for a chat of a team */
+    onShare?: () => void;
     chatId: string;
     projects?: ChatProject[];
     currentProjectId?: string;
@@ -52,6 +54,7 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
     onToggleFavourite,
     onArchive,
     onToggleMute,
+    onShare,
     onChangeIcon,
     onDelete,
     projects = [],
@@ -148,6 +151,14 @@ export const ChatContextMenu: React.FC<ChatContextMenuProps> = ({
                             >
                                 <Tag size={16} />
                                 <span>Add Label</span>
+                            </button>}
+
+                            {onShare && <button
+                                onClick={() => { onShare(); onClose(); }}
+                                className="w-full flex items-center gap-md px-3.5 py-2.5 text-px-13 font-bold rounded-[var(--radius-md)] text-[var(--text-secondary)] hover:bg-[var(--state-hover)] hover:text-[var(--text-primary)] transition-colors text-left cursor-pointer"
+                            >
+                                <Users size={16} />
+                                <span>Share with team</span>
                             </button>}
 
                             {/* Move to Project */}

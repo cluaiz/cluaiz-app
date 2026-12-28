@@ -271,6 +271,29 @@
 .ui-field-multi > .ui-field-icon ~ .ui-field-textarea { padding-left: calc(var(--ui-field-px) + var(--icon-sm) + var(--control-gap)); }
 /* autoResize: TextArea sets the height from the content, so the drag handle is hidden. */
 .ui-field-input.ui-textarea-auto { resize: none; }
+/* Input and TextArea variant="underline": text on a line. Everything about the type is inherited and only the text takes room; the
+   line hangs below it. An invisible copy of the text gives a TextArea its height, so it is exactly the height the same text has on the page. */
+.ui-field-line { position: relative; display: flex; align-items: center; gap: var(--control-gap); width: 100%; min-width: 0; cursor: text; }
+.ui-field-line::after {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(100% + 2px); height: var(--border-w-1); background-color: var(--text-muted); pointer-events: none;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.ui-field-line:hover::after { background-color: var(--text-secondary); }
+.ui-field-line:focus-within::after { background-color: var(--text-primary); }
+.ui-field-line[data-invalid]::after { background-color: var(--status-error); }
+.ui-field-line[data-disabled] { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.ui-field-line-input {
+  flex: 1 1 auto; box-sizing: border-box; width: 100%; min-width: 0; height: 1lh; margin: 0; padding: 0; appearance: none;
+  border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; color: inherit; font: inherit;
+  letter-spacing: inherit; word-spacing: inherit; text-align: inherit; text-transform: inherit; font-feature-settings: inherit;
+}
+.ui-field-line-input::placeholder { color: var(--text-muted); opacity: 1; }
+.ui-field-line-input:disabled { cursor: not-allowed; }
+.ui-field-line-area { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ui-field-line-area::before, .ui-field-line-area > .ui-field-line-input { grid-area: 1 / 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ui-field-line-area::before { content: attr(data-text) ' '; visibility: hidden; }
+.ui-field-line-area > .ui-field-line-input { display: block; height: 100%; min-height: 0; overflow: hidden; resize: none; }
+.ui-field-line-area[style*='max-height'] > .ui-field-line-input { overflow-y: auto; }
 
 /* IconButton (packages/ui/src/button/IconButton.tsx). It shares .ui-icon-btn (colours, radius,
    hover, active look) from src/styles/components.css; these rules make it square at a control height and
@@ -481,6 +504,9 @@
   .ui-cal-nav:hover { background-color: var(--state-hover); color: var(--text-primary); }
   .ui-cal-nav:focus-visible { outline: var(--focus-ring-w) solid var(--focus-ring-color); }
   .ui-cal-grid { display: grid; grid-template-columns: repeat(7, var(--cal-cell)); row-gap: calc(var(--space-unit) * 0.5); }
+  /* MonthGrid: four months in a row, as wide as the seven days */
+  .ui-cal-months { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: calc(var(--space-unit) * 0.5); }
+  .ui-cal-months > .ui-cal-day { width: 100%; }
   .ui-cal-weekdays { padding-bottom: var(--space-1); border-bottom: var(--border-w-1) solid var(--border-color); }
   .ui-cal-weekdays > span { display: flex; align-items: center; justify-content: center; height: var(--space-6); font-size: var(--text-2xs); font-weight: 600; color: var(--text-muted); }
   .ui-cal-day {

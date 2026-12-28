@@ -52,7 +52,7 @@ Decision calls also accept the existing `{request_id, feedback?}` facade argumen
 
 ## API keys
 
-`tokens.ts` is the only place that calls `tokens.*`: `listKeys`, `createKey`, `showKey`, `rotateKey` and `revokeKey`, by key name. `profileApi` passes them on, and one manager (`features/profile/ProfileAccountControls.tsx`, `ProfileKeys`) shows them on the Profile page and in Settings > Security. A list has names, hints and rules, never a key; an answer that does not fit is an error without the answer in it. The limit of keys is the Engine's (`auth.max_api_keys`).
+`tokens.ts` is the only place that calls `tokens.*`: `listKeys`, `createKey`, `showKey`, `rotateKey` and `revokeKey`, by key name. `profileApi` passes them on, and one manager (`features/profile/ProfileAccountControls.tsx`, `ProfileKeys`) shows them in Settings > Security. A list has names, hints and rules, never a key; an answer that does not fit is an error without the answer in it. The limit of keys is the Engine's (`auth.max_api_keys`).
 
 | Decision | Why | Not taken |
 |---|---|---|

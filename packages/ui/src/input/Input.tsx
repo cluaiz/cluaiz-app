@@ -17,8 +17,12 @@ export interface FieldBoxProps {
     sizeVariant?: InputSize;
     /** Classes on the outer wrapper (layout: width, margins, flex). */
     wrapperClassName?: string;
-    /** `default` is the field box. `bare` draws no box (no background, padding or height) for a caller that styles it. */
-    variant?: 'default' | 'bare';
+    /**
+     * `default` is the field box. `bare` draws no box (no background, padding or height) for a caller that styles it.
+     * `underline` is text on a line: font, size, weight, line height and colour come from around it and it takes the room of that
+     * text, so a heading or a paragraph becomes editable without moving. `sizeVariant` does nothing then, and a label stands above.
+     */
+    variant?: 'default' | 'bare' | 'underline';
 }
 
 export interface InputProps extends FieldBoxProps, Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
@@ -66,6 +70,20 @@ export function FieldFrame({ id, label, labelPosition = 'inline', error, leftIco
     );
 }
 
+/** The frame of `variant="underline"`: a line under the text, and nothing that takes room. */
+export function FieldLine({ id, label, error, leftIcon, wrapperClassName = '', disabled, children }: Omit<FieldFrameProps, 'labelPosition' | 'sizeVariant' | 'multiline' | 'variant'>) {
+    return (
+        <div className={`ui-field ${wrapperClassName}`}>
+            {label != null && <label htmlFor={id} className="ui-field-label-top">{label}</label>}
+            <div className="ui-field-line" data-invalid={error ? true : undefined} data-disabled={disabled || undefined}>
+                {leftIcon && <span className="ui-field-icon" aria-hidden="true">{leftIcon}</span>}
+                {children}
+            </div>
+            {error && <span id={`${id}-error`} className="ui-field-error">{error}</span>}
+        </div>
+    );
+}
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     ({ className = '', wrapperClassName = '', label, labelPosition, error, leftIcon, rightElement, sizeVariant = 'default', variant = 'default', clearable, onClear, clearLabel = 'Clear', id, ...props }, ref) => {
         const generated = React.useId();
@@ -79,17 +97,19 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             );
         }
         const hasValue = props.value != null && String(props.value) !== '';
-        return (
-            <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} leftIcon={leftIcon} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} disabled={props.disabled}>
-                <input {...props} ref={ref} id={fieldId} className={`ui-field-input ${className}`} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy} />
+        const content = (
+            <>
+                <input {...props} ref={ref} id={fieldId} className={`${variant === 'underline' ? 'ui-field-line-input' : 'ui-field-input'} ${className}`} aria-invalid={error ? true : props['aria-invalid']} aria-describedby={describedBy} />
                 {clearable && hasValue && !props.disabled && (
                     <button type="button" className="ui-field-clear" aria-label={clearLabel} title={clearLabel} onClick={onClear}>
                         <X aria-hidden="true" />
                     </button>
                 )}
                 {rightElement && <span className="ui-field-end">{rightElement}</span>}
-            </FieldFrame>
+            </>
         );
+        if (variant === 'underline') return <FieldLine id={fieldId} label={label} error={error} leftIcon={leftIcon} wrapperClassName={wrapperClassName} disabled={props.disabled}>{content}</FieldLine>;
+        return <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} leftIcon={leftIcon} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} disabled={props.disabled}>{content}</FieldFrame>;
     }
 );
 

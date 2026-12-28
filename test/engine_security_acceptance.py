@@ -117,8 +117,8 @@ def check_chrome(owner):
         page.get_by_role("button", name="Manage API keys").click()
         expect(page.get_by_text("browser_check", exact=False).first).to_be_visible(timeout=15000)
         expect(page.get_by_role("button", name="Show key", exact=True)).to_have_count(0)
-        page.get_by_role("button", name="Rotate", exact=True).click()
-        page.get_by_role("button", name="Rotate key", exact=True).click()
+        page.get_by_role("button", name="Replace", exact=True).click()
+        page.get_by_role("button", name="Replace key", exact=True).click()
         assert page.get_by_label("New API key").input_value() != token
         page.keyboard.press("Escape")
         page.get_by_role("button", name=re.compile("^Notifications")).first.click()

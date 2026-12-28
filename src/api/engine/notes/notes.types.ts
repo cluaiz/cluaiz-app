@@ -20,6 +20,6 @@ export interface EngineNote {
 }
 export interface NotesListParams { chat_id?: string; scope?: NoteScope; status?: NoteStatus }
 export interface NotesList { workspace: string; notes: EngineNote[] }
-export interface CreateNote { text: string; scope: NoteScope; chat_id?: string; pinned?: boolean }
+export interface CreateNote { text: string; scope: NoteScope; chat_id?: string; pinned?: boolean; /** The live note this one takes the place of */ replaces?: string }
 export interface NoteChange { note: EngineNote; superseded: EngineNote | null }
 export interface NoteMove { note_id: string; moved_to: string; fact: string }

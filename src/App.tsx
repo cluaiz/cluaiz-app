@@ -323,7 +323,7 @@ function MainAppContent() {
                     ) : activeView === 'app-studio' ? (
                         <AppStudio />
                     ) : activeView === 'profile' ? (
-                        <ProfilePage onNewChat={orgId => startChatFromShortcut(false, orgId)} />
+                        <ProfilePage />
                     ) : activeView === 'notebook' ? (
                         <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.notebook} opening={<ProjectsOpening />} />
                     ) : activeView === 'apis' ? (

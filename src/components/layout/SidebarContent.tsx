@@ -94,6 +94,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     const { updateSession, deleteSession } = useChatStore.getState();
     const profileIdentity = useProfileAccess(state => state.identity);
     const chatReadOnly = (id: string) => isProfileViewer(profileIdentity, sessions[id]?.orgId);
+    const teamOfChat = (id: string) => profileIdentity?.orgs.find(org => org.id === sessions[id]?.orgId && !org.personal)?.id;
     const streamingSessionId = useChatStore(s => s.streamingSessionId);
     const historyError = useChatStore(s => s.historyError);
     const [workProjects, setWorkProjects] = useState<EngineProject[]>([]);
@@ -716,6 +717,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 contextMenu={contextMenu}
                 chats={chats}
                 chatReadOnly={chatReadOnly}
+                teamOfChat={teamOfChat}
                 onCloseContextMenu={() => setContextMenu(null)}
                 onEditChat={(id) => setEditingChatId(id)}
                 onPinChat={togglePinChat}

@@ -39,6 +39,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
             role="switch"
             aria-checked={active}
             aria-label={ariaLabel}
+            aria-disabled={isBlocked || undefined}
             tabIndex={isBlocked ? -1 : 0}
             whileTap={!isBlocked ? { scale: 0.94 } : undefined}
             onPointerDown={() => !isBlocked && setIsPressed(true)}

@@ -5,5 +5,7 @@ export type { DropdownItemProps, DropdownOption, DropdownEntry, DropdownSection,
 export type { DropdownAlign } from './dropdownPlace';
 export { Calendar } from './Calendar';
 export type { CalendarProps, DateRange } from './Calendar';
+export { MonthGrid } from './MonthGrid';
+export type { MonthGridProps } from './MonthGrid';
 export { filterEntries } from './filterEntries';
 export type { DropdownFilterCategory } from './filterEntries';

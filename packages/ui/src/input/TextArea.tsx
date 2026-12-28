@@ -1,12 +1,13 @@
 import React from 'react';
 
-import { FieldFrame, type FieldBoxProps } from './Input';
+import { FieldFrame, FieldLine, type FieldBoxProps } from './Input';
 
 /**
  * All native textarea props plus the shared field props (label, labelPosition, error, sizeVariant,
  * wrapperClassName, variant). It draws through the same FieldFrame as Input, so it is the same box: the
  * --bg-secondary fill, --radius-md, no border at rest, the focus ring on focus. Its label sits above the box
- * (`stacked`, the default here) or in the first line inside the box (`inline`).
+ * (`stacked`, the default here) or in the first line inside the box (`inline`). With `variant="underline"` it is text
+ * on a line that is always as tall as its text, or its placeholder, whatever `autoResize` and `rows` say.
  */
 export interface TextAreaProps extends FieldBoxProps, React.TextareaHTMLAttributes<HTMLTextAreaElement> {
     /** Icon inside the box, beside the first line. */
@@ -49,8 +50,8 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
         const effectiveMinRows = minRows ?? rows ?? 2;
         const resize = React.useCallback(() => {
-            if (autoResize && innerRef.current) fitToContent(innerRef.current, effectiveMinRows, maxRows);
-        }, [autoResize, effectiveMinRows, maxRows]);
+            if (autoResize && variant !== 'underline' && innerRef.current) fitToContent(innerRef.current, effectiveMinRows, maxRows);
+        }, [autoResize, variant, effectiveMinRows, maxRows]);
 
         // Controlled value changes (and the first render) resize before paint.
         React.useLayoutEffect(() => { resize(); }, [resize, props.value]);
@@ -66,6 +67,9 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
         const handleInput: React.TextareaHTMLAttributes<HTMLTextAreaElement>['onInput'] = (event) => {
             resize();
+            // A field that keeps its own value tells the copy that gives an underlined one its height
+            const copy = event.currentTarget.parentElement;
+            if (variant === 'underline' && props.value === undefined && copy) copy.dataset.text = event.currentTarget.value || props.placeholder || '';
             onInput?.(event);
         };
 
@@ -74,14 +78,20 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
                 {...props}
                 ref={setRefs}
                 id={variant === 'bare' ? id : fieldId}
-                rows={autoResize ? effectiveMinRows : rows}
+                rows={variant === 'underline' ? 1 : autoResize ? effectiveMinRows : rows}
                 aria-invalid={error ? true : props['aria-invalid']}
                 aria-describedby={[props['aria-describedby'], error && variant !== 'bare' ? `${fieldId}-error` : ''].filter(Boolean).join(' ') || undefined}
-                className={`${variant === 'bare' ? 'ui-textarea-bare' : 'ui-field-input ui-field-textarea'} ${autoResize ? 'ui-textarea-auto' : ''} ${className}`}
+                className={`${variant === 'bare' ? 'ui-textarea-bare' : variant === 'underline' ? 'ui-field-line-input' : 'ui-field-input ui-field-textarea'} ${autoResize ? 'ui-textarea-auto' : ''} ${className}`}
                 onInput={handleInput}
             />
         );
         if (variant === 'bare') return <div className={`w-full relative ${wrapperClassName}`}>{area}</div>;
+        if (variant === 'underline') return (
+            <FieldLine id={fieldId} label={label} error={error} leftIcon={leftIcon} wrapperClassName={wrapperClassName} disabled={props.disabled}>
+                <div className="ui-field-line-area" data-text={String(props.value ?? props.defaultValue ?? '') || props.placeholder}
+                    style={{ minHeight: minRows ? `${minRows}lh` : undefined, maxHeight: maxRows ? `${maxRows}lh` : undefined }}>{area}</div>
+            </FieldLine>
+        );
         return (
             <FieldFrame id={fieldId} label={label} labelPosition={labelPosition} error={error} leftIcon={leftIcon} sizeVariant={sizeVariant} wrapperClassName={wrapperClassName} multiline disabled={props.disabled}>
                 {area}

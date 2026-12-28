@@ -11,7 +11,9 @@
     "allowImportingTsExtensions": true,
     "paths": {
       "@cluaiz/ui/chat": ["../packages/ui/src/chat/index.ts"],
+      "@cluaiz/ui/choice": ["../packages/ui/src/choice/index.ts"],
       "@cluaiz/ui/display": ["../packages/ui/src/display/index.ts"],
+      "@cluaiz/ui/input": ["../packages/ui/src/input/index.ts"],
       "@cluaiz/ui/table": ["../packages/ui/src/table/index.ts"],
       "@cluaiz/ui/overlay": ["../packages/ui/src/overlay/index.ts"],
       "@cluaiz/ui/select": ["../packages/ui/src/select/index.ts"],

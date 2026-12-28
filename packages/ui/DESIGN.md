@@ -264,7 +264,7 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   dressed-up links in front of the team. The name stands over the first message of a writer. A `privateNote` has a dashed border and says so on each one.
   `delivery` is a clock, one tick, two ticks, and two ticks with the word "Read"; a `failed` message says "Not sent" with Try again. `typing` puts three dots
   behind the last message. The search and Copy take in the rows of a `form`. An answer of the AI does not scroll a team member down who reads further up.
-- `Avatar` (`/display`): a person, 18 / 24 / 32 / 36 / 64px. Picture, else the first letter, else the ghost of an unknown person. The online dot has its gap cut
+- `Avatar` (`/display`): a person, 18 / 24 / 32 / 36 / 64 / 88px; `tone="accent"` for the one person a page is about. Picture, else the first letter, else the ghost of an unknown person. The online dot has its gap cut
   out by a mask. Agents have `ChatAgentAvatar`.
 - `ChatSwipeRow`: one chat in a list of chats, the row of the App's chat list. It slides with the mouse or a finger: `startActions` lie behind the left end (42px
   each), `endActions` behind the right end (40px each); an action with `tone="danger"` is a `HoldButton`. `leading`, `titleStart`, `marks`, `footer` and `corner` (on hover,
@@ -375,6 +375,15 @@ ring and the disabled look. `label`, `sizeVariant`, icons and `clearable` are ig
 still works. The rule sits in `@layer components`, so the caller's Tailwind classes win. Use it only for a field
 inside another control (the chat composer, a hidden colour input); every form field uses the default box.
 
+## Input and TextArea variant="underline"
+
+`<Input variant="underline">` and `<TextArea variant="underline">` are text on a line (`ui-field-line` in tokens.css), for a heading or a
+paragraph that is edited where it stands. Font, size, weight, line height and colour are inherited, and the line hangs below the text without
+taking room, so nothing moves when the text becomes a field. A TextArea is always as tall as its text, or its placeholder (`minRows` and
+`maxRows` still hold); the text beside it on the page needs `white-space: pre-wrap` and `overflow-wrap: anywhere` to break at the same places.
+The line is thin and `--text-muted`, `--text-primary` with the focus, and `--status-error` with `error`. A label stands above.
+`sizeVariant` and `labelPosition` do nothing. A form of several fields uses the default box.
+
 ## IconButton iconSize
 
 The size rules size the direct child svg from `var(--ui-icon-btn-icon, var(--icon-sm|md|lg))`.
@@ -464,7 +473,7 @@ and `tone?` for the point. It draws the items in the order it gets them. A tone 
 
 One measure in `--accent-color`. `BarList` (`@cluaiz/ui/display`) is lying bars on a `--bg-tertiary` track, each with its label and number; `max` is a
 full bar. `BarChart` (`@cluaiz/ui/display`) is standing bars over time: the line above names the highest bar, the others are at 45%, and the pointer
-or the arrow keys choose another. The number is always in words too, so nobody has to read a height.
+or the arrow keys choose another. `labels="all"` is for few bars (12 at most): each has its label, and the last bar stands out. The number is always in words too, so nobody has to read a height.
 
 `placeholderOnFocus` of `ChatWindowComposer` and `InlinePromptInput` keeps the hint until something is typed, for a hint about a key such as `/`.
 

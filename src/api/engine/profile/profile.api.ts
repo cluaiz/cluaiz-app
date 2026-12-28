@@ -42,6 +42,8 @@ export interface UsageRow {
     requests: number;
     input_tokens: number;
     output_tokens: number;
+    /** The part of the input the model still had from before; absent where the Engine did not record it */
+    cached_tokens?: number;
     ms: number;
 }
 

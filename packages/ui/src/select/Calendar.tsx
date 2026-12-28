@@ -11,6 +11,8 @@ export interface DateRange {
  * A month grid. It is content, not a popup: put it inside a Dropdown (`<Dropdown trigger={...} popupRole="dialog">
  * {({ close }) => <Calendar ... />}</Dropdown>`) so it opens in the same panel as every other dropdown.
  * Range mode: press a day and drag to pick a range; a double click clears it; bold days are `bookedDates`.
+ * Period mode: the first and the last day of a range in one grid: click both, or press and drag. `onDone` is called once both are known.
+ * Days before `minDate` and after `maxDate` are dim and cannot be chosen.
  * Single mode: a click picks one day, never after `maxDate`.
  */
 export type CalendarProps = {
@@ -21,6 +23,13 @@ export type CalendarProps = {
     onDateRangeChange: (range: DateRange | undefined) => void;
     bookedDates: Date[];
     filteredChatsCount: number;
+} | {
+    mode: 'period';
+    dateRange: DateRange | undefined;
+    minDate?: Date;
+    maxDate: Date;
+    onDateRangeChange: (range: { from: Date; to: Date }) => void;
+    onDone?: (range: { from: Date; to: Date }) => void;
 } | {
     mode: 'single';
     date: Date;
@@ -38,9 +47,14 @@ const formatDate = (date: Date | undefined) => {
 };
 
 export function Calendar(props: CalendarProps) {
-    const single = props.mode === 'single';
-    const range = single ? undefined : props.dateRange;
-    const dateRange = single ? { from: props.date } : range;
+    const single = props.mode === 'single', period = props.mode === 'period';
+    /** Period mode: the day that was clicked first, until the second one */
+    const firstDay = useRef<Date | null>(null);
+    /** Period mode: the day under the pointer while the second one is chosen */
+    const [near, setNear] = useState<Date>();
+    const range = props.mode === 'single' ? undefined : props.dateRange;
+    const upTo = firstDay.current && near ? near < firstDay.current ? { from: near, to: firstDay.current } : { from: firstDay.current, to: near } : range;
+    const dateRange: DateRange | undefined = props.mode === 'single' ? { from: props.date } : upTo;
     const selectedDay = dateRange?.from?.getTime();
     const dropdownRef = useRef<HTMLDivElement>(null);
     
@@ -51,17 +65,17 @@ export function Calendar(props: CalendarProps) {
 
     // Initial calendar month/year
     const localToday = useMemo(() => new Date(), []);
-    const today = single ? props.maxDate : localToday;
+    const today = props.mode === 'single' || props.mode === 'period' ? props.maxDate : localToday;
     const [viewDate, setViewDate] = useState(() => {
-        return selectedDay === undefined ? new Date() : new Date(selectedDay);
+        return period && range?.to ? new Date(range.to) : selectedDay === undefined ? new Date() : new Date(selectedDay);
     });
 
     // Update viewDate if dateRange changes from outside
     useEffect(() => {
-        if (selectedDay !== undefined) {
+        if (selectedDay !== undefined && !period) {
             setViewDate(new Date(selectedDay));
         }
-    }, [selectedDay, range, single]);
+    }, [selectedDay, range, single, period]);
 
     const selectDay = (date: Date) => {
         if (props.mode !== 'single') return;
@@ -103,6 +117,8 @@ export function Calendar(props: CalendarProps) {
             if (isDragging) {
                 setIsDragging(false);
                 setDragStart(null);
+                // Dragged over more than one day: both ends are known
+                if (props.mode === 'period' && !firstDay.current && range?.from && range.to) props.onDone?.({ from: range.from, to: range.to });
             }
         };
 
@@ -112,12 +128,13 @@ export function Calendar(props: CalendarProps) {
         return () => {
             window.removeEventListener('mouseup', handleGlobalMouseUp);
         };
-    }, [isDragging]);
+    }, [isDragging, props, range]);
 
     // Boundary check during drags (hits top/bottom/left/right of popover)
     useEffect(() => {
         const handleMouseMove = (e: MouseEvent) => {
-            if (!isDragging || !dropdownRef.current) return;
+            // In period mode only the dim days of the next month turn the page: the first column lies at the edge
+            if (period || !isDragging || !dropdownRef.current) return;
             const rect = dropdownRef.current.getBoundingClientRect();
             const padding = 24; // boundary detection thickness
 
@@ -138,7 +155,7 @@ export function Calendar(props: CalendarProps) {
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
         };
-    }, [isDragging]);
+    }, [isDragging, period]);
 
     // Helper to compare dates ignoring hours
     const isSameDay = (d1: Date | undefined, d2: Date) => {
@@ -157,6 +174,11 @@ export function Calendar(props: CalendarProps) {
         t.setHours(0, 0, 0, 0);
         return d > t;
     };
+
+    const minDate = props.mode === 'period' ? props.minDate : undefined;
+    /** Before the first day that can be chosen, or after the last one */
+    const isClosed = (date: Date) => isFuture(date) || Boolean(minDate && date < minDate && !isSameDay(minDate, date));
+    const isPastMonthDisabled = Boolean(minDate && new Date(currentYear, currentMonth, 1) <= minDate);
 
     const isFutureMonthDisabled = currentYear > today.getFullYear() || (currentYear === today.getFullYear() && currentMonth >= today.getMonth());
 
@@ -198,7 +220,19 @@ export function Calendar(props: CalendarProps) {
 
     // Mousedown starts drag range selection
     const handleDayMouseDown = (dayDate: Date) => {
-        if (props.mode === 'single' || isFuture(dayDate)) return;
+        if (props.mode === 'single' || isClosed(dayDate)) return;
+        if (props.mode === 'period') {
+            setNear(undefined);
+            const first = firstDay.current;
+            if (first) {
+                const whole = dayDate < first ? { from: dayDate, to: first } : { from: first, to: dayDate };
+                firstDay.current = null;
+                props.onDateRangeChange(whole);
+                props.onDone?.(whole);
+                return;
+            }
+            firstDay.current = dayDate;
+        }
         setIsDragging(true);
         setDragStart(dayDate);
         props.onDateRangeChange({ from: dayDate, to: dayDate });
@@ -206,8 +240,10 @@ export function Calendar(props: CalendarProps) {
 
     // MouseEnter expands range selection when holding/dragging
     const handleDayMouseEnter = (dayDate: Date, isCurrentMonth: boolean) => {
-        if (props.mode === 'single' || !isDragging || !dragStart || isFuture(dayDate)) return;
+        if (period && !isDragging && firstDay.current && !isClosed(dayDate)) setNear(dayDate);
+        if (props.mode === 'single' || !isDragging || !dragStart || isClosed(dayDate)) return;
 
+        if (!isSameDay(dragStart, dayDate)) firstDay.current = null;
         // Set range bound correctly
         if (dayDate >= dragStart) {
             props.onDateRangeChange({ from: dragStart, to: dayDate });
@@ -225,12 +261,12 @@ export function Calendar(props: CalendarProps) {
     // Double click clears the active filter completely
     const handleDayDoubleClick = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (props.mode !== 'single') props.onDateRangeChange(undefined);
+        if (props.mode !== 'single' && props.mode !== 'period') props.onDateRangeChange(undefined);
     };
 
     // Check if date is booked (has chat history)
     const isBooked = (date: Date) => {
-        return props.mode !== 'single' && props.bookedDates.some(bd => isSameDay(bd, date));
+        return props.mode !== 'single' && props.mode !== 'period' && props.bookedDates.some(bd => isSameDay(bd, date));
     };
 
     // Check if day is selected
@@ -256,12 +292,13 @@ export function Calendar(props: CalendarProps) {
     return (
         <div
             ref={dropdownRef}
-            role={single ? 'group' : undefined}
-            aria-label={single ? 'Choose a date' : undefined}
+            role={single || period ? 'group' : undefined}
+            aria-label={single ? 'Choose a date' : period ? 'Choose the first and the last day' : undefined}
             className={`ui-cal ${props.className ?? ''}`}
         >
             <div className="ui-cal-header">
-                <button type="button" aria-label="Previous month" onClick={prevMonth} className="ui-cal-nav">
+                <button type="button" aria-label="Previous month" onClick={prevMonth} disabled={isPastMonthDisabled}
+                    className="ui-cal-nav" style={isPastMonthDisabled ? { visibility: 'hidden' } : undefined}>
                     <ChevronLeft size={14} />
                 </button>
                 <span className="ui-cal-title">{monthNames[currentMonth]} {currentYear}</span>
@@ -282,7 +319,7 @@ export function Calendar(props: CalendarProps) {
                     const selection = getSelectionState(date);
                     const hasHistory = isBooked(date);
                     const isToday = isSameDay(today, date);
-                    const isDateFuture = isFuture(date);
+                    const isDateFuture = isClosed(date);
                     const dayProps = {
                         className: 'ui-cal-day',
                         'data-selection': selection === 'none' ? undefined : selection,
@@ -295,6 +332,14 @@ export function Calendar(props: CalendarProps) {
                     if (single) return (
                         <button key={idx} type="button" aria-label={formatDate(date)} aria-pressed={selection === 'single'}
                             disabled={isDateFuture} onClick={() => selectDay(date)} {...dayProps}>
+                            {date.getDate()}
+                        </button>
+                    );
+
+                    if (period) return (
+                        <button key={idx} type="button" aria-label={formatDate(date)} aria-pressed={selection !== 'none'} disabled={isDateFuture}
+                            onMouseDown={() => handleDayMouseDown(date)} onMouseEnter={() => handleDayMouseEnter(date, isCurrentMonth)}
+                            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleDayMouseDown(date); setIsDragging(false); setDragStart(null); } }} {...dayProps}>
                             {date.getDate()}
                         </button>
                     );
@@ -314,7 +359,7 @@ export function Calendar(props: CalendarProps) {
                 })}
             </div>
 
-            {props.mode !== 'single' && (
+            {props.mode !== 'single' && props.mode !== 'period' && (
                 <div className="ui-cal-footer">
                     <span className="ui-cal-footer-dot" />
                     {dateRange?.from ? (

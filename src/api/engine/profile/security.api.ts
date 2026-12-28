@@ -14,6 +14,7 @@ export type ApiKeyEntry = {
     name: string;
     hint?: string;
     stored?: KeyStorage;
+    created_at?: string | null;
     expires_at?: string | null;
     last_used_at?: string | null;
     expired?: boolean;
