@@ -230,7 +230,7 @@ Selected, per variant:
   showcase's viewport and copy buttons.
 - Selected text is weight 600 in every variant. `underline` tabs change only their text on hover (no fill), and the
   accent bar sits on the row's line, inset by `--space-xs`.
-- `sidebar` (vertical section lists such as Settings): `--state-selected` fill and `--text-primary`.
+- `sidebar` (vertical section lists such as Settings): `--state-selected` fill and `--text-primary`. With `className="ui-tabs-menu"` it is the menu of a section, with the 32px rows, 13px text of weight 500 and 16px icons of `.ui-sidebar-row`.
 - `attached` (open files over the editor): the tab takes the panel's surface (`--tabs-panel-bg`, default `--bg-primary`)
   and a border on three sides, and covers the row's line so it opens into the panel. Items may be closable.
 
