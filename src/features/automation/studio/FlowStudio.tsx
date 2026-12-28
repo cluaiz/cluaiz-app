@@ -86,6 +86,10 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const [pastedIds, setPastedIds] = useState<string[]>([]);
     /** The logs under the canvas: opened by a run started here, as n8n opens its logs panel */
     const [logsOpen, setLogsOpen] = useState(false);
+    const runsAsked = useAgentsSide(state => Boolean(target) && state.runsOf === `${home ?? ''}/${target!.name}`);
+    const [newest, setNewest] = useState(false);
+    useEffect(() => { if (runsAsked) { setLogsOpen(true); setNewest(true); useAgentsSide.setState({ runsOf: null }); } }, [runsAsked]);
+    useEffect(() => { if (newest && runs.runs[0]) { runs.setShown(runs.runs[0].run_id); setNewest(false); } }, [newest, runs.runs, runs.setShown]);
     /** The step, trigger or 'flow' whose settings panel is open: a double-click or Enter opens it, a click only selects (n8n `CanvasNodeDefault.vue` @dblclick -> activate) */
     const [opened, setOpened] = useState<string | null>(null);
     const [paletteOpen, setPaletteOpen] = useState(false);

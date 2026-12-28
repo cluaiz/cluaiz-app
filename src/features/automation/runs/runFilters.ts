@@ -27,11 +27,11 @@ export function periodOf(value?: string): Period {
 export const periodParam = (period: Period) =>
     period.kind === 'days' ? `${period.days}d` : period.kind === 'month' ? period.month : period.kind === 'dates' ? `${period.from}_${period.to}` : undefined;
 
-/** One automation in the address: its place and its name, since two places can hold the same name */
+/** One automation in the address: its place and its name, since two places can hold the same name; `any` when its project is gone */
 export const autoParam = (flow: FlowSummary) => `${homeOfFlow(flow, null) ?? 'personal'}:${flow.name}`;
-export function autoOf(value?: string): { home: Home; name: string } | null {
+export function autoOf(value?: string): { home?: Home; name: string } | null {
     const at = value?.indexOf(':') ?? -1;
-    return value && at > 0 && at < value.length - 1 ? { home: value.slice(0, at) === 'personal' ? null : value.slice(0, at), name: value.slice(at + 1) } : null;
+    return value && at > 0 && at < value.length - 1 ? { ...(value.slice(0, at) !== 'any' && { home: value.slice(0, at) === 'personal' ? null : value.slice(0, at) }), name: value.slice(at + 1) } : null;
 }
 
 /** The part of the filters that the Engine does, over every run it has: automation, place, status and the first day */

@@ -20,6 +20,7 @@ function metadata(header: SessionHeader): SessionMetadata {
         createdAt: Date.parse(header.created ?? '') || 0,
         updatedAt: Date.parse(header.updated ?? '') || 0,
         engineProjectId: header.project_id ?? undefined,
+        parent: header.parent ?? undefined,
         orgId: header.org_id ?? undefined,
     };
 }

@@ -46,7 +46,7 @@ import { usePlaces } from './places/usePlaces';
 import { AgentsSidebarChat } from './chat/AgentsChat';
 import { useKeptChats } from './chat/keptChats';
 import { showSidebar } from '../chat/origins/sideChat';
-import { agentsChat, agentsChats, leaveEditor, setAgentsSide, useAgentsSide } from './chat/agentsChats';
+import { agentsChat, agentsChats, homeOfSession, leaveEditor, setAgentsSide, useAgentsSide } from './chat/agentsChats';
 import type { AgentsHome } from './chat/useSlashItems';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
 import { WORK_URL_EVENT } from '../../core/router';
@@ -231,7 +231,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const openChatsOf = (flow: FlowSummary) => { agentsChat.keep(undefined); setAgentsSide('chat'); openFlow(flow); showSidebar(); };
     /** A chat an automation keeps opens beside it */
     const besideAutomation = (chat: ChatSession) => {
-        const of = chat.engineProjectId ?? null, found = chat.automation && flows?.find(flow => flow.name === chat.automation && homeOfFlow(flow, home) === of);
+        const of = homeOfSession(chat.engineProjectId), found = chat.automation && flows?.find(flow => flow.name === chat.automation && homeOfFlow(flow, home) === of);
         // In a place that is not on screen it is looked for there; one that is gone leaves the chat alone in the sidebar
         if (found) openFlow(found); else if (chat.automation && !readHomes.has(of)) void agentsChats?.open(chat, false).catch(() => undefined);
     };
@@ -305,7 +305,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const navigation = (chat: boolean) => <SidebarMenuChat label="Agents" side={side} onSide={setAgentsSide} keepChat
         menu={<SidebarNav aria-label="Automation" sections={sections} activeId={shownSection} onSelect={select} />}
         chat={!chat ? null : pendingFlow ? <PageSkeleton variant="chat" label="Opening the automation" />
-            : <AgentsSidebarChat home={home} homes={homes} onHome={to => { setAll(false); setHome(to); }} onPick={besideAutomation} />} />;
+            : <AgentsSidebarChat home={home} homes={homes} nameOf={of => of === null ? 'Personal' : places?.find(place => place.home === of)?.name ?? 'A project that is not here'} onHome={to => { setAll(false); setHome(to); }} onPick={besideAutomation} />} />;
     const rootOf = (projectId?: string) => projectId ? projects.find(project => project.id === projectId)?.work_dir : personalFolder;
 
     return <>

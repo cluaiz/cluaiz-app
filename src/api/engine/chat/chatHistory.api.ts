@@ -18,6 +18,10 @@ export interface SessionHeader {
     updated?: string;
     last_seq: number;
     app?: Record<string, unknown> | null;
+    /** The automation of a session of kind `automation` or `run` */
+    automation?: string | null;
+    /** The record of a session of kind `run`: status and times */
+    run?: Record<string, unknown> | null;
 }
 
 /** A file the user sent in a chat. Its bytes: `ref` with `getBlob`, or `url`; with neither they are inside the message. */
@@ -51,6 +55,12 @@ export const chatRecordsApi = {
     list: (project_id?: string, org_id?: string, signal?: AbortSignal) =>
         callCep<{ sessions: SessionHeader[]; total: number }>('sessions.list', { project_id, org_id, limit: 5000 }, { signal })
             .then(page => ({ ...page, sessions: page.sessions.filter(isChat) })),
+    /** The sessions of automations and of their runs, headers only. An Engine from before the `kind` filter refuses it: then every session is read */
+    automations: (signal?: AbortSignal): Promise<SessionHeader[]> => {
+        const read = (kind?: string[]) => callCep<{ sessions: SessionHeader[] }>('sessions.list', { limit: 5000, ...(kind && { kind }) }, { signal })
+            .then(page => page.sessions.filter(header => header.kind === 'automation' || header.kind === 'run'));
+        return read(['automation', 'run']).catch(reason => { if ((reason as { code?: unknown })?.code === -32602) return read(); throw reason; });
+    },
     header: (session_id: string) => callCep<SessionHeader>('sessions.header', { session_id }),
     saveHeader: (session_id: string, title?: string, project_id?: string, app?: Record<string, unknown>) =>
         callCep<SessionHeader>('sessions.set_header', { session_id, title, project_id, app }),

@@ -19,7 +19,7 @@ const hasWords = (chat: ChatSession) => chat.messageCount !== 0 || chat.messages
  * The chats beside a page (an automation, a website widget): the list first, then the App's own chat window for the open
  * one. They are the App's normal chats; `own` only picks out those that belong to this page.
  */
-export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false, start, asked, onOpen, onPick, placeOf, wanted, children }: {
+export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false, start, asked, before, onOpen, onPick, placeOf, wanted, children }: {
     /** The project a new chat is made in */
     projectId?: string;
     /** Which chats are listed at all */
@@ -32,6 +32,8 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     start?: OpenSideChat; onOpen?: (open: OpenSideChat) => void;
     /** A chat to show now: each new object opens its chat */
     asked?: { id: string } | null;
+    /** Other rows above the chats, drawn for the words of the search, with `row` for a chat among them; null: none */
+    before?: (words: string, row: (chat: ChatSession) => ReactNode) => ReactNode;
     /** A row was pressed; its chat opens here as well */
     onPick?: (chatId: string) => void;
     /** A line under a chat's row, such as its place (Personal or a project); empty for none */
@@ -66,7 +68,7 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
         if (!hydrated || failed || decided.current) return;
         decided.current = true;
         if (open && !sessions[open]) setOpen(undefined);
-        else if (open === undefined && chats.length <= (listFirst ? 0 : 1)) setOpen(chats[0]?.id ?? null);
+        else if (open === undefined && !before && chats.length <= (listFirst ? 0 : 1)) setOpen(chats[0]?.id ?? null);
     }, [hydrated, failed, chats]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { if (wanted && open === undefined && decided.current) setOpen(chats[0]?.id ?? null); }, [wanted, open, chats]); // eslint-disable-line react-hooks/exhaustive-deps
     const taken = useRef(asked);
@@ -80,26 +82,30 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     useEffect(() => { if (open === null) onOpen?.(active); }, [open, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
     if (!hydrated) return <PageSkeleton variant="list" count={6} label="Loading chats" />;
+    const row = (chat: (typeof chats)[number]) => <SwipeableChatCard key={chat.id} chat={chat.updatedAt ? { ...chat, time: chatTimeWithDay(chat.updatedAt, Date.now()) } : chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
+        onSelectChat={() => { setOpen(chat.id); onPick?.(chat.id); }}
+        footer={placeOf?.(sessions[chat.id]) && <span className="mt-0.5 block truncate text-2xs text-[var(--text-muted)]">{placeOf(sessions[chat.id])}</span>} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
+        onDeleteChat={id => void useChatStore.getState().deleteSession(id)}
+        onToggleArchive={id => useChatStore.getState().updateSession(id, session => ({ ...session, archived: !session.archived }))}
+        onTogglePin={id => useChatStore.getState().updateSession(id, session => ({ ...session, pinned: !session.pinned, pinnedAt: session.pinned ? undefined : Date.now() }))} />;
+    const first = open === undefined ? before?.(words, chat => mapSessionsToSidebarChats({ [chat.id]: chat }).map(row)) : null;
     if (open === undefined) return <div className="flex min-h-0 flex-1 flex-col" role="region" aria-label="Chats">
         {own && <Tabs<Which> variant="segment" size="sm" aria-label="Which chats" value={which} onChange={setPicked} className="mx-md mt-sm"
             items={[{ id: 'all', label: 'All chats' }, { id: 'own', label: `${ownLabel} (${mine.length})` }]} />}
-        {home.length > 0 && <div className="px-md pt-sm"><Input sizeVariant="sm" aria-label="Search chats" placeholder="Search chats..." title={placeOf ? 'Searches names, last messages and places' : 'Searches names and last messages'} value={search} onChange={event => setSearch(event.target.value)}
+        {(home.length > 0 || first || words) && <div className="px-md pt-sm"><Input sizeVariant="sm" aria-label="Search chats" placeholder="Search chats..." title={placeOf ? 'Searches names, last messages and places' : 'Searches names and last messages'} value={search} onChange={event => setSearch(event.target.value)}
             leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" size={16} />} clearable clearLabel="Clear search" onClear={() => setSearch('')} /></div>}
         <div className="flex items-center justify-between gap-sm px-md py-sm">
             <span role="status" className="text-xs text-[var(--text-secondary)]">{failed ? '' : `${words ? `${found.length} of ` : ''}${chats.length} chat${chats.length === 1 ? '' : 's'}`}</span>
             <Button size="sm" variant="outline" onClick={() => setOpen(null)}><MessageSquarePlus className="h-3.5 w-3.5" />New chat</Button>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-sm pb-sm space-y-0.5">
-            {!chats.length && !failed && <EmptyState title="No chats here yet" />}
-            {chats.length > 0 && !found.length && <EmptyState title="No chat found" description="Try another word." />}
+            {first}
+            {first && found.length > 0 && <p className="px-2.5 pt-sm pb-xs text-xs font-semibold text-[var(--text-muted)]">Chats</p>}
+            {!chats.length && !first && !failed && <EmptyState title="No chats here yet" />}
+            {chats.length > 0 && !found.length && !first && <EmptyState title="No chat found" description="Try another word." />}
             {failed && <EmptyState title="The chats could not be read" description="The Engine did not answer. Your chats are not lost."
                 action={<Button size="sm" variant="outline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</Button>} />}
-            {found.map(chat => <SwipeableChatCard key={chat.id} chat={chat.updatedAt ? { ...chat, time: chatTimeWithDay(chat.updatedAt, Date.now()) } : chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
-                onSelectChat={() => { setOpen(chat.id); onPick?.(chat.id); }}
-                footer={placeOf?.(sessions[chat.id]) && <span className="mt-0.5 block truncate text-2xs text-[var(--text-muted)]">{placeOf(sessions[chat.id])}</span>} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
-                onDeleteChat={id => void useChatStore.getState().deleteSession(id)}
-                onToggleArchive={id => useChatStore.getState().updateSession(id, session => ({ ...session, archived: !session.archived }))}
-                onTogglePin={id => useChatStore.getState().updateSession(id, session => ({ ...session, pinned: !session.pinned, pinnedAt: session.pinned ? undefined : Date.now() }))} />)}
+            {found.map(row)}
         </div>
     </div>;
     return <div className="flex min-h-0 flex-1 flex-col">

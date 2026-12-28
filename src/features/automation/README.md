@@ -31,7 +31,14 @@ open file is read every 2 seconds (`studio/useFollowChat.ts`), but never over un
 steps keep (`chat/keptChats.ts`) in its row, "This automation" in the editor's Chat tab (those chats, and the chats that started its newest 20
 runs), and "Started by" with a link to the chat in the details of a run (`trigger.caller` of `automations.run_get`).
 
-Tests: `test/chat_origins.test.ts`.
+**What an automation has done** stands above the chats (`chat/histories.ts`, `chat/HistoryRows.tsx`), here and in the Automation tab of the Chats list: one
+row for each automation with its last run and the number of runs. The Engine keeps this as a session of kind `automation` with one of kind `run` for
+each run (`sessions.list` with these kinds). They have no messages (`last_seq` 0), so the list of chats leaves them out. Chats that a step keeps
+have that session as `parent` and stand under it, not a second time below. A click opens the automation with its newest run in the logs; when the
+file is gone, the Runs page shows its runs. The rows are not in "All", because they are no conversations: nothing can be read, pinned or
+deleted there. The Engine names the default workspace `folder_…`; that is Personal (`homeOfSession`).
+
+Tests: `test/chat_origins.test.ts`, `test/automation_histories.test.ts`.
 
 ## The list of automations
 

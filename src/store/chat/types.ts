@@ -108,6 +108,8 @@ export interface ChatSession {
     extensionId?: string;
     /** The automation whose ask or agent steps keep this chat (set by the Engine); absent on other chats */
     automation?: string;
+    /** The session this chat belongs to: that of the automation whose step keeps it */
+    parent?: string;
     /** The website widget this chat was started beside; absent on other chats */
     widget?: string;
     /** The App section this chat was started in (`agents`); absent on other chats */

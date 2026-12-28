@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { flowsApi, type FlowRun } from '../../../api/engine/automation';
 import { useListedChats } from '../../../store/chat/listedChats';
+import { homeOfSession } from './agentsChats';
 import { fewAtOnce, idIn } from '../places/places';
 
 /** How many chats the steps of each automation keep, by `flowId`: the Engine writes the automation's name into such a chat */
@@ -8,7 +9,7 @@ export function useKeptChats(): ReadonlyMap<string, number> {
     const chats = useListedChats();
     return useMemo(() => {
         const out = new Map<string, number>();
-        for (const chat of Object.values(chats)) if (chat.automation && !chat.archived) { const key = idIn(chat.engineProjectId ?? null, chat.automation); out.set(key, (out.get(key) ?? 0) + 1); }
+        for (const chat of Object.values(chats)) if (chat.automation && !chat.archived) { const key = idIn(homeOfSession(chat.engineProjectId), chat.automation); out.set(key, (out.get(key) ?? 0) + 1); }
         return out;
     }, [chats]);
 }

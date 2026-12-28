@@ -5,6 +5,8 @@ export interface SessionIndexItem {
     extensionId?: string;
     /** The automation whose steps keep this chat (the Engine's `app.automation`); absent on other chats */
     automation?: string;
+    /** The session this chat belongs to: that of the automation whose step keeps it (read only) */
+    parent?: string;
     /** The website widget this chat was started beside */
     widget?: string;
     /** The App section this chat was started in (`agents`) */
@@ -44,6 +46,8 @@ export interface SessionMetadata {
     extensionId?: string;
     /** The automation whose steps keep this chat (the Engine's `app.automation`) */
     automation?: string;
+    /** The session this chat belongs to: that of the automation whose step keeps it (read only) */
+    parent?: string;
     /** The website widget this chat was started beside */
     widget?: string;
     /** The App section this chat was started in (`agents`) */

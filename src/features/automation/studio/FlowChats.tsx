@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { agentsChat } from '../chat/agentsChats';
+import { agentsChat, homeOfSession } from '../chat/agentsChats';
 import { useAgentsDraft } from '../chat/AgentsChat';
 import type { FlowRun } from '../../../api/engine/automation';
 import { useCallers } from '../chat/keptChats';
@@ -25,8 +25,8 @@ export function FlowChats({ projectId, rootOf, automation, runs, context, onCont
     context: ChatContext | null; onContextTaken: () => void;
 }) {
     const callers = useCallers(runs);
-    const own = useCallback((chat: ChatSession) => chat.automation === automation && (chat.engineProjectId ?? undefined) === projectId || callers.has(chat.id), [automation, projectId, callers]);
-    const belongs = useCallback((chat: ChatSession) => (chat.engineProjectId ?? undefined) === projectId || callers.has(chat.id), [projectId, callers]);
+    const own = useCallback((chat: ChatSession) => chat.automation === automation && homeOfSession(chat.engineProjectId) === (projectId ?? null) || callers.has(chat.id), [automation, projectId, callers]);
+    const belongs = useCallback((chat: ChatSession) => homeOfSession(chat.engineProjectId) === (projectId ?? null) || callers.has(chat.id), [projectId, callers]);
     const relation = useCallback((chat: ChatSession) => callers.has(chat.id) ? 'Started a run of this automation' : automation && own(chat) ? 'Kept by a step of this automation' : '', [callers, automation, own]);
     // The chat that is open in the section stays open beside the automation
     const open = agentsChat.use(state => state.open), asked = agentsChat.use(state => state.asked);
