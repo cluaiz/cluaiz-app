@@ -1,6 +1,6 @@
 import type { FlowSummary, Home } from '../../../api/engine/automation';
 import { flowId, homeOfFlow } from '../useFlows';
-import { idIn } from '../places/places';
+import { idIn, type Place } from '../places/places';
 
 /** One heading of the list: a place (Personal or a project) or one of its folders. `flows` are those directly under it */
 export interface FlowGroup { key: string; kind: 'place' | 'folder'; home: Home; name: string; count: number; flows: FlowSummary[]; folders: FlowGroup[] }
@@ -23,6 +23,14 @@ export function groupFlows(flows: FlowSummary[], folders: Record<string, string>
     const list = [...places.values()].sort((a, b) => Number(a.home !== null) - Number(b.home !== null) || a.name.localeCompare(b.name));
     for (const place of list) place.folders.sort((a, b) => a.name.localeCompare(b.name));
     return list;
+}
+
+/** The key under which the group of the projects without automations is kept open */
+export const EMPTY_KEY = 'projects without automations';
+/** The projects whose list was read and holds nothing; `words` of a search narrow them by name */
+export function placesWithout(flows: FlowSummary[], places: Place[], read: ReadonlySet<Home>, words = ''): Place[] {
+    const filled = new Set(flows.map(flow => homeOfFlow(flow, null))), needle = words.trim().toLowerCase();
+    return places.filter(place => place.home !== null && read.has(place.home) && !filled.has(place.home) && place.name.toLowerCase().includes(needle));
 }
 
 /** Whether a group is open before the user has opened or closed it */

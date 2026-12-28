@@ -69,6 +69,8 @@ const TITLES: Record<Section, { title: string; text: string }> = {
 /** Pages that work in one place at a time */
 const ONE_PLACE = new Set<Section>(['connections']);
 const DAY = 86_400_000;
+/** A window that is looked at again reads its lists again, at most this often */
+const LOOK_AGAIN_MS = 5_000;
 /** Runs of the last day read for the counts: one call of the Engine's largest page */
 const DAY_RUNS = 200;
 
@@ -88,7 +90,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const [movingBusy, setMovingBusy] = useState(false);
     /** The New connection dialog is open */
     const [adding, setAdding] = useState(false);
-    const [asking, setAsking] = useState<NewWay | null>(null);
+    const [asking, setAsking] = useState<{ way: NewWay; /** The project it was asked for */ home?: Home } | null>(null);
     /** The place the chat form or the picked file is for */
     const [newAgent, setNewAgent] = useState<{ home: Home } | null>(null);
     /** The form of a helper agent: a new one, or one to change */
@@ -193,10 +195,20 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     // On a phone an automation opens on its canvas; Back shows its nodes
     const inEditor = editing !== undefined;
     useEffect(() => { if (inEditor && useAgentsSide.getState().side === 'menu') showPage(); }, [inEditor]);
+    /** Reads the projects and the lists again */
+    const readAgain = () => { void reloadPlaces(); void refresh(); refreshLive(); };
+    const again = useRef(readAgain), readAt = useRef(Date.now());
+    useEffect(() => { again.current = () => { readAt.current = Date.now(); readAgain(); }; });
     // What a chat made or changed shows when its answer ends
-    const answering = useChatStore(state => side === 'chat' && state.streamingSessionId !== null);
+    const answering = useChatStore(state => state.streamingSessionId !== null);
     const answered = useRef(answering);
-    useEffect(() => { if (answered.current && !answering) void refresh(); answered.current = answering; }, [answering]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (answered.current && !answering) again.current(); answered.current = answering; }, [answering]);
+    // A file or a project can have changed outside while the window was not looked at
+    useEffect(() => {
+        const back = () => { if (Date.now() - readAt.current > LOOK_AGAIN_MS) again.current(); };
+        window.addEventListener('focus', back);
+        return () => window.removeEventListener('focus', back);
+    }, []);
 
     const openFlow = useCallback((flow: FlowSummary) => {
         // The editor works in the home of the moment it opens in
@@ -299,7 +311,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         setPendingFlow(null);
         go(id as Section);
         showPage();
-        void refresh(); refreshLive();
+        again.current();
     };
     /** One chat window only: in the sidebar, or in its flyout while the sidebar is folded */
     const navigation = (chat: boolean) => <SidebarMenuChat label="Agents" side={side} onSide={setAgentsSide} keepChat
@@ -322,10 +334,10 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         <input ref={file} type="file" accept=".yaml,.yml,.json" hidden onChange={event => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) void importFile(picked); }} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <PageBar onBack={from ? back : undefined} title={TITLES[section].title} actions={<>
-                    <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { void reloadPlaces(); void refresh(); refreshLive(); if (section === 'helpers') void helperData.reload(); }}><RefreshCw size={16} /></IconButton>
+                    <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { again.current(); if (section === 'helpers') void helperData.reload(); }}><RefreshCw size={16} /></IconButton>
                     {section === 'connections' && home !== null && <Button size="sm" aria-label="New connection" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /><span>New<span className="hidden sm:inline"> connection</span></span></Button>}
                     {section === 'helpers' && <Button size="sm" aria-label="New helper agent" onClick={() => setHelping('new')}><Plus className="h-4 w-4" />New</Button>}
-                    {(section === 'home' || section === 'workflows' || section === 'agents') && <Button size="sm" aria-label="New" onClick={() => setAsking(section === 'agents' ? 'chat' : 'canvas')}><Plus className="h-4 w-4" />New</Button>}
+                    {(section === 'home' || section === 'workflows' || section === 'agents') && <Button size="sm" aria-label="New" onClick={() => setAsking({ way: section === 'agents' ? 'chat' : 'canvas' })}><Plus className="h-4 w-4" />New</Button>}
                 </>}>
                     {places && <PlaceChooser scope={{ all, home }} places={places} withAll={!ONE_PLACE.has(section)} onChange={choosePlace} />}
                     <p className="hidden min-w-0 truncate text-sm text-[var(--text-muted)] lg:block">{TITLES[section].text}</p>
@@ -348,10 +360,10 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         {(error || runsError) && <LoadProblem text={error || runsError} onAgain={() => void refresh()} />}
                         {!error && !runsError && !ready && section !== 'connections' && <PageSkeleton variant="workspace" label="Reading automations" />}
                         {ready && section === 'home' && <AutomationHome flows={flows!} runs={runs!} capped={Boolean(moreRuns)} live={liveHere} asks={asks} waiting={waiting} places={places ?? []} all={all} busy={busy} keyOf={runKey} placeOf={placeOf}
-                            onDecide={decide} onGo={go} onOpen={openFlow} onToggle={actions.onToggle} onNew={() => setAsking('canvas')} />}
+                            onDecide={decide} onGo={go} onOpen={openFlow} onToggle={actions.onToggle} onNew={() => setAsking({ way: 'canvas' })} />}
                         {ready && section === 'workflows' && <WorkflowsPage flows={flows!} folders={folders} unread={unread} openHomes={openHomes} chats={chatCounts} onChats={openChatsOf} actions={actions} nameOf={nameOf} all={all} filters={filters} onFilter={filter}
-                            onNew={() => setAsking('canvas')} onBulk={(kind, list) => void bulk(kind, list)} />}
-                        {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} placeOf={placeOf} filters={filters} onFilter={filter} onNew={() => setAsking('chat')} onOpen={openFlow} onToggle={actions.onToggle} />}
+                            places={places ?? []} readHomes={readHomes} onNew={to => setAsking({ way: 'canvas', home: to })} onBulk={(kind, list) => void bulk(kind, list)} />}
+                        {ready && section === 'agents' && <AgentsPage agents={agents} busy={busy} placeOf={placeOf} filters={filters} onFilter={filter} onNew={() => setAsking({ way: 'chat' })} onOpen={openFlow} onToggle={actions.onToggle} />}
                         {section === 'connections' && places && <ConnectionsPage key={home ?? ''} home={home} places={places} flows={flows} filters={filters} onFilter={filter} onPlace={to => choosePlace({ all: false, home: to })} onOpen={openFlow}
                             adding={adding} onAdding={setAdding} />}
                     </div>
@@ -360,7 +372,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
 
         {moving && <MoveDialog count={moving.length} folders={[...new Set(Object.values(folders).filter(Boolean))].sort()} busy={movingBusy}
             start={moving.length === 1 ? folders[flowId(moving[0])] ?? '' : ''} onMove={folder => void moveAll(folder)} onClose={() => setMoving(null)} />}
-        {asking && places && <NewDialog places={places} scope={{ all, home }} way={asking} onNext={startNew} onHelper={() => { setAsking(null); setHelping('new'); }} onClose={() => setAsking(null)} />}
+        {asking && places && <NewDialog places={places} scope={asking.home === undefined ? { all, home } : { all: false, home: asking.home }} way={asking.way} onNext={startNew} onHelper={() => { setAsking(null); setHelping('new'); }} onClose={() => setAsking(null)} />}
         {helping && <HelperDialog chats={helperData.chats} error={helperData.error} onAgain={() => void helperData.reload()} scope={scope} nameOf={nameOf} edit={helping === 'new' ? undefined : helping} onClose={() => setHelping(null)}
             onSaved={(agent, chatId) => savedHelper(agent, chatId, helping === 'new')} />}
         {newAgent && <NewAgentDialog home={newAgent.home} placeName={nameOf(newAgent.home)} onClose={() => setNewAgent(null)} onCreated={flow => { setNewAgent(null); toast.success(`${flow.name} was made. Turn it on to use it in chats.`); go('agents'); void refresh(); }} />}

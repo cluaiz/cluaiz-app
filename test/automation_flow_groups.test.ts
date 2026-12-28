@@ -18,7 +18,7 @@ globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
     await new Promise(done => setTimeout(done, 5));
     return answer({ automation: flow(of.name), format: 'yaml', text: `name: ${of.name}\nmeta: { folder: " Clients / ${of.name[0]} " }\n` });
 }) as typeof fetch;
-const { groupFlows, keepOpen, openAtFirst, readOpen, SMALL } = await import('../src/features/automation/workflows/flowGroups');
+const { groupFlows, keepOpen, openAtFirst, placesWithout, readOpen, SMALL } = await import('../src/features/automation/workflows/flowGroups');
 const { useFlowFolders } = await import('../src/features/automation/folders/flowFolders');
 const { flowId, useFlows } = await import('../src/features/automation/useFlows');
 const { callerOf } = await import('../src/features/automation/runs/runFilters');
@@ -43,6 +43,9 @@ test('groups: Personal, then projects by name, each with its folders and then wh
     assert.equal(new Set(list.flatMap(place => [place.key, ...place.folders.map(folder => folder.key)])).size, 6);
     assert.deepEqual(list.map(place => openAtFirst(place, SMALL + 1)), [true, false, false], 'many: only Personal');
     assert.ok(list.every(place => openAtFirst(place, SMALL)) && list[1].folders.every(folder => openAtFirst(folder, SMALL)), 'few: all open');
+    const all = [...places, { home: 'e', name: 'Empty', folders: [] }, { home: 'slow', name: 'Not read', folders: [] }], read = new Set([null, 'a', 'z', 'e']);
+    assert.deepEqual(placesWithout(of('') as any, all, read).map(place => place.name), ['Empty'], 'a project whose list is not read is not called empty');
+    assert.deepEqual([placesWithout([], all, read).length, placesWithout([], all, read, ' EMP ').length, placesWithout([], all, new Set([null])).length], [3, 1, 0]);
     keepOpen({ [list[1].key]: true });
     assert.deepEqual(readOpen(), { [list[1].key]: true });
     kept.cluaiz_flow_groups_v1 = 'broken';

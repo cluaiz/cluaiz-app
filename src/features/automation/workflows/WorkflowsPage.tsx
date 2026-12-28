@@ -6,12 +6,14 @@ import { Dropdown } from '@cluaiz/ui/select';
 import type { FlowSummary, Home } from '../../../api/engine/automation';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { flowId, homeOfFlow } from '../useFlows';
+import type { Place } from '../places/places';
 import type { Filters } from '../automationRoute';
 import { FiltersInUse, NothingFound, SearchBox, type UsedFilter } from '../listParts';
 import { WorkflowRow, type WorkflowActions } from '../home/WorkflowRow';
 import { matchesStatus, sortFlows, type SortBy, type StatusFilter } from '../home/homeText';
 import { FlowGroupView, FlowRows } from './FlowList';
-import { groupFlows, keepOpen, openAtFirst, readOpen, type FlowGroup } from './flowGroups';
+import { EmptyPlaces } from './EmptyPlaces';
+import { EMPTY_KEY, groupFlows, keepOpen, openAtFirst, placesWithout, readOpen, type FlowGroup } from './flowGroups';
 
 const STATUS = [{ value: 'all', label: 'All statuses' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }, { value: 'problems', label: 'Needs attention' }];
 /** `place` is the list by place and folder; the others are one list of all */
@@ -22,11 +24,12 @@ const NO_FOLDER = '-';
  * Every workflow by where it lives: Personal and each project, their folders (`meta.folder` of each file) under them. A search
  * or another sort gives one list, with the place and folder on each row. Status and trigger filters, bulk actions on selected rows.
  */
-export function WorkflowsPage({ flows, folders, unread, openHomes, chats, actions, nameOf, all, filters, onFilter, onNew, onBulk, onChats }: {
+export function WorkflowsPage({ flows, folders, unread, openHomes, chats, actions, nameOf, all, places, readHomes, filters, onFilter, onNew, onBulk, onChats }: {
     flows: FlowSummary[]; folders: Record<string, string>; /** Automations whose folder is not read yet */ unread: ReadonlySet<string>;
     /** Told which places are open, so that their folders are read first */ openHomes: RefObject<ReadonlySet<Home>>;
     /** How many chats the steps of an automation keep, by `flowId` */ chats: ReadonlyMap<string, number>; onChats: (flow: FlowSummary) => void;
-    actions: WorkflowActions; onNew: () => void;
+    actions: WorkflowActions;  /** `home`: the project the new one is for */ onNew: (home?: Home) => void;
+    /** Every place, and those whose automations are read */ places: Place[]; readHomes: ReadonlySet<Home>;
     nameOf: (home: Home) => string; /** The list holds every place */ all: boolean;
     filters: Filters; onFilter: (change: Filters) => void;
     onBulk: (kind: 'on' | 'off' | 'remove', flows: FlowSummary[]) => void;
@@ -55,7 +58,7 @@ export function WorkflowsPage({ flows, folders, unread, openHomes, chats, action
     const groups = useMemo(() => grouped ? groupFlows(shown, folders, nameOf) : [], [grouped, shown, folders, nameOf]);
     const isOpen = (group: FlowGroup) => opened[group.key] ?? openAtFirst(group, shown.length);
     openHomes.current = new Set(all ? groups.filter(isOpen).map(group => group.home) : groups.map(group => group.home));
-    const open = (group: FlowGroup, on: boolean) => { const next = { ...opened, [group.key]: on }; setOpened(next); keepOpen(next); };
+    const open = ({ key }: { key: string }, on: boolean) => { const next = { ...opened, [key]: on }; setOpened(next); keepOpen(next); };
     const readingIn = (home: Home) => flows.filter(flow => homeOfFlow(flow, null) === home && unread.has(flowId(flow))).length;
     const pick = onFilter;
     const used: UsedFilter[] = [
@@ -64,6 +67,9 @@ export function WorkflowsPage({ flows, folders, unread, openHomes, chats, action
         ...(triggerKind !== 'all' ? [{ label: triggerOptions.find(item => item.value === triggerKind)?.label ?? triggerKind, onRemove: () => pick({ trigger: undefined }) }] : []),
         ...(folder !== null ? [{ label: folder ? `Folder: ${folder}` : 'No folder', onRemove: () => pick({ folder: undefined }) }] : []),
     ];
+    // With another filter in use the list answers only that question
+    const empty = all && used.length === (query ? 1 : 0) ? placesWithout(flows, places, readHomes, query) : [];
+    const emptyOpen = opened[EMPTY_KEY] ?? (Boolean(query.trim()) || !flows.length);
     const clear = () => pick({ q: undefined, status: undefined, trigger: undefined, folder: undefined });
     const selected = flows.filter(flow => picked.has(flowId(flow)));
     const toggle = (key: string, on: boolean) => setPicked(old => { const next = new Set(old); if (on) next.add(key); else next.delete(key); return next; });
@@ -98,15 +104,16 @@ export function WorkflowsPage({ flows, folders, unread, openHomes, chats, action
 
             <section aria-label="Automations" className="@container rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-xs">
                 {shown.length === 0
-                    ? flows.length ? <NothingFound what="automations" filters={used} onClear={clear} />
+                    ? flows.length ? empty.length === 0 && <NothingFound what="automations" filters={used} onClear={clear} />
                         : <EmptyState icon={<Workflow />} title="No automations here yet" description="An automation does its steps by itself: on a schedule, when something happens, or when you press Run."
-                            action={<Button size="sm" onClick={onNew}><Plus className="h-4 w-4" />New automation</Button>} />
+                            action={<Button size="sm" onClick={() => onNew()}><Plus className="h-4 w-4" />New automation</Button>} />
                     : !grouped ? <FlowRows key={`${query} ${status} ${triggerKind} ${sortBy}`} flows={shown} row={row} />
                     : only ? <>
                         {readingIn(only.home) > 0 && <p role="status" className="px-sm py-xs text-xs text-[var(--text-muted)]">Reading folders: {readingIn(only.home)} left</p>}
                         {only.folders.map(item => <FlowGroupView top key={item.key} group={item} isOpen={isOpen} onOpen={open} row={row} readingIn={readingIn} />)}
                         <FlowRows flows={only.flows} row={row} />
                     </> : groups.map(group => <FlowGroupView key={group.key} group={group} isOpen={isOpen} onOpen={open} row={row} readingIn={readingIn} />)}
+                <EmptyPlaces places={empty} open={emptyOpen} onOpen={on => open({ key: EMPTY_KEY }, on)} onNew={onNew} />
             </section>
     </div>;
 }

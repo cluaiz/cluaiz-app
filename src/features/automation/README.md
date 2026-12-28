@@ -47,6 +47,10 @@ in each its folders and then what is in none. With one place chosen, only its fo
 place and folder.
 
 - **Open and closed** is remembered on this computer. Before the first click everything is open with up to 40 automations, else only Personal.
+- **Projects without automations** (`workflows/EmptyPlaces.tsx`) are one closed group at the end of All places, each with New for that project. A
+  project whose list is not read or failed is not called empty. A search for a name finds them too; another filter hides the group.
+- **Read again:** when the section opens, a page of it is chosen, an answer of any chat ends, or the window is looked at again (at most every 5
+  seconds). The Engine sends no event when an automation file changes.
 - **Folders are read from the files** (`folders/flowFolders.ts`), because `automations.list` does not return `meta`: one call a file, four at a time,
   those of the open places first, shown while the others are read, and kept until the file's hash changes.
 - **A row** (`home/WorkflowRow.tsx`) has the name, one line of text, how it starts, the last result and the switch. Below 700 px of the
