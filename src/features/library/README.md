@@ -16,6 +16,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | `components/LibraryAssetParts.tsx` | Cards, table and tabs; the Library of an older Engine uses them too |
 | `components/AssetPreview.tsx` | The upper part of a card: the picture, the page as it stands, the first lines of a text, or the kind of the file |
 | `cardPreview.ts` | What a card reads for that, four contents at a time |
+| `previewCache.ts` | What was read for a card, for the next time it is drawn: at most 200 of them and 60 MB |
 | `stillPage.ts` | Turns a page into one that cannot run, load or open anything |
 | `libraryList.ts` | Items and sent files as entries, groups, filters, counts |
 | `hooks/useSentFiles.ts` | Reads `sessions.files` |
@@ -37,6 +38,8 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | A tab with nothing in it is not there, and an empty page says how something gets there | A row of zeros was the first thing to see | |
 | The Library is only the Library: the code workspace opens beside the chat | The width of that pane is kept, so once it had been open anywhere every opening of the Library showed it too | The pane beside the list, which nothing in the Library opened |
 | A page that opens again shows its last list at once and reads both lists anew behind it (`refreshArtifacts`, `useSentFiles`) | A loading screen on every click said nothing. A folder put into `artifacts` by hand has no event, so without the new reading it was not there until the App started again | Reading the list only once |
+| A card that is still reading, one that could not be read and one whose kind has no preview look different. A request that is refused or cut is asked again after 1.5, 6 and 20 seconds; an error the Engine answers is not | All three showed the icon of the kind, and one busy moment (the desktop App has at most 32 open requests) left it there | Only the icon |
+| The first rows of CSV and TSV are read by `tableRows`; a PDF and an Excel file show their kind | The App has no reader for the other two. The browser's own PDF view needs a frame without `sandbox`, which a foreign file must not get, and the windows of macOS and Linux draw it differently | A new library for two pictures |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |
@@ -57,6 +60,8 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
   a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing, the tabs, an empty page, 200 items, and 390, 1024 and 1440 px in dark and light. Nothing outside the page is reached.
 - `test/library_open_browser.py [folder for pictures]`: each frame of the first 600 ms after a click on Library from seven places and on Projects from three, with an Engine
   that takes a second to answer: never another page or the code workspace, and from the second opening on the last list in the first frame (measured 2026-12-28).
+- `test/library_desktop_browser.py [folder for pictures]`: the page as in the desktop window, over `engine_native_*`, with answers recorded from a real Engine
+  (`test/fixtures/artifacts_engine_answers.json`: folders without `artifact.json`, so no chat and no message); refused requests, a card that cannot be read.
 - `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending

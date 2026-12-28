@@ -1,0 +1,287 @@
+{
+ "about": "Answers of cluaiz 0.3.0 beta for folders without artifact.json, recorded 2026-12-28",
+ "artifacts.list": {
+  "artifacts": [
+   {
+    "id": "a_c31421eba6636e5426aaf023152d081e",
+    "title": "Report",
+    "type": "document",
+    "extension": "pdf",
+    "size": 15,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.883Z",
+    "updated": "2026-12-28T08:13:53.883Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   {
+    "id": "a_40e7d79b6c6c86b99f780343f4354abb",
+    "title": "Photo",
+    "type": "picture",
+    "extension": "png",
+    "size": 2393,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.882Z",
+    "updated": "2026-12-28T08:13:53.882Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   {
+    "id": "a_986201add18d0b2308eb871e8d70ea5a",
+    "title": "Leads",
+    "type": "table",
+    "extension": "csv",
+    "size": 27,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.875Z",
+    "updated": "2026-12-28T08:13:53.875Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   {
+    "id": "a_03cbe010b7861caa106e93a029fdbffc",
+    "title": "Office move",
+    "type": "document",
+    "extension": "md",
+    "size": 47,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.845Z",
+    "updated": "2026-12-28T08:13:53.845Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   {
+    "id": "a_6d7c2d84dd2d41afe2d080ad3ef26f65",
+    "title": "Harbour",
+    "type": "drawing",
+    "extension": "svg",
+    "size": 163,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.843Z",
+    "updated": "2026-12-28T08:13:53.843Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   {
+    "id": "a_0d4ae4dd69c0cef9c6b0c91fedde0b6d",
+    "title": "Bakery page",
+    "type": "page",
+    "extension": "html",
+    "size": 317,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.841Z",
+    "updated": "2026-12-28T08:13:53.841Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   }
+  ],
+  "total": 6,
+  "next": null
+ },
+ "artifacts.get": {
+  "a_c31421eba6636e5426aaf023152d081e": {
+   "artifact": {
+    "id": "a_c31421eba6636e5426aaf023152d081e",
+    "title": "Report",
+    "type": "document",
+    "extension": "pdf",
+    "size": 15,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.883Z",
+    "updated": "2026-12-28T08:13:53.883Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.883Z",
+     "size": 15,
+     "extension": "pdf",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Report\\Report.pdf",
+   "text": "%PDF-1.4\n%%EOF\n"
+  },
+  "a_40e7d79b6c6c86b99f780343f4354abb": {
+   "artifact": {
+    "id": "a_40e7d79b6c6c86b99f780343f4354abb",
+    "title": "Photo",
+    "type": "picture",
+    "extension": "png",
+    "size": 2393,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.882Z",
+    "updated": "2026-12-28T08:13:53.882Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.882Z",
+     "size": 2393,
+     "extension": "png",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Photo\\Photo.png",
+   "data_base64": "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"
+  },
+  "a_986201add18d0b2308eb871e8d70ea5a": {
+   "artifact": {
+    "id": "a_986201add18d0b2308eb871e8d70ea5a",
+    "title": "Leads",
+    "type": "table",
+    "extension": "csv",
+    "size": 27,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.875Z",
+    "updated": "2026-12-28T08:13:53.875Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.875Z",
+     "size": 27,
+     "extension": "csv",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Leads\\Leads.csv",
+   "text": "Name,Stage\n\"Rao, Asha\",New\n"
+  },
+  "a_03cbe010b7861caa106e93a029fdbffc": {
+   "artifact": {
+    "id": "a_03cbe010b7861caa106e93a029fdbffc",
+    "title": "Office move",
+    "type": "document",
+    "extension": "md",
+    "size": 47,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.845Z",
+    "updated": "2026-12-28T08:13:53.845Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.845Z",
+     "size": 47,
+     "extension": "md",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Office move\\Office move.md",
+   "text": "# Office move\n\nThe move takes **three weeks**.\n"
+  },
+  "a_6d7c2d84dd2d41afe2d080ad3ef26f65": {
+   "artifact": {
+    "id": "a_6d7c2d84dd2d41afe2d080ad3ef26f65",
+    "title": "Harbour",
+    "type": "drawing",
+    "extension": "svg",
+    "size": 163,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.843Z",
+    "updated": "2026-12-28T08:13:53.843Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.843Z",
+     "size": 163,
+     "extension": "svg",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Harbour\\Harbour.svg",
+   "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 240\"><rect width=\"400\" height=\"240\" fill=\"#10233f\"/><circle cx=\"310\" cy=\"50\" r=\"24\" fill=\"#ffe9a8\"/></svg>"
+  },
+  "a_0d4ae4dd69c0cef9c6b0c91fedde0b6d": {
+   "artifact": {
+    "id": "a_0d4ae4dd69c0cef9c6b0c91fedde0b6d",
+    "title": "Bakery page",
+    "type": "page",
+    "extension": "html",
+    "size": 317,
+    "version": 1,
+    "project_id": null,
+    "session_id": null,
+    "message_id": null,
+    "created": "2026-12-28T08:13:53.841Z",
+    "updated": "2026-12-28T08:13:53.841Z",
+    "starred": false,
+    "pinned": false,
+    "deleted": null
+   },
+   "versions": [
+    {
+     "number": 1,
+     "created": "2026-12-28T08:13:53.841Z",
+     "size": 317,
+     "extension": "html",
+     "session_id": null,
+     "message_id": null
+    }
+   ],
+   "path": "C:\\cluaiz\\workspace\\artifacts\\Bakery page\\Bakery page.html",
+   "text": "<!doctype html><html><head><title>Rose bakery</title><style>body{margin:0;font:20px sans-serif;background:#fff7ef}header{background:#7a2e2e;color:#fff;padding:32px}h1{font-size:64px;margin:48px}</style></head><body><header>Rose bakery</header><h1>Fresh bread, every morning</h1><p>Order until eight.</p></body></html>"
+  }
+ }
+}

@@ -5,10 +5,10 @@ import { pageLook, type PageLook } from './stillPage';
 import type { LibraryAsset } from './types';
 
 /** What a card shows of a document or a page; a picture has `thumb` */
-export type Glance = { page: PageLook } | { lines: DocumentLine[] };
+export type Glance = { page: PageLook } | { lines: DocumentLine[] } | { rows: string[][] };
 export interface DocumentLine { text: string; heading?: boolean }
 
-const AT_ONCE = 4, LINES = 14;
+const AT_ONCE = 4, LINES = 14, ROWS = 9, COLUMNS = 5;
 /** Bigger content is not read for a card */
 const LARGEST_TEXT = 1_000_000, LARGEST_PICTURE = 10_000_000;
 let running = 0;
@@ -38,10 +38,31 @@ export function documentLines(text: string): DocumentLine[] {
     return found;
 }
 
+/** The first rows of a table that is kept as text, with quotes read as every table program writes them. */
+export function tableRows(text: string, tabs = false): string[][] {
+    const start = text.slice(0, 20_000).replace(/^\uFEFF/, ''), [first] = start.split('\n', 1);
+    // Some countries write a comma in their numbers and part the cells with ;
+    const parting = tabs ? '\t' : first.split(';').length > first.split(',').length ? ';' : ',';
+    const rows: string[][] = [];
+    let row: string[] = [], cell = '', quoted = false;
+    const endCell = () => { if (row.length < COLUMNS) row.push(cell.trim().slice(0, 60)); cell = ''; };
+    const endRow = () => { endCell(); if (row.some(Boolean)) rows.push(row); row = []; };
+    for (let at = 0; at < start.length && rows.length < ROWS; at++) {
+        const sign = start[at];
+        if (quoted) { if (sign !== '"') cell += sign; else if (start[at + 1] === '"') { cell += '"'; at++; } else quoted = false; }
+        else if (sign === '"' && !cell.trim()) { quoted = true; cell = ''; }
+        else if (sign === parting) endCell();
+        else if (sign === '\n') endRow();
+        else if (sign !== '\r') cell += sign;
+    }
+    if (rows.length < ROWS && (cell || row.length)) endRow();
+    return rows;
+}
+
 /** A drawing the AI wrote often has no namespace, and without one it is no picture. */
 export const drawingFile = (text: string) => /<svg[^>]*\sxmlns\s*=/i.test(text) ? text : text.replace(/<svg(?=[\s>])/i, '<svg xmlns="http://www.w3.org/2000/svg"');
 
-const isPage = /^(x?html?)$/, isText = /^(md|markdown|txt|)$/;
+const isPage = /^(x?html?)$/, isText = /^(md|markdown|txt|)$/, isTable = /^(csv|tsv)$/;
 
 /** The entry with what its card can read: `thumb` for a picture or a drawing, `glance` for a page or a text. The rest shows its kind. */
 export function withPreview(asset: LibraryAsset): LibraryAsset {
@@ -53,9 +74,10 @@ export function withPreview(asset: LibraryAsset): LibraryAsset {
     } };
     const page = item ? item.type === 'page' || isPage.test(extension) : isPage.test(extension);
     const text = item ? item.type === 'document' && isText.test(extension) : Boolean(extension) && isText.test(extension);
-    if (!(page || text) || size > LARGEST_TEXT || !(item || file?.ref)) return asset;
+    const table = isTable.test(extension);
+    if (!(page || text || table) || size > LARGEST_TEXT || !(item || file?.ref)) return asset;
     return { ...asset, glance: async () => {
         const read = item ? (await artifactsApi.get(item.id)).text ?? '' : await base64ToBlob((await chatRecordsApi.getBlob(file!.session_id, file!.ref!)).base64, 'text/plain').text();
-        return page ? { page: pageLook(read) } : { lines: documentLines(read) };
+        return page ? { page: pageLook(read) } : table ? { rows: tableRows(read, extension === 'tsv') } : { lines: documentLines(read) };
     } };
 }

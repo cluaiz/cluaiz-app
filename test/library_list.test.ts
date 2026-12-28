@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readSentFiles } from '../src/features/library/hooks/useSentFiles';
-import { documentLines, drawingFile, inTurn, withPreview } from '../src/features/library/cardPreview';
+import { documentLines, tableRows, drawingFile, inTurn, withPreview } from '../src/features/library/cardPreview';
 import { countGroups, fileName, filtered, groupOf, kindWord, madeAsset, whenWords, sentAssets, type Names } from '../src/features/library/libraryList';
 import { filterLibraryAssets } from '../src/features/library/components/LibraryAssetParts';
 import { belongsTo } from '../src/features/library/homeArtifacts';
@@ -68,8 +68,8 @@ test('the first lines of a text stand without its marks', () => {
 
 test('only what can be shown is read, and nothing too big', () => {
     const can = (more: Partial<ArtifactItem>) => { const { thumb, glance } = withPreview(madeAsset(item(more), names)); return [Boolean(thumb), Boolean(glance)]; };
-    assert.deepEqual([can({}), can({ type: 'document', extension: 'md' }), can({ type: 'drawing', extension: 'svg' }), can({ type: 'table', extension: 'csv' }), can({ type: 'document', extension: 'pdf' }), can({ size: 2_000_000 })],
-        [[false, true], [false, true], [true, false], [false, false], [false, false], [false, false]]);
+    assert.deepEqual([can({}), can({ type: 'document', extension: 'md' }), can({ type: 'drawing', extension: 'svg' }), can({ type: 'table', extension: 'csv' }), can({ type: 'table', extension: 'xlsx' }), can({ type: 'document', extension: 'pdf' }), can({ size: 2_000_000 })],
+        [[false, true], [false, true], [true, false], [false, true], [false, false], [false, false], [false, false]]);
     assert.deepEqual(sent([file({ name: 'a.md', ref: 'r' }), file({ name: 'a.md' }), file({ name: 'a.pdf', ref: 'r' })]).map(one => Boolean(withPreview(one).glance)), [true, false, false]);
     assert.match(drawingFile('<svg viewBox="0 0 1 1"/>'), /xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     assert.equal(drawingFile('<svg xmlns="x"/>'), '<svg xmlns="x"/>');
@@ -205,4 +205,13 @@ test('a file that cannot be found in its message is not said to be removed; one 
     await assert.rejects(removeSent(asset.file!, asset.usages), /Nothing was removed/);
     await removeSent(gone.file!, gone.usages);
     assert.deepEqual(written, []);
+});
+
+test('the first rows of a table: quotes, the sign between cells, and never more than a card holds', () => {
+    assert.deepEqual(tableRows('\uFEFFname,price\r\n"Van, large","3 ""days"""\r\n\r\n'), [['name', 'price'], ['Van, large', '3 "days"']]);
+    assert.deepEqual(tableRows('name;price\nVan;3,50'), [['name', 'price'], ['Van', '3,50']]);
+    assert.deepEqual(tableRows('a\tb, c', true), [['a', 'b, c']]);
+    const big = tableRows(Array.from({ length: 5000 }, () => 'x'.repeat(100) + ',1,2,3,4,5,6').join('\n'));
+    assert.deepEqual([big.length, big[0].length, big[0][0].length], [9, 5, 60]);
+    assert.deepEqual([tableRows(''), tableRows('"never closed')], [[], [['never closed']]]);
 });

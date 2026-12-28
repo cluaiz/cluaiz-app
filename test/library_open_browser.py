@@ -94,7 +94,7 @@ def run():
             page.screenshot(path=str(shots / f"before-{slug}.png"))
             frames = opened("Library", f"library-from-{slug}")
             right(frames, name, "Search the Library")
-            assert frames[0]["cards"] > 0, (name, frames[0])
+            assert frames[0]["cards"] > 0 and frames[0]["drawn"] >= filled, (name, filled, frames[0])
             print(f"PASS: from {name}: {frames[0]['cards']} cards, {frames[0]['drawn']} with their content, in the first frame at {frames[0]['at']} ms, {len(frames)} frames the same page", flush=True)
         for name in ("New Chat", "Library", "Open Workspace"):
             if name == "New Chat":

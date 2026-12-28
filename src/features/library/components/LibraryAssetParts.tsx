@@ -183,6 +183,7 @@ export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mo
             <Tooltip key={mode} title={title} position="bottom">
                 <Button variant="bare"
                     type="button"
+                    aria-label={title}
                     onClick={() => onChange(mode)}
                     className={`p-1.5 rounded-[var(--radius-md)] transition-all cursor-pointer ${
                         value === mode
