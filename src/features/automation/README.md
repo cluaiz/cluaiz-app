@@ -41,7 +41,7 @@ Tests: `test/automation_places.test.ts`.
 
 ## Runs and Activity
 
-`runs/RunsPage.tsx` has two tabs, because both answer "what happened". It uses the SDK `DataTable`, a list of two lines below 640 px, and the
+`runs/RunsPage.tsx` has two tabs, because both answer "what happened". It uses the SDK `DataTable`, a list of two lines below 720 px, and the
 details beside the list from 1000 px, else in a panel over it. The open run is in the address (`run`), so Back closes it.
 
 - **Who filters** (`runs/runFilters.ts`). The Engine filters by automation, place, status and first day (`name`, `project`, `status`,

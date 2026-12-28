@@ -67,8 +67,8 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
     const toggle = (key: string, on: boolean) => setPicked(old => { const next = new Set(old); if (on) next.add(key); else next.delete(key); return next; });
     const bulk = (kind: 'on' | 'off' | 'remove') => { onBulk(kind, selected); setPicked(new Set()); };
 
-    return <div className="grid min-h-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="hidden lg:sticky lg:top-0 lg:block lg:self-start">
+    return <div className="grid min-h-0 gap-5 xl:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="hidden xl:sticky xl:top-0 xl:block xl:self-start">
             <FolderTree tree={tree} total={flows.length} unfiled={flows.filter(flow => !folders[flowId(flow)]).length} value={folder} reading={reading}
                 onPick={to => pick({ folder: to === null ? undefined : to || NO_FOLDER })} />
         </aside>
@@ -78,10 +78,10 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
                 <SearchBox value={query} onChange={q => pick({ q: q || undefined })} placeholder="Search automations" />
                 <span className="ml-auto max-sm:hidden" />
                 {/* On a small screen the folders are a choice like the others, not a tree above the list */}
-                <Dropdown size="sm" className="w-40 max-sm:flex-1 lg:hidden" aria-label="Folder" options={folderOptions} value={filters.folder ?? ''} onChange={value => pick({ folder: value || undefined })} />
-                <Dropdown size="sm" className="w-40 max-sm:flex-1" aria-label="Status" options={STATUS} value={status} onChange={value => pick({ status: value === 'all' ? undefined : value })} />
-                <Dropdown size="sm" className="w-40 max-sm:flex-1" aria-label="Trigger" options={triggerOptions} value={triggerKind} onChange={value => pick({ trigger: value === 'all' ? undefined : value })} />
-                <Dropdown size="sm" className="w-44 max-sm:flex-1" aria-label="Sort by" options={SORT} value={sortBy} onChange={value => onFilter({ sort: value === 'updated' ? undefined : value })} />
+                <Dropdown size="sm" className="w-40 max-sm:grow max-sm:basis-[45%] xl:hidden" aria-label="Folder" options={folderOptions} value={filters.folder ?? ''} onChange={value => pick({ folder: value || undefined })} />
+                <Dropdown size="sm" className="w-40 max-sm:grow max-sm:basis-[45%]" aria-label="Status" options={STATUS} value={status} onChange={value => pick({ status: value === 'all' ? undefined : value })} />
+                <Dropdown size="sm" className="w-40 max-sm:grow max-sm:basis-[45%]" aria-label="Trigger" options={triggerOptions} value={triggerKind} onChange={value => pick({ trigger: value === 'all' ? undefined : value })} />
+                <Dropdown size="sm" className="w-44 max-sm:grow max-sm:basis-[45%]" aria-label="Sort by" options={SORT} value={sortBy} onChange={value => onFilter({ sort: value === 'updated' ? undefined : value })} />
             </div>
             <FiltersInUse filters={used} onClear={clear} />
 
@@ -95,11 +95,11 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
                 <Button size="icon" variant="ghost" className="ml-auto" aria-label="Clear selection" onClick={() => setPicked(new Set())}><X className="h-4 w-4" /></Button>
             </div>}
 
-            <section className="rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
+            <section className="@container rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)]">
                 <div className={`${ROW_GRID} border-b border-[var(--border-color)] px-lg py-2.5 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]`}>
                     <Checkbox checked={allShownPicked} aria-label="Select all shown"
                         onChange={event => setPicked(event.target.checked ? new Set(shown.slice(0, limit).map(flowId)) : new Set())} />
-                    <span>Automation · {shown.length}</span><span className="hidden lg:block">Trigger</span><span className="hidden lg:block">Last run</span><span className="hidden lg:block">Runs 24h</span><span className="text-right">Status</span>
+                    <span>Automation · {shown.length}</span><span className="hidden @[700px]:block">Trigger</span><span className="hidden @[700px]:block">Last run</span><span className="hidden @[700px]:block">Runs 24h</span><span className="text-right">Status</span>
                 </div>
                 {shown.length === 0
                     ? flows.length ? <NothingFound what="automations" filters={used} onClear={clear} />

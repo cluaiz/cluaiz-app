@@ -20,13 +20,13 @@ export interface WorkflowActions {
 }
 
 const LAST: Record<string, { icon: typeof CheckCircle2; tone: string; word: string }> = {
-    succeeded: { icon: CheckCircle2, tone: 'text-[var(--status-success)]', word: 'Worked' },
-    failed: { icon: XCircle, tone: 'text-[var(--status-error)]', word: 'Failed' },
-    waiting: { icon: Clock3, tone: 'text-[var(--status-warning)]', word: 'Waiting' },
+    succeeded: { icon: CheckCircle2, tone: 'var(--status-success)', word: 'Worked' },
+    failed: { icon: XCircle, tone: 'var(--status-error)', word: 'Failed' },
+    waiting: { icon: Clock3, tone: 'var(--status-warning)', word: 'Waiting' },
 };
 
-/** Shared columns of the header and every row, so they line up */
-export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md lg:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_140px]';
+/** Shared columns of the header and every row, so they line up. The columns need 700 px of the list itself: beside the sidebar and the folders a window of 1024 px has less */
+export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md @[700px]:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_140px]';
 
 export const isAgent = (flow: FlowSummary) => Boolean(flow.triggers?.some(item => item.kind === 'tool'));
 
@@ -55,19 +55,19 @@ export function WorkflowRow({ flow, flowId, place, folder, today, selected, onSe
         <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-md text-left cursor-pointer">
             <span className="hidden sm:block"><FlowIcon flow={flow} /></span>
             <span className="min-w-0">
-                <span className="flex items-center gap-sm">
-                    <span className="truncate text-base font-medium text-[var(--text-primary)] max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere] group-hover:text-[var(--accent-color)]">{flow.name}</span>
-                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="hidden max-w-40 shrink-0 text-xs sm:flex" />}
-                    {folder && <span className="hidden shrink-0 items-center gap-xs text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
+                {/* The place and the folder go under a name that needs the line */}
+                <span className="flex flex-wrap items-center gap-x-sm">
+                    <span className="max-w-full truncate text-base font-medium text-[var(--text-primary)] max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere] group-hover:text-[var(--accent-color)]">{flow.name}</span>
+                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="max-w-40 shrink-0 text-xs" />}
+                    {folder && <span className="hidden max-w-full shrink-0 items-center gap-xs truncate text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
                 </span>
-                {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="text-xs sm:hidden" />}
                 <span className="block truncate text-sm text-[var(--text-muted)]">
                     {errors.length ? <span className="inline-flex items-center gap-xs text-[var(--status-error)]"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}
                 </span>
             </span>
         </button>
 
-        <div className="hidden min-w-0 flex-wrap items-center gap-1.5 lg:flex">
+        <div className="hidden min-w-0 flex-wrap items-center gap-1.5 @[700px]:flex">
             {starts.length === 0 && <span className="text-sm text-[var(--text-muted)]">Not set</span>}
             {starts.map(kind => {
                 const view = TRIGGER_KINDS[kind];
@@ -78,15 +78,15 @@ export function WorkflowRow({ flow, flowId, place, folder, today, selected, onSe
             })}
         </div>
 
-        <div className="hidden min-w-0 items-center gap-sm text-sm lg:flex">
-            {look ? <look.icon className={`h-4 w-4 shrink-0 ${look.tone}`} /> : null}
+        <div className="hidden min-w-0 items-center gap-sm text-sm @[700px]:flex">
+            {look ? <look.icon className="h-4 w-4 shrink-0" color={look.tone} /> : null}
             <span className="min-w-0">
                 <span className="block text-[var(--text-secondary)]">{last ? `${look?.word ?? last.status} ${ago(last.finished_at)}` : 'Never run'}</span>
                 {flow.enabled && nextAt && <span className="block text-[var(--text-muted)]">Next {ago(nextAt)}</span>}
             </span>
         </div>
 
-        <div className="hidden text-base tabular-nums text-[var(--text-primary)] lg:block" title="Runs in the last 24 hours">{today}</div>
+        <div className="hidden text-base tabular-nums text-[var(--text-primary)] @[700px]:block" title="Runs in the last 24 hours">{today}</div>
 
         <div className="flex items-center gap-1.5">
             <ToggleSwitch active={flow.enabled} loading={busy === flowId} disabled={locked || errors.length > 0}

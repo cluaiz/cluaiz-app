@@ -45,7 +45,7 @@ function Waiting({ asks, elsewhere, stuck, others, asksError, onDecide, places, 
             {asksError && <LoadProblem small text={`The requests could not be read: ${asksError}`} onAgain={onAgain} />}
             {asks.map(ask => <ApprovalCard key={ask.item.id} ask={ask} place={all ? nameOf(ask) : undefined} onDecide={approved => onDecide(ask, approved)} onOpenRun={ask.run && (() => onOpenRun(ask.run!.run_id))} />)}
             {stuck.map(run => <article key={run.run_id} className="flex flex-wrap items-center gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] p-md">
-                <div className="min-w-0 flex-1"><p className="font-medium text-[var(--text-primary)]">{run.automation}</p><p className="text-sm text-[var(--text-secondary)]">{waitText(run)}. The Engine has no open request for it.</p></div>
+                <div className="min-w-0 flex-1"><p className="font-medium text-[var(--text-primary)]">{run.automation}</p><p className="text-sm text-[var(--text-secondary)]">{waitText(run)} (the Engine has no open request for it)</p></div>
                 <Button size="sm" variant="outline" onClick={() => onOpenRun(run.run_id)}>See the run</Button></article>)}
             {!asks.length && !stuck.length && !asksError && <EmptyState icon={<ShieldCheck />} title="Nothing waits for you"
                 description="An automation asks here before it sends or changes something in another service or a database, and at each step that you marked for approval. It waits until you answer." />}

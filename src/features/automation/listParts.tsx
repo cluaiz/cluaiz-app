@@ -6,7 +6,7 @@ import { CircleAlert, Search } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
 
 /** Below this width a page shows one pane, and its tables are lists of two lines */
-export const NARROW = 640;
+export const NARROW = 720;
 /** From this width details are beside the list; below it they are a panel over it */
 export const WIDE = 1000;
 
