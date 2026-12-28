@@ -13,6 +13,10 @@ export interface ToolCallData {
     latencyMs?: number;
     status: 'running' | 'completed' | 'failed';
     iconSvg?: string;
+    /** Words shown in place of `name` */
+    title?: string;
+    /** A button beside the row that leads to what the call worked on */
+    link?: { label: string; onOpen: () => void };
 }
 
 export interface ToolCallAccordionProps {
@@ -78,6 +82,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
 
     return (
         <div className="w-full my-xs select-none font-mono text-left" style={{ fontSize: 'calc(var(--chat-bubble-font-size, 14.5px) * 0.88)' }}>
+            <div className="flex flex-wrap items-center gap-x-md">
             <Button variant="bare"
                 type="button"
                 aria-expanded={isOpen}
@@ -89,7 +94,7 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                 style={{ fontSize: 'inherit' }}
             >
                 {renderIcon()}
-                <span className="font-semibold text-[var(--text-primary)] group-hover/tool:text-[var(--text-primary)]">{toolCall.name}</span>
+                <span className="font-semibold text-[var(--text-primary)] group-hover/tool:text-[var(--text-primary)] min-w-0 break-words text-left">{toolCall.title ?? toolCall.name}</span>
                 {toolCall.category && toolCall.category !== 'function' && (
                     <span className="text-[var(--text-muted)] opacity-80" style={{ fontSize: '0.85em' }}>
                         ({toolCall.category})
@@ -110,12 +115,14 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
                 )}
                 <ChevronDown className={`w-3.5 h-3.5 text-[var(--text-muted)] group-hover/tool:text-[var(--text-primary)] transition-transform duration-normal ${isOpen ? 'rotate-180' : ''}`} />
             </Button>
+            {toolCall.link && <Button variant="bare" type="button" onClick={toolCall.link.onOpen} className="py-xs font-sans text-[var(--accent-color)] underline-offset-2 hover:underline cursor-pointer" style={{ fontSize: 'inherit' }}>{toolCall.link.label}</Button>}
+            </div>
 
             {/* Live running execution indicator */}
             {toolCall.status === 'running' && (
                 <div className=" pl-3.5 my-1.5 py-xs font-mono text-[var(--accent-color)] flex items-center gap-sm animate-pulse" style={{ fontSize: '0.9em' }}>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-color)]" />
-                    <span>Executing {toolCall.name}...</span>
+                    <span>Executing {toolCall.title ?? toolCall.name}...</span>
                 </div>
             )}
 

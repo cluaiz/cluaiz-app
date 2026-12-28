@@ -4,6 +4,7 @@ import { messageApprovals } from '../approvals';
 import { extractToolSources } from './toolSources';
 import { messageKinds } from './chatExport';
 import { endedTools } from './endedTools';
+import { withAutomations } from '../../automation/chat/toolRows';
 import { jobText } from '../jobs/jobText';
 import { rowOf } from '../../../store/chat/temporaryRow';
 import { jobResult } from '../jobs/jobResult';
@@ -73,7 +74,7 @@ export function toWindowMessage(msg: ChatMessage, i: number, live: { streaming: 
         postToolThinking: msg.postToolThinking,
         postToolThinkingDuration: msg.postToolThinkingDuration,
         // Saved while a tool ran, when the App was closed: no result comes any more
-        toolCalls: live.streaming || !msg.toolCalls ? msg.toolCalls : endedTools(msg.toolCalls),
+        toolCalls: withAutomations(live.streaming || !msg.toolCalls ? msg.toolCalls : endedTools(msg.toolCalls), msg.id),
         approvals: messageApprovals(msg),
         sources: msg.text && !live.streaming ? extractToolSources(msg.toolCalls) : undefined,
         telemetry: msg.telemetry,

@@ -31,6 +31,10 @@ open file is read every 2 seconds (`studio/useFollowChat.ts`), but never over un
 steps keep (`chat/keptChats.ts`) in its row, "This automation" in the editor's Chat tab (those chats, and the chats that started its newest 20
 runs), and "Started by" with a link to the chat in the details of a run (`trigger.caller` of `automations.run_get`).
 
+In a chat, the row of a tool call that ran an automation (`automation_<name>`) or saved one (`save_automation`, or a file written to
+`.agents/automations/`) names it and has "Open in Agents" (`chat/toolRows.ts`). It is looked for in the place of the chat, because a chat is offered
+only the automations of its own project. A command in a terminal that saves one is not recognised.
+
 **What an automation has done** stands above the chats (`chat/histories.ts`, `chat/HistoryRows.tsx`), here and in the Automation tab of the Chats list: one
 row for each automation with its last run and the number of runs. The Engine keeps this as a session of kind `automation` with one of kind `run` for
 each run (`sessions.list` with these kinds). They have no messages (`last_seq` 0), so the list of chats leaves them out. Chats that a step keeps
@@ -38,7 +42,7 @@ have that session as `parent` and stand under it, not a second time below. A cli
 file is gone, the Runs page shows its runs. The rows are not in "All", because they are no conversations: nothing can be read, pinned or
 deleted there. The Engine names the default workspace `folder_…`; that is Personal (`homeOfSession`).
 
-Tests: `test/chat_origins.test.ts`, `test/automation_histories.test.ts`.
+Tests: `test/chat_origins.test.ts`, `test/automation_histories.test.ts`, `test/automation_tool_rows.test.ts`.
 
 ## The list of automations
 
@@ -720,7 +724,6 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 | The chat that made an automation | the Engine stores no maker with an automation (`automations.save`); it would have to keep the calling chat's session id |
 | All chats that started runs | the caller is only in `automations.run_get`, one call a run, so the newest 20 are read; `automations.runs` does not return it |
 | Folders without reading each file | `automations.list` does not return `meta` |
-| The automations a chat can use, shown in that chat | not built; a chat gets them as tools (`automation_<name>`) |
 | Helper agents of a project or of Personal | the Engine keeps agents only inside a chat session today |
 | Only some tools for a helper agent | `agents.set` keeps the list, but a run does not limit the agent to it |
 | Templates page | the Engine has no template methods |
