@@ -29,6 +29,8 @@ flowchart LR
   create trims and checks 2000 UTF-8 bytes. Creation acknowledgment must be a
   matching confirmed user note. Confirm/invalidate/pin must acknowledge the exact
   requested id/state. Pinning a proposed record does not confirm it.
+  A confirmed workspace suggestion of a project comes back `moved` with its file in
+  `moved_to`: it is a fact of that project from then on, and this counts as confirmed.
 - **index.ts:** public exports through the existing Engine API barrel.
 
 ## State and failure handling

@@ -36,27 +36,29 @@ export const projectAgentApi = {
         if (!object(result) || typeof result.text !== 'string') throw invalid('workspace.item');
         return result.text;
     },
-    facts: async (signal?: AbortSignal): Promise<ProjectFact[]> => {
-        const result = await callCep<unknown>('workspace.memory', {}, { signal });
+    /** The Engine opens one file for each fact, so thousands take longer than a usual request (`timeoutMs`) */
+    facts: async (signal?: AbortSignal, path?: string, timeoutMs?: number): Promise<ProjectFact[]> => {
+        const result = await callCep<unknown>('workspace.memory', path ? { path } : {}, { signal, ...(timeoutMs !== undefined && { timeoutMs }) });
         if (!object(result) || !items(result.facts) || !(result.facts as unknown[]).every(fact => object(fact) && typeof fact.text === 'string')) {
             throw invalid('workspace.memory');
         }
         return result.facts as ProjectFact[];
     },
-    remember: async (name: string, fact: string, replaces?: string, signal?: AbortSignal): Promise<RememberResult> => {
+    /** `source`: where the fact came from. The Engine writes it anew with each change, so an edit sends the old one again. */
+    remember: async (name: string, fact: string, replaces?: string, signal?: AbortSignal, { path, source }: { path?: string; source?: string } = {}): Promise<RememberResult> => {
         const value = fact.trim();
         if (!name.trim() || !value || value.length > FACT_MAX_CHARS) {
             throw new ApiError(`A fact needs a name and 1–${FACT_MAX_CHARS} characters`, 400, 'INVALID_PROJECT_INPUT', 'workspace.remember');
         }
         const result = await callCep<unknown>('workspace.remember',
-            { name: name.trim(), fact: value, source: 'Cluaiz App', ...(replaces && { replaces }) }, { signal });
+            { name: name.trim(), fact: value, source: source || 'Cluaiz App', ...(replaces && { replaces }), ...(path && { path }) }, { signal });
         if (!object(result) || !text(result.saved) || !text(result.path)) throw invalid('workspace.remember');
         return { saved: result.saved, path: result.path,
             replaced: Array.isArray(result.replaced) ? result.replaced.map(String) : [],
             similar: Array.isArray(result.similar) ? result.similar.map(String) : [] };
     },
-    forget: async (name: string, signal?: AbortSignal): Promise<void> => {
-        const result = await callCep<unknown>('workspace.forget', { name }, { signal });
+    forget: async (name: string, signal?: AbortSignal, path?: string): Promise<void> => {
+        const result = await callCep<unknown>('workspace.forget', { name, ...(path && { path }) }, { signal });
         if (!object(result) || result.forgotten !== name) throw invalid('workspace.forget');
     },
 };

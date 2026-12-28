@@ -36,3 +36,11 @@ test('remember trims, names its source and checks length; forget must name the s
   await setup(body=>reply(body,{forgotten:'port',path:'x'})).projectAgentApi.forget('port');
   await assert.rejects(setup(body=>reply(body,{forgotten:'other'})).projectAgentApi.forget('port'),{statusText:'INVALID_PROJECT_RESPONSE'});
 });
+
+test('facts of another project are read, changed and forgotten in its own folder, and an edit keeps the source',async()=>{
+  const sent=[],h=setup(body=>{sent.push([body.method,plain(body.params)]);return reply(body,body.method==='workspace.memory'?{facts:[]}:body.method==='workspace.forget'?{forgotten:'port',path:'x'}:{saved:'port',path:'x',replaced:['port'],similar:[]});});
+  await h.projectAgentApi.facts(undefined,'C:/w/shop',5000);
+  await h.projectAgentApi.remember('port','x','port',undefined,{path:'C:/w/shop',source:'note n:3 from s1:m:4'});
+  await h.projectAgentApi.forget('port',undefined,'C:/w/shop');
+  assert.deepEqual(sent,[['workspace.memory',{path:'C:/w/shop'}],['workspace.remember',{name:'port',fact:'x',source:'note n:3 from s1:m:4',replaces:'port',path:'C:/w/shop'}],['workspace.forget',{name:'port',path:'C:/w/shop'}]]);
+});

@@ -63,7 +63,9 @@ export const notesApi = {
     // The Engine can carry an existing pin forward when superseding a live note.
     return result;
   },
-  confirm: (noteId: string, signal?: AbortSignal) => update('notes.confirm', noteId, {}, item => item.status === 'confirmed', signal),
+  /** A confirmed workspace note of a project comes back `moved`: it is a fact of that project from then on */
+  confirm: (noteId: string, signal?: AbortSignal) => update('notes.confirm', noteId, {}, item => item.status === 'confirmed'
+    || (item.scope === 'workspace' && item.status === 'moved' && text(item.moved_to)), signal),
   invalidate: (noteId: string, signal?: AbortSignal) => update('notes.invalidate', noteId, {}, item => item.status === 'invalidated' && item.invalid_at !== null, signal),
   pin: (noteId: string, pinned: boolean, signal?: AbortSignal) => {
     if (typeof pinned !== 'boolean') throw inputError('Pin state must be true or false');

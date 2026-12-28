@@ -112,3 +112,9 @@ test('in a project, a created workspace note comes back as a project fact and is
   const chat=setup(body=>reply(body,{note:record({text:'x',scope:'chat',owner:'c1',status:'moved',moved_to:'y'}),superseded:null}));
   await assert.rejects(chat.notesApi.create({text:'x',scope:'chat',chat_id:'c1'}),{statusText:'INVALID_NOTES_RESPONSE'});
 });
+
+test('a confirmed suggestion of a project comes back as a project fact and is accepted; one for a chat does not',async()=>{
+  const moved=patch=>setup(body=>reply(body,{note:record({id:body.params.id,status:'moved',moved_to:'/work/.agents/memory/use-tabs.md',...patch}),superseded:null}));
+  assert.equal((await moved({}).notesApi.confirm('n:2')).note.moved_to,'/work/.agents/memory/use-tabs.md');
+  for(const patch of [{moved_to:undefined},{scope:'chat',owner:'c1'},{status:'proposed'}])await assert.rejects(moved(patch).notesApi.confirm('n:2'),{statusText:'INVALID_NOTES_RESPONSE'});
+});
