@@ -520,7 +520,7 @@ Tests: `test/automation_helpers.test.ts`.
     the automation's session and `app: {source: automation, automation: <name>}`), and Attachments (paths, http(s)
     URLs or `${{ }}` file references, sent as the chat's content parts). The chat list keeps chats only
     (headers of `kind` chat or none, sorted in the App so Engine 0.3.0 still answers; an automation's session, its runs
-    and agents are sessions too, and showed as chats before), and the editor's Chat tab has "This automation" beside "All chats" (`studio/FlowChats.tsx`, from the
+    and agents are sessions too, and showed as chats before), and the editor's Chat tab has "This automation" beside "All" (`studio/FlowChats.tsx`, from the
     chat's `app.automation`). Check: `node --test test/chat_automation_sessions.test.cjs`.
   - **The model** is the App's model picker (`features/chat/components/ModelChoice.tsx` with
     `features/chat/hooks/useChatModelChoices.ts`): the chat's Local and Cloud tabs and logos, the API Explorer's
@@ -539,8 +539,8 @@ Tests: `test/automation_helpers.test.ts`.
   the sidebar title's row (`useStudioPane`, read by `SidebarContent` and its flyout), so the panel has one row less.
   That row then has the nodes panel's 12px padding: the tabs have 12px left, above and below, and the close icon
   12px on the right (measured by `.agent/back-spacing-browser.cjs`, 2026-12-22). The toolbar is a 40px bar with
-  12px padding (the page-bar rule in `packages/ui/FOUNDATION.md`), so its back arrow has about 12px on every side. Chat lists the home's chats (the project's, or
-  Personal ones), opens straight into the chat when there is one or none, and makes new chats; the list is the shared `SideChats` (`features/chat/components`); the window is the
+  12px padding (the page-bar rule in `packages/ui/FOUNDATION.md`), so its back arrow has about 12px on every side. Chat lists the chats of the Agents section and
+  those that started a run of this automation, never an ordinary chat, and makes new chats; the list is the shared `SideChats` (`features/chat/components`); the window is the
   App's own `ChatWorkspace`. "Ask the chat" on a card or a selection opens this tab (and the sidebar, when folded) and
   puts the card into its message box. Before, the card was sent to a chat window that was not on screen while an
   automation was open, so nothing happened. Only one chat window is drawn (sidebar, or its flyout while folded), so a

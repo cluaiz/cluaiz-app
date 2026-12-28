@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { agentsChat, homeOfSession } from '../chat/agentsChats';
+import { agentsChat, homeOfSession, isAgentsChat } from '../chat/agentsChats';
 import { useAgentsDraft } from '../chat/AgentsChat';
 import type { FlowRun } from '../../../api/engine/automation';
 import { useCallers } from '../chat/keptChats';
@@ -11,10 +11,10 @@ import { SideChats } from '../../chat/components/SideChats';
 export interface ChatContext { name: string; text: string }
 
 /**
- * The Chat tab beside the nodes in the editor's sidebar: this home's chats (the project's, or Personal ones). With one
- * chat or none it opens straight into it. "Ask the chat" on a card opens a chat here and puts the card into its message
- * box. The chats this automation's ask and agent steps keep (`session`; the Engine marks them with the automation) are
- * the same chats, picked out by a filter.
+ * The Chat tab beside the nodes in the editor's sidebar: the chats of the Agents section and those that started a run of this
+ * automation, never an ordinary chat of the place. "Ask the chat" on a card opens a chat here and puts the card into its
+ * message box. The chats this automation's ask and agent steps keep (`session`; the Engine marks them with the automation)
+ * are picked out as "This automation".
  */
 export function FlowChats({ projectId, rootOf, automation, runs, context, onContextTaken }: {
     projectId?: string; /** The folder a place's chats work in */ rootOf: (projectId?: string) => string | undefined;
@@ -25,12 +25,12 @@ export function FlowChats({ projectId, rootOf, automation, runs, context, onCont
     context: ChatContext | null; onContextTaken: () => void;
 }) {
     const callers = useCallers(runs);
-    const own = useCallback((chat: ChatSession) => chat.automation === automation && homeOfSession(chat.engineProjectId) === (projectId ?? null) || callers.has(chat.id), [automation, projectId, callers]);
-    const belongs = useCallback((chat: ChatSession) => homeOfSession(chat.engineProjectId) === (projectId ?? null) || callers.has(chat.id), [projectId, callers]);
+    const own = useCallback((chat: ChatSession) => Boolean(automation) && chat.automation === automation && homeOfSession(chat.engineProjectId) === (projectId ?? null) || callers.has(chat.id), [automation, projectId, callers]);
+    const belongs = useCallback((chat: ChatSession) => isAgentsChat(chat) || callers.has(chat.id), [callers]);
     const relation = useCallback((chat: ChatSession) => callers.has(chat.id) ? 'Started a run of this automation' : automation && own(chat) ? 'Kept by a step of this automation' : '', [callers, automation, own]);
     // The chat that is open in the section stays open beside the automation
     const open = agentsChat.use(state => state.open), asked = agentsChat.use(state => state.asked);
-    return <SideChats placeOf={relation} start={open} asked={asked} onOpen={agentsChat.keep} projectId={projectId} belongs={belongs} own={automation ? own : undefined} ownLabel="This automation" wanted={context !== null}>
+    return <SideChats placeOf={relation} start={open} asked={asked} onOpen={agentsChat.keep} projectId={projectId} belongs={belongs} own={own} ownLabel="This automation" allLabel="All" empty="A chat shows here when you start it here, or when an automation keeps one." wanted={context !== null}>
         <FlowChat projectId={projectId} rootOf={rootOf} context={context} onContextTaken={onContextTaken} />
     </SideChats>;
 }

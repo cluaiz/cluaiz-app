@@ -34,7 +34,7 @@ export function AgentsSidebarChat({ home, homes, nameOf, onHome, onPick }: { hom
         const shown = (list ?? []).filter(one => matchesHistory(one, words, nameOf(one.home)));
         return shown.length ? <HistoryRows list={shown} placeOf={one => nameOf(one.home)} below={one => { const kept = chatsOf(one, Object.values(chats)); return kept.length ? kept.map(row) : null; }} /> : null;
     };
-    return <SideChats projectId={home ?? undefined} belongs={belongs} before={automations} placeOf={placeOf} listFirst start={open} asked={asked} onOpen={agentsChat.keep}
+    return <SideChats projectId={home ?? undefined} belongs={belongs} before={automations} placeOf={placeOf} empty="A chat shows here when you start it in Agents, and an automation once it has run." start={open} asked={asked} onOpen={agentsChat.keep}
         onPick={id => { const chat = useChatStore.getState().sessions[id]; if (chat) onPick(chat); }}>
         <AgentsChat home={home} homes={homes} onHome={onHome} />
     </SideChats>;
