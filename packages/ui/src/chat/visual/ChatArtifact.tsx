@@ -74,10 +74,12 @@ export interface ChatArtifactViewProps {
     renderDocument?: (text: string) => React.ReactNode;
     /** Where the App serves the closed frame of a page */
     frameAddress?: PageFrameProps['frameAddress'];
+    /** False: no download button, for a file that is on this computer already. Default true */
+    download?: boolean;
 }
 
 /** An artifact with its preview, its text, copy and download. Fills the pane or dialog it stands in. */
-export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, onBack, actions, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress }) => {
+export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, onBack, actions, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress, download = true }) => {
     const { kind, title, file, text } = artifact;
     const [picked, setPicked] = useState<'preview' | 'code' | null>(null);
     const [copied, setCopied] = useState(false);
@@ -102,7 +104,7 @@ export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, wr
                     <IconButton size="sm" onClick={copy} aria-label={copied ? 'Copied' : 'Copy'} title={copied ? 'Copied' : 'Copy'}>
                         {copied ? <Check className="text-[var(--status-success)]" aria-hidden="true" /> : <Copy aria-hidden="true" />}
                     </IconButton>
-                    <IconButton size="sm" disabled={writing} onClick={() => saveFile(file, text, TYPES[kind])} aria-label={`Download ${file}`} title={`Download ${file}`}><Download aria-hidden="true" /></IconButton>
+                    {download && <IconButton size="sm" disabled={writing} onClick={() => saveFile(file, text, TYPES[kind])} aria-label={`Download ${file}`} title={`Download ${file}`}><Download aria-hidden="true" /></IconButton>}
                     {onToggleMaximized && <IconButton size="sm" onClick={onToggleMaximized} aria-label={maximized ? 'Restore size' : 'Maximize'} title={maximized ? 'Restore size' : 'Maximize'}>
                         {maximized ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
                     </IconButton>}

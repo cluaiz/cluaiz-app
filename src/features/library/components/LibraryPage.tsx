@@ -19,11 +19,12 @@ import { withPreview } from '../cardPreview';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
 import { LIBRARY_SEARCH } from '../searchEvent';
 import type { LibraryAsset, LibraryGroup, LibrarySortOption } from '../types';
+import { isTauri } from '../../../api/client/ipc';
 import { ItemView } from './ItemView';
 import { CardsPlaceholder, TabsPlaceholder } from './LibraryOpening';
 import { LibraryLayout } from './LibraryLayout';
-import { AssetGrid, AssetTable, CategoryTabButton, downloadAsset, filterLibraryAssets, formatBytes, type AssetActions } from './LibraryAssetParts';
-import { downloadItem, tried, useItemActions } from './useItemActions';
+import { AssetGrid, AssetTable, GroupTabs, downloadAsset, filterLibraryAssets, formatBytes, type AssetActions } from './LibraryAssetParts';
+import { fileOf, tried, useItemActions } from './useItemActions';
 
 const TABS: { id: 'all' | LibraryGroup; label: string; icon: React.ComponentType<any> }[] = [
     { id: 'all', label: 'All', icon: Icons.Layers },
@@ -114,7 +115,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         else await place(asset);
     };
     const download = async (asset: LibraryAsset) => {
-        if (asset.item) return downloadItem(asset.item);
+        if (asset.item) return fileOf(asset.item);
         const read = await sentContent(asset);
         if (read) downloadAsset(read);
     };
@@ -129,7 +130,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         menu: asset => asset.item ? menu(asset.item) : <>
             {(asset.file?.ref || asset.file?.url) && <>
                 <DropdownItem icon={<Icons.Lucide.Eye className={icon} />} onClick={() => void tried(preview(asset))}>Open</DropdownItem>
-                <DropdownItem icon={<Icons.Lucide.Download className={icon} />} onClick={() => void tried(download(asset))}>Download</DropdownItem>
+                {!isTauri() && <DropdownItem icon={<Icons.Lucide.Download className={icon} />} onClick={() => void tried(download(asset))}>Download</DropdownItem>}
             </>}
             {[...new Map(asset.usages.map(usage => [usage.sessionId, usage])).values()].map((usage, _, all) =>
                 <DropdownItem key={usage.sessionId} icon={<Icons.Lucide.MessageSquare className={icon} />} onClick={() => inChat(asset, usage.sessionId)}>
@@ -172,9 +173,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
             placeholder={made ? 'Search artifacts' : 'Search the Library'}
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
-            tabs={loading && !everything.length ? <TabsPlaceholder /> : tabs.length > 1 && <div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
-                {tabs.map(({ id, label, icon }) => <CategoryTabButton key={id} label={label} count={counts[id]} icon={icon} isActive={tab === id} onClick={() => setTab(id)} />)}
-            </div>}
+            tabs={loading && !everything.length ? <TabsPlaceholder /> : tabs.length > 1 && <GroupTabs items={tabs} counts={counts} value={tab} onChange={setTab} />}
             status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
             controls={<Dropdown align="end" panelClassName="w-44" value={filter} onChange={next => setFilter(next as LibraryFilter)}
                 options={filters.map(({ id, label, icon }) => ({ value: id, label, icon }))}

@@ -35,6 +35,8 @@ export interface ArtifactVersion {
 export interface ArtifactContent {
     artifact: ArtifactItem;
     versions: ArtifactVersion[];
+    /** Where the file is; only the owner on the Engine's own computer gets it */
+    path?: string;
     text?: string;
     data_base64?: string;
 }

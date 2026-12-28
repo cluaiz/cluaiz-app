@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
-import { useIconHover } from '@cluaiz/ui/icon';
 import { FileIcon } from 'react-material-icon-theme';
 import { CODE_WORKSPACE_ENABLED } from '../../workspace';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
@@ -8,6 +7,8 @@ import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
+import { Tabs } from '@cluaiz/ui/navigation';
+import { isTauri } from '../../../api/client/ipc';
 import { kindWord, whenWords } from '../libraryList';
 import { inTurn } from '../cardPreview';
 import { AssetPreview } from './AssetPreview';
@@ -116,66 +117,23 @@ const AssetPicture: React.FC<{ asset: LibraryAsset; className: string }> = ({ as
         : <span ref={place}><FileIcon fileName={asset.name} fileExtension={asset.extension || 'file'} size={26} /></span>;
 };
 
-/** One All / Media / Files tab button with its count. */
-export const CategoryTabButton: React.FC<{
-    label: string;
-    count: number;
-    icon: React.ComponentType<any>;
-    isActive: boolean;
-    onClick: () => void;
-}> = ({ label, count, icon: IconComponent, isActive, onClick }) => {
-    const { ref: iconRef, triggerProps } = useIconHover();
-    return (
-        <Button variant="bare"
-            type="button"
-            onClick={onClick}
-            aria-pressed={isActive}
-            {...triggerProps}
-            className={`shrink-0 whitespace-nowrap px-md sm:px-lg py-1.5 rounded-[var(--radius-md)] text-sm font-semibold transition-all flex items-center gap-sm cursor-pointer ${
-                isActive
-                    ? 'bg-[var(--accent-color)] text-[var(--accent-contrast,#ffffff)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--state-hover)]'
-            }`}
-        >
-            <IconComponent ref={iconRef} className="w-3.5 h-3.5" />
-            <span>{label}</span>
-            {count > 0 && <span
-                className={`text-px-9.5 font-mono px-1.5 py-0.2 rounded-full font-bold ${
-                    isActive
-                        ? 'bg-black/25 text-[var(--accent-contrast,#ffffff)]'
-                        : 'bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]/60'
-                }`}
-            >
-                {count}
-            </span>}
-        </Button>
-    );
-};
+/** The tabs of a list: the same row as the filters of the chat list. Tabs that do not fit go into "More". */
+export function GroupTabs<T extends string>({ items, counts, value, onChange }: { items: readonly { id: T; label: string; icon: React.ComponentType<any> }[]; counts: Record<T, number>; value: T; onChange: (id: T) => void }) {
+    return <div className="min-w-0 flex-1"><Tabs<T> variant="pill" size="sm" aria-label="Kinds" value={value} onChange={onChange}
+        items={items.map(({ id, label, icon }) => ({ id, label, icon, badge: counts[id] || undefined }))} /></div>;
+}
+
+const HUB_TABS = [
+    { id: 'all', label: 'All', icon: Icons.Layers },
+    { id: 'media', label: 'Media', icon: Icons.Image },
+    { id: 'files', label: 'Files', icon: Icons.FileText },
+] as const;
 
 export const LibraryCategoryTabs: React.FC<{
     counts: Record<LibraryCategory, number>;
     value: LibraryCategory;
     onChange: (category: LibraryCategory) => void;
-}> = ({ counts, value, onChange }) => (
-    <div className="flex items-center p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
-        {(
-            [
-                { id: 'all', label: 'All', icon: Icons.Layers },
-                { id: 'media', label: 'Media', icon: Icons.Image },
-                { id: 'files', label: 'Files', icon: Icons.FileText },
-            ] as const
-        ).map((tab) => (
-            <CategoryTabButton
-                key={tab.id}
-                label={tab.label}
-                count={counts[tab.id]}
-                icon={tab.icon}
-                isActive={value === tab.id}
-                onClick={() => onChange(tab.id)}
-            />
-        ))}
-    </div>
-);
+}> = props => <GroupTabs<LibraryCategory> items={HUB_TABS} {...props} />;
 
 export const LibraryViewToggle: React.FC<{ value: 'grid' | 'list'; onChange: (mode: 'grid' | 'list') => void; className?: string }> = ({ value, onChange, className = '' }) => (
     <div className={`flex items-center p-0.5 rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-tertiary)]/50 ${className}`}>
@@ -307,7 +265,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
                 </DropdownItem>
                 )}
 
-                {asset.previewUrl && (
+                {asset.previewUrl && !isTauri() && (
                     <DropdownItem
                         icon={<Icons.Lucide.Download className="w-3.5 h-3.5" />}
                         onClick={onDownload}
@@ -474,7 +432,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
     const [openChatId, setOpenChatId] = useState<string | null>(null);
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
-        <div className="border border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-xs shadow-xs">
+        <div className="-mx-lg">{/* No frame: the rows stand on the page, their words in line with the tabs */}
             <table className="w-full text-left text-sm">
                 <thead className="text-[var(--text-muted)] font-semibold">
                     <tr>

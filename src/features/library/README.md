@@ -13,7 +13,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | `components/LibraryOpening.tsx` | The same frame with quiet places for tabs and cards, until the first list is here |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
 | `components/useItemActions.tsx` | The "..." menu of an item and its dialogs |
-| `components/LibraryAssetParts.tsx` | Cards, table and tabs; the Library of an older Engine uses them too |
+| `components/LibraryAssetParts.tsx` | Cards, table (rows straight on the page, no frame around them) and tabs; the Library of an older Engine uses them too |
 | `components/AssetPreview.tsx` | The upper part of a card: the picture, the page as it stands, the first lines of a text, or the kind of the file |
 | `cardPreview.ts` | What a card reads for that, four contents at a time |
 | `previewCache.ts` | What was read for a card, for the next time it is drawn: at most 200 of them and 60 MB |
@@ -40,6 +40,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | A page that opens again shows its last list at once and reads both lists anew behind it (`refreshArtifacts`, `useSentFiles`) | A loading screen on every click said nothing. A folder put into `artifacts` by hand has no event, so without the new reading it was not there until the App started again | Reading the list only once |
 | A card that is still reading, one that could not be read and one whose kind has no preview look different. A request that is refused or cut is asked again after 1.5, 6 and 20 seconds; an error the Engine answers is not | All three showed the icon of the kind, and one busy moment (the desktop App has at most 32 open requests) left it there | Only the icon |
 | The first rows of CSV and TSV are read by `tableRows`; a PDF and an Excel file show their kind | The App has no reader for the other two. The browser's own PDF view needs a frame without `sandbox`, which a foreign file must not get, and the windows of macOS and Linux draw it differently | A new library for two pictures |
+| On the desktop a saved item has "Show in folder" and no Download (`fileOf`, `path` of `artifacts.get`) | The file is on this computer already; a download only makes a second copy | Download everywhere. A browser, or an Engine on another computer, still gets a copy, because the file is not here. A file the user sent has neither on the desktop: the user has it, and the Engine does not know where |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Lucide } from '@cluaiz/ui/icon';
+import { revealItemInDir } from '@tauri-apps/plugin-opener';
+import { isTauri } from '../../../api/client/ipc';
+import { FolderOpen, Lucide } from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { DropdownItem } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';
-import { artifactsApi, type ArtifactItem } from '../../../api/engine/artifacts/artifacts.api';
+import { artifactsApi, type ArtifactContent, type ArtifactItem } from '../../../api/engine/artifacts/artifacts.api';
 import { errorMessage } from '../../../api/client/errors';
 import { changeArtifact, lookAt, removeArtifact, restoreArtifact, separateArtifact, trashArtifact, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { useChatStore } from '../../../store/chat/useChatStore';
@@ -21,14 +23,22 @@ export async function tried(change: Promise<unknown>): Promise<boolean> {
     try { await change; return true; } catch (error) { toast.error(errorMessage(error)); return false; }
 }
 
-export async function downloadItem(item: ArtifactItem, version?: number): Promise<void> {
-    const { artifact, text, data_base64 } = await artifactsApi.get(item.id, version);
+function saveCopy({ artifact, text, data_base64 }: ArtifactContent): void {
     const url = URL.createObjectURL(data_base64 === undefined ? new Blob([text ?? '']) : base64ToBlob(data_base64, 'application/octet-stream'));
     const link = document.createElement('a');
     link.href = url;
     link.download = fileName(artifact.title, artifact.extension);
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** The desktop App shows the file where it is. A browser cannot, and with an Engine on another computer there is no file here: both get a copy. */
+export const FILE_ACTION = isTauri() ? { label: 'Show in folder', icon: FolderOpen } : { label: 'Download', icon: Lucide.Download };
+export async function fileOf(item: ArtifactItem, version?: number): Promise<void> {
+    const content = await artifactsApi.get(item.id, version);
+    if (isTauri() && content.path) return revealItemInDir(content.path);
+    saveCopy(content);
+    if (isTauri()) toast.info('The Engine runs on another computer, so a copy was downloaded.');
 }
 
 type Asked = { what: 'rename' | 'versions' | 'remove'; id: string };
@@ -64,7 +74,7 @@ export function useItemActions({ open, gone }: { open: (id: string, version?: nu
             <DropdownItem icon={<Lucide.Pencil className={icon} />} onClick={() => setAsked({ what: 'rename', id })}>Rename</DropdownItem>
             <DropdownItem icon={<Lucide.Star className={icon} />} onClick={() => void tried(changeArtifact(id, { starred: !starred }))}>{starred ? 'Remove star' : 'Star'}</DropdownItem>
             <DropdownItem icon={pinned ? <Lucide.PinOff className={icon} /> : <Lucide.Pin className={icon} />} onClick={() => void tried(changeArtifact(id, { pinned: !pinned }))}>{pinned ? 'Unpin' : 'Pin'}</DropdownItem>
-            {!opened && <DropdownItem icon={<Lucide.Download className={icon} />} onClick={() => void tried(downloadItem(item))}>Download</DropdownItem>}
+            {!opened && <DropdownItem icon={<FILE_ACTION.icon className={icon} />} onClick={() => void tried(fileOf(item))}>{FILE_ACTION.label}</DropdownItem>}
             <DropdownItem icon={<Lucide.History className={icon} />} onClick={() => setAsked({ what: 'versions', id })}>Versions</DropdownItem>
             <div role="separator" className="ui-dd-separator" />
             <DropdownItem danger icon={<Lucide.Trash2 className={icon} />} onClick={() => void trash(item)}>Move to Trash</DropdownItem>

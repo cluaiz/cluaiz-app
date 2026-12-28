@@ -339,7 +339,7 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   text, lines and ground come from the theme. Under 440px the legend goes below a ring, and long names are cut. Number cards share the row, 9rem at least.
 - `ChatArtifactCard`: a page, drawing or document of an answer as a 64px card: icon, name, kind and number of lines. While it is written it says
   "Writing" with a turning mark. The open one has the accent border; a second click closes it.
-- `ChatArtifactView`: the same artifact in the side pane or a `Dialog`: `PageBar` with `Tabs` (Preview, Code), Copy, Download, Maximize, Close. The
+- `ChatArtifactView`: the same artifact in the side pane or a `Dialog`: `PageBar` with `Tabs` (Preview, Code), Copy, Download (`download={false}` leaves it out, for a file that is on this computer already), Maximize, Close. The
   preview is a closed frame on white (`chat/visual/README.md` says what it stops and what not); a line above it names the hosts a page wants files from, another
   one says when the page could send out what is in it. A page whose protected frame does not answer is not started; its line has **Try again** and **Open anyway**.
 - `CollapsibleUserMessage`: the user message text; past 180px it folds to 170px with Show more / Show less.

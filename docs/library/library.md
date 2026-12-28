@@ -13,7 +13,8 @@ them again without searching through chats.
 - The tabs at the top: **All**, **Documents**, **Pictures**, **Pages** and **Data**. The menu at the right shows only
   what the AI made, what you sent, what is starred, or **Trash**.
 - **Sort** changes the order, for example **Newest First**. Items are shown as a grid or as a table.
-- Click an item to open it. Its **...** menu has Open chat, Rename, Star, Pin, Download, Versions and Move to Trash.
+- Click an item to open it. Its **...** menu has Open chat, Rename, Star, Pin, Show in folder, Versions and Move to Trash.
+  In a browser, and when the Engine runs on another computer, you download a copy instead.
 - **Versions** keeps each earlier state: open it, restore it, or make it an item of its own.
 - **Move to Trash** can be undone; **Delete forever** in Trash cannot.
 - Deleting a file you sent also takes it out of **the chats it was sent in**. When there is more than one, the

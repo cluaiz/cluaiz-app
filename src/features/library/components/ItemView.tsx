@@ -13,7 +13,8 @@ import { renderCode, renderDocument } from '../../../components/connected/Artifa
 import { sniffMimeType } from '../../../utils/mimeSniffer';
 import { fileName } from '../libraryList';
 import { MenuRows } from './LibraryAssetParts';
-import { downloadItem, tried, useItemActions } from './useItemActions';
+import { isTauri } from '../../../api/client/ipc';
+import { FILE_ACTION, fileOf, tried, useItemActions } from './useItemActions';
 
 const isKind = (type: string): type is ArtifactKind => type === 'page' || type === 'drawing' || type === 'document';
 
@@ -40,6 +41,7 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
             action={<Button type="button" size="sm" onClick={status === 'ready' ? onBack : () => void loadArtifacts()}>{status === 'ready' ? 'Back' : 'Try again'}</Button>} /></>
         : <PageSkeleton variant="cards" count={1} label="Loading the item" />;
 
+    const file = <IconButton size="sm" aria-label={FILE_ACTION.label} title={FILE_ACTION.label} onClick={() => void tried(fileOf(item, version))}><FILE_ACTION.icon aria-hidden="true" /></IconButton>;
     const actions = <>
         {item.version > 1 && <Button type="button" size="sm" variant="ghost" title="Versions" onClick={() => showVersions(id)}>Version {shown}</Button>}
         <IconButton ref={more} size="sm" aria-label="More options" title="More options" onClick={() => setMenuOpen(!menuOpen)}><Lucide.MoreVertical aria-hidden="true" /></IconButton>
@@ -55,11 +57,10 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
         </div>}
         <div className="flex min-h-0 flex-1 flex-col">
             {content?.text !== undefined && isKind(item.type)
-                ? <ChatArtifactView key={of} onBack={onBack} actions={actions} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress}
+                ? <ChatArtifactView key={of} onBack={onBack} download={!isTauri()} actions={isTauri() ? <>{file}{actions}</> : actions} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress}
                     artifact={{ kind: item.type, title: item.title, file: fileName(item.title, item.extension), lines: content.text.trimEnd().split('\n').length, text: content.text }} />
                 : <>
-                    <PageBar className="bg-[var(--bg-secondary)]" onBack={onBack} title={item.title} actions={<div className="flex items-center gap-xs">
-                        <IconButton size="sm" aria-label="Download" title="Download" onClick={() => void tried(downloadItem(item, version))}><Lucide.Download aria-hidden="true" /></IconButton>{actions}</div>} />
+                    <PageBar className="bg-[var(--bg-secondary)]" onBack={onBack} title={item.title} actions={<div className="flex items-center gap-xs">{file}{actions}</div>} />
                     {content ? <OtherContent item={item} content={content} />
                         : read?.of === of ? <EmptyState className="flex-1" title="The content could not be read" description={read.error}
                             action={<Button type="button" size="sm" onClick={() => setAttempt(attempt + 1)}>Try again</Button>} />
@@ -77,5 +78,5 @@ function OtherContent({ item, content: { text, data_base64 } }: { item: Artifact
         return <div className="flex min-h-0 flex-1 items-center justify-center p-md"><img alt={item.title} src={`data:${sniffMimeType(data_base64, item.extension)};base64,${data_base64}`} className="max-h-full max-w-full object-contain" /></div>;
     }
     if (text !== undefined) return <pre className="m-0 min-h-0 flex-1 overflow-auto whitespace-pre-wrap p-md font-mono text-sm text-[var(--text-primary)] custom-scrollbar [overflow-wrap:anywhere]">{text}</pre>;
-    return <EmptyState className="flex-1" title="There is no preview for this file" description="Download it to open it in another program." />;
+    return <EmptyState className="flex-1" title="There is no preview for this file" description={isTauri() ? 'Show it in its folder to open it in another program.' : 'Download it to open it in another program.'} />;
 }

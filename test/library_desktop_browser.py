@@ -22,7 +22,8 @@ WINDOW = """if (window === top) { let last = 0; const open = new Map(), bytes = 
             const id = `r${++last}`; open.set(id, bytes.encode(answer)); return id; },
         engine_native_head: () => ({ status: 200, headers: [['content-type', 'application/json']] }),
         engine_native_read: ({ id }) => { const rest = open.get(id); open.set(id, rest.slice(65536)); return rest.length ? { data: [...rest.slice(0, 65536)], done: false } : { data: [], done: true }; },
-        engine_native_cancel: ({ id }) => open.delete(id) };
+        engine_native_cancel: ({ id }) => open.delete(id),
+        'plugin:opener|reveal_item_in_dir': ({ paths }) => { (window.shownInFolder ??= []).push(...paths); return null; } };
     window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
     window.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => ++last, unregisterCallback() {},
         convertFileSrc: path => path, invoke: async (name, given) => commands[name] ? commands[name](given) : null };
@@ -83,6 +84,35 @@ def run():
         page.get_by_role("button", name="Grid View").click()
         expect(preview("Office move").locator("[data-card-words]")).to_contain_text("The move takes three weeks")
         print("PASS: a card that could not be read says so, and reads again when it is drawn again", flush=True)
+        # The file is on this computer: it is shown where it is, and nothing offers a second copy
+        asked.setdefault(ids["Report"], 1)  # its first request is not refused here; that is checked above
+        copies = []
+        page.on("download", lambda one: copies.append(one))
+        in_folder = lambda: page.evaluate("window.shownInFolder ?? []")
+        path_of = lambda name: REAL["artifacts.get"][ids[name]]["path"]
+        want = []
+        for name in ("Leads", "Office move", "Report"):
+            card = page.locator("div.group", has=page.locator(f"[title='{name}']")).first
+            card.get_by_role("button", name="options").click()
+            expect(page.get_by_text("Download", exact=True)).to_have_count(0)
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(shots / "menu.png"))
+            page.get_by_text("Show in folder", exact=True).click()
+            want.append(path_of(name))
+            page.wait_for_function("count => (window.shownInFolder ?? []).length === count", arg=len(want))
+            expect(page.get_by_role("menuitem")).to_have_count(0)  # the menu has gone
+        for name in ("Leads", "Office move"):
+            page.locator(f"[title='{name}']").first.click()
+            shown = page.locator("[data-artifact-item]")
+            expect(shown.get_by_role("button", name=re.compile("^Download"))).to_have_count(0)
+            shown.get_by_role("button", name="Show in folder").click()
+            want.append(path_of(name))
+            page.wait_for_function("count => (window.shownInFolder ?? []).length === count", arg=len(want))
+            page.screenshot(path=str(shots / f"open-{name.split()[0].lower()}.png"))
+            shown.get_by_role("button", name=re.compile("^Back")).first.click()
+        assert in_folder() == want, (in_folder(), want)
+        assert not copies, copies
+        print("PASS: an item is shown in its folder, from its menu and when it is open, and there is no download", flush=True)
         assert not errors, errors
         browser.close()
 

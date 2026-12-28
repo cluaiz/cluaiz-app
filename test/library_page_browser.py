@@ -212,10 +212,10 @@ def run():
         passed("cards show the picture, the page, the first lines or the kind; a hostile page and drawing run nothing and load nothing")
 
         # 3. Tabs, search and what an empty page says
-        tab = lambda: [re.sub(r"\s*\d+$", "", one.strip()) for one in page.locator("button[aria-pressed]", has=page.locator("svg")).all_inner_texts()]
+        tab = lambda: [re.sub(r"\s*\d+$", "", one.strip()) for one in page.get_by_role("tab").filter(visible=True).all_inner_texts()]
         cards = page.locator("[data-asset-name]")
         assert tab() == ["All", "Websites and apps", "Documents", "Pictures", "Data"], tab()
-        page.locator("button[aria-pressed]", has_text="Websites and apps").click()
+        page.get_by_role("tab", name="Websites and apps").click()
         expect(cards).to_have_count(4)
         page.get_by_placeholder("Search the Library").fill("snake")
         expect(cards).to_have_count(1)
@@ -285,6 +285,8 @@ def run():
                     shot(f"{name}-{width}-{theme}")
             page.get_by_role("button", name="List View").click()
             page.wait_for_timeout(800)
+            assert page.get_by_role("table").evaluate("""one => { const edge = page => Math.round(page.getBoundingClientRect().left), head = one.querySelector("th"), box = getComputedStyle(one.parentElement);
+                return [box.borderTopWidth, box.backgroundColor, Math.abs(edge(head) + parseFloat(getComputedStyle(head).paddingLeft) - edge(document.querySelector('[role="tab"]'))) < 2]; }""") == ["0px", "rgba(0, 0, 0, 0)", True], "the rows stand on the page without a frame, in line with the tabs"
             shot(f"list-1440-{theme}")
         # The largest size with the widest font, on the narrowest page
         page.evaluate("localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: 'dark', fontFamily: MONO, localFontSize: 18 }, version: 5 }))".replace("MONO", "'JetBrains Mono'"))
@@ -292,7 +294,7 @@ def run():
             page.set_viewport_size({"width": width, "height": 844 if width == 390 else 940})
             open_at("/library", width)
             assert spread() == [False, 0], (width, spread())
-            assert all(one < 60 for one in page.locator("button[aria-pressed]", has=page.locator("svg")).evaluate_all("all => all.map(one => one.clientHeight)")), "a tab is one line"
+            assert all(one < 60 for one in page.get_by_role("tab").filter(visible=True).evaluate_all("all => all.map(one => one.clientHeight)")), "a tab is one line"
             shot(f"library-{width}-large-font")
         passed("nothing is wider than the page at 390, 1024 and 1440 px, dark and light")
         # The App itself asks for the list of tools when a chat opens, and for the font that is chosen

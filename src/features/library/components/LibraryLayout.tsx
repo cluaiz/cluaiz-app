@@ -120,7 +120,7 @@ export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, place, onBa
                 </div>
             </header>
 
-            {/* Subheader: Category Segmented Tabs */}
+            {/* Subheader: tabs, what is shown, the filter */}
             <div className="px-md sm:px-xl py-sm border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)]/30 flex flex-wrap items-center justify-between gap-sm flex-shrink-0">
                 {tabs}
 
