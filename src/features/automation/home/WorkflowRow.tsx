@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Bot, CheckCircle2, CircleAlert, Clock3, Folder, FolderInput, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '@cluaiz/ui/icon';
-import { Button } from '@cluaiz/ui/button';
+import { Bot, CheckCircle2, Clock3, Folder, FolderInput, MessageSquare, MoreHorizontal, Pencil, Play, Trash2, Workflow, XCircle } from '@cluaiz/ui/icon';
+import { IconButton } from '@cluaiz/ui/button';
 import { Checkbox, ToggleSwitch } from '@cluaiz/ui/choice';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import type { FlowSummary } from '../../../api/engine/automation';
@@ -25,84 +25,67 @@ const LAST: Record<string, { icon: typeof CheckCircle2; tone: string; word: stri
     waiting: { icon: Clock3, tone: 'var(--status-warning)', word: 'Waiting' },
 };
 
-/** Shared columns of the header and every row, so they line up. The columns need 700 px of the list itself: beside the sidebar and the folders a window of 1024 px has less */
-export const ROW_GRID = 'grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-md @[700px]:grid-cols-[20px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_60px_140px]';
+/** The columns need 700 px of the list itself: beside the sidebar a window of 1024 px has less */
+const ROW_GRID = 'grid grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-x-md @[700px]:grid-cols-[16px_minmax(0,1fr)_180px_150px_128px]';
 
 export const isAgent = (flow: FlowSummary) => Boolean(flow.triggers?.some(item => item.kind === 'tool'));
 
-/** The first trigger's icon stands for the workflow; an agent shows a bot */
-function FlowIcon({ flow }: { flow: FlowSummary }) {
-    const kind = flow.triggers?.[0]?.kind;
-    const Icon = isAgent(flow) ? Bot : (kind && TRIGGER_KINDS[kind]?.icon) || Workflow;
-    return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)]"><Icon className="h-4 w-4" /></span>;
+/** How it starts, in words: "Schedule, next in 2 hours" */
+function startText(flow: FlowSummary): string {
+    const kinds = [...new Set((flow.triggers ?? []).map(item => item.kind))].map(kind => kind === 'tool' ? 'Used in chat' : TRIGGER_KINDS[kind]?.label ?? kind);
+    const nextAt = flow.enabled && nextRun(flow);
+    return `${kinds.join(', ') || 'By hand'}${nextAt ? `, next ${ago(nextAt)}` : ''}`;
 }
 
-/** One workflow: select box, what it is and where it is filed, what starts it, its last run, runs today, controls */
-export function WorkflowRow({ flow, flowId, place, folder, today, selected, onSelect, busy, onToggle, onRun, onOpen, onRemove, onMove }: WorkflowActions & {
-    flow: FlowSummary; flowId: string; /** Shown when the list holds more than one place */ place?: string; folder: string; today: number; selected: boolean; onSelect: (on: boolean) => void;
+/** One automation: what it is, how it starts, its last result, on or off. A narrow list has start and result in the second line instead of the description. Selecting and Run now show under the pointer; touch has both in sight or in the menu */
+export function WorkflowRow({ flow, flowId, where, chats, picking, selected, onSelect, busy, onToggle, onRun, onOpen, onRemove, onMove, onChats }: WorkflowActions & {
+    flow: FlowSummary; flowId: string; /** Its place and folder, when the list is not grouped by them */ where?: { place?: string; folder: string };
+    /** Chats its steps keep */ chats: number; onChats: (flow: FlowSummary) => void;
+    /** Something is selected, so every box shows */ picking: boolean; selected: boolean; onSelect: (on: boolean) => void;
 }) {
     const [menu, setMenu] = useState(false);
     const trigger = useRef<HTMLButtonElement>(null);
-    const errors = errorsOf(flow);
-    const starts = [...new Set((flow.triggers ?? []).map(item => item.kind))];
-    const nextAt = nextRun(flow);
-    const locked = Boolean(busy);
-    const last = flow.last_run;
-    const look = last ? LAST[last.status] : undefined;
+    const errors = errorsOf(flow), locked = Boolean(busy), last = flow.last_run, look = last ? LAST[last.status] : undefined;
+    // Not the trigger's icon: that of a file trigger is a folder, and folders are headings here
+    const Icon = isAgent(flow) ? Bot : Workflow;
+    const result = last ? `${look?.word ?? (last.status[0].toUpperCase() + last.status.slice(1))} ${ago(last.finished_at)}` : 'Never run';
+    const quiet = 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100';
 
-    return <div className={`${ROW_GRID} group border-b border-[var(--border-color)]/60 px-lg py-2.5 transition-colors last:border-b-0 ${selected ? 'bg-[var(--accent-color)]/5' : 'hover:bg-[var(--bg-tertiary)]/40'}`}>
-        <Checkbox checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} />
-        <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-md text-left cursor-pointer">
-            <span className="hidden sm:block"><FlowIcon flow={flow} /></span>
-            <span className="min-w-0">
-                {/* The place and the folder go under a name that needs the line */}
-                <span className="flex flex-wrap items-center gap-x-sm">
-                    <span className="max-w-full truncate text-base font-medium text-[var(--text-primary)] max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere] group-hover:text-[var(--accent-color)]">{flow.name}</span>
-                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="max-w-40 shrink-0 text-xs" />}
-                    {folder && <span className="hidden max-w-full shrink-0 items-center gap-xs truncate text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
+    return <div className={`${ROW_GRID} group min-h-12 rounded-[var(--radius-md)] px-sm py-1.5 transition-colors ${selected ? 'bg-[var(--state-selected)]' : 'hover:bg-[var(--state-hover)]'}`}>
+        <span className={`flex ${picking || selected ? '' : quiet}`}><Checkbox checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} /></span>
+        <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 cursor-pointer items-center gap-md text-left">
+            <Icon className={`h-4 w-4 shrink-0 ${flow.enabled ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`} aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+                <span className="flex min-w-0 items-center gap-sm">
+                    <span className={`min-w-0 truncate text-base font-medium ${flow.enabled ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}>{flow.name}</span>
+                    {chats > 0 && <span className="inline-flex shrink-0 items-center gap-0.5 text-xs tabular-nums text-[var(--text-muted)]" title={`Its steps keep ${chats} chat${chats === 1 ? '' : 's'}`}><MessageSquare size={12} aria-hidden="true" />{chats}<span className="sr-only"> chats</span></span>}
+                    {where?.place && <PlaceLabel name={where.folder ? `${where.place} / ${where.folder}` : where.place} personal={homeOfFlow(flow, null) === null} className="max-w-56 shrink-[3] text-xs" />}
+                    {where && !where.place && where.folder && <span className="inline-flex min-w-0 shrink-[3] items-center gap-xs text-xs text-[var(--text-secondary)]"><Folder className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{where.folder}</span></span>}
                 </span>
                 <span className="block truncate text-sm text-[var(--text-muted)]">
-                    {errors.length ? <span className="inline-flex items-center gap-xs text-[var(--status-error)]"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}
+                    {errors.length ? <span className="text-[var(--status-error)]">{errors[0].message}</span> : <>
+                        <span className="hidden @[700px]:inline">{flow.description}</span>
+                        <span className="@[700px]:hidden">{look && <look.icon className="mr-1 inline h-3.5 w-3.5 align-[-2px]" color={look.tone} aria-hidden="true" />}{result} · {startText(flow)}</span>
+                    </>}
                 </span>
             </span>
         </button>
-
-        <div className="hidden min-w-0 flex-wrap items-center gap-1.5 @[700px]:flex">
-            {starts.length === 0 && <span className="text-sm text-[var(--text-muted)]">Not set</span>}
-            {starts.map(kind => {
-                const view = TRIGGER_KINDS[kind];
-                const Icon = kind === 'tool' ? Bot : view?.icon;
-                return <span key={kind} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-color)] px-sm py-0.5 text-sm text-[var(--text-secondary)]">
-                    {Icon && <Icon className="h-3.5 w-3.5" />}{kind === 'tool' ? 'Used in chat' : view?.label ?? kind}
-                </span>;
-            })}
-        </div>
-
-        <div className="hidden min-w-0 items-center gap-sm text-sm @[700px]:flex">
-            {look ? <look.icon className="h-4 w-4 shrink-0" color={look.tone} /> : null}
-            <span className="min-w-0">
-                <span className="block text-[var(--text-secondary)]">{last ? `${look?.word ?? last.status} ${ago(last.finished_at)}` : 'Never run'}</span>
-                {flow.enabled && nextAt && <span className="block text-[var(--text-muted)]">Next {ago(nextAt)}</span>}
-            </span>
-        </div>
-
-        <div className="hidden text-base tabular-nums text-[var(--text-primary)] @[700px]:block" title="Runs in the last 24 hours">{today}</div>
-
-        <div className="flex items-center gap-1.5">
-            <ToggleSwitch active={flow.enabled} loading={busy === flowId} disabled={locked || errors.length > 0}
-                onToggle={() => onToggle(flow, !flow.enabled)} />
-            <Button size="icon" variant="outline" title="Run now" aria-label={`Run ${flow.name} now`} disabled={locked || errors.length > 0} onClick={() => onRun(flow)}>
-                <Play className="h-3.5 w-3.5" />
-            </Button>
-            <Button ref={trigger} size="icon" variant="ghost" aria-label={`More for ${flow.name}`} aria-expanded={menu} disabled={locked} onClick={() => setMenu(!menu)}>
-                <MoreHorizontal className="h-4 w-4" />
-            </Button>
+        <span className="hidden min-w-0 truncate text-sm text-[var(--text-secondary)] @[700px]:block" title={startText(flow)}>{startText(flow)}</span>
+        <span className="hidden min-w-0 items-center gap-1.5 text-sm text-[var(--text-secondary)] @[700px]:flex" title={result}>
+            {look && <look.icon className="h-3.5 w-3.5 shrink-0" color={look.tone} aria-hidden="true" />}<span className="truncate">{result}</span>
+        </span>
+        <div className="flex items-center justify-end gap-xs">
+            <span className={`hidden @[700px]:flex ${quiet}`}><IconButton size="sm" title="Run now" aria-label={`Run ${flow.name} now`} disabled={locked || errors.length > 0} onClick={() => onRun(flow)}><Play size={14} /></IconButton></span>
+            <ToggleSwitch size="sm" aria-label={`${flow.name} on`} active={flow.enabled} loading={busy === flowId} disabled={locked || errors.length > 0} onToggle={() => onToggle(flow, !flow.enabled)} />
+            <IconButton ref={trigger} size="sm" aria-label={`More for ${flow.name}`} aria-expanded={menu} disabled={locked} onClick={() => setMenu(!menu)}><MoreHorizontal size={16} /></IconButton>
             <Dropdown open={menu} onOpenChange={setMenu} anchorRef={trigger} align="end" panelClassName="w-48">
                 <DropdownItem icon={<Pencil size={14} />} onClick={() => { setMenu(false); onOpen(flow); }}>Open</DropdownItem>
+                {errors.length === 0 && <DropdownItem icon={<Play size={14} />} onClick={() => { setMenu(false); onRun(flow); }}>Run now</DropdownItem>}
+                {chats > 0 && <DropdownItem icon={<MessageSquare size={14} />} onClick={() => { setMenu(false); onChats(flow); }}>{`Chats (${chats})`}</DropdownItem>}
                 <DropdownItem icon={<FolderInput size={14} />} onClick={() => { setMenu(false); onMove([flow]); }}>Move to folder</DropdownItem>
                 <DropdownItem danger icon={<Trash2 size={14} />} onClick={() => { setMenu(false); onRemove(flow); }}>Remove</DropdownItem>
             </Dropdown>
         </div>
-        <TriggerNotes flow={flow} busy={locked} onAllow={() => onToggle(flow, true)} className="col-start-2 -col-end-1 mt-sm" />
+        <TriggerNotes flow={flow} busy={locked} onAllow={() => onToggle(flow, true)} className="col-start-2 -col-end-1 mt-xs pl-7" />
     </div>;
 }

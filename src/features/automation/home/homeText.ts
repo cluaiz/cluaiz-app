@@ -1,4 +1,4 @@
-import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
+import type { FlowSummary } from '../../../api/engine/automation';
 
 const DAY = 86_400_000;
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [['day', DAY], ['hour', 3_600_000], ['minute', 60_000]];
@@ -51,11 +51,4 @@ export function sortFlows(flows: FlowSummary[], by: SortBy) {
     if (by === 'name') return list.sort((a, b) => a.name.localeCompare(b.name));
     if (by === 'last_run') return list.sort((a, b) => time(b.last_run?.finished_at) - time(a.last_run?.finished_at));
     return list.sort((a, b) => time(b.updated_at) - time(a.updated_at));
-}
-
-/** How many times each automation ran in the last 24 hours, by the key `keyOf` gives (two places can hold the same name) */
-export function runsToday(runs: FlowRun[], now = Date.now(), keyOf: (run: FlowRun) => string = run => run.automation) {
-    const out = new Map<string, number>();
-    for (const run of runs) if (time(run.created_at) >= now - DAY) { const key = keyOf(run); out.set(key, (out.get(key) ?? 0) + 1); }
-    return out;
 }
