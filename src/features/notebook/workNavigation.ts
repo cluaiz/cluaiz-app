@@ -16,7 +16,8 @@ export const artifactOfView = (viewId: string): string | null | undefined =>
 export interface WorkRoute {
     viewId: string;
     projectId?: string;
-    area?: 'agent' | 'chats' | 'study' | 'sources';
+    area?: 'agent' | 'chats' | 'study' | 'sources' | 'artifacts';
+    /** The folders that are open; in `artifacts` the one item that is open */
     trail: string[];
     file?: string;
     chatId?: string | null;
@@ -39,7 +40,7 @@ export function readWorkRoute(search: string): WorkRoute {
     return {
         viewId, projectId, trail, file,
         ...(area === 'chats' && params.has('c') ? { chatId: params.get('c') || null } : {}),
-        area: area === 'agent' || area === 'chats' || area === 'study' || area === 'sources' ? area : undefined,
+        area: area === 'agent' || area === 'chats' || area === 'study' || area === 'sources' || area === 'artifacts' ? area : undefined,
         invalidPath: trail.some((segment) => !validSegment(segment)) || (file !== undefined && !validSegment(file)),
     };
 }

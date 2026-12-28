@@ -62,7 +62,7 @@ export class FakeArtifacts {
             return { artifact: this.view(made), saved: 'new' };
         }
         if (method === 'artifacts.list') {
-            const all = this.items.filter(item => Boolean(item.deleted) === Boolean(params.trash)).map(item => this.view(item)).sort((a, b) => b.updated.localeCompare(a.updated));
+            const all = this.items.filter(item => Boolean(item.deleted) === Boolean(params.trash) && (!params.project_id || item.project_id === params.project_id) && (!params.personal || !item.project_id)).map(item => this.view(item)).sort((a, b) => b.updated.localeCompare(a.updated));
             return this.page(all, params, 'artifacts');
         }
         if (method === 'artifacts.get') {

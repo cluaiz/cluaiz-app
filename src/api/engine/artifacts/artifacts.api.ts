@@ -56,7 +56,8 @@ export const artifactsApi = {
     available: () => callCep<{ methods?: { name?: string }[] }>('rpc.discover', { group: 'artifacts' })
         .then(found => Boolean(found?.methods?.some(method => method?.name === 'artifacts.list'))),
     save: (save: ArtifactSave) => callCep<{ artifact: ArtifactItem; saved: 'new' | 'version' | 'same' }>('artifacts.save', save, { timeoutMs: 30_000 }),
-    list: (params: { limit?: number; after?: string; trash?: boolean }) =>
+    /** `project_id`: only of that project; `personal`: only those with no project */
+    list: (params: { limit?: number; after?: string; trash?: boolean; project_id?: string; personal?: boolean }) =>
         callCep<{ artifacts: ArtifactItem[]; total: number; next?: string | null }>('artifacts.list', params, { timeoutMs: 30_000 }),
     get: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version }, { timeoutMs: 30_000 }),
     /** The item and its versions without the content */

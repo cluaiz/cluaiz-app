@@ -11,6 +11,7 @@ import { loadWorkProjects } from '../../../store/notebook/workProjects';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { openChatAt } from '../../chat/utils/openChatAt';
 import { useSentFiles } from '../hooks/useSentFiles';
+import { belongsTo, type ArtifactHome } from '../homeArtifacts';
 import { countGroups, filtered, madeAsset, sentAssets, sentKey, type LibraryFilter } from '../libraryList';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
 import type { LibraryAsset, LibraryGroup, LibrarySortOption } from '../types';
@@ -42,20 +43,23 @@ interface LibraryPageProps {
     /** The item that is open; without `onOpen` the page keeps it itself */
     openId?: string;
     onOpen?: (id: string | null) => void;
+    /** Only what belongs to this project, or to Personal; `onBack` leads there */
+    home?: ArtifactHome;
+    onBack?: () => void;
 }
 
 /** Everything the AI made and every file the user sent, in one list. The Artifacts page is the same list without the sent files. */
-export const LibraryPage: React.FC<LibraryPageProps> = ({ made = false, openId, onOpen }) => {
+export const LibraryPage: React.FC<LibraryPageProps> = ({ made = false, openId, onOpen, home, onBack }) => {
     const [ownId, setOwnId] = useState<string | null>(null);
     const open = onOpen ?? setOwnId, id = onOpen ? openId : ownId;
     // The list stays behind an open item, so its search and place are still there
     return <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1">
-        <LibraryList made={made} onOpen={open} hidden={Boolean(id)} />
+        <LibraryList made={made} home={home} onBack={onBack} onOpen={open} hidden={Boolean(id)} />
         {id && <div className="absolute inset-0 z-30 flex flex-col bg-[var(--bg-primary)]"><ItemView key={id} id={id} onBack={() => open(null)} /></div>}
     </div>;
 };
 
-function LibraryList({ made, onOpen, hidden }: { made: boolean; onOpen: (id: string) => void; hidden: boolean }) {
+function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPageProps, 'home' | 'onBack'> & { made: boolean; onOpen: (id: string) => void; hidden: boolean }) {
     const { items, status, error, epoch } = useArtifactItems();
     // Not drawn again for each word of an answer that is written meanwhile
     const chats = useListedChats(), projects = useNotebookStore(state => state.notebooks);
@@ -69,10 +73,13 @@ function LibraryList({ made, onOpen, hidden }: { made: boolean; onOpen: (id: str
     // Only for the names of the projects; without them the entries still stand
     useEffect(() => { if (!Object.keys(useNotebookStore.getState().notebooks).length) void loadWorkProjects().catch(() => undefined); }, [epoch]);
 
+    const homeId = home?.projectId, inHome = Boolean(home), homeName = home?.name ?? '';
     const everything = useMemo(() => {
-        const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => projects[project]?.title };
-        return [...Object.values(items).map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)];
-    }, [items, sent.files, chats, projects]);
+        // Inside a home every entry is of that home: its name on each card says nothing
+        const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => inHome ? undefined : projects[project]?.title };
+        const here = Object.values(items).filter(item => !inHome || belongsTo({ projectId: homeId, name: homeName }, item));
+        return [...here.map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)];
+    }, [items, sent.files, chats, projects, inHome, homeId, homeName]);
     const picked = useMemo(() => filtered(everything, filter), [everything, filter]);
     const counts = useMemo(() => countGroups(picked), [picked]);
     const total = useMemo(() => filtered(everything, 'all').length, [everything]);
@@ -136,7 +143,7 @@ function LibraryList({ made, onOpen, hidden }: { made: boolean; onOpen: (id: str
     const now = FILTERS.find(({ id }) => id === filter)!, FilterIcon = now.icon;
     const chatCount = removing ? new Set(removing.usages.map(usage => usage.sessionId)).size : 0;
     return <div className="flex min-w-0 flex-1" inert={hidden || undefined}>
-        <LibraryLayout title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
+        <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
             placeholder={made ? 'Search artifacts' : 'Search the Library'} workspace={!made}
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
             tabs={<div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
@@ -158,7 +165,7 @@ function LibraryList({ made, onOpen, hidden }: { made: boolean; onOpen: (id: str
                     : !problem && <EmptyState className="min-h-[380px]" icon={query ? <Icons.Search /> : <FilterIcon />}
                         title={query ? 'Nothing matches' : inTrash ? 'Trash is empty' : filter === 'starred' ? 'Nothing is starred' : made ? 'No artifacts yet' : 'Nothing here yet'}
                         description={query ? `Nothing here has "${query}" in its name, project or chat.` : inTrash || filter === 'starred' ? undefined
-                            : made ? 'Pages, drawings and documents from the answers of your chats are saved here.' : 'What the AI makes in your chats and the files you send are listed here.'}
+                            : made ? `Pages, drawings and documents from the answers of ${home ? `the chats of ${home.name}` : 'your chats'} are saved here.` : 'What the AI makes in your chats and the files you send are listed here.'}
                         action={query ? <Button type="button" size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button> : undefined} />}
             {rest && <div ref={end} aria-hidden="true" className="h-px" />}
         </LibraryLayout>

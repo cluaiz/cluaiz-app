@@ -14,6 +14,8 @@ import { updateWorkProject } from '../../../store/notebook/workProjects';
 import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 import { AgentsPage } from '../agents/AgentsPage';
+import { HomeArtifacts } from '../../library/components/ArtifactsPage';
+import { useArtifactsOffered } from '../../../store/library/useArtifactItems';
 import { SourcesPage } from '../../sources/SourcesPage';
 import { addSourceMenu } from '../../sources/addSourceMenu';
 import { routeIn } from '../agentsFolder';
@@ -88,6 +90,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     const [storageOpen, setStorageOpen] = useState(false);
     const canManageStorage = useProfileAccess(state => isEngineOwner(state.identity?.user.id));
     const [uploading, setUploading] = useState(0);
+    const artifacts = useArtifactsOffered();
     const fileInput = useRef<HTMLInputElement>(null);
 
     // The project's own folder in the Cluaiz workspace holds its `.agents/` and `sources/` (for a linked project it is not the linked folder)
@@ -132,6 +135,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             sizesFrom={book.path ?? base} />;
     }
     if (route.area === 'sources' && home) return <SourcesPage key={home.base} home={home} route={route} onBack={goToProject} />;
+    if (route.area === 'artifacts') return <HomeArtifacts key={book.id} name={book.title} route={route} onBack={goToProject} />;
     if (route.area === 'chats' && route.chatId !== undefined) {
         return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
             root={book.path} projectName={book.title} route={route} />;
@@ -195,7 +199,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
             )}
             <div className="mx-auto w-full px-md flex min-h-0 flex-1 flex-col">
                 {book.path ? <DiskFolder header={projectHeader} root={book.path} rootName={book.title} description={description} route={route} study={studying} onBack={goBack}
-                    fixed={home && homeTiles(home.base, book.title, route, book.path)} creators={home && addSourceMenu(route, undefined, book.path)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
+                    fixed={home && homeTiles(home.base, book.title, route, book.path, artifacts)} creators={home && addSourceMenu(route, undefined, book.path)} /> : <FolderGrid header={projectHeader} description={description} folder={book} items={children} onOpen={open} uploading={uploading}
                     onRename={(item) => setDialog({ kind: item.itemType === 'book' ? 'folder' : 'page', item })}
                     onNewPage={() => setDialog({ kind: 'page' })} onNewFolder={() => setDialog({ kind: 'folder' })} onUpload={() => fileInput.current?.click()} />}
             </div>

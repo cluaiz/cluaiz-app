@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readSentFiles } from '../src/features/library/hooks/useSentFiles';
 import { countGroups, fileName, filtered, groupOf, madeAsset, sentAssets, type Names } from '../src/features/library/libraryList';
 import { filterLibraryAssets } from '../src/features/library/components/LibraryAssetParts';
+import { belongsTo } from '../src/features/library/homeArtifacts';
 import { removeSent } from '../src/features/library/sentFile';
 import { artifactOfView, artifactView, ARTIFACTS_VIEW } from '../src/features/notebook/workNavigation';
 import { loadArtifacts, useArtifactItems } from '../src/store/library/useArtifactItems';
@@ -39,6 +40,12 @@ test('filters: Trash stands alone, and the counts follow the filter', () => {
     assert.deepEqual([ids('all').length, ids('made'), ids('sent').length, ids('starred'), ids('trash')], [3, ['a', 'b'], 1, ['b'], ['x']]);
     assert.deepEqual(countGroups(filtered(all, 'all')), { all: 3, documents: 2, pictures: 0, pages: 1, data: 0, other: 0 });
     assert.deepEqual(all[1].usages, [], 'a chat that is gone is not offered');
+});
+
+test('a project lists its own items, Personal those of no project', () => {
+    const all = [item({ project_id: 'p' }), item({ id: 'b', project_id: 'q' }), item({ id: 'c', project_id: null }), item({ id: 'd' })];
+    const of = (projectId?: string) => all.filter(one => belongsTo({ projectId, name: '' }, one)).map(({ id }) => id);
+    assert.deepEqual([of('p'), of('q'), of('gone'), of()], [['a'], ['b'], [], ['c', 'd']]);
 });
 
 test('search looks in the name, the project and the chat', () => {

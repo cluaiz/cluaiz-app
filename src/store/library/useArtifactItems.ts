@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { artifactsApi, type ArtifactItem, type ArtifactSave, type ArtifactVersion } from '../../api/engine/artifacts/artifacts.api';
 import { CepError } from '../../api/client/cep';
@@ -56,6 +57,13 @@ export function artifactsOffered(): Promise<boolean> {
         if (offered !== null) set({ offered });
         return Boolean(offered);
     });
+}
+
+/** Whether the Engine keeps artifacts, for a page that shows something only then. Null: not known yet, or it did not answer. */
+export function useArtifactsOffered(): boolean | null {
+    const offered = useArtifactItems(state => state.offered), epoch = useArtifactItems(state => state.epoch);
+    useEffect(() => { void artifactsOffered(); }, [epoch]);
+    return offered;
 }
 
 /** As `artifactsOffered`, and asks an Engine that is away again, for as long as a save would. */

@@ -1,12 +1,13 @@
 # Library and Artifacts
 
-One page with two uses: the Library lists what the AI made and every file the user sent; Artifacts (in Projects) is the same page
-without the sent files.
+One page with three uses: the Library lists what the AI made and every file the user sent; Artifacts (in Projects) is the same page
+without the sent files; `artifacts` of a project or of Personal is that page with only what belongs to it.
 
 | File | What it does |
 |---|---|
 | `components/LibraryHub.tsx` | The Library. With an Engine that has no `artifacts.*` it shows `ChatFilesLibrary`, which reads the files from the chats |
-| `components/ArtifactsPage.tsx` | The Artifacts page; `openId` is the item in the address (`workView=artifact:<id>`) |
+| `components/ArtifactsPage.tsx` | The Artifacts page; `openId` is the item in the address (`workView=artifact:<id>`). `HomeArtifacts` is the page inside a project or Personal (`workArea=artifacts`, the open item in `workFolder`) |
+| `homeArtifacts.ts` | The `artifacts` tile of a project and of Personal, its count, and which items belong to it |
 | `components/LibraryPage.tsx` | The list: tabs, filter, search, order, grid or table |
 | `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order, and the code workspace beside it |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
@@ -24,6 +25,7 @@ without the sent files.
 | The list of sent files is asked again while `building` is true, with pauses from 0.4 to 5 seconds | The Engine makes the list in short steps and goes on only when it is asked | One long request |
 | Content is shown only in the closed frame of the chat (`ChatArtifactView`, `PageFrame`) | A saved page is as foreign as one in an answer | Drawing it into the App |
 | No picture of a made page on its card | It would run every page of the list | |
+| The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
 | The same file sent twice is one entry with each chat in its menu | It is one file; the `ref` of its bytes says so | |
@@ -39,12 +41,14 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 ## Tests
 
 - `test/library_list.test.ts`: groups, filters, search, paging, `building`, deleting.
+- `test/work_home_tiles.test.tsx`: the tile, its count and its address.
+- `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
+  a reload. Nothing outside the page is reached.
 - `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending
 
 | Item | State |
 |---|---|
-| Artifacts of one project on its project page | The item has its project and search finds it; the project page has no tab for it |
 | Content of a file the App sent | The App keeps it as a data URL inside the message, so `sessions.files` has no `ref` for it: no picture on the card, no Open and Download, and a click opens its chat |
 | Pictures, tables and slides made by the AI | The page shows them when the Engine has some; the chat saves pages, drawings and documents |

@@ -131,9 +131,10 @@ their preview area is in view. PDF thumbnails require an inline PDF viewer
 in the browser. The View button uses the icon for the selected layout.
 
 - `components/BookWorkspace.tsx` renders the cover and opens Agent.
-- `homeTiles.ts`: a project with a folder on disk and Personal both start with two fixed tiles side by side, `.agents`
-  (opens the Agent page) and `sources` (opens `features/sources`, address `workArea=sources`). `sources` is never shown
-  inside `.agents`. A tile says what it holds when it is pointed at (`inside`), read anew each time.
+- `homeTiles.ts`: a project with a folder on disk and Personal both start with fixed tiles side by side: `artifacts`
+  (what the AI made here, `workArea=artifacts`, only with an Engine that keeps it), `.agents` (opens the Agent page) and
+  `sources` (opens `features/sources`, address `workArea=sources`). `artifacts` is the folder the Engine writes, so the
+  list on disk does not show it a second time. `artifacts` and `sources` are never shown inside `.agents`. A tile says what it holds when it is pointed at (`inside`), read anew each time.
 - Back is the SDK's `BackButton` (`@cluaiz/ui/button`), the one Back of the whole App: the arrow only, no box
   behind it, no tooltip, brighter on hover with the arrow fading in place (it never moves). Its hit area overhangs
   4px on every side, so a bar's padding sets the space around the arrow. The file bars (`FilePreview`,
@@ -144,7 +145,7 @@ in the browser. The View button uses the icon for the selected layout.
   and menu), `pathOf` (a folder that shows another folder's files), `openFile` (another view of a file), `revision` (read
   again) and creators with `items` (the + asks which one). A fixed entry with `path` lives outside the root; an entry of
   the root with the same name stays visible beside it.
-- `agents/AgentsPage.tsx` is the Agent page of a project and of Personal (`PersonalPage`: its two tiles first; the projects and
+- `agents/AgentsPage.tsx` is the Agent page of a project and of Personal (`PersonalPage`: its fixed tiles first; the projects and
   chat data in the same workspace folder are not listed). Its header
   has the guide (ⓘ) and the settings (⚙: the project record and the `agent_files.json` choices as fields; Personal
   also has the global `CLUAIZ.md`). A linked project's agent files are read from the folder it links.
@@ -155,12 +156,11 @@ in the browser. The View button uses the icon for the selected layout.
   each new file starts from a template. `automations` opens the Automation section on that home. `project.json` is
   not listed; it is shown in the settings. The header shows the real `.agents` path: a project's own folder in the Cluaiz workspace (for a linked project not
   the linked folder), which is where the Engine keeps `project.json`. The tiles follow the project page's view and
-  size choice. Personal keeps its folder and file in the address (`workView=personal`, `workArea=agent` or `sources`).
+  size choice. Personal keeps its folder and file in the address (`workView=personal`, `workArea=agent`, `sources` or `artifacts`).
 - `description.ts` defines the character limits for project and page descriptions.
 
 | Pending | Dependency |
 | --- | --- |
 | Rich Markdown editing and DOCX preview for disk files | Work editor and preview integration |
 | Tasks work surface | Task records |
-| Artifacts of one project on its page | A tab on the project page |
 | Editing and publishing artifacts | Not designed |

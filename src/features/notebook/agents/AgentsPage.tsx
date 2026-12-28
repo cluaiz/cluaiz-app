@@ -6,6 +6,8 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import * as NotebookIcons from '../icons';
 import { joinPath } from '../disk/diskApi';
 import { openWorkRoute, type WorkRoute } from '../workNavigation';
+import { HomeArtifacts } from '../../library/components/ArtifactsPage';
+import { useArtifactsOffered } from '../../../store/library/useArtifactItems';
 import { SourcesPage } from '../../sources/SourcesPage';
 import { addSourceMenu } from '../../sources/addSourceMenu';
 import { DiskFolder } from '../disk/DiskFolder';
@@ -66,18 +68,19 @@ export function AgentsPage({ base, title, text, route, projectId, onBack, sizesF
     </section>;
 }
 
-/** Personal in Work, for chats with no project: its `.agents` and `sources` side by side, as in a project */
+/** Personal in Work, for chats with no project: its `artifacts`, `.agents` and `sources` side by side, as in a project */
 export function PersonalPage({ route }: { route: WorkRoute }) {
-    const paths = useAgentsPaths();
+    const paths = useAgentsPaths(), artifacts = useArtifactsOffered();
     const base = paths?.personal;
     const home = base ? { base, work: base, name: 'Personal' } : undefined;
     const top = () => openWorkRoute({ viewId: route.viewId });
+    if (route.area === 'artifacts') return <HomeArtifacts name="Personal" route={route} onBack={top} />;
     if (home && route.area === 'sources') return <SourcesPage home={home} route={route} onBack={top} />;
     if (!home || route.area === 'agent') return <AgentsPage base={base} title="Personal" route={route} text={paths?.error} onBack={top} />;
     // The same folder also holds the projects and the chats' data, which have their own pages
     return <section data-work-scroll aria-label="Personal" className="flex min-h-0 flex-1 flex-col overflow-clip pb-md">
         <div className="mx-auto flex min-h-0 w-full flex-1 flex-col px-md pt-xl">
-            <DiskFolder root={home.base} rootName="Personal" route={{ ...route, trail: [], file: undefined }} onlyFixed fixed={homeTiles(home.base, 'Personal', route)}
+            <DiskFolder root={home.base} rootName="Personal" route={{ ...route, trail: [], file: undefined }} onlyFixed fixed={homeTiles(home.base, 'Personal', route, undefined, artifacts)}
                 header={<h1 className="mb-lg truncate text-2xl font-bold text-[var(--text-primary)]">Personal</h1>}
                 creators={addSourceMenu(route)} newPage={false} newFolder={false} canUpload={false} emptyWhenMissing />
         </div>
