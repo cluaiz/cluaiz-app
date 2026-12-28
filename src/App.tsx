@@ -27,6 +27,7 @@ import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
 import { isProfileViewer, useProfileAccess } from './features/profile/ProfileAccessState';
 import { ElasticSlider } from '@cluaiz/ui/choice';
+import { openChat, sendToItsPlace } from './features/chat/origins/openChat';
 import { parseCurrentRoute, pushSettingsRoute, pushViewRoute, pushChatRoute, SettingsTabId, VALID_SETTINGS_TABS } from './core/router';
 import { startChatHistory, useChatStore } from './store/chat/useChatStore';
 import { useConnectionStore } from './store/engine/useConnectionStore';
@@ -159,6 +160,13 @@ function MainAppContent() {
     useEffect(() => startSavingAnswers(), []);
     useEffect(() => startWidgetAlerts(), []);
 
+    // The App starts at the address of a chat that belongs to a section or an app
+    const chatsRead = useChatStore(state => state.isHydrated);
+    useEffect(() => {
+        const route = parseCurrentRoute();
+        if (chatsRead && route.view === 'chat' && !route.isSettingsOpen && route.activeChatId) sendToItsPlace(route.activeChatId);
+    }, [chatsRead]);
+
     // Synchronize browser URL when activeView changes after user interaction
     const prevRouteSyncRef = useRef<{ activeView: string; activeExtension: unknown; isSettingsOpen: boolean } | null>(null);
     useEffect(() => {
@@ -232,6 +240,7 @@ function MainAppContent() {
                 if (currentActive !== route.activeChatId) {
                     useChatStore.getState().switchSession(route.activeChatId, false);
                 }
+                if (route.view === 'chat' && !route.isSettingsOpen && route.activeChatId) sendToItsPlace(route.activeChatId);
             }
         };
         window.addEventListener('popstate', handlePopState);
@@ -350,12 +359,7 @@ function MainAppContent() {
             <AssetPreviewModal
                 asset={previewModalAsset}
                 onClose={() => setPreviewModalAsset(null)}
-                onJumpToChat={async (sessionId) => {
-                    useLayoutStore.getState().setActiveView('chat');
-                    pushViewRoute('chat');
-                    await useChatStore.getState().switchSession(sessionId);
-                    pushChatRoute(sessionId);
-                }}
+                onJumpToChat={openChat}
             />
 
             {/* Global Notification & Toast Portal */}

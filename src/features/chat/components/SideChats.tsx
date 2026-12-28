@@ -7,10 +7,9 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import type { ChatSession } from '../../../store/chat/types';
 import { SwipeableChatCard } from '../../../components/layout/SwipeableChatCard';
+import type { OpenSideChat } from '../origins/sideChat';
 import { chatTimeWithDay, filterAndSortSidebarChats, mapSessionsToSidebarChats } from '../../../components/layout/sidebarChatGrouping';
 
-/** `undefined`: the list of chats; `null`: a new chat; an id: that chat */
-export type OpenSideChat = string | null | undefined;
 type Which = 'own' | 'all';
 
 /** A chat that was made but never got a message is not worth a row */
@@ -20,7 +19,7 @@ const hasWords = (chat: ChatSession) => chat.messageCount !== 0 || chat.messages
  * The chats beside a page (an automation, a website widget): the list first, then the App's own chat window for the open
  * one. They are the App's normal chats; `own` only picks out those that belong to this page.
  */
-export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false, start, onOpen, wanted, children }: {
+export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false, start, asked, onOpen, onPick, placeOf, wanted, children }: {
     /** The project a new chat is made in */
     projectId?: string;
     /** Which chats are listed at all */
@@ -31,6 +30,12 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     listFirst?: boolean;
     /** What was open before, and what is open now */
     start?: OpenSideChat; onOpen?: (open: OpenSideChat) => void;
+    /** A chat to show now: each new object opens its chat */
+    asked?: { id: string } | null;
+    /** A row was pressed; its chat opens here as well */
+    onPick?: (chatId: string) => void;
+    /** A line under a chat's row, such as its place (Personal or a project); empty for none */
+    placeOf?: (chat: ChatSession) => string;
     /** Something waits for a message box: from the list, the latest chat opens for it */
     wanted?: boolean;
     /** The chat window, drawn when the store has switched to the chat */
@@ -44,7 +49,11 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     const chats = useMemo(() => filterAndSortSidebarChats(mapSessionsToSidebarChats(Object.fromEntries(which === 'own' ? mine : home)), '', 'all'), [which, mine, home]);
     const [search, setSearch] = useState(''), words = search.trim();
     /** The same search as the App's own chat list: names and last messages */
-    const found = useMemo(() => (words ? filterAndSortSidebarChats(chats, words, 'all') : chats), [chats, words]);
+    const found = useMemo(() => {
+        if (!words) return chats;
+        const named = new Set(filterAndSortSidebarChats(chats, words, 'all'));
+        return chats.filter(chat => named.has(chat) || placeOf?.(sessions[chat.id]).toLowerCase().includes(words.toLowerCase()));
+    }, [chats, words, sessions, placeOf]);
     const [open, setOpenState] = useState<OpenSideChat>(start);
     /** Each pick draws the chat window anew; a new chat that gets its id with its first message keeps its window */
     const [view, setView] = useState(0);
@@ -60,6 +69,12 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
         else if (open === undefined && chats.length <= (listFirst ? 0 : 1)) setOpen(chats[0]?.id ?? null);
     }, [hydrated, failed, chats]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => { if (wanted && open === undefined && decided.current) setOpen(chats[0]?.id ?? null); }, [wanted, open, chats]); // eslint-disable-line react-hooks/exhaustive-deps
+    const taken = useRef(asked);
+    useEffect(() => {
+        if (!asked || asked === taken.current) return;
+        taken.current = asked;
+        if (asked.id !== (open === null ? active : open)) setOpen(asked.id);
+    }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
     const shownId = open ?? active;
     // A new chat has its id with the first message; coming back opens it again
     useEffect(() => { if (open === null) onOpen?.(active); }, [open, active]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,7 +83,7 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
     if (open === undefined) return <div className="flex min-h-0 flex-1 flex-col" role="region" aria-label="Chats">
         {own && <Tabs<Which> variant="segment" size="sm" aria-label="Which chats" value={which} onChange={setPicked} className="mx-md mt-sm"
             items={[{ id: 'all', label: 'All chats' }, { id: 'own', label: `${ownLabel} (${mine.length})` }]} />}
-        {home.length > 0 && <div className="px-md pt-sm"><Input sizeVariant="sm" aria-label="Search chats" placeholder="Search chats..." title="Searches names and last messages" value={search} onChange={event => setSearch(event.target.value)}
+        {home.length > 0 && <div className="px-md pt-sm"><Input sizeVariant="sm" aria-label="Search chats" placeholder="Search chats..." title={placeOf ? 'Searches names, last messages and places' : 'Searches names and last messages'} value={search} onChange={event => setSearch(event.target.value)}
             leftIcon={<Search className="h-4 w-4 text-[var(--text-muted)]" size={16} />} clearable clearLabel="Clear search" onClear={() => setSearch('')} /></div>}
         <div className="flex items-center justify-between gap-sm px-md py-sm">
             <span role="status" className="text-xs text-[var(--text-secondary)]">{failed ? '' : `${words ? `${found.length} of ` : ''}${chats.length} chat${chats.length === 1 ? '' : 's'}`}</span>
@@ -80,7 +95,8 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
             {failed && <EmptyState title="The chats could not be read" description="The Engine did not answer. Your chats are not lost."
                 action={<Button size="sm" variant="outline" onClick={() => void useChatStore.getState().hydrateFromStorage()}>Try again</Button>} />}
             {found.map(chat => <SwipeableChatCard key={chat.id} chat={chat.updatedAt ? { ...chat, time: chatTimeWithDay(chat.updatedAt, Date.now()) } : chat} isSelected={false} selectMode={false} isStreaming={false} selectedIds={new Set()}
-                onSelectChat={() => setOpen(chat.id)} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
+                onSelectChat={() => { setOpen(chat.id); onPick?.(chat.id); }}
+                footer={placeOf?.(sessions[chat.id]) && <span className="mt-0.5 block truncate text-2xs text-[var(--text-muted)]">{placeOf(sessions[chat.id])}</span>} onToggleSelect={() => undefined} onContextMenu={event => event.preventDefault()}
                 onDeleteChat={id => void useChatStore.getState().deleteSession(id)}
                 onToggleArchive={id => useChatStore.getState().updateSession(id, session => ({ ...session, archived: !session.archived }))}
                 onTogglePin={id => useChatStore.getState().updateSession(id, session => ({ ...session, pinned: !session.pinned, pinnedAt: session.pinned ? undefined : Date.now() }))} />)}
@@ -100,10 +116,12 @@ export function SideChats({ projectId, belongs, own, ownLabel, listFirst = false
 export function OpenChat({ chatId, projectId, children }: { chatId: string | null; projectId?: string; children: ReactNode }) {
     const [shown, setShown] = useState(false);
     useEffect(() => {
+        // A new chat that has its id stays open when the place for new chats changes
+        if (shown && chatId === null && useChatStore.getState().activeSessionId) return;
         let alive = true;
         void useChatStore.getState().switchSession(chatId, false, projectId).then(() => { if (alive) setShown(true); });
         return () => { alive = false; if (projectId && useChatStore.getState().draftProjectId === projectId) useChatStore.setState({ draftProjectId: undefined }); };
-    }, [chatId, projectId]);
+    }, [chatId, projectId]); // eslint-disable-line react-hooks/exhaustive-deps
     if (!shown) return <PageSkeleton variant="chat" label="Opening chat" />;
     return <div className="flex min-h-0 flex-1 flex-col">{children}</div>;
 }

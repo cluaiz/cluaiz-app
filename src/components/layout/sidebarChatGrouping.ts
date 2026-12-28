@@ -3,6 +3,8 @@ import type { ChatSession } from '../../store/chat/useChatStore';
 export interface SidebarChatItem {
     id: string;
     projectId?: string;
+    /** The section or app the chat was started in (`features/chat/origins`) */
+    origin?: string;
     name: string;
     avatar: string;
     time: string;
@@ -93,6 +95,24 @@ export const groupSidebarChats = (filteredChats: SidebarChatItem[], isOldFilter:
     return dateGroups.filter(g => g.chats.length > 0);
 };
 
+/** The id of an origin's tab: a label of the user can have the same name */
+export const originTab = (id: string) => `origin:${id}`;
+
+export interface SidebarTab { id: string; label: string }
+/**
+ * The tabs of the Chats list: All, Pinned (with pinned chats), Old, Archive, Project, then one per place chats were started
+ * in (Automation first), then the user's labels. Those of a place exist only while it has chats that are not archived.
+ */
+export function chatTabs(chats: SidebarChatItem[], origins: ReadonlyMap<string, string>, labels: string[], inProject = false): SidebarTab[] {
+    const here = chats.filter(chat => !chat.archived), named = (name: string) => ({ id: name, label: name });
+    const base = ['All', ...(here.some(chat => chat.pinned) ? ['Pinned'] : []), 'Old', 'Archive', ...(inProject ? [] : ['Project'])];
+    const places = inProject ? [] : [...origins].filter(([id]) => here.some(chat => chat.origin === id))
+        .sort(([a, name], [b, other]) => Number(b === 'automation') - Number(a === 'automation') || name.localeCompare(other));
+    const used = new Set(here.flatMap(chat => chat.tags.map(tag => tag.split(':')[0].toLowerCase())));
+    const own = [...new Set(labels.map(label => label.split(':')[0]))].filter(label => label && used.has(label.toLowerCase()) && !base.some(name => name.toLowerCase() === label.toLowerCase()));
+    return [...base.map(named), ...places.map(([id, label]) => ({ id: originTab(id), label })), ...own.map(named)];
+}
+
 /** Filters and sorts sidebar chats by search query, active tab, and optional project scope. */
 export const filterAndSortSidebarChats = (
     chats: SidebarChatItem[],
@@ -117,6 +137,8 @@ export const filterAndSortSidebarChats = (
             if (chat.archived) return false;
         } else if (filterNorm === 'project') {
             if (!projectFilter || chat.projectId !== projectFilter || chat.archived) return false;
+        } else if (filterNorm.startsWith('origin:')) {
+            if (!chat.origin || originTab(chat.origin).toLowerCase() !== filterNorm || chat.archived) return false;
         } else if (filterNorm === 'pinned') {
             if (!chat.pinned || chat.archived) return false;
         } else if (filterNorm === 'favourites') {
@@ -144,7 +166,7 @@ export const filterAndSortSidebarChats = (
 };
 
 /** Projects store ChatSession records into lightweight SidebarChatItem rows for rendering. */
-export const mapSessionsToSidebarChats = (sessions: Record<string, ChatSession>): SidebarChatItem[] => {
+export const mapSessionsToSidebarChats = (sessions: Record<string, ChatSession>, originOf?: (chat: ChatSession) => { id: string } | undefined): SidebarChatItem[] => {
     return Object.values(sessions)
         .filter(s => !s.isIncognito && (s.messages.length > 0 || s.messageCount !== 0))
         .map(session => {
@@ -189,6 +211,7 @@ export const mapSessionsToSidebarChats = (sessions: Record<string, ChatSession>)
             return {
                 id: session.id,
                 projectId: session.engineProjectId,
+                origin: originOf?.(session)?.id,
                 name: session.title?.trim() || 'Untitled chat',
                 avatar: session.avatar || '',
                 time: timeStr,

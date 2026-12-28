@@ -19,7 +19,7 @@ import { Tooltip } from '@cluaiz/ui/feedback';
 import { BackButton } from '@cluaiz/ui/button';
 import { MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as SearchIcon } from '@cluaiz/ui/icon';
 import { Input } from '@cluaiz/ui/input';
-import { pushViewRoute, pushChatRoute } from '../../core/router';
+import { pushViewRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
 import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
 import { StudioPaneTabs, useStudioPane } from '../../features/automation/studio/studioPane';
@@ -34,7 +34,9 @@ import { SidebarIconRail } from './SidebarIconRail';
 import { SidebarBodySwitch } from './SidebarBodySwitch';
 import { SidebarSelectionBar } from './SidebarSelectionBar';
 import { SidebarFlyoutPortal } from './SidebarFlyoutPortal';
-import { filterAndSortSidebarChats, groupSidebarChats, mapSessionsToSidebarChats, type SidebarChatItem } from './sidebarChatGrouping';
+import { useChatOrigins } from '../../features/chat/origins/chatOrigins';
+import { openChat } from '../../features/chat/origins/openChat';
+import { chatTabs, filterAndSortSidebarChats, groupSidebarChats, mapSessionsToSidebarChats, type SidebarChatItem } from './sidebarChatGrouping';
 
 interface SidebarContentProps {
     onOpenLauncher: (e?: React.MouseEvent) => void;
@@ -88,7 +90,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     // 💬 Dynamic interactive chats state matching screenshot visual layouts
     const sessions = useListedChats(), activeSessionId = useChatStore(s => s.activeSessionId);
-    const { switchSession, updateSession, deleteSession } = useChatStore.getState();
+    const { updateSession, deleteSession } = useChatStore.getState();
     const profileIdentity = useProfileAccess(state => state.identity);
     const chatReadOnly = (id: string) => isProfileViewer(profileIdentity, sessions[id]?.orgId);
     const streamingSessionId = useChatStore(s => s.streamingSessionId);
@@ -117,7 +119,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         showPage();
     };
 
-    const chats = useMemo(() => mapSessionsToSidebarChats(sessions), [sessions]);
+    const originOf = useChatOrigins();
+    const chats = useMemo(() => mapSessionsToSidebarChats(sessions, originOf), [sessions, originOf]);
 
     // Update setters to write back to store
     const setChats = (updater: (prev: MockChat[]) => MockChat[]) => {
@@ -199,29 +202,15 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
         }
     }, [sessions]);
 
-    // Filter tabs: standard categories + dynamic user tags (only show tags actively assigned to >=1 chat)
     const filterTabs = useMemo(() => {
         const inScope = projectChatsId ? chats.filter(chat => chat.projectId === projectChatsId) : chats;
-        const hasPinnedChats = inScope.some(c => c.pinned && !c.archived);
-        const baseTabs = ['All', ...(!projectChatsId ? ['Project'] : []), ...(hasPinnedChats ? ['Pinned'] : []), 'Old', 'Archive'];
-
-        // Tags actively assigned to non-archived chats
-        const activeChatTags = new Set(
-            inScope
-                .filter(c => !c.archived)
-                .flatMap(c => (c.tags || []).map(t => t.split(':')[0].toLowerCase()))
-        );
-
-        const userTags = poolRibbons
-            .map(t => t.split(':')[0])
-            .filter(t => Boolean(t) && activeChatTags.has(t.toLowerCase()) && !baseTabs.some(b => b.toLowerCase() === t.toLowerCase()));
-
-        return [...baseTabs, ...Array.from(new Set(userTags))];
-    }, [poolRibbons, chats, projectChatsId]);
+        const origins = new Map(Object.values(sessions).flatMap(chat => { const origin = originOf(chat); return origin ? [[origin.id, origin.name] as const] : []; }));
+        return chatTabs(inScope, origins, poolRibbons, Boolean(projectChatsId));
+    }, [poolRibbons, chats, sessions, originOf, projectChatsId]);
 
     // Gracefully reset filter to 'All' if active filter tab is no longer in filterTabs
     useEffect(() => {
-        if (!filterTabs.some(t => t.toLowerCase() === activeFilter.toLowerCase())) {
+        if (!filterTabs.some(tab => tab.id.toLowerCase() === activeFilter.toLowerCase())) {
             setActiveFilter('All');
         }
     }, [filterTabs, activeFilter]);
@@ -475,14 +464,8 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 onCancelEdit={() => setEditingChatId(null)}
                 onSelectChat={() => {
                     if (projectChatsId) openWorkRoute({ ...workRoute, chatId: chat.id });
-                    else {
-                        closeIde();
-                        useLayoutStore.getState().setActiveView('chat');
-                        pushViewRoute('chat');
-                        switchSession(chat.id);
-                        pushChatRoute(chat.id);
-                    }
-                    showPage();
+                    else void openChat(chat.id, closeIde);
+                    if (projectChatsId) showPage();
                     setActiveChatData({
                         id: chat.id,
                         name: chat.name,
@@ -546,7 +529,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                     type="text"
                     sizeVariant="sm"
                     aria-label={projectChatsId ? 'Search project chats' : 'Search chats'}
-                    placeholder={activeFilter !== 'All' ? `Filtered by ${activeFilter}...` : "Search chats..."}
+                    placeholder={activeFilter !== 'All' ? `Filtered by ${filterTabs.find(tab => tab.id === activeFilter)?.label ?? activeFilter}...` : "Search chats..."}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     autoFocus={inFlyout}
@@ -564,7 +547,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                 </div>
             )}
 
-            {/* Horizontal Filter Tabs: All, Project, Pinned, Old, Archive + User custom labels */}
+            {/* Filter tabs (`chatTabs`); a row that is too long scrolls sideways */}
             {/* shrink-0 keeps the filter row visible however long the Projects section and chat list get */}
             <div className="mb-xs shrink-0">
                 <Tabs

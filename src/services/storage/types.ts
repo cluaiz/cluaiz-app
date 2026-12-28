@@ -7,6 +7,8 @@ export interface SessionIndexItem {
     automation?: string;
     /** The website widget this chat was started beside */
     widget?: string;
+    /** The App section this chat was started in (`agents`) */
+    section?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;
@@ -44,6 +46,8 @@ export interface SessionMetadata {
     automation?: string;
     /** The website widget this chat was started beside */
     widget?: string;
+    /** The App section this chat was started in (`agents`) */
+    section?: string;
     projectId?: string;
     engineProjectId?: string;
     orgId?: string;

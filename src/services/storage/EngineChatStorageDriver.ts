@@ -6,7 +6,7 @@ import { toSniffedDataUri } from '../../utils/mimeSniffer';
 import type { IChatStorageDriver, SessionIndexItem, SessionMetadata, SessionsIndex } from './types';
 
 const indexFields = [
-    'extensionId', 'widget', 'projectId', 'projectFileIds', 'tags', 'pinned', 'pinnedAt', 'favourite',
+    'extensionId', 'widget', 'section', 'projectId', 'projectFileIds', 'tags', 'pinned', 'pinnedAt', 'favourite',
     'archived', 'archivedAt', 'muted', 'messageCount', 'lastMessagePreview',
 ] as const;
 
@@ -69,7 +69,7 @@ export class EngineChatStorageDriver implements IChatStorageDriver {
     async saveSessionMetadata(id: string, session: SessionMetadata): Promise<void> {
         const header = await this.headerOrNull(id);
         const app = { ...header?.app };
-        for (const field of ['extensionId', 'widget', 'projectId', 'projectFileIds', 'model', 'systemPrompt'] as const) {
+        for (const field of ['extensionId', 'widget', 'section', 'projectId', 'projectFileIds', 'model', 'systemPrompt'] as const) {
             if (session[field] !== undefined) app[field] = session[field];
         }
         await chatRecordsApi.saveHeader(id, session.title && session.title !== header?.title ? session.title : undefined, session.engineProjectId, app);

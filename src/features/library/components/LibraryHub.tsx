@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import * as Icons from '@cluaiz/ui/icon';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
-import { useChatStore } from '../../../store/chat/useChatStore';
 import { artifactsOffered, useArtifactItems } from '../../../store/library/useArtifactItems';
-import { pushChatRoute, pushViewRoute } from '../../../core/router';
+import { pushViewRoute } from '../../../core/router';
 import { useLibraryAssets } from '../hooks/useLibraryAssets';
 import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
+import { openChat } from '../../chat/origins/openChat';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
@@ -51,11 +51,7 @@ const ChatFilesLibrary: React.FC = () => {
         pushViewRoute('chat');
     };
 
-    const handleJumpToChat = async (sessionId: string) => {
-        await useChatStore.getState().switchSession(sessionId);
-        useLayoutStore.getState().setActiveView('chat');
-        pushChatRoute(sessionId);
-    };
+    const handleJumpToChat = (sessionId: string) => openChat(sessionId);
 
     const handleOpenInWorkspace = async (asset: LibraryAsset) => {
         try {

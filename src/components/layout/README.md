@@ -18,6 +18,14 @@ shows the logo with the default cursor.
 Work project chats reuse the Chats directory and its card actions. The Work
 route scopes the shared filters and keeps chat selection in the project view.
 
+The tabs over the Chats list (`chatTabs` in `sidebarChatGrouping.ts`) are All, Pinned (with pinned chats), Old, Archive and Project, then
+one for each place chats were started in (Automation, then the apps by their own names), then the user's labels. There is no
+list of apps here: a tab exists while a chat that is not archived has that origin (`features/chat/origins`), and when the last one goes the
+list returns to All. A long row scrolls sideways and the arrow keys reach every tab. A click on a chat opens it where it belongs (`openChat`).
+A chat whose length is unknown is listed; only one that is known to be empty is not. The App used to save 0 for a chat it had never
+opened, which hid the chats that automations write, so a saved 0 beside written lines is not believed (`EngineChatStorageDriver.ts`).
+`SidebarMenuChat.tsx` is the Menu and Chat switch of a section's sidebar (Agents, Website Widget). Tests: `test/chat_origins.test.ts`.
+
 The focused shortcut recorder handles key events while assigning a binding.
 The shell dispatches each action through one handler table. The close action
 uses the App's current launcher, preview, dialog, and Settings state, then

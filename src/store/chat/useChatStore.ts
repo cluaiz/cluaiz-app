@@ -146,6 +146,7 @@ export const useChatStore = create<ChatStore>()(
                 id,
                 extensionId: options?.extensionId,
                 widget: options?.widget,
+                section: options?.section,
                 projectId: options?.projectId,
                 engineProjectId: header?.project_id ?? undefined,
                 orgId: header?.org_id ?? undefined,

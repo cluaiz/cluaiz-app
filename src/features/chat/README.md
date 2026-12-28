@@ -75,7 +75,10 @@ flowchart LR
 
 ## Owners and lifecycle
 
-- **SideChats.tsx:** the chats beside a page (automation editor, website widget): the list first, then `ChatWorkspace` for the open one. A page says which chats it lists and which are its own; the rows are the App's own chat rows. The search is the one of the App's chat list (names and last messages), and a chat that is not from today shows its day.
+- **origins/:** where a chat belongs. `chatOrigins.ts` reads it from the chat's record: `section` or `automation` is the Agents section, an app of the App says it itself (`chats` in `extensions/registry.ts`), and `extensionId` names an installed app. A chat without such a mark is an ordinary chat; the title is never used.
+  `openChat.ts` is the one way to open a chat from a list, a search, a link or the Library: it goes to the section or app with the chat open in its sidebar, and to the normal window when there is no such place or it is gone (automation, project or app removed). Unsaved changes of an open automation are asked about first, and an answer that is written goes on. A start of the App or Back at `/?c=<chat>` goes there too, without a further step for Back. A chat of an installed app opens in the normal window: such an app chooses its chat itself, and the App has no way to name one to it.
+  `sideChat.ts` keeps the open chat of a section in the address (`c`). A button in the chat that leads to its section was not taken: it is one click more.
+- **SideChats.tsx:** the chats beside a page (Agents section, automation editor, website widget): the list first, then `ChatWorkspace` for the open one. A page says which chats it lists and which are its own; the rows are the App's own chat rows. The search is the one of the App's chat list (names and last messages), and a chat that is not from today shows its day.
 - **utils/chatSubject.ts:** what a chat beside a page is about (`subject` of `ChatWorkspace`). `written()` goes with each question and is not saved in the chat; `spoken()` is the instruction of a call (at most 2,048 characters). Such a chat always asks before a tool, because the subject can hold words of strangers. `startCall`, `onCallStart` and `onCalling` let the page begin a call and know that the microphone is taken; the call begins after the mount, since React mounts twice while developing. `useVoiceInput` with `onlyText` only types: a pause sends nothing. With a `subject` the speed numbers under an answer are off. `OwnBlocks` (`src/components/connected/MarkdownRenderer.tsx`) lets the page draw a code block of its own language in the answers; text the model only thinks is not touched.
 - **ChatWorkspace.tsx:** keeps existing chat/message/history owners. Supplies real
   session id and active project root to the dialog. Private mode blocks durable
@@ -451,7 +454,7 @@ committed.
 `utils/saveAnswer.ts` saves the pages, drawings and documents of an answer when it ends, never when a chat is opened. The key is the
 message id and the line of the block, so two windows save it once. A block that was still open counts only when the model ended by itself.
 When the user asked with an item open, the first block of the same kind becomes a version of it. A temporary chat saves nothing.
-An answer that ends while the App is closed is not saved by itself: its view has Save. `utils/openChatAt.ts` opens a chat at one message.
+An answer that ends while the App is closed is not saved by itself: its view has Save. `utils/openChatAt.ts` opens a chat (`origins/openChat.ts`) at one message.
 Tested in `test/artifacts_save.test.ts`.
 
 ## Pending

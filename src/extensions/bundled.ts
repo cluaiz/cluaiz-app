@@ -30,6 +30,10 @@ workspaceExtensions.registerBundled({
         host_api: 1, capabilities: ['storage.read', 'storage.write'],
         contributes: { views: [{ id: 'main', title: 'Website Widget', slot: 'workspace' }] } },
     grants: ['storage.read', 'storage.write'],
+    chats: {
+        owns: chat => Boolean(chat.widget),
+        open: async (chat, replace) => (await import('../features/website-widget/widgetChats')).openWidgetChat(chat.id, replace),
+    },
     load: async () => {
         const { WebsiteWidgetWorkspace } = await import('../features/website-widget/WebsiteWidgetWorkspace');
         return { views: { main: WebsiteWidgetWorkspace } };

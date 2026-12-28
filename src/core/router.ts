@@ -269,6 +269,8 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
                 : isOldToolsTab(url.pathname.toLowerCase(), url.searchParams.get('tab')) ? storeUrl({ store: 'Plugins' }) : '';
             if (old) { url.search = new URL(old, url).search; url.hash = ''; }
         }
+        // Agents and an app name the chat that is open in their sidebar
+        const sideChat = (view === 'automation' || view === 'extensions') && url.pathname === targetPath;
         url.pathname = targetPath;
         const [hashPath, hashQuery] = url.hash.slice(1).split('?');
         if (isWorkPath(hashPath)) {
@@ -288,7 +290,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             url.searchParams.delete('endpoint');
             url.searchParams.delete('method');
         }
-        if (view !== 'chat' && !(view === 'notebook' && url.searchParams.get('workArea') === 'chats')) {
+        if (view !== 'chat' && !sideChat && !(view === 'notebook' && url.searchParams.get('workArea') === 'chats')) {
             url.searchParams.delete('c');
         }
         if (view !== 'app-store') {
