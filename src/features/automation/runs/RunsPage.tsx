@@ -7,7 +7,7 @@ import { Dropdown } from '@cluaiz/ui/select';
 import { DataTable, PeriodFilter } from '@cluaiz/ui/table';
 import type { FlowRun, FlowSummary } from '../../../api/engine/automation';
 import type { Filters } from '../automationRoute';
-import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, WIDE, useWidth, type UsedFilter } from '../listParts';
+import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, TABLE, WIDE, useWidth, type UsedFilter } from '../listParts';
 import { TRIGGER_KINDS } from '../model/kinds';
 import { placeName, type Place } from '../places/places';
 import { ActivityTab } from './ActivityTab';
@@ -74,7 +74,7 @@ function Runs({ runs, error, flows, places, all, placeOf, busy, filters, onFilte
                 <FiltersInUse filters={used} onClear={clear} />
                 {error && runs && <LoadProblem small text={`The newest runs could not be read: ${error}`} onAgain={onAgain} />}
             </div>
-            <DataTable<FlowRun> aria-label="Runs" className="min-h-0 flex-1" columns={columns} layout={narrow ? 'list' : 'table'} rowCount={shown.length} total={onMore ? null : shown.length}
+            <DataTable<FlowRun> aria-label="Runs" className={TABLE} columns={columns} layout={narrow ? 'list' : 'table'} rowCount={shown.length} total={onMore ? null : shown.length}
                 getRow={at => shown[at]} rowKey={run => run.run_id} activeKey={filters.run} listKey={JSON.stringify({ ...filters, run: undefined })} onRowOpen={run => onFilter({ run: run.run_id })}
                 loading={!runs && !error} error={error && !runs && <LoadProblem text={error} onAgain={onAgain} />}
                 empty={used.length ? <NothingFound what="runs" filters={used} onClear={clear} />

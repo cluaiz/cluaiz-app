@@ -11,7 +11,7 @@ import { chatRecordsApi, type SessionHeader } from '../../../api/engine/chat/cha
 import { errorMessage } from '../../../api/client/errors';
 import { formatDuration } from '../../chat/hooks/useChatTelemetry';
 import type { Filters } from '../automationRoute';
-import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, useWidth, type UsedFilter } from '../listParts';
+import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, TABLE, useWidth, type UsedFilter } from '../listParts';
 import { PlaceLabel } from '../places/PlaceChooser';
 import type { Place } from '../places/places';
 import { KIND_WORDS, dayBeside, daySummary, failedLine, filterLines, kindWord, lineText, linesOf, originOf, utcDaysOf } from './activity';
@@ -67,7 +67,7 @@ function Day({ day, today, places, all, home, filters, onFilter }: { day: string
     const clear = () => onFilter({ q: undefined, what: undefined }), again = () => setRound(round + 1);
     const columns = useMemo<DataColumn<ActivityLine>[]>(() => {
         const what = (line: ActivityLine) => <span className="flex min-w-0 items-center gap-xs truncate text-[var(--text-primary)]" title={line.path ?? lineText(line)}>
-            {failedLine(line) && <CircleAlert className="h-3.5 w-3.5 shrink-0 text-[var(--status-error)]" aria-label="Failed" />}<span className="truncate">{lineText(line)}</span></span>;
+            {failedLine(line) && <CircleAlert className="h-3.5 w-3.5 shrink-0" color="var(--status-error)" aria-label="Failed" />}<span className="truncate">{lineText(line)}</span></span>;
         const from = (line: ActivityLine) => { const origin = originOf(line, chats); return <span className="truncate text-[var(--text-secondary)]">{origin.chat ? origin.chat.title || 'Chat without a name' : ''}</span>; };
         const spot = (line: ActivityLine) => { const origin = originOf(line, chats); return origin.home === undefined ? <span /> : <PlaceLabel name={nameOf(origin.home)} personal={origin.home === null} />; };
         const time = (line: ActivityLine) => <span className="tabular-nums text-[var(--text-muted)]">{clock(line.ts)}</span>;
@@ -94,7 +94,7 @@ function Day({ day, today, places, all, home, filters, onFilter }: { day: string
             {here.length > 0 && !narrow && <p className="truncate text-sm text-[var(--text-muted)]" title={daySummary(here)}>{daySummary(here)}</p>}
             {chatsError && <LoadProblem small text={`The names of the chats could not be read, so lines may miss their chat and place. ${chatsError}`} onAgain={again} />}
         </div>
-        <DataTable<ActivityLine> aria-label="Activity of the day" className="min-h-0 flex-1" columns={columns} layout={narrow ? 'list' : 'table'} rowCount={shown.length} getRow={at => shown[at]} rowKey={line => `${line.ts}/${line.kind}/${line.session ?? ''}/${line.tool ?? line.path ?? ''}`}
+        <DataTable<ActivityLine> aria-label="Activity of the day" className={TABLE} columns={columns} layout={narrow ? 'list' : 'table'} rowCount={shown.length} getRow={at => shown[at]} rowKey={line => `${line.ts}/${line.kind}/${line.session ?? ''}/${line.tool ?? line.path ?? ''}`}
             listKey={`${day} ${filters.q} ${filters.what}`} loading={!lines && !error} error={error && <LoadProblem text={error} onAgain={again} />}
             empty={used.length && here.length ? <NothingFound what="activity" filters={used} onClear={clear} />
                 : <EmptyState icon={<Activity />} title={`Nothing was done ${today ? 'today' : 'on this day'}${all ? '' : ` in ${nameOf(home)}`}`} description="Each time the AI asks a model, uses a tool, changes a file or runs an automation, it is written down here." />} />

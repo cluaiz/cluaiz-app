@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bot, History, KeyRound, LayoutDashboard, MessageSquare, MessageSquarePlus, Plus, RefreshCw, ShieldCheck, Workflow } from '@cluaiz/ui/icon';
+import { Bot, History, KeyRound, LayoutDashboard, MessageSquarePlus, Plus, RefreshCw, ShieldCheck, Users, Workflow } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { PageBar, SidebarNav, type SidebarSection } from '@cluaiz/ui/layout';
@@ -25,6 +25,12 @@ import { LoadProblem } from './listParts';
 import { RunsPage } from './runs/RunsPage';
 import { useLiveRuns } from './runs/useLiveRuns';
 import { engineAsk } from './runs/runFilters';
+import { HelpersPage } from './helpers/HelpersPage';
+import { HelperDialog } from './helpers/HelperDialog';
+import type { Helper } from './helpers/helpers';
+import { useHelpers } from './helpers/useHelpers';
+import { useChatStore } from '../../store/chat/useChatStore';
+import type { HelperAgent } from '../../api/engine/agents/agents.api';
 import { MoveDialog } from './folders/MoveDialog';
 import { moveToFolder, useFlowFolders } from './folders/flowFolders';
 import { PermissionsText } from './PermissionsText';
@@ -38,7 +44,7 @@ import { usePlaces } from './places/usePlaces';
 import { AgentsChat } from './chat/AgentsChat';
 import type { AgentsHome } from './chat/useSlashItems';
 import { showPage, useLayoutStore } from '../../store/ui/useLayoutStore';
-import { WORK_URL_EVENT } from '../../core/router';
+import { WORK_URL_EVENT, pushChatRoute, pushViewRoute } from '../../core/router';
 
 /** `undefined`: the sections; `null`: a new workflow; a flow: that flow's file */
 type Editing = FlowSummary | null | undefined;
@@ -51,6 +57,7 @@ const TITLES: Record<Section, { title: string; text: string }> = {
     home: { title: 'Overview', text: 'What needs you, and how your automations are doing' },
     workflows: { title: 'Automations', text: 'Steps that run by themselves' },
     agents: { title: 'Used in chat', text: 'Automations your chats can start' },
+    helpers: { title: 'Helper agents', text: 'Agents that belong to one chat' },
     runs: { title: 'Runs', text: 'Every time an automation ran' },
     approvals: { title: 'Approvals', text: 'What waits for your yes' },
     connections: { title: 'Connections', text: 'Saved keys for other services' },
@@ -80,6 +87,10 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     const [asking, setAsking] = useState<NewWay | null>(null);
     /** The place the chat form or the picked file is for */
     const [newAgent, setNewAgent] = useState<{ home: Home } | null>(null);
+    /** The form of a helper agent: a new one, or one to change */
+    const [helping, setHelping] = useState<'new' | { helper: Helper; agent: HelperAgent } | null>(null);
+    const [helperChanged, setHelperChanged] = useState(0);
+    const helperData = useHelpers(section === 'helpers' || helping === 'new');
     const importHome = useRef<Home>(null);
     const editorDirty = useRef(false);
     const savedFlowKey = useRef<string | null>(null);
@@ -112,6 +123,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
     /** The automation a run belongs to, as `flowId` names it */
     const runKey = useCallback((record: FlowRun) => idIn(all ? placeOfRun(record, places ?? [])?.home ?? null : home, record.automation), [all, places, home]);
     const today = useMemo(() => runsToday(runs ?? [], Date.now(), runKey), [runs, runKey]);
+    const scope = useMemo<Scope>(() => ({ all, home }), [all, home]);
     const homeProject = projects.find(project => project.id === home);
     /** The Work page this was opened from (a project's automations folder), for Back */
     const [from] = useState<string | null>(() => typeof window.history.state?.from === 'string' ? window.history.state.from : null);
@@ -147,6 +159,8 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             }
             const place = readPlace();
             quiet.current = true;
+            // On a phone Back shows the list of sections (AppShell); a step inside one section, such as closing a run, stays on its page
+            if (place.section === section) window.setTimeout(showPage);
             setSection(place.section);
             setFilters(place.filters);
             setAll(place.all);
@@ -183,6 +197,23 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         setFilters(now => Object.fromEntries(Object.entries({ ...now, ...change }).filter(([, value]) => value)));
     }, []);
     const choosePlace = (scope: Scope) => { setAll(scope.all); setHome(scope.home); setFilters(({ tab }) => tab ? { tab } : {}); };
+
+    const savedHelper = (agent: HelperAgent, chatId: string, made: boolean) => {
+        setHelping(null); setHelperChanged(count => count + 1);
+        toast.success(made ? `${agent.name} was made. Its chat can ask it now.` : `${agent.name} was changed`);
+        // The list has to show the new one: its chat can be in another place than the one on the page
+        const at = helperData.chats?.find(chat => chat.id === chatId)?.project_id ?? null;
+        if (made && !all && at !== home) setHome(at);
+        if (made) go('helpers');
+        void helperData.reload();
+    };
+    const openChat = async (chatId: string) => {
+        useLayoutStore.getState().setActiveView('chat');
+        pushViewRoute('chat');
+        await useChatStore.getState().switchSession(chatId);
+        pushChatRoute(chatId);
+        showPage();
+    };
 
     const importFile = async (picked: File) => {
         const to = importHome.current;
@@ -225,6 +256,7 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
             { id: 'home', label: TITLES.home.title, icon: LayoutDashboard },
             { id: 'workflows', label: TITLES.workflows.title, icon: Workflow, badge: flows?.length || undefined },
             { id: 'agents', label: TITLES.agents.title, icon: Bot, badge: agents.length || undefined },
+            { id: 'helpers', label: TITLES.helpers.title, icon: Users },
             { id: 'runs', label: 'Runs', icon: History, badge: running || undefined },
             { id: 'approvals', label: 'Approvals', icon: ShieldCheck, badge: waiting || undefined },
             { id: 'connections', label: TITLES.connections.title, icon: KeyRound },
@@ -265,8 +297,9 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
         <input ref={file} type="file" accept=".yaml,.yml,.json" hidden onChange={event => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) void importFile(picked); }} />
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 <PageBar onBack={from ? back : undefined} title={TITLES[section].title} actions={<>
-                    {section !== 'chat' && <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { void reloadPlaces(); void refresh(); refreshLive(); }}><RefreshCw size={16} /></IconButton>}
+                    {section !== 'chat' && <IconButton size="sm" title="Refresh" aria-label="Refresh" onClick={() => { void reloadPlaces(); void refresh(); refreshLive(); if (section === 'helpers') void helperData.reload(); }}><RefreshCw size={16} /></IconButton>}
                     {section === 'connections' && home !== null && <Button size="sm" aria-label="New connection" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /><span>New<span className="hidden sm:inline"> connection</span></span></Button>}
+                    {section === 'helpers' && <Button size="sm" aria-label="New helper agent" onClick={() => setHelping('new')}><Plus className="h-4 w-4" />New</Button>}
                     {(section === 'home' || section === 'workflows' || section === 'agents') && <Button size="sm" aria-label="New" onClick={() => setAsking(section === 'agents' ? 'chat' : 'canvas')}><Plus className="h-4 w-4" />New</Button>}
                 </>}>
                     {places && <PlaceChooser scope={{ all, home }} places={places} withAll={!ONE_PLACE.has(section)} onChange={choosePlace} />}
@@ -282,7 +315,11 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
                         asksOf={record => everyAsk.filter(ask => ofRun(ask.item, record.run_id)).map(ask => <ApprovalCard small key={ask.item.id} ask={ask} onDecide={approved => decide(ask, approved)} />)} />
                 </> : section === 'approvals' ? <ApprovalsPage asks={asks} elsewhere={everyAsk.length - asks.length} stuck={stuck} others={liveHere.filter(record => record.status === 'waiting' && record.waiting_for?.kind !== 'approval').length} asksError={approvals.error} onDecide={decide}
                     failed={runs} error={runsError} onAgain={() => void refreshRuns()} onMore={moreRuns && (() => void moreRuns())} loadingMore={loadingRuns}
-                    places={places ?? []} all={all} filters={filters} onFilter={filter} onOpenRun={runId => go('runs', { run: runId })} onShowAll={() => choosePlace({ all: true, home: null })} onShowWaiting={() => go('runs', { status: 'waiting' })} /> : <main className="flex-1 overflow-y-auto custom-scrollbar">
+                    places={places ?? []} all={all} filters={filters} onFilter={filter} onOpenRun={runId => go('runs', { run: runId })} onShowAll={() => choosePlace({ all: true, home: null })} onShowWaiting={() => go('runs', { status: 'waiting' })} /> : section === 'helpers' ? <>
+                    {placesError && <div className="px-md pt-sm">{problems}</div>}
+                    <HelpersPage helpers={helperData.helpers} left={helperData.left} error={helperData.error} onAgain={() => void helperData.reload()} scope={scope} nameOf={nameOf} filters={filters} onFilter={filter} changed={helperChanged}
+                        onNew={() => setHelping('new')} onEdit={(helper, agent) => setHelping({ helper, agent })} onOpenChat={chatId => void openChat(chatId)} />
+                </> : <main className="flex-1 overflow-y-auto custom-scrollbar">
                     <div className="mx-auto w-full max-w-[1400px] space-y-md px-md py-md sm:px-xl sm:py-xl">
                         {problems}
                         {(error || runsError) && <LoadProblem text={error || runsError} onAgain={() => void refresh()} />}
@@ -300,7 +337,9 @@ export function AutomationWorkspace({ sidebar, flyout }: { sidebar: HTMLDivEleme
 
         {moving && <MoveDialog count={moving.length} folders={[...new Set(Object.values(folders).filter(Boolean))].sort()} busy={movingBusy}
             start={moving.length === 1 ? folders[flowId(moving[0])] ?? '' : ''} onMove={folder => void moveAll(folder)} onClose={() => setMoving(null)} />}
-        {asking && places && <NewDialog places={places} scope={{ all, home }} way={asking} onNext={startNew} onClose={() => setAsking(null)} />}
+        {asking && places && <NewDialog places={places} scope={{ all, home }} way={asking} onNext={startNew} onHelper={() => { setAsking(null); setHelping('new'); }} onClose={() => setAsking(null)} />}
+        {helping && <HelperDialog chats={helperData.chats} error={helperData.error} onAgain={() => void helperData.reload()} scope={scope} nameOf={nameOf} edit={helping === 'new' ? undefined : helping} onClose={() => setHelping(null)}
+            onSaved={(agent, chatId) => savedHelper(agent, chatId, helping === 'new')} />}
         {newAgent && <NewAgentDialog home={newAgent.home} placeName={nameOf(newAgent.home)} onClose={() => setNewAgent(null)} onCreated={flow => { setNewAgent(null); toast.success(`${flow.name} was made. Turn it on to use it in chats.`); go('agents'); void refresh(); }} />}
         <Dialog open={Boolean(confirmation)} size="sm"
             title={`Enable ${confirmation?.flow.name ?? 'automation'}?`}

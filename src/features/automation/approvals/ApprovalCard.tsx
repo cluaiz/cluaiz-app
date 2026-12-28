@@ -10,7 +10,7 @@ export function ApprovalCard({ ask, place, small = false, onDecide, onOpenRun }:
     const { title, text } = askText(ask.item);
     return <article aria-label={title} className="flex flex-col gap-md rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] p-md">
         <div className="flex items-start gap-md">
-            {!small && <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-warning)]" aria-hidden="true" />}
+            {!small && <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" color="var(--status-warning)" aria-hidden="true" />}
             <div className="min-w-0 flex-1 space-y-xs">
                 <h3 className="text-base font-semibold text-[var(--text-primary)] [overflow-wrap:anywhere]">{title}</h3>
                 <p className="text-sm text-[var(--text-secondary)] [overflow-wrap:anywhere]">{text}</p>
@@ -22,9 +22,8 @@ export function ApprovalCard({ ask, place, small = false, onDecide, onOpenRun }:
                 {!small && <span className="font-medium text-[var(--text-primary)] [overflow-wrap:anywhere]">{ask.automation}</span>}
                 {!small && place && <PlaceLabel name={place} personal={ask.home === null} />}
                 <span>Open until {until(ask.item.expires_at)}</span>
-                {onOpenRun && <Button size="sm" variant="ghost" onClick={onOpenRun}>See the run</Button>}
             </div>
-            <div className="flex shrink-0 gap-sm"><Button size="sm" variant="outline" onClick={() => onDecide(false)}>Deny</Button><Button size="sm" onClick={() => onDecide(true)}>Approve</Button></div>
+            <div className="flex shrink-0 gap-sm">{onOpenRun && <Button size="sm" variant="ghost" onClick={onOpenRun}>See the run</Button>}<Button size="sm" variant="outline" onClick={() => onDecide(false)}>Deny</Button><Button size="sm" onClick={() => onDecide(true)}>Approve</Button></div>
         </div>
     </article>;
 }

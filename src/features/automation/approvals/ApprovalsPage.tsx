@@ -8,7 +8,7 @@ import { Dropdown } from '@cluaiz/ui/select';
 import { DataTable, PeriodFilter, periodRange, type DataColumn } from '@cluaiz/ui/table';
 import type { FlowRun } from '../../../api/engine/automation';
 import type { Filters } from '../automationRoute';
-import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, useWidth, type UsedFilter } from '../listParts';
+import { FiltersInUse, LoadProblem, NARROW, NothingFound, SearchBox, TABLE, useWidth, type UsedFilter } from '../listParts';
 import { PlaceLabel } from '../places/PlaceChooser';
 import { placeName, placeOfRun, type Place } from '../places/places';
 import { shortWhen, when } from '../RunStatusBadge';
@@ -75,7 +75,7 @@ function Past({ failed, error, onAgain, onMore, loadingMore, places, all, filter
         const badge = ({ refusal }: Row) => <Badge size="sm" dot tone={refusal.answer === 'denied' ? 'danger' : refusal.answer === 'late' ? 'warning' : 'neutral'}>{ANSWERS[refusal.answer]}</Badge>;
         const asked = ({ refusal }: Row) => <span className="truncate text-[var(--text-primary)]" title={refusal.question}>{refusal.question}{refusal.note && <span className="text-[var(--text-muted)]"> Note: {refusal.note}</span>}</span>;
         const time = ({ refusal }: Row) => <span className="truncate tabular-nums text-[var(--text-secondary)]" title={when(refusal.at)}>{shortWhen(refusal.at)}</span>;
-        if (narrow) return [{ id: 'row', label: 'Request', width: 300, render: row => <span className="flex min-w-0 flex-1 flex-col gap-xs"><span className="flex min-w-0 text-sm font-medium">{asked(row)}</span><span className="flex min-w-0 items-center gap-sm text-sm">{badge(row)}<span className="truncate text-[var(--text-secondary)]">{row.run.automation}</span></span></span> }];
+        if (narrow) return [{ id: 'row', label: 'Request', width: 300, render: row => <span className="flex w-full min-w-0 flex-col gap-xs"><span className="flex min-w-0 text-sm font-medium">{asked(row)}</span><span className="flex min-w-0 items-center gap-sm text-sm">{badge(row)}<span className="min-w-0 flex-1 truncate text-[var(--text-secondary)]">{row.run.automation}{all && `, ${placeName(row.run, places)}`}</span><span className="shrink-0">{time(row)}</span></span></span> }];
         return [
             { id: 'answer', label: 'Answer', width: 150, render: badge },
             { id: 'asked', label: 'What it asked', width: 340, render: asked },
@@ -97,7 +97,7 @@ function Past({ failed, error, onAgain, onMore, loadingMore, places, all, filter
             <p className="text-sm text-[var(--text-muted)]">Requests that got no yes. An approved one is in the steps of its run.</p>
             {error && failed && <LoadProblem small text={error} onAgain={onAgain} />}
         </div>
-        <DataTable<Row> aria-label="Past requests" className="min-h-0 flex-1" columns={columns} layout={narrow ? 'list' : 'table'} rowCount={rows.length} total={onMore ? null : rows.length} getRow={at => rows[at]} rowKey={row => row.run.run_id}
+        <DataTable<Row> aria-label="Past requests" className={TABLE} columns={columns} layout={narrow ? 'list' : 'table'} rowCount={rows.length} total={onMore ? null : rows.length} getRow={at => rows[at]} rowKey={row => row.run.run_id}
             listKey={JSON.stringify(filters)} onRowOpen={row => onOpenRun(row.run.run_id)} loading={!failed && !error} error={error && !failed && <LoadProblem text={error} onAgain={onAgain} />}
             empty={used.length ? <NothingFound what="requests" filters={used} onClear={clear} />
                 : <EmptyState icon={<History />} title="No request was denied or missed" description="When you deny a request, or nobody answers it in time, the run ends and the request is listed here." />} />

@@ -53,13 +53,14 @@ export function WorkflowRow({ flow, flowId, place, folder, today, selected, onSe
     return <div className={`${ROW_GRID} group border-b border-[var(--border-color)]/60 px-lg py-2.5 transition-colors last:border-b-0 ${selected ? 'bg-[var(--accent-color)]/5' : 'hover:bg-[var(--bg-tertiary)]/40'}`}>
         <Checkbox checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} />
         <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 items-center gap-md text-left cursor-pointer">
-            <FlowIcon flow={flow} />
+            <span className="hidden sm:block"><FlowIcon flow={flow} /></span>
             <span className="min-w-0">
                 <span className="flex items-center gap-sm">
-                    <span className="truncate text-base font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-color)]">{flow.name}</span>
-                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="max-w-40 shrink-0 text-xs" />}
+                    <span className="truncate text-base font-medium text-[var(--text-primary)] max-sm:line-clamp-2 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere] group-hover:text-[var(--accent-color)]">{flow.name}</span>
+                    {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="hidden max-w-40 shrink-0 text-xs sm:flex" />}
                     {folder && <span className="hidden shrink-0 items-center gap-xs text-xs text-[var(--text-muted)] sm:inline-flex"><Folder className="h-3 w-3" />{folder}</span>}
                 </span>
+                {place && <PlaceLabel name={place} personal={homeOfFlow(flow, null) === null} className="text-xs sm:hidden" />}
                 <span className="block truncate text-sm text-[var(--text-muted)]">
                     {errors.length ? <span className="inline-flex items-center gap-xs text-[var(--status-error)]"><CircleAlert className="h-3 w-3" />{errors[0].message}</span> : flow.description || 'No description'}
                 </span>

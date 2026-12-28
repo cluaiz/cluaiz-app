@@ -12,12 +12,13 @@ import { FiltersInUse, NothingFound, SearchBox, type UsedFilter } from '../listP
 import { WorkflowRow, ROW_GRID, type WorkflowActions } from '../home/WorkflowRow';
 import { matchesStatus, sortFlows, type SortBy, type StatusFilter } from '../home/homeText';
 import { FolderTree, type FolderPick } from '../folders/FolderTree';
-import { folderTree } from '../folders/flowFolders';
+import { folderTree, type FolderNode } from '../folders/flowFolders';
 
 const STATUS = [{ value: 'all', label: 'All statuses' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }, { value: 'problems', label: 'Needs attention' }];
 const SORT = [{ value: 'updated', label: 'Recently updated' }, { value: 'last_run', label: 'Last run' }, { value: 'name', label: 'Name' }];
 const PAGE = 100;
 const NO_FOLDER = '-';
+const paths = (nodes: FolderNode[]): string[] => nodes.flatMap(node => [node.path, ...paths(node.children)]);
 
 /**
  * Every workflow, organized: a folder tree on the left (folders live in each file's `meta.folder`), search, status,
@@ -40,6 +41,7 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
     const [picked, setPicked] = useState<Set<string>>(new Set());
 
     const tree = useMemo(() => folderTree(folders), [folders]);
+    const folderOptions = useMemo(() => [{ value: '', label: 'All folders' }, { value: NO_FOLDER, label: 'No folder' }, ...paths(tree).map(path => ({ value: path, label: path }))], [tree]);
     const triggerOptions = useMemo(() => [{ value: 'all', label: 'All triggers' },
         ...[...new Set(flows.flatMap(flow => (flow.triggers ?? []).map(item => item.kind)))].map(kind => ({ value: kind, label: kind === 'tool' ? 'Used in chat' : TRIGGER_KINDS[kind]?.label ?? kind }))], [flows]);
     const shown = useMemo(() => {
@@ -66,7 +68,7 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
     const bulk = (kind: 'on' | 'off' | 'remove') => { onBulk(kind, selected); setPicked(new Set()); };
 
     return <div className="grid min-h-0 gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-0 lg:self-start">
+        <aside className="hidden lg:sticky lg:top-0 lg:block lg:self-start">
             <FolderTree tree={tree} total={flows.length} unfiled={flows.filter(flow => !folders[flowId(flow)]).length} value={folder} reading={reading}
                 onPick={to => pick({ folder: to === null ? undefined : to || NO_FOLDER })} />
         </aside>
@@ -74,10 +76,12 @@ export function WorkflowsPage({ flows, today, folders, reading, actions, placeOf
         <div className="min-w-0 space-y-md">
             <div className="flex flex-wrap items-center gap-sm">
                 <SearchBox value={query} onChange={q => pick({ q: q || undefined })} placeholder="Search automations" />
-                <span className="ml-auto" />
-                <Dropdown size="sm" className="w-40" aria-label="Status" options={STATUS} value={status} onChange={value => pick({ status: value === 'all' ? undefined : value })} />
-                <Dropdown size="sm" className="w-40" aria-label="Trigger" options={triggerOptions} value={triggerKind} onChange={value => pick({ trigger: value === 'all' ? undefined : value })} />
-                <Dropdown size="sm" className="w-44" aria-label="Sort by" options={SORT} value={sortBy} onChange={value => onFilter({ sort: value === 'updated' ? undefined : value })} />
+                <span className="ml-auto max-sm:hidden" />
+                {/* On a small screen the folders are a choice like the others, not a tree above the list */}
+                <Dropdown size="sm" className="w-40 max-sm:flex-1 lg:hidden" aria-label="Folder" options={folderOptions} value={filters.folder ?? ''} onChange={value => pick({ folder: value || undefined })} />
+                <Dropdown size="sm" className="w-40 max-sm:flex-1" aria-label="Status" options={STATUS} value={status} onChange={value => pick({ status: value === 'all' ? undefined : value })} />
+                <Dropdown size="sm" className="w-40 max-sm:flex-1" aria-label="Trigger" options={triggerOptions} value={triggerKind} onChange={value => pick({ trigger: value === 'all' ? undefined : value })} />
+                <Dropdown size="sm" className="w-44 max-sm:flex-1" aria-label="Sort by" options={SORT} value={sortBy} onChange={value => onFilter({ sort: value === 'updated' ? undefined : value })} />
             </div>
             <FiltersInUse filters={used} onClear={clear} />
 

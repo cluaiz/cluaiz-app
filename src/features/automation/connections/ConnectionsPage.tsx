@@ -58,7 +58,7 @@ export function ConnectionsPage({ home, places, flows, filters, onFilter, onPlac
                         <p className="flex min-w-0 items-center gap-sm"><span className="truncate text-base font-medium text-[var(--text-primary)]">{item.name}</span>{!item.set && <Badge size="sm" tone="warning">Key is missing</Badge>}</p>
                         <div className="flex flex-wrap items-center gap-xs text-sm text-[var(--text-muted)]">
                             {use.left > 0 ? <span>Looking for automations that use it…</span> : by.length === 0 ? <span>Used by no automation{use.failed ? `, but ${use.failed} could not be read` : ''}</span>
-                                : <><span>Used by {by.length} {by.length === 1 ? 'automation' : 'automations'}:</span>{by.slice(0, 5).map(flow => <Button key={flow.name} size="sm" variant="ghost" onClick={() => onOpen(flow)}><span className="max-w-48 truncate">{flow.name}</span></Button>)}{by.length > 5 && <span>and {by.length - 5} more</span>}</>}
+                                : <><span>Used by {by.length} {by.length === 1 ? 'automation' : 'automations'}:</span>{by.slice(0, 5).map(flow => <Button key={flow.name} size="sm" variant="link" onClick={() => onOpen(flow)}><span className="max-w-48 truncate">{flow.name}</span></Button>)}{by.length > 5 && <span>and {by.length - 5} more</span>}</>}
                         </div>
                     </div>
                     <IconButton size="sm" aria-label={`Remove ${item.name}`} title="Remove" onClick={() => setRemoving(item)}><Trash2 size={16} /></IconButton>

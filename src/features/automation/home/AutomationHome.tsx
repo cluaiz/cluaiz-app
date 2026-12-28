@@ -82,17 +82,17 @@ export function AutomationHome({ flows, runs, capped, live, asks, waiting, place
 
         <Part title="Needs you">
             {waiting === 0 && failing.length === 0 && stopped.length === 0
-                ? <p className="flex items-center gap-sm text-sm text-[var(--text-secondary)]"><CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-success)]" aria-hidden="true" />Nothing needs you. No request waits, and no automation failed at its last run today.</p>
+                ? <p className="flex items-center gap-sm text-sm text-[var(--text-secondary)]"><CheckCircle2 className="h-4 w-4 shrink-0" color="var(--status-success)" aria-hidden="true" />Nothing needs you. No request waits, and no automation failed at its last run today.</p>
                 : <div className="space-y-md">
                     {asks.slice(0, ASKS).map(ask => <ApprovalCard key={ask.item.id} ask={ask} place={all && ask.home !== undefined ? places.find(place => place.home === ask.home)?.name : undefined} onDecide={approved => onDecide(ask, approved)} />)}
                     {waiting > Math.min(asks.length, ASKS) && <Button size="sm" variant="ghost" onClick={() => onGo('approvals')}><ShieldCheck className="h-4 w-4" />See all {waiting} that wait</Button>}
                     {failing.length > 0 && <Rows>{failing.slice(0, FEW).map(({ key, last, failed, strip }) => <Row key={key} title={last.automation} place={runPlace(last)} onOpen={() => onGo('runs', { status: 'failed', time: '1d', run: last.run_id })}
-                        icon={<XCircle className="h-4 w-4 shrink-0 text-[var(--status-error)]" aria-label="Failed" />}
+                        icon={<XCircle className="h-4 w-4 shrink-0" color="var(--status-error)" aria-label="Failed" />}
                         text={<>{last.error?.step && <b className="font-medium">{last.error.step}: </b>}{last.error?.message ?? 'It failed without a reason'}</>}
                         end={<span className="flex shrink-0 items-center gap-md"><Strip runs={strip} /><span className="text-sm tabular-nums text-[var(--text-muted)]">{failed > 1 ? `${failed} times today` : shortWhen(last.created_at)}</span></span>} />)}</Rows>}
                     {failing.length > FEW && <Button size="sm" variant="ghost" onClick={() => onGo('runs', { status: 'failed', time: '1d' })}>See all failed runs of today</Button>}
                     {stopped.length > 0 && <Rows>{stopped.slice(0, FEW).map(({ flow, reason, needsYes }) => <Row key={flowId(flow)} title={flow.name} text={reason} place={flowPlace(flow)} onOpen={() => onOpen(flow)}
-                        icon={<CircleAlert className="h-4 w-4 shrink-0 text-[var(--status-warning)]" aria-label="Cannot start" />}
+                        icon={<CircleAlert className="h-4 w-4 shrink-0" color="var(--status-warning)" aria-label="Cannot start" />}
                         action={needsYes && <Button size="sm" variant="outline" disabled={Boolean(busy)} onClick={() => onToggle(flow, true)}>Review</Button>} />)}</Rows>}
                     {stopped.length > FEW && <Button size="sm" variant="ghost" onClick={() => onGo('workflows', { status: 'problems' })}>See all that need attention</Button>}
                 </div>}

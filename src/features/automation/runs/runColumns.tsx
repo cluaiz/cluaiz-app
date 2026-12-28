@@ -39,7 +39,7 @@ export function runColumns(places: Place[] | null): DataColumn<FlowRun>[] {
 
 /** Two lines for a narrow screen */
 export function narrowRunColumns(places: Place[] | null): DataColumn<FlowRun>[] {
-    return [{ id: 'run', label: 'Run', width: 300, render: run => <span className="flex min-w-0 flex-1 flex-col gap-xs">
+    return [{ id: 'run', label: 'Run', width: 300, render: run => <span className="flex w-full min-w-0 flex-col gap-xs">
         <span className="flex min-w-0 items-center gap-sm"><span className="min-w-0 flex-1 truncate font-medium text-[var(--text-primary)]">{run.automation}</span><RunStatusBadge status={run.status} /></span>
         <span className="flex min-w-0 items-center gap-sm text-sm">{started(run)}{run.status === 'failed' || run.waiting_for ? <span className="flex min-w-0 flex-1"><RunNote run={run} /></span> : places && place(run, places)}</span>
     </span> }];

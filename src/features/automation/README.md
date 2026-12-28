@@ -9,7 +9,7 @@ rail as "Agents"; the view id and the address stay `automation`.
 The sidebar (SDK `SidebarNav`) has the pages:
 
 ```text
-New chat · Overview · Automations · Used in chat · Runs · Approvals · Connections
+New chat · Overview · Automations · Used in chat · Helper agents · Runs · Approvals · Connections
 ```
 
 The agent files of Personal and of each project (`.agents/`) are in Work (`notebook/agents/`), which uses the parts described below.
@@ -91,6 +91,24 @@ Tests: `test/automation_asks.test.ts`.
   because each card reads its file for the picture of its steps (`home/FlowCard.tsx`); all of them are in Automations.
 
 Tests: `test/automation_overview.test.ts`.
+
+## Helper agents
+
+A helper agent belongs to one chat: the Engine keeps it in that chat's folder and offers the chat's model the tool `agent_run` to give it a task
+(`api/src/handlers/chat/agent_tool.rs`). It is not an automation, so it has a page of its own (`helpers/`).
+
+- **One call for the list** (`useHelpers.ts`, `api/engine/agents/agents.api.ts`): an agent's conversation is a session of kind `agent` with the id
+  `<chat>/agents/<name>`, so `sessions.list` with `agent` and `chat` gives every helper with the name and project of its chat. `agents.list`
+  answers one chat only; with hundreds of chats that would be hundreds of calls. An Engine without the `kind` filter answers `-32602`; then every
+  session is read and sorted here. It is read only while the page or the form is open, 5,000 sessions at most, and the page says how many are left out.
+- **Place.** A helper's own header has no project; it is in the place of its chat. One whose chat is not in the chat list (a run of an automation can
+  have agents) has no place and shows only with All places.
+- **Details** come from `agents.get` for the opened one. An agent that the Engine made for a background task (`role: job`) is said to be one and
+  cannot be changed here.
+- **New and Change** use `agents.set`. It changes an agent that is already there, so a new one first reads that chat's agents and a taken name is refused.
+  Tools are all or none: the Engine keeps a list of tools but only acts on `none` (`api/src/cep/methods/agents.rs`, `ask`).
+
+Tests: `test/automation_helpers.test.ts`.
 
 - **Paths** come from the Engine: `workspace.get` gives the Cluaiz home and the default workspace
   (`files/useAgentsPaths.ts`); a project's folder comes from `projects.list`. Nothing is guessed in the App.
@@ -655,7 +673,8 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 
 | Item | Why open |
 |---|---|
-| Agents per home (AGENT.md, agents inside agents) | the Engine keeps agents only inside a chat session today |
+| Helper agents of a project or of Personal | the Engine keeps agents only inside a chat session today |
+| Only some tools for a helper agent | `agents.set` keeps the list, but a run does not limit the agent to it |
 | Templates page | the Engine has no template methods |
 | Origin and methods of a saved connection in the lists | `tools.get_settings` returns only the name and "set" (`agents/src/plugins/connection.rs`) |
 | HTTP file body picked from the project | the File body is typed as `project_id`, `path` and `sha256`; no file picker computes the hash yet |

@@ -48,7 +48,7 @@ export function useAutomationApprovals(active: boolean) {
 /** One request with Approve and Deny; `inline` is the one-line form for the logs bar */
 export function ApprovalRow({ item, inline = false, onDecide }: { item: PendingPermissionRequest; inline?: boolean; onDecide: (approved: boolean) => void }) {
     return <div role="group" aria-label={`Approval: ${approvalKind(item)}`} className={inline ? 'flex min-w-0 items-center gap-sm' : 'flex items-start gap-sm rounded-[var(--radius-md)] border border-[var(--border-color)] p-sm'}>
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--status-warning)]" />
+        <ShieldCheck className="h-4 w-4 shrink-0" color="var(--status-warning)" />
         <div className="min-w-0 flex-1">
             <p className={`text-sm text-[var(--text-primary)] ${inline ? 'line-clamp-2 text-xs [overflow-wrap:anywhere]' : ''}`} title={inline ? item.target : undefined}><b>{approvalKind(item)}</b>{inline ? ` · ${item.target}` : ''}</p>
             {!inline && <p className="break-all font-mono text-xs text-[var(--text-secondary)]">{item.target}</p>}
