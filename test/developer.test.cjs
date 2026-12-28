@@ -60,7 +60,7 @@ test('the switch keeps the place of each side, and Developer opens the side that
   assert.ok(page.events.includes('cluaiz:store-url'), 'the page and its list hear of the new address');
 });
 
-test('the rail: Developer stands above Settings, nothing is called Apps or APIs, and an open app lights the Store', () => {
+test('the rail: Developer stands above Settings, nothing is called Apps or APIs, and an open app lights its own icon, not the Store', () => {
   const rail = activeView => {
     const names = ['CircleUserRound', 'Code2', 'Folder', 'FolderGit2', 'Image', 'Plus', 'Search', 'Settings', 'Store', 'Workflow'];
     const react = { useState: first => [first, () => {}] }; react.default = react;
@@ -68,12 +68,12 @@ test('the rail: Developer stands above Settings, nothing is called Apps or APIs,
       '../../store/ui/useLayoutStore': { useLayoutStore: () => ({ activeView, settingsOpen: false }) }, '../../store/workspace/useProjectStore': { CODE_WORKSPACE_ENABLED: true }, '../../features/browser': {},
       '../../core/router': {}, '../../core/releaseFeatures': { releaseFeatures: { automation: true } }, '@cluaiz/ui/icon': parts(names), '@cluaiz/ui/feedback': parts(['Tooltip']), '../ui/CluaizLogo': parts(['CluaizLogo']),
       '../../features/settings/components/AppUpdateNotice': parts(['AppUpdateNotice']), '../../features/developer/developerPlace': load('src/features/developer/developerPlace.ts', {}), '../../features/developer/openDeveloper': {},
-      '../../features/store/openStore': {}, './SidebarButtons': parts(['DockIconButton', 'ExpandSidebarButton']) });
+      '../../features/store/openStore': {}, './RailApps': parts(['RailApps']), './SidebarButtons': parts(['DockIconButton', 'ExpandSidebarButton']) });
     return nodes(SidebarIconRail({})).filter(item => item.type === 'DockIconButton').map(item => item.props);
   };
   const buttons = rail('chat').map(button => button.tooltip);
   assert.deepEqual(buttons.slice(-4), ['Cluaiz Store', 'Developer', 'Settings', 'Profile']);
   assert.ok(!buttons.includes('Apps') && !buttons.includes('APIs'));
   const lit = view => rail(view).filter(button => button.isActive).map(button => button.tooltip);
-  assert.deepEqual([lit('apis'), lit('app-studio'), lit('extensions'), lit('app-store')], [['Developer'], ['Developer'], ['Cluaiz Store'], ['Cluaiz Store']]);
+  assert.deepEqual([lit('apis'), lit('app-studio'), lit('extensions'), lit('app-store')], [['Developer'], ['Developer'], [], ['Cluaiz Store']]);
 });

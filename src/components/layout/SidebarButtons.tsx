@@ -10,6 +10,7 @@ interface DockIconButtonProps {
     isActive?: boolean;
     opensDialog?: boolean;
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
+    onMouseDown?: (e: React.MouseEvent<HTMLButtonElement>) => void;
     onMouseEnter?: (e: React.MouseEvent<HTMLButtonElement>) => void;
     onMouseLeave?: (e: React.MouseEvent<HTMLButtonElement>) => void;
     className?: string;
@@ -22,6 +23,7 @@ export const DockIconButton: React.FC<DockIconButtonProps> = ({
     isActive = false,
     opensDialog,
     onClick,
+    onMouseDown,
     onMouseEnter,
     onMouseLeave,
     className = '',
@@ -35,6 +37,7 @@ export const DockIconButton: React.FC<DockIconButtonProps> = ({
                 aria-label={tooltip || undefined}
                 aria-haspopup={opensDialog ? 'dialog' : undefined}
                 onClick={onClick}
+                onMouseDown={onMouseDown}
                 onMouseEnter={(e) => {
                     triggerProps.onMouseEnter?.(e);
                     onMouseEnter?.(e);

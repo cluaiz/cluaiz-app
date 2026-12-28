@@ -34,6 +34,14 @@ test('CEP access needs explicit bounded Engine groups, scopes and limits', () =>
     assert.throws(() => validateExtensionContract({ ...value, engine: { ...value.engine, rate_limits: [] } }));
 });
 
+test('the picture of an app is a small data address; anything else counts as none', () => {
+    const icon = (value: unknown) => validateExtensionContract({ ...contract(), icon: value }).icon;
+    assert.equal(icon('data:image/svg+xml,%3Csvg/%3E'), 'data:image/svg+xml,%3Csvg/%3E');
+    assert.equal(icon('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
+    for (const bad of [undefined, 7, 'https://example.com/a.png', 'assets/icon.svg', 'data:text/html,x', 'data:image/pngx,1', `data:image/png;base64,${'A'.repeat(65536)}`]) assert.equal(icon(bad), undefined);
+    assert.ok(!('icon' in validateExtensionContract(contract())));
+});
+
 test('extension contract is a copied deeply immutable metadata value', () => {
     const input = { ...contract(), ignored_remote_loader: 'https://invalid.example/code.js' };
     const value = validateExtensionContract(input);

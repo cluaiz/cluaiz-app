@@ -11,6 +11,7 @@ import { AppUpdateNotice } from '../../features/settings/components/AppUpdateNot
 import { developerSideOf } from '../../features/developer/developerPlace';
 import { openDeveloper } from '../../features/developer/openDeveloper';
 import { openStoreFromRail } from '../../features/store/openStore';
+import { RailApps } from './RailApps';
 import { DockIconButton, ExpandSidebarButton } from './SidebarButtons';
 
 interface SidebarIconRailProps {
@@ -41,8 +42,7 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
 }) => {
     const { activeView, sidebarPosition, settingsOpen } = useLayoutStore();
     const [isLogoHovered, setIsLogoHovered] = useState(false);
-    // An app opened from the Store keeps the Store's button lit
-    const developer = developerSideOf(activeView), inStore = activeView === 'app-store' || activeView === 'extensions';
+    const developer = developerSideOf(activeView), inStore = activeView === 'app-store';
 
     return (
         <div
@@ -73,8 +73,8 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     )}
                 </div>
             </div>
-            <div className="flex-1 flex flex-col justify-between items-center py-sm w-full min-h-0 select-none">
-                <div className="flex flex-col items-center gap-sm w-full">
+            <div className="flex-1 flex flex-col justify-between items-center py-sm w-full min-h-0 select-none overflow-y-auto no-scrollbar">
+                <div className="flex shrink-0 flex-col items-center gap-sm w-full">
                     <DockIconButton tooltip="New Chat" icon={Plus} onClick={onNewChatClick} />
 
                     <div onMouseEnter={handleFlyoutOpen} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">
@@ -149,7 +149,9 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     />
                 </div>
 
-                <div className="flex flex-col items-center gap-sm w-full pb-xs">
+                <RailApps onOpened={() => setIsFlyoutOpen(false)} />
+
+                <div className="flex shrink-0 flex-col items-center gap-sm w-full pt-sm pb-xs">
                     <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
                     <AppUpdateNotice />
                     <div onMouseEnter={() => { if (developer) handleFlyoutOpen(); }} onMouseLeave={handleFlyoutLeave} className="relative flex items-center justify-center">

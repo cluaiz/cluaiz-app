@@ -35,9 +35,12 @@ the sidebar drawer or phone list.
 On a phone only the list or the page is there. The Agents page is the exception: it draws its menu into the list, so it stays
 in the page, unseen, while the list is open. Without that the list of Agents was empty.
 
-The rail has one button for the Cluaiz Store (`/app-store`), which is lit too while an app opened from it is on the
-page, and one for Developer (`src/features/developer/README.md`) in the lower group, above Settings: it is for building,
-not for daily use. There is no menu of apps beside the rail: the Store shows them.
+The rail has one button for the Cluaiz Store (`/app-store`) and one for Developer (`src/features/developer/README.md`) in the lower group, above Settings: it is for building,
+not for daily use.
+`RailApps.tsx` puts the apps above that group: those of the App itself, then the installed ones that are on, by name. An app's picture is `icon`
+in its contract (`src/extensions/CONTRACT.md`), else the first letter of its name. The free height decides how many are shown (`railFit.ts`); the others are
+behind the dots. The list is read again with every package change. An app that is off cannot be opened, so it has no button; the Store shows it.
+In a window too low for the fixed buttons the rail scrolls. Tests: `test/rail_fit.test.ts`, `test/developer.test.cjs`.
 `AppsDirectory.tsx` reads installed package receipts from the existing package
 store and shows them in the sidebar of the Store. It subscribes to package
 changes, so install, enable, disable and uninstall update the same sidebar.

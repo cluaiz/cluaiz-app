@@ -13,6 +13,8 @@ export interface ExtensionViewContract {
 export interface ExtensionContract {
     schema_version: typeof EXTENSION_SCHEMA_VERSION;
     hub_type: 'extension'; id: string; name: string; version: string;
+    /** The app's picture as a data address; the App shows the first letter of the name without one */
+    icon?: string;
     host_api: Readonly<{ min: number; max: number }>;
     runtime: Readonly<{ kind: typeof RUNTIME_PROFILES[number]; entry?: string }>;
     activation: 'on-demand' | 'background';
@@ -29,6 +31,10 @@ function capabilities(input: unknown): readonly string[] {
     return Object.freeze(values);
 }
 
+const ICON_LIMIT = 64 * 1024;
+/** A picture the App can draw without asking a server; anything else counts as none */
+const picture = (value: unknown) => typeof value === 'string' && value.length <= ICON_LIMIT && /^data:image\/(?:png|webp|svg\+xml)[;,]/.test(value) ? value : undefined;
+
 /** Metadata only: profiles/surfaces listed in the schema are not a host support promise. */
 export function validateExtensionContract(input: unknown): ExtensionContract {
     const data = record(input);
@@ -39,6 +45,7 @@ export function validateExtensionContract(input: unknown): ExtensionContract {
     const name = text(data.name, 'name');
     const version = text(data.version, 'version', 60);
     if (!validReleaseVersion(version)) throw new Error('Invalid extension release version.');
+    const icon = picture(data.icon);
     const api = record(data.host_api);
     if (!Number.isSafeInteger(api.min) || !Number.isSafeInteger(api.max)
         || (api.min as number) <= 0 || (api.max as number) < (api.min as number)) throw new Error('Invalid host API range.');
@@ -68,7 +75,7 @@ export function validateExtensionContract(input: unknown): ExtensionContract {
         return Object.freeze({ id: viewId, title: text(view.title, 'view title'),
             surface: view.surface as ExtensionViewContract['surface'], ...(view.layout ? { layout: view.layout as ExtensionViewContract['layout'] } : {}) });
     });
-    return Object.freeze({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension' as const, id, name, version,
+    return Object.freeze({ schema_version: EXTENSION_SCHEMA_VERSION, hub_type: 'extension' as const, id, name, version, ...(icon ? { icon } : {}),
         host_api: Object.freeze({ min: api.min as number, max: api.max as number }),
         runtime: Object.freeze({ kind, ...(entry ? { entry } : {}) }), activation: data.activation,
         capabilities: Object.freeze({ required, optional }), ...(engine ? { engine } : {}), contributes: Object.freeze({ views: Object.freeze(views) }) });
