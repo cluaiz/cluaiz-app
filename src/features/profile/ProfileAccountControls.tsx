@@ -14,7 +14,7 @@ import type { ProfileAction } from './ProfileNotifications';
 
 type Actions = { busy: boolean; run: ProfileAction };
 
-/** `listFirst`: the keys stand above the form, which opens with a button. `limit`: shows only so many, with `onShowAll` for the rest. */
+/** `listFirst`: the keys stand above the form, which opens with a button. `limit`: says what a key is and shows only so many, with `onShowAll` for the rest. */
 export function ProfileKeys({ busy, run, onCreated, listFirst = false, limit, onShowAll }: Actions & { onCreated?: () => void; listFirst?: boolean; limit?: number; onShowAll?: () => void }) {
     const [making, setMaking] = useState(!listFirst);
     const [revision, setRevision] = useState(0);
@@ -37,7 +37,7 @@ export function ProfileKeys({ busy, run, onCreated, listFirst = false, limit, on
             <h2 className="text-lg font-semibold">API keys</h2>
             {count !== undefined && max !== undefined && <p className="text-sm tabular-nums text-[var(--text-secondary)]">{count} of {max} API keys used</p>}
         </div>
-        {listFirst && <p className="text-sm text-[var(--text-secondary)]">A key lets another program, or another person&apos;s App, use this Engine. Whoever has the key can do what it allows.</p>}
+        {limit !== undefined && <p className="text-sm text-[var(--text-secondary)]">A key lets another program, or another person&apos;s App, use this Engine. Whoever has the key can do what it allows.</p>}
         {error ? <div role="alert"><p>{error}</p><Button variant="outline" onClick={refresh}>Retry</Button></div>
             : count === undefined || max === undefined ? <PageSkeleton variant="list" count={3} label="Loading API keys" /> : <>
                 {making && <form className={`space-y-md ${listFirst ? 'order-1 border-t border-[var(--border-color)] pt-lg' : ''}`} onSubmit={event => {
