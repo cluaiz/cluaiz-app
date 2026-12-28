@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { readSentFiles } from '../src/features/library/hooks/useSentFiles';
-import { countGroups, fileName, filtered, groupOf, madeAsset, sentAssets, type Names } from '../src/features/library/libraryList';
+import { documentLines, drawingFile, inTurn, withPreview } from '../src/features/library/cardPreview';
+import { countGroups, fileName, filtered, groupOf, kindWord, madeAsset, whenWords, sentAssets, type Names } from '../src/features/library/libraryList';
 import { filterLibraryAssets } from '../src/features/library/components/LibraryAssetParts';
 import { belongsTo } from '../src/features/library/homeArtifacts';
 import { removeSent } from '../src/features/library/sentFile';
@@ -46,6 +47,40 @@ test('a project lists its own items, Personal those of no project', () => {
     const all = [item({ project_id: 'p' }), item({ id: 'b', project_id: 'q' }), item({ id: 'c', project_id: null }), item({ id: 'd' })];
     const of = (projectId?: string) => all.filter(one => belongsTo({ projectId, name: '' }, one)).map(({ id }) => id);
     assert.deepEqual([of('p'), of('q'), of('gone'), of()], [['a'], ['b'], [], ['c', 'd']]);
+});
+
+test('a card says the kind and the time in plain words', () => {
+    const words = (more: Partial<ArtifactItem>) => kindWord(madeAsset(item(more), names));
+    assert.deepEqual([words({}), words({ type: 'drawing', extension: 'svg' }), words({ type: 'file', extension: 'pdf' }), words({ type: 'file', extension: '' })], ['Web page', 'Drawing', 'PDF', 'File']);
+    assert.deepEqual(sent([file({ name: 'a.docx', type: '' }), file({ name: 'b.mp3', type: 'audio/mpeg' }), file({ name: 'c.png', type: 'image/png' }), file({ name: 'd', type: '' })]).map(kindWord), ['Word document', 'Sound', 'Picture', 'File']);
+    const now = Date.parse('2026-12-28T12:00:00Z');
+    assert.deepEqual([whenWords(0, now), whenWords(now - 1000, now)], ['', 'just now']);
+    assert.match(whenWords(now - 400 * 86_400_000, now), /2025/);
+    assert.doesNotMatch(whenWords(now - 30 * 86_400_000, now), /2026/);
+});
+
+test('the first lines of a text stand without its marks', () => {
+    assert.deepEqual(documentLines('---\n# Office **move**\n\n- [x] Book [the van](https://a.b/c)\n| What | Price |\n|---|---|\n```\ncode\n<b>bold</b> end'),
+        [{ text: 'Office move', heading: true }, { text: '\u2022 Book the van' }, { text: 'What \u00b7 Price' }, { text: 'code' }, { text: 'bold end' }]);
+    assert.equal(documentLines(Array(500).fill('a line').join('\n')).length, 14);
+    assert.deepEqual(documentLines(' \n\n'), []);
+});
+
+test('only what can be shown is read, and nothing too big', () => {
+    const can = (more: Partial<ArtifactItem>) => { const { thumb, glance } = withPreview(madeAsset(item(more), names)); return [Boolean(thumb), Boolean(glance)]; };
+    assert.deepEqual([can({}), can({ type: 'document', extension: 'md' }), can({ type: 'drawing', extension: 'svg' }), can({ type: 'table', extension: 'csv' }), can({ type: 'document', extension: 'pdf' }), can({ size: 2_000_000 })],
+        [[false, true], [false, true], [true, false], [false, false], [false, false], [false, false]]);
+    assert.deepEqual(sent([file({ name: 'a.md', ref: 'r' }), file({ name: 'a.md' }), file({ name: 'a.pdf', ref: 'r' })]).map(one => Boolean(withPreview(one).glance)), [true, false, false]);
+    assert.match(drawingFile('<svg viewBox="0 0 1 1"/>'), /xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+    assert.equal(drawingFile('<svg xmlns="x"/>'), '<svg xmlns="x"/>');
+});
+
+test('contents are read four at a time, one that fails holds up nothing, and one no longer wanted is not read', async () => {
+    let now = 0, most = 0, read = 0;
+    const work = (at: number) => async () => { read++; most = Math.max(most, ++now); await new Promise(done => setTimeout(done, 2)); now--; if (at === 3) throw new Error('gone'); return at; };
+    const all = await Promise.allSettled(Array.from({ length: 30 }, (_, at) => inTurn(work(at), () => at < 20)));
+    assert.deepEqual([most, read, all[3].status, all.slice(20).every(one => one.status === 'fulfilled' && one.value === undefined)], [4, 20, 'rejected', true]);
+    assert.equal(await inTurn(work(1)), 1);
 });
 
 test('search looks in the name, the project and the chat', () => {

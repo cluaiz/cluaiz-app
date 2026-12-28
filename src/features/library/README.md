@@ -12,7 +12,10 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order, and the code workspace beside it |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
 | `components/useItemActions.tsx` | The "..." menu of an item and its dialogs |
-| `components/LibraryAssetParts.tsx` | Cards, table and tabs; the project files use them too |
+| `components/LibraryAssetParts.tsx` | Cards, table and tabs; the Library of an older Engine uses them too |
+| `components/AssetPreview.tsx` | The upper part of a card: the picture, the page as it stands, the first lines of a text, or the kind of the file |
+| `cardPreview.ts` | What a card reads for that, four contents at a time |
+| `stillPage.ts` | Turns a page into one that cannot run, load or open anything |
 | `libraryList.ts` | Items and sent files as entries, groups, filters, counts |
 | `hooks/useSentFiles.ts` | Reads `sessions.files` |
 | `sentFile.ts` | Content of a sent file, and taking it out of its messages |
@@ -24,7 +27,11 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | Opening the page reads no chat message | With many chats the old way read every one of them | Reading the chats in the background |
 | The list of sent files is asked again while `building` is true, with pauses from 0.4 to 5 seconds | The Engine makes the list in short steps and goes on only when it is asked | One long request |
 | Content is shown only in the closed frame of the chat (`ChatArtifactView`, `PageFrame`) | A saved page is as foreign as one in an answer | Drawing it into the App |
-| No picture of a made page on its card | It would run every page of the list | |
+| A page on a card is a still copy: only named elements and attributes stay, read again to be sure, in a frame with an empty `sandbox` and the rule `default-src 'none'` | Three locks, each enough for scripts. Taking the elements out is needed too: a rule in a document does not stop `<link rel=prerender>` or `preconnect` | The live page of the chat, which would run every page of the list; a picture kept by the Engine, which has no method for it |
+| A page that needs its scripts to show something, or has over 300,000 characters, shows its headings and texts, or its kind | Its copy would be an empty white sheet | |
+| A drawing is an `<img>` | There the browser runs no script of an SVG and loads nothing it names | Putting it into the page |
+| At most 16 pages are drawn at once, only near the screen, and taken off when far away; the others show their words | Each is a frame of its own | |
+| Content over 1 MB (10 MB for a picture) is not read for a card | The Engine gives only the whole content | |
 | The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
 | A sent picture is read when its card comes near the screen | The list may have thousands | |
 | 60 entries are drawn at first, more when the end comes near | The same | A page number |
@@ -40,10 +47,10 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 
 ## Tests
 
-- `test/library_list.test.ts`: groups, filters, search, paging, `building`, deleting.
+- `test/library_list.test.ts`: groups, filters, search, paging, `building`, deleting, the words on a card, the first lines of a text, four readings at a time.
 - `test/work_home_tiles.test.tsx`: the tile, its count and its address.
 - `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
-  a reload. Nothing outside the page is reached.
+  a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing. Nothing outside the page is reached.
 - `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending

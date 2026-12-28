@@ -1,5 +1,6 @@
 import type { ArtifactItem, ArtifactType } from '../../api/engine/artifacts/artifacts.api';
 import type { SentFile } from '../../api/engine/chat/chatHistory.api';
+import { ago } from '../automation/home/homeText';
 import type { LibraryAsset, LibraryGroup } from './types';
 
 export type LibraryFilter = 'all' | 'made' | 'sent' | 'starred' | 'trash';
@@ -8,7 +9,7 @@ const GROUPS: Record<ArtifactType, LibraryGroup> = {
     page: 'pages', document: 'documents', slides: 'documents', picture: 'pictures', drawing: 'pictures', table: 'data', file: 'other',
 };
 export const TYPE_WORDS: Record<ArtifactType, string> = {
-    page: 'Page', drawing: 'Drawing', document: 'Document', picture: 'Picture', table: 'Table', slides: 'Slides', file: 'File',
+    page: 'Web page', drawing: 'Drawing', document: 'Document', picture: 'Picture', table: 'Table', slides: 'Slides', file: 'File',
 };
 const BY_EXTENSION: [LibraryGroup, RegExp][] = [
     ['pictures', /^(png|jpe?g|webp|gif|svg|bmp|ico|tiff?|avif|heic)$/],
@@ -37,7 +38,7 @@ export function madeAsset(item: ArtifactItem, names: Names): LibraryAsset {
     const chat = item.session_id ? names.chat(item.session_id) : undefined;
     return {
         id: item.id, item, name: item.title, size: item.size, type: item.type, extension: item.extension, category: 'files',
-        group: GROUPS[item.type] ?? 'other', label: TYPE_WORDS[item.type] ?? 'File', latestTimestamp: time(item.updated),
+        group: GROUPS[item.type] ?? 'other', latestTimestamp: time(item.updated),
         project: item.project_id ? names.project(item.project_id) : undefined, starred: item.starred, pinned: item.pinned,
         usages: item.session_id && chat !== undefined
             ? [{ sessionId: item.session_id, sessionTitle: chat || 'Untitled Chat', messageId: item.message_id ?? '', timestamp: time(item.updated) }] : [],
@@ -57,7 +58,7 @@ export function sentAssets(files: readonly SentFile[], names: Names, thumb: (fil
         const extension = extensionOf(file.name), group = groupOf(extension, file.type), picture = group === 'pictures', project = projectOf(file.session_id);
         found.set(key, {
             id: `sent:${key}`, file, name: file.name, size: file.size, type: file.type, extension, category: picture || file.type.startsWith('video/') ? 'media' : 'files',
-            group, label: 'Sent', latestTimestamp: timestamp, project: project ? names.project(project) : undefined, usages: [usage],
+            group, latestTimestamp: timestamp, project: project ? names.project(project) : undefined, usages: [usage],
             thumb: picture && file.ref ? () => thumb(file) : undefined,
         });
     }
@@ -77,6 +78,25 @@ export function countGroups(assets: LibraryAsset[]): Record<'all' | LibraryGroup
     const counts = { all: assets.length, documents: 0, pictures: 0, pages: 0, data: 0, other: 0 };
     for (const { group } of assets) counts[group ?? 'other']++;
     return counts;
+}
+
+const KIND_WORDS: [string, RegExp][] = [
+    ['PDF', /^pdf$/], ['Word document', /^(docx?|odt|rtf)$/], ['Slides', /^(pptx?|odp)$/], ['Table', /^(csv|tsv|xlsx?|ods)$/], ['Web page', /^(x?html?)$/], ['Drawing', /^svg$/],
+];
+/** What an entry is, in a word everybody knows. */
+export function kindWord({ item, extension, type, group }: LibraryAsset): string {
+    const known = KIND_WORDS.find(([, endings]) => endings.test(extension))?.[0];
+    if (known) return known;
+    if (item) return TYPE_WORDS[item.type] ?? 'File';
+    return type.startsWith('video/') ? 'Video' : type.startsWith('audio/') ? 'Sound' : { pictures: 'Picture', pages: 'Web page', documents: 'Document', data: 'Data', other: 'File' }[group ?? groupOf(extension, type)];
+}
+
+/** "2 hours ago", "yesterday", then the day; with the year when it is another one. */
+export function whenWords(timestamp: number, now = Date.now()): string {
+    if (!timestamp) return '';
+    if (now - timestamp < 7 * 86_400_000) return ago(new Date(timestamp).toISOString(), now);
+    const date = new Date(timestamp), year = date.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric' as const;
+    return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year });
 }
 
 /** A name a file can have on every system. */

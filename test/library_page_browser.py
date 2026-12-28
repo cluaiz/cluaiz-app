@@ -5,10 +5,12 @@ Engine itself; every other address, port 8000 included, is blocked and counted.
 """
 import base64
 import datetime
+import io
 import os
 import re
 import sys
 from pathlib import Path
+from PIL import Image
 from playwright.sync_api import sync_playwright, expect
 sys.dont_write_bytecode = True
 from store_browser import PAGE, setup_routes
@@ -127,7 +129,7 @@ def run():
         setup_routes(context, engine, outside)
         # The dev server says nothing to this page: a file saved meanwhile would load it again in the middle of a check
         context.route_web_socket(re.compile(r"^ws" + re.escape(PAGE[4:]) + "/"), lambda socket: None)
-        context.add_init_script("""if (!localStorage.getItem('cluaiz_connection_fallback')) {
+        context.add_init_script("""if (window === top && !localStorage.getItem('cluaiz_connection_fallback')) {
             localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port: 8023 }));
             localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: 'dark' }, version: 5 })); }""")
         page = context.new_page()
@@ -171,6 +173,41 @@ def run():
         expect(tiles).to_have_count(3)
         shot("personal-tile")
         passed("artifacts is the first tile, says its count, holds only what belongs there, and its address survives a reload")
+
+        # 2. What the cards show
+        visit("/library", named("Rose bakery").first)
+        card = lambda name: page.locator("div.group", has=named(name)).first
+        preview = lambda name: card(name).locator("[data-asset-preview]")
+        frame = lambda name: preview(name).locator("iframe")
+        for name in ("Rose bakery", "Bad page"):
+            card(name).scroll_into_view_if_needed()
+            expect(frame(name)).to_have_count(1)
+            assert frame(name).get_attribute("sandbox") == "", "a page on a card has no right at all"
+        given = frame("Bad page").get_attribute("srcdoc")
+        assert given.startswith("<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';"), given[:200]
+        left = [word for word in ("<script", "<link", "<iframe", "<object", "<embed", "<video", "<audio", "<base", "<form action", "<template", "<noscript", "refresh", "onload", "onerror", "onclick", "onfocus", " href", "srcset", "<img src", "ping=", "autofocus") if word in given]
+        assert not left and "Bad page stays asleep" in given, (left, given)
+        for name, kind in (("Harbour at night", "img"), ("Logo with a leaf", "img"), ("Bad drawing", "img"), ("door.png", "img")):
+            card(name).scroll_into_view_if_needed()
+            expect(preview(name).locator(kind)).to_have_js_property("complete", True)
+            assert preview(name).locator(kind).evaluate("one => one.naturalWidth") > 0, name
+        expect(preview("Office move").locator("[data-card-words]")).to_contain_text("The move takes three weeks")
+        expect(preview("notes.md").locator("[data-card-words]")).to_contain_text("Call the baker.")
+        for name, kind in (("Unit converter", "Web page"), ("Snake game", "Web page"), ("Prices of March", "Table"), ("contract.pdf", "PDF"), ("Talk for Monday", "Slides"), ("Broken picture", "Picture")):
+            card(name).scroll_into_view_if_needed()
+            expect(preview(name)).to_have_text(kind)
+        expect(card("Rose bakery")).to_contain_text("Made by AI")
+        expect(card("door.png")).to_contain_text("Sent by you")
+        page.wait_for_timeout(1500)
+        assert page.title() and "ran" not in page.title() and not outside, (page.title(), outside)
+        page.mouse.move(5, 5)
+        named("Rose bakery").first.scroll_into_view_if_needed()
+        expect(frame("Rose bakery")).to_have_attribute("data-drawn", "true")
+        page.wait_for_timeout(500)
+        red = Image.open(io.BytesIO(preview("Rose bakery").screenshot())).convert("RGB").getpixel((150, 8))
+        assert max(abs(a - b) for a, b in zip(red, (0x7A, 0x2E, 0x2E))) < 12, ("the page is drawn in its own colours", red)
+        shot("library-1440-dark")
+        passed("cards show the picture, the page, the first lines or the kind; a hostile page and drawing run nothing and load nothing")
         assert not outside and not errors, (outside, errors)
         browser.close()
 

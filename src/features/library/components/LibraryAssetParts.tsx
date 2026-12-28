@@ -8,6 +8,9 @@ import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
+import { kindWord, whenWords } from '../libraryList';
+import { inTurn } from '../cardPreview';
+import { AssetPreview } from './AssetPreview';
 import type { LibraryAsset, LibraryCategory, LibrarySortOption } from '../types';
 
 // Shared pieces of the Library page: category tabs, sort, view toggle, asset grid and table. The Library page
@@ -103,11 +106,11 @@ const AssetPicture: React.FC<{ asset: LibraryAsset; className: string }> = ({ as
         const near = new IntersectionObserver(entries => {
             if (!entries.some(entry => entry.isIntersecting)) return;
             near.disconnect();
-            reader.current?.().then(found => { if (gone) URL.revokeObjectURL(found); else setRead(address = found); }, () => { /* The file type is shown */ });
+            void inTurn(() => reader.current!(), () => !gone).then(found => { if (!found) return; if (gone) URL.revokeObjectURL(found); else setRead(address = found); }, () => { /* The file type is shown */ });
         }, { rootMargin: '200px' });
         near.observe(place.current);
         return () => { gone = true; near.disconnect(); setRead(undefined); if (address) URL.revokeObjectURL(address); };
-    }, [readable, asset.id]);
+    }, [readable, asset.id, asset.item?.version]);
     const source = previewUrl ?? read;
     return source ? <img src={source} alt={asset.name} className={className} onError={event => { event.currentTarget.style.display = 'none'; }} />
         : <span ref={place}><FileIcon fileName={asset.name} fileExtension={asset.extension || 'file'} size={26} /></span>;
@@ -136,7 +139,7 @@ export const CategoryTabButton: React.FC<{
         >
             <IconComponent ref={iconRef} className="w-3.5 h-3.5" />
             <span>{label}</span>
-            <span
+            {count > 0 && <span
                 className={`text-px-9.5 font-mono px-1.5 py-0.2 rounded-full font-bold ${
                     isActive
                         ? 'bg-black/25 text-[var(--accent-contrast,#ffffff)]'
@@ -144,7 +147,7 @@ export const CategoryTabButton: React.FC<{
                 }`}
             >
                 {count}
-            </span>
+            </span>}
         </Button>
     );
 };
@@ -267,7 +270,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 
     const triggerButtonClass =
         variant === 'overlay'
-            ? 'w-7 h-7 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white/90 hover:text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer shadow-xs'
+            ? 'w-7 h-7 rounded-full bg-black/60 hover:bg-black/75 flex items-center justify-center text-white/90 hover:text-white backdrop-blur-md border border-white/10 transition-colors cursor-pointer shadow-xs'
             : 'w-7 h-7 rounded-full hover:bg-[var(--state-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center transition-colors cursor-pointer';
 
     return (
@@ -357,7 +360,17 @@ const AssetMarks: React.FC<{ asset: LibraryAsset }> = ({ asset }) => <>
     {asset.starred && <Icons.Lucide.Star className="mr-1 inline h-3 w-3 align-[-1px] fill-current text-[var(--text-muted)]" aria-label="Starred" />}
 </>;
 
-/** One asset as a card: thumbnail or file icon, name, date, category and a "..." menu. */
+/** Who it is from, and its project. Nothing for a file of a list that does not say it. */
+const AssetOrigin: React.FC<{ asset: LibraryAsset }> = ({ asset }) => {
+    if (!asset.item && !asset.file) return null;
+    const Icon = asset.item ? Icons.Lucide.Sparkles : Icons.Lucide.Send;
+    return <p className="flex min-w-0 items-center gap-xs text-sm text-[var(--text-muted)]">
+        <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" /><span className="shrink-0">{asset.item ? 'Made by AI' : 'Sent by you'}</span>
+        {asset.project && <span className="min-w-0 truncate" title={asset.project}>in {asset.project}</span>}
+    </p>;
+};
+
+/** One asset as a card: what is in it, its name, kind, time and origin, and a "..." menu. */
 interface AssetCardProps {
     asset: LibraryAsset;
     isActionDropdownOpen: boolean;
@@ -383,11 +396,9 @@ export const AssetCard: React.FC<AssetCardProps> = ({
     onDelete,
     menuRows,
 }) => {
-    const isMedia = asset.category === 'media' && Boolean(asset.previewUrl || asset.thumb);
-
     return (
         <div
-            className={`group rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-[var(--shadow-overlay)] transition-all duration-normal flex flex-col justify-between relative ${
+            className={`group rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:border-[var(--accent-color)]/60 hover:shadow-[var(--shadow-overlay)] transition-all duration-normal flex min-w-0 flex-col relative ${
                 isActionDropdownOpen ? 'z-dropdown' : 'z-base'
             }`}
         >
@@ -407,59 +418,16 @@ export const AssetCard: React.FC<AssetCardProps> = ({
                 />
             </div>
 
-            {/* 1. Edge-to-Edge Thumbnail Preview: Click opens centered Modal preview */}
-            <div
-                className="relative w-full h-40 sm:h-44 rounded-t-xl overflow-hidden bg-[var(--bg-tertiary)] flex items-center justify-center cursor-pointer group/thumb"
-                onClick={onPreview}
-                title="Click to preview"
-            >
-                {isMedia ? (
-                    <AssetPicture asset={asset} className="w-full h-full object-cover group-hover/thumb:scale-105 transition-transform duration-slow" />
-                ) : (
-                    <div className="flex flex-col items-center justify-center gap-sm p-md text-center">
-                        <div className="drop-shadow-md group-hover:scale-110 transition-transform duration-normal">
-                            <FileIcon
-                                fileName={asset.name}
-                                fileExtension={asset.extension || 'file'}
-                                size={48}
-                            />
-                        </div>
-                        <span className="text-2xs font-mono font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                            {asset.extension || 'FILE'}
-                        </span>
-                    </div>
-                )}
-
-                {/* Top Glass Extension Tag */}
-                <div className="absolute top-2 left-2 z-sticky pointer-events-none">
-                    <span className="text-px-9 font-mono font-bold uppercase tracking-wider text-white backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded-sm border border-white/15 shadow-xs">
-                        {asset.extension || (isMedia ? 'IMG' : 'DOC')}
-                    </span>
-                </div>
-
-                {/* Bottom Glass Size Tag */}
-                <div className="absolute bottom-2 right-2 z-sticky pointer-events-none">
-                    <span className="text-px-9 font-mono text-white/90 backdrop-blur-md bg-black/60 px-1.5 py-0.5 rounded-sm border border-white/15 shadow-xs">
-                        {formatBytes(asset.size)}
-                    </span>
-                </div>
+            <div data-asset-preview className="aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-t-[var(--radius-lg)] bg-[var(--bg-tertiary)]" onClick={onPreview}>
+                <AssetPreview asset={asset} />
             </div>
-
-            {/* 2. Compact Clean Metadata Container */}
-            <div className="p-md flex flex-col gap-1.5 bg-[var(--bg-secondary)] rounded-b-xl">
-                <div
-                    className="text-sm font-bold text-[var(--text-primary)] truncate hover:text-[var(--accent-color)] transition-colors cursor-pointer"
-                    onClick={onPreview}
-                    title={asset.name}
-                >
+            <div className="flex flex-1 flex-col gap-xs border-t border-[var(--border-color)] p-md">
+                <Button variant="bare" type="button" data-asset-name onClick={onPreview} title={asset.name}
+                    className="line-clamp-2 cursor-pointer text-left text-base font-semibold leading-snug text-[var(--text-primary)] [overflow-wrap:anywhere]">
                     <AssetMarks asset={asset} />{asset.name}
-                </div>
-                <div className="flex items-center justify-between text-2xs text-[var(--text-muted)] font-mono">
-                    <span className="min-w-0 truncate">{asset.project ? `${asset.project} · ` : ''}{formatDate(asset.latestTimestamp)}</span>
-                    <span className="ml-xs shrink-0 uppercase text-px-9 px-1.5 py-0.5 rounded-sm bg-[var(--bg-tertiary)] text-[var(--text-secondary)] font-medium border border-[var(--border-color)]/50">
-                        {asset.label ?? asset.category}
-                    </span>
-                </div>
+                </Button>
+                <p className="mt-auto truncate text-sm text-[var(--text-secondary)]" title={formatBytes(asset.size)}>{[kindWord(asset), whenWords(asset.latestTimestamp)].filter(Boolean).join(' · ')}</p>
+                <AssetOrigin asset={asset} />
             </div>
         </div>
     );
@@ -480,7 +448,7 @@ export const AssetGrid: React.FC<{ assets: LibraryAsset[]; actions: AssetActions
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     const run = (fn: () => void) => () => { setOpenActionId(null); fn(); };
     return (
-        <div className="grid gap-lg" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
+        <div className="grid gap-lg" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 17rem), 1fr))' }}>
             {assets.map((asset) => (
                 <AssetCard
                     key={asset.id}
@@ -505,19 +473,19 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
     const [openChatId, setOpenChatId] = useState<string | null>(null);
     const [openActionId, setOpenActionId] = useState<string | null>(null);
     return (
-        <div className="border border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] shadow-xs min-h-[320px] pb-16">
+        <div className="border border-[var(--border-color)] rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] p-xs shadow-xs">
             <table className="w-full text-left text-sm">
-                <thead className="bg-[var(--bg-tertiary)]/70 text-[var(--text-muted)] border-b border-[var(--border-color)] font-bold">
+                <thead className="text-[var(--text-muted)] font-semibold">
                     <tr>
                         <th className="py-md px-lg">Name</th>
-                        <th className="py-md px-lg hidden sm:table-cell">Category</th>
+                        <th className="py-md px-lg hidden sm:table-cell">Kind</th>
                         <th className="py-md px-lg hidden md:table-cell">Size</th>
                         {showChatUsage && <th className="py-md px-lg hidden lg:table-cell">Used in Chat(s)</th>}
                         <th className="py-md px-lg hidden md:table-cell">Date</th>
                         <th className="py-md px-lg text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-color)]/40 text-[var(--text-secondary)]">
+                <tbody className="text-[var(--text-secondary)]">
                     {assets.map((asset) => {
                         const usages = asset.usages || [];
                         const hasMultipleUsages = usages.length > 1;
@@ -529,7 +497,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                         return (
                             <tr
                                 key={asset.id}
-                                className="hover:bg-[var(--bg-tertiary)]/40 transition-colors group"
+                                className="group transition-colors hover:bg-[var(--state-hover)] [&>td:first-child]:rounded-l-[var(--radius-md)] [&>td:last-child]:rounded-r-[var(--radius-md)]"
                             >
                                 {/* 1. Name with Large Prominent Preview Thumbnail */}
                                 <td className="py-md px-lg font-semibold text-[var(--text-primary)]">
@@ -539,7 +507,7 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             onClick={() => actions.onPreview(asset)}
                                             title="Click to preview"
                                         >
-                                            {asset.category === 'media' && (asset.previewUrl || asset.thumb) ? (
+                                            {asset.thumb || (asset.category === 'media' && asset.previewUrl) ? (
                                                 <AssetPicture asset={asset} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-slow" />
                                             ) : (
                                                 <FileIcon
@@ -557,24 +525,19 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                             >
                                                 <AssetMarks asset={asset} />{asset.name}
                                             </span>
-                                            <div className="flex items-center gap-sm mt-0.5 sm:hidden text-2xs text-[var(--text-muted)] font-mono">
-                                                <span>{formatBytes(asset.size)}</span>
-                                                <span>•</span>
-                                                <span>{formatDate(asset.latestTimestamp)}</span>
-                                            </div>
+                                            <span className="truncate text-sm font-normal text-[var(--text-muted)] md:hidden">{whenWords(asset.latestTimestamp)}</span>
+                                            <AssetOrigin asset={asset} />
                                         </div>
                                     </div>
                                 </td>
 
                                 {/* 2. Category Pill (hidden on <640px) */}
                                 <td className="py-md px-lg hidden sm:table-cell">
-                                    <span className="px-sm py-0.5 text-2xs font-mono uppercase bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded-[var(--radius-md)] font-bold">
-                                        {asset.label ?? asset.category}
-                                    </span>
+                                    {kindWord(asset)}
                                 </td>
 
                                 {/* 3. Size (hidden on <768px) */}
-                                <td className="py-md px-lg font-mono text-xs hidden md:table-cell">
+                                <td className="py-md px-lg text-sm tabular-nums hidden md:table-cell">
                                     {formatBytes(asset.size)}
                                 </td>
 
@@ -626,8 +589,8 @@ export const AssetTable: React.FC<{ assets: LibraryAsset[]; actions: AssetAction
                                 </td>}
 
                                 {/* 5. Date (hidden on <768px) */}
-                                <td className="py-md px-lg font-mono text-xs text-[var(--text-muted)] hidden md:table-cell">
-                                    {formatDate(asset.latestTimestamp)}
+                                <td className="py-md px-lg text-sm hidden md:table-cell">
+                                    {whenWords(asset.latestTimestamp)}
                                 </td>
 
                                 {/* 6. Action 3-dots Menu */}

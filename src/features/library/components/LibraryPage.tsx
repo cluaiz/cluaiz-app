@@ -13,6 +13,7 @@ import { openChatAt } from '../../chat/utils/openChatAt';
 import { useSentFiles } from '../hooks/useSentFiles';
 import { belongsTo, type ArtifactHome } from '../homeArtifacts';
 import { countGroups, filtered, madeAsset, sentAssets, sentKey, type LibraryFilter } from '../libraryList';
+import { withPreview } from '../cardPreview';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
 import type { LibraryAsset, LibraryGroup, LibrarySortOption } from '../types';
 import { ItemView } from './ItemView';
@@ -78,7 +79,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         // Inside a home every entry is of that home: its name on each card says nothing
         const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => inHome ? undefined : projects[project]?.title };
         const here = Object.values(items).filter(item => !inHome || belongsTo({ projectId: homeId, name: homeName }, item));
-        return [...here.map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)];
+        return [...here.map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)].map(withPreview);
     }, [items, sent.files, chats, projects, inHome, homeId, homeName]);
     const picked = useMemo(() => filtered(everything, filter), [everything, filter]);
     const counts = useMemo(() => countGroups(picked), [picked]);

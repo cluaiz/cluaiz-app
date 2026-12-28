@@ -42,7 +42,7 @@ go("/library", 3000)
 for tab, names in (("Documents", ["Office plan", "inside.txt"]), ("Pictures", ["door.png", "hall.png", "Logo"]), ("Pages", ["March budget"]), ("Data", ["march.csv"])):
     page.locator("button[aria-pressed]", has_text=tab).click()
     page.wait_for_timeout(300)
-    shown = sorted(set(page.locator(".truncate[title]").evaluate_all("all => all.map(one => one.title)")))
+    shown = sorted(set(page.locator("[data-asset-name]").evaluate_all("all => all.map(one => one.title)")))
     check(f"tab {tab}", all(name in shown for name in names) and not any(name in shown for name in ("march.csv", "door.png", "March budget", "Office plan") if name not in names), shown)
 page.locator("button[aria-pressed]", has_text="All").click()
 

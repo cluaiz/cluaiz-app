@@ -26,8 +26,6 @@ export interface LibraryAsset {
     extension: string;
     usages: AssetUsage[];
     latestTimestamp: number;
-    /** The word on its tag; without it the category */
-    label?: string;
     /** The project it belongs to, shown beside its date */
     project?: string;
     starred?: boolean;
