@@ -7,6 +7,7 @@ import { inAgentsFolder, routeIn } from '../src/features/notebook/agentsFolder';
 import { addSourceMenu } from '../src/features/sources/addSourceMenu';
 import { readWorkRoute } from '../src/features/notebook/workNavigation';
 import { homeTiles } from '../src/features/notebook/homeTiles';
+import { artifactsLook } from '../src/features/library/homeArtifacts';
 import { countInside, countSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { sourcesTile } from '../src/features/sources/look';
 import { FORMAT, type Source } from '../src/features/sources/record';
@@ -122,4 +123,15 @@ test('our sources tile says what it is only when the project has a folder of tha
     assert.equal(hintOf(sources, ours, [ours, docs]), undefined);
     assert.equal(hintOf(undefined, theirs, [ours, theirs]), undefined);
     assert.equal(hintOf(agents, entry('.agents', '/a'), [ours, theirs]), undefined);
+});
+
+test('beside a chat only the folder the Engine writes looks as artifacts, and it is not renamed or deleted there', () => {
+    let opened = 0;
+    const look = artifactsLook(BASE, 'shop', () => { opened++; }), folder = (path: string, isFolder = true) => ({ path, name: 'artifacts', isFolder }) as any;
+    assert.equal(look(folder(`${BASE}/notes/artifacts`)), undefined);
+    assert.equal(look(folder(`${BASE}/artifacts`, false)), undefined);
+    const own = look(folder(`${BASE.replaceAll('/', '\\')}\\artifacts`))!;
+    assert.deepEqual(own.menu!.map((entry: any) => entry.label), ['Open Artifacts']);
+    (own.menu![0] as any).onSelect();
+    assert.equal(opened, 1);
 });

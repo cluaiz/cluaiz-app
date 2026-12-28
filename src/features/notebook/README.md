@@ -13,7 +13,8 @@ filter. The same chat cards, search, filters and actions work in that scope.
 Selecting a chat updates the Work URL and opens its conversation beside the
 list. Back restores the project and Work navigation.
 Chats in a folder-backed project show Project files beside the conversation
-when there is room. Use the divider to resize or swap sides. The files button
+when there is room. Use the divider to resize or swap sides.
+The `artifacts` folder looks there as on the project page; it opens in its place, and its menu leads to the Artifacts page. The files button
 opens the pane on a narrow screen. Open a file to read or edit it, or drag a
 file or folder into chat to add its path. The file menu also offers Add to chat.
 Chat tool results refresh the mounted file list and clean file previews.

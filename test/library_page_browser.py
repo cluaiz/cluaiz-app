@@ -193,9 +193,11 @@ def run():
             assert preview(name).locator(kind).evaluate("one => one.naturalWidth") > 0, name
         expect(preview("Office move").locator("[data-card-words]")).to_contain_text("The move takes three weeks")
         expect(preview("notes.md").locator("[data-card-words]")).to_contain_text("Call the baker.")
-        for name, kind in (("Unit converter", "Web page"), ("Snake game", "Web page"), ("Prices of March", "Table"), ("contract.pdf", "PDF"), ("Talk for Monday", "Slides"), ("Broken picture", "Picture")):
+        for name, kind in (("Unit converter", "Web page"), ("Snake game", "Web page"), ("contract.pdf", "PDF"), ("Talk for Monday", "Slides"), ("Broken picture", "Picture")):
             card(name).scroll_into_view_if_needed()
             expect(preview(name)).to_have_text(kind)
+        card("Prices of March").scroll_into_view_if_needed()
+        assert preview("Prices of March").locator("[data-card-rows] tr").evaluate_all("all => all.map(row => [...row.cells].map(cell => cell.innerText))") == [["name", "price"], ["Van", "300"]]
         expect(card("Rose bakery")).to_contain_text("Made by AI")
         expect(card("door.png")).to_contain_text("Sent by you")
         page.wait_for_timeout(1500)
@@ -234,6 +236,16 @@ def run():
         page.get_by_role("button", name="Start a chat").click()
         page.wait_for_url(re.compile("workArea=chats"))
         expect(page.get_by_text("Project files")).to_be_visible()
+        # Beside the chat the folder looks as on the project page, opens there, and its menu has no Rename or Delete
+        folder = page.locator("[data-work-item][aria-label=artifacts]")
+        expect(folder).to_have_attribute("title", re.compile("the AI made"))
+        shot("project-files")
+        folder.click(button="right")
+        expect(page.get_by_text("Open Artifacts")).to_be_visible()
+        assert page.get_by_text("Rename", exact=True).count() == 0
+        shot("project-files-menu")
+        page.get_by_text("Open Artifacts").click()
+        page.wait_for_url(re.compile("workArea=artifacts"))
         passed("only tabs with something in them are there, and an empty page says how something gets there and starts a chat in the project")
 
         # 4. Many items, every width, dark and light
@@ -271,7 +283,7 @@ def run():
                     assert spread() == [False, 0], (name, width, spread())
                     page.wait_for_timeout(400)
                     shot(f"{name}-{width}-{theme}")
-            page.get_by_title("List View").click() if page.get_by_title("List View").count() else page.locator("header button").nth(2).click()
+            page.get_by_role("button", name="List View").click()
             page.wait_for_timeout(800)
             shot(f"list-1440-{theme}")
         # The largest size with the widest font, on the narrowest page

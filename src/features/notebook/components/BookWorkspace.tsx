@@ -138,7 +138,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     if (route.area === 'artifacts') return <HomeArtifacts key={book.id} name={book.title} route={route} onBack={goToProject} />;
     if (route.area === 'chats' && route.chatId !== undefined) {
         return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
-            root={book.path} projectName={book.title} route={route} />;
+            root={book.path} base={base} projectName={book.title} route={route} />;
     }
 
     const projectHeader = (

@@ -41,7 +41,7 @@ export type DiskLook = { icon?: typeof NotebookIcons.FilePlus; text?: string; ic
  * entry of the root with the same name is then shown too). */
 export type DiskFixed = { name: string; icon: typeof NotebookIcons.FilePlus; folder: boolean; text?: string; iconColor?: string; color?: string;
     make?: () => Promise<void>; open?: () => void; path?: string; hint?: string; inside?: () => Promise<string[]> };
-const plainPath = (path: string) => path.replace(/[\\/]+/g, '/').toLowerCase();
+export const plainPath = (path: string) => path.replace(/[\\/]+/g, '/').toLowerCase();
 const isPinned = (own: DiskFixed, entry: DiskEntry) => own.name === entry.name && (!own.path || plainPath(own.path) === plainPath(entry.path));
 /** What tells a fixed entry from another one with its name, or nothing while there is none */
 export const hintOf = (own: DiskFixed | undefined, entry: DiskEntry, all: DiskEntry[]) =>
