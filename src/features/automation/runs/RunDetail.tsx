@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { FactList } from '@cluaiz/ui/display';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
-import { ChevronRight, Pencil, RotateCcw, Square } from '@cluaiz/ui/icon';
+import { ChevronRight, MessageSquare, Pencil, RotateCcw, Square } from '@cluaiz/ui/icon';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { flowsApi, type FlowRun, type RunDetail as Detail, type RunStep } from '../../../api/engine/automation';
 import { errorMessage } from '../../../api/client/errors';
@@ -12,7 +12,9 @@ import { STEP_KINDS } from '../model/kinds';
 import { RunData, type DataMode } from '../studio/RunData';
 import { RunStatusBadge, when } from '../RunStatusBadge';
 import { moving } from '../useFlows';
-import { startedBy } from './runFilters';
+import { callerOf, startedBy } from './runFilters';
+import { useChatStore } from '../../../store/chat/useChatStore';
+import { openChat } from '../../chat/origins/openChat';
 import { waitText } from './runColumns';
 
 const WATCH_MS = 2_000;
@@ -38,6 +40,14 @@ function Step({ step, open, onOpen, onRerun }: { step: RunStep; open: boolean; o
             </div>)}
         </div>}
     </li>;
+}
+
+/** The chat a run was started from; it opens where it belongs */
+function ChatLink({ chatId }: { chatId: string }) {
+    const chat = useChatStore(state => state.sessions[chatId]);
+    if (!chat) return <>A chat that is not here any more</>;
+    return <button type="button" onClick={() => void openChat(chatId)} className="inline-flex max-w-full cursor-pointer items-center gap-xs text-left text-[var(--accent-color)] hover:underline">
+        <MessageSquare size={14} aria-hidden="true" /><span className="truncate">{chat.title?.trim() || 'Untitled chat'}</span></button>;
 }
 
 /** One run: how it went, each step with what went in and came out, run it again, stop it, open its automation */
@@ -67,6 +77,7 @@ export function RunDetail({ runId, listed, placeText, busy, onOpenAutomation, on
     }, [runId, listed?.status, round]);
 
     if (!run) return error ? <LoadProblem text={error} onAgain={() => { setError(''); setRound(round + 1); }} /> : <PageSkeleton variant="workspace" label="Reading the run" />;
+    const caller = callerOf(detail?.trigger);
     const steps = detail?.steps ?? [], first = steps[0]?.id, can = ended(run) && !busy;
     return <div className="custom-scrollbar h-full space-y-lg overflow-y-auto p-md">
         <div className="space-y-sm">
@@ -77,7 +88,7 @@ export function RunDetail({ runId, listed, placeText, busy, onOpenAutomation, on
         </div>
         <div><FactList items={[
             { label: 'Place', value: placeText(run) },
-            { label: 'Started by', value: startedBy(run.trigger?.kind) },
+            { label: 'Started by', value: caller?.chatId ? <ChatLink chatId={caller.chatId} /> : caller?.text ?? startedBy(run.trigger?.kind) },
             { label: 'Started', value: when(run.started_at ?? run.created_at) },
             ...(run.running_ms != null ? [{ label: 'Took', value: formatDuration(run.running_ms) }] : []),
             ...(run.rerun_of ? [{ label: 'Started again', value: run.rerun_of.from_step ? `from the step ${run.rerun_of.from_step} of an earlier run` : 'from an earlier run' }] : []),

@@ -253,6 +253,11 @@ export const flowsApi = {
         }
         return { run: value!, steps, ...(trigger && { trigger }) };
     },
+    /** The whole trigger of a run, without its steps: a run's record in the list holds only the trigger's id and kind */
+    runTrigger: async (runId: string, signal?: AbortSignal): Promise<Record<string, unknown> | undefined> => {
+        const result = await callCep<unknown>('automations.run_get', { run_id: runId, steps: false }, { signal });
+        return object(result) && object(result.trigger) ? result.trigger : undefined;
+    },
     explain: async (params: AutomationExplainRequest, signal?: AbortSignal): Promise<AutomationExplanation> => {
         const result = await callCep<unknown>('automations.explain', inProject(params), { signal });
         if (!object(result) || typeof result.summary !== 'string' || !Array.isArray(result.triggers) || !Array.isArray(result.steps)) {

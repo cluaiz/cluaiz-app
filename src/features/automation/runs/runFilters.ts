@@ -46,6 +46,13 @@ export const inApp = (filters: Filters, now: number) => Boolean(filters.q?.trim(
 /** What started a run, in words */
 export const startedBy = (kind?: string) => kind === 'tool' ? 'A chat' : TRIGGER_KINDS[kind ?? 'manual']?.label ?? kind!;
 
+/** Who called the run as a tool (`trigger.caller`, which only the whole run holds), and the chat it was */
+export function callerOf(trigger?: Record<string, unknown>): { text: string; chatId?: string } | undefined {
+    const caller = trigger?.caller as { kind?: string; chat_id?: unknown } | undefined;
+    if (caller?.kind === 'chat') return { text: 'A chat', ...(typeof caller.chat_id === 'string' && caller.chat_id && { chatId: caller.chat_id }) };
+    return caller?.kind === 'mcp' ? { text: 'An MCP client' } : caller?.kind === 'agent' ? { text: 'The coding agent' } : undefined;
+}
+
 /** The runs that the App's own filters leave */
 export function filterRuns(runs: FlowRun[], filters: Filters, now: number, placeName: (run: FlowRun) => string): FlowRun[] {
     const words = (filters.q ?? '').toLowerCase().split(/\s+/).filter(Boolean), end = periodRange(periodOf(filters.time), now)?.to;
