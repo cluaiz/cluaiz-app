@@ -25,15 +25,15 @@ const ended = (run: FlowRun) => run.status === 'succeeded' || run.status === 'fa
 function Step({ step, open, onOpen, onRerun }: { step: RunStep; open: boolean; onOpen: () => void; onRerun?: () => void }) {
     const [mode, setMode] = useState<DataMode>('table');
     const last = step.attempts?.at(-1), error = step.error?.message ?? last?.error?.message, tries = step.attempts?.length ?? 0;
-    return <li className="border-b border-[var(--border-color)] last:border-b-0">
-        <button type="button" aria-expanded={open} onClick={onOpen} className="flex min-h-10 w-full items-center gap-sm px-md py-xs text-left text-sm hover:bg-[var(--state-hover)] cursor-pointer">
+    return <li className="border-b border-[var(--border-color)] p-xs last:border-b-0">
+        <button type="button" aria-expanded={open} onClick={onOpen} className="flex min-h-10 w-full items-center gap-sm rounded-[calc(var(--radius-md)-var(--space-xs))] px-sm py-xs text-left text-sm hover:bg-[var(--state-hover)] cursor-pointer">
             <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
             <span className="min-w-0 flex-1"><span className="block truncate font-medium text-[var(--text-primary)]">{step.id}</span>
                 <span className="block truncate text-xs text-[var(--text-muted)]">{STEP_KINDS[step.kind]?.label ?? step.kind}{last?.ms !== undefined ? `, ${formatDuration(last.ms)}` : ''}{tries > 1 ? `, tried ${tries} times` : ''}</span></span>
             <RunStatusBadge status={step.status} />
         </button>
-        {error && <p className="px-md pb-sm pl-[34px] text-sm text-[var(--status-error)] [overflow-wrap:anywhere]">{error}</p>}
-        {open && <div className="space-y-sm px-md pb-md">
+        {error && <p className="px-sm pb-sm pl-[30px] text-sm text-[var(--status-error)] [overflow-wrap:anywhere]">{error}</p>}
+        {open && <div className="space-y-sm px-sm pb-sm">
             {onRerun && <Button size="sm" variant="outline" onClick={onRerun}><RotateCcw className="h-3.5 w-3.5" />Run again from here</Button>}
             {(['Input', 'Output'] as const).map(title => <div key={title} className={`flex overflow-hidden rounded-[var(--radius-md)] border border-l-0 border-[var(--border-color)] ${mode === 'json' ? 'h-64' : 'max-h-64'}`}>
                 <RunData title={title} value={title === 'Input' ? step.input : step.output ?? undefined} base={title === 'Output' ? `steps.${step.id}.output` : undefined} mode={mode} onMode={setMode} />

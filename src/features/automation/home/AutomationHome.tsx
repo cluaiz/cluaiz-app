@@ -38,8 +38,8 @@ function Part({ title, more, children }: { title: string; more?: { text: string;
 }
 const Rows = ({ children }: { children: ReactNode }) => <ul className="divide-y divide-[var(--border-color)] rounded-[var(--radius-lg)] border border-[var(--border-color)]">{children}</ul>;
 function Row({ icon, title, text, place, end, onOpen, action }: { icon?: ReactNode; title: string; text: ReactNode; place?: ReactNode; end?: ReactNode; onOpen: () => void; action?: ReactNode }) {
-    return <li className="flex items-center gap-sm pr-sm">
-        <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-md rounded-[var(--radius-lg)] px-md py-sm text-left hover:bg-[var(--state-hover)] cursor-pointer">
+    return <li className="flex items-center gap-sm p-xs pr-sm">
+        <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-md rounded-[calc(var(--radius-lg)-var(--space-xs))] px-sm py-1.5 text-left hover:bg-[var(--state-hover)] cursor-pointer">
             {icon}
             <span className="min-w-0 flex-1"><span className="flex min-w-0 items-center gap-sm"><span className="truncate text-sm font-medium text-[var(--text-primary)]">{title}</span>{place}</span>
                 <span className="block truncate text-sm text-[var(--text-secondary)]">{text}</span></span>

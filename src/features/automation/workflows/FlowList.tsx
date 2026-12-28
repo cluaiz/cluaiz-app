@@ -25,16 +25,16 @@ export function FlowGroupView({ group, isOpen, onOpen, row, readingIn, top = fal
 }) {
     const open = isOpen(group), place = group.kind === 'place', Icon = !place ? (open ? FolderOpen : Folder) : group.home === null ? User : FolderOpen;
     const reading = place && open ? readingIn(group.home) : 0;
-    return <div role="group" aria-label={place ? group.name : `Folder ${group.name}`} className={place ? 'border-t border-[var(--border-color)]/60 first:border-t-0' : undefined}>
+    return <div role="group" aria-label={place ? group.name : `Folder ${group.name}`} className={place ? 'border-t border-[var(--border-color)]/60 py-xs first:border-t-0 first:pt-0 last:pb-0' : undefined}>
         <button type="button" aria-expanded={open} onClick={() => onOpen(group, !open)}
-            className={`flex h-10 w-full cursor-pointer items-center gap-sm px-sm text-left text-sm transition-colors hover:bg-[var(--state-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-color)] ${place ? 'font-semibold text-[var(--text-primary)]' : `${top ? '' : 'pl-7'} font-medium text-[var(--text-secondary)]`}`}>
+            className={`flex h-9 w-full cursor-pointer items-center gap-sm rounded-[calc(var(--radius-md)-var(--space-xs))] px-sm text-left text-sm transition-colors hover:bg-[var(--state-hover)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent-color)] ${place ? 'font-semibold text-[var(--text-primary)]' : `${top ? '' : 'pl-7'} font-medium text-[var(--text-secondary)]`}`}>
             <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 truncate">{group.name.replace(/\//g, ' / ')}</span>
             <span className="text-xs font-normal tabular-nums text-[var(--text-muted)]">{group.count}</span>
             {reading > 0 && <span role="status" className="ml-auto text-xs font-normal text-[var(--text-muted)]">Reading folders: {reading} left</span>}
         </button>
-        {open && <div className={place ? 'pb-xs' : top ? undefined : 'pl-5'}>
+        {open && <div className={place || top ? undefined : 'pl-5'}>
             {group.folders.map(folder => <FlowGroupView key={folder.key} group={folder} isOpen={isOpen} onOpen={onOpen} row={row} readingIn={readingIn} />)}
             <FlowRows flows={group.flows} row={row} />
         </div>}

@@ -51,7 +51,7 @@ export function WorkflowRow({ flow, flowId, where, chats, picking, selected, onS
     const result = last ? `${look?.word ?? (last.status[0].toUpperCase() + last.status.slice(1))} ${ago(last.finished_at)}` : 'Never run';
     const quiet = 'opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100';
 
-    return <div className={`${ROW_GRID} group min-h-12 rounded-[var(--radius-md)] px-sm py-1.5 transition-colors ${selected ? 'bg-[var(--state-selected)]' : 'hover:bg-[var(--state-hover)]'}`}>
+    return <div className={`${ROW_GRID} group min-h-12 rounded-[calc(var(--radius-md)-var(--space-xs))] px-sm py-1.5 transition-colors ${selected ? 'bg-[var(--state-selected)]' : 'hover:bg-[var(--state-hover)]'}`}>
         <span className={`flex ${picking || selected ? '' : quiet}`}><Checkbox checked={selected} onChange={event => onSelect(event.target.checked)} aria-label={`Select ${flow.name}`} /></span>
         <button type="button" onClick={() => onOpen(flow)} className="flex min-w-0 cursor-pointer items-center gap-md text-left">
             <Icon className={`h-4 w-4 shrink-0 ${flow.enabled ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'}`} aria-hidden="true" />
