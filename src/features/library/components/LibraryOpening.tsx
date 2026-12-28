@@ -1,5 +1,6 @@
 import * as Icons from '@cluaiz/ui/icon';
 import { Skeleton } from '@cluaiz/ui/feedback';
+import { ArtifactsOpening } from './ArtifactsFrame';
 import { LibraryLayout } from './LibraryLayout';
 
 const nothing = () => undefined;
@@ -17,11 +18,11 @@ export function CardsPlaceholder({ label, count = 6 }: { label: string; count?: 
     </div>;
 }
 
-/** The frame of the Library, or of Artifacts, while its first list is on the way: the page that comes has the same one. */
-export function LibraryOpening({ made = false, place, onBack }: { made?: boolean; place?: string; onBack?: () => void }) {
-    return <LibraryLayout title={made ? 'Artifacts' : 'Library'} place={place} onBack={onBack} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image}
-        count={0} units={['Item', 'Items']} placeholder={made ? 'Search artifacts' : 'Search the Library'} searchQuery="" setSearchQuery={nothing}
+/** The frame of the Library while its first list is on the way: the page that comes has the same one. `made`: of the Artifacts page. */
+export function LibraryOpening({ made = false }: { made?: boolean }) {
+    if (made) return <ArtifactsOpening />;
+    return <LibraryLayout title="Library" icon={Icons.Image} count={0} units={['Item', 'Items']} placeholder="Search the Library" searchQuery="" setSearchQuery={nothing}
         viewMode="grid" setViewMode={nothing} sortOption="newest" setSortOption={nothing} tabs={<TabsPlaceholder />} status="">
-        <CardsPlaceholder label={made ? 'Loading Artifacts' : 'Loading the Library'} />
+        <CardsPlaceholder label="Loading the Library" />
     </LibraryLayout>;
 }

@@ -314,7 +314,7 @@ export const AssetActionMenu: React.FC<AssetActionMenuProps> = ({
 };
 
 /** The star and the pin before a name. */
-const AssetMarks: React.FC<{ asset: LibraryAsset }> = ({ asset }) => <>
+export const AssetMarks: React.FC<{ asset: LibraryAsset }> = ({ asset }) => <>
     {asset.pinned && <Icons.Lucide.Pin className="mr-1 inline h-3 w-3 align-[-1px] text-[var(--text-muted)]" aria-label="Pinned" />}
     {asset.starred && <Icons.Lucide.Star className="mr-1 inline h-3 w-3 align-[-1px] fill-current text-[var(--text-muted)]" aria-label="Starred" />}
 </>;

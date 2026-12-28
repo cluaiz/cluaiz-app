@@ -48,11 +48,10 @@ export async function readSentFiles(show: (files: SentFile[], building: boolean)
 let last: { epoch: number; files: SentFile[] } | undefined;
 
 /** `epoch` changes with the Engine and the user: the list belongs to them. */
-export function useSentFiles(on: boolean, epoch: number): SentFiles & { again: () => void; forget: (gone: (file: SentFile) => boolean) => void } {
-    const [state, setState] = useState<SentFiles>(() => ({ files: last?.epoch === epoch ? last.files : [], loading: on && last?.epoch !== epoch, building: false }));
+export function useSentFiles(epoch: number): SentFiles & { again: () => void; forget: (gone: (file: SentFile) => boolean) => void } {
+    const [state, setState] = useState<SentFiles>(() => ({ files: last?.epoch === epoch ? last.files : [], loading: last?.epoch !== epoch, building: false }));
     const [attempt, setAttempt] = useState(0);
     useEffect(() => {
-        if (!on) return;
         const stop = new AbortController();
         const before = last?.epoch === epoch ? last.files : undefined;
         setState({ files: before ?? [], loading: !before, building: false });
@@ -63,7 +62,7 @@ export function useSentFiles(on: boolean, epoch: number): SentFiles & { again: (
             setState(now => ({ ...now, loading: false, building: false, error: missing ? undefined : errorMessage(error) }));
         });
         return () => stop.abort();
-    }, [on, epoch, attempt]);
+    }, [epoch, attempt]);
     const again = useCallback(() => setAttempt(now => now + 1), []);
     const forget = useCallback((gone: (file: SentFile) => boolean) => {
         if (last) last = { ...last, files: last.files.filter(file => !gone(file)) };

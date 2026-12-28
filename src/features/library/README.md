@@ -1,14 +1,19 @@
 # Library and Artifacts
 
-One page with three uses: the Library lists what the AI made and every file the user sent; Artifacts (in Projects) is the same page
-without the sent files; `artifacts` of a project or of Personal is that page with only what belongs to it.
+Two pages over the same items. The Library lists what the AI made and every file the user sent. Artifacts (in Projects) has only what the AI
+made, to use it: websites and apps large, the files under them by project; `artifacts` of a project or of Personal is that page with only what belongs to it.
 
 | File | What it does |
 |---|---|
 | `components/LibraryHub.tsx` | The Library. With an Engine that has no `artifacts.*` it shows `ChatFilesLibrary`, which reads the files from the chats |
 | `components/ArtifactsPage.tsx` | The Artifacts page; `openId` is the item in the address (`workView=artifact:<id>`). `HomeArtifacts` is the page inside a project or Personal (`workArea=artifacts`, the open item in `workFolder`) |
 | `homeArtifacts.ts` | The `artifacts` tile of a project and of Personal, its count, and which items belong to it |
-| `components/LibraryPage.tsx` | The list: tabs, filter, search, order, grid or table |
+| `components/ArtifactsView.tsx` | The list of the Artifacts page: websites and apps, the files by project, the search, Trash |
+| `components/ArtifactCards.tsx` | A website or an app as a large card, a file as a row, and the lines under both: its chat or what made it, its project, its folder |
+| `components/ArtifactsFrame.tsx` | The bar and the column of that page, and the same with quiet places while the first list is on the way |
+| `artifactList.ts` | Which items stand where on it, and the folder of a path |
+| `artifactOrigin.ts` | Where the file of an item is (`artifacts.get` without content) and what made one whose chat is not listed (`sessions.header`) |
+| `components/LibraryPage.tsx` | The Library: tabs, filter, search, order, grid or table |
 | `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order and tabs |
 | `components/LibraryOpening.tsx` | The same frame with quiet places for tabs and cards, until the first list is here |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
@@ -31,6 +36,11 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 
 | Decision | Reason | Not taken |
 |---|---|---|
+| Artifacts is a page of its own over the items of the Library, not the Library with a filter | Made things are there to be opened and run, and the same bar, tabs and cards twice said nothing about the difference | One list with two doors, which it was until 2026-12-28 |
+| An item says its chat, its project and its folder, and leads to each | A card with a name only did not say where a thing came from or where it lies | These in the menu only |
+| The folder is asked for each item near the screen, four questions at a time, and kept until the item has a new version | `artifacts.list` has no path. The Engine gives it only to its owner on its own computer; everybody else reads "On the computer of the Engine" | A path put together from the title, which is wrong after a rename or a second item of that name |
+| Without a chat in the list the session is asked: an automation is named, a deleted chat is called deleted | The Engine keeps the id of the chat on the item after the chat is gone | Leaving the line out |
+| 12 websites and apps, more with a button; 40 files, more when the end comes near | The files stand under the apps, so a list of apps that goes on by itself would never let them come | |
 | Opening the page reads no chat message | With many chats the old way read every one of them | Reading the chats in the background |
 | The list of sent files is asked again while `building` is true, with pauses from 0.4 to 5 seconds | The Engine makes the list in short steps and goes on only when it is asked | One long request |
 | A page, a drawing or a document is shown only in the closed frame of the chat (`ChatArtifactView`, `PageFrame`) | A saved page is as foreign as one in an answer | Drawing it into the App; a picture is an `<img>`, which runs and loads nothing |
@@ -72,6 +82,9 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
   `python test/library_files_browser.py --make <folder>`, then run it with `WORKBOOKS=<folder>`.
 - `test/library_files_browser.py [folder for pictures]`: a CSV of 20,000 rows, broken and wide ones, sheets, a PDF of 12 pages, files that are broken or locked, sent files, at 390 and
   1440 px in dark and light. Needs `openpyxl` and `reportlab`. Run with Edge on Windows; not run in the windows of macOS and Linux.
+- `test/library_artifacts.test.ts`: what stands where on the Artifacts page, how much of it is drawn, folders of Windows, a network and Linux.
+- `test/artifacts_page_browser.py [folder for pictures] [list] [origin] [sizes]`: the Artifacts page: order, search, Trash, the way to the chat, the project and the folder,
+  items of an automation, of a deleted chat and of none, 0, 1, 13 and 1,000 items, 390 and 1440 px in dark and light.
 - `test/work_home_tiles.test.tsx`: the tile, its count and its address.
 - `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
   a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing, the tabs, an empty page, 200 items, and 390, 1024 and 1440 px in dark and light. Nothing outside the page is reached.
@@ -79,13 +92,14 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
   that takes a second to answer: never another page or the code workspace, and from the second opening on the last list in the first frame (measured 2026-12-28).
 - `test/library_desktop_browser.py [folder for pictures]`: the page as in the desktop window, over `engine_native_*`, with answers recorded from a real Engine
   (`test/fixtures/artifacts_engine_answers.json`: folders without `artifact.json`, so no chat and no message); refused requests, a card that cannot be read.
-- `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
+- `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25). Its steps on the Artifacts page follow the page of 2026-12-28 and were not run with a real Engine since.
 
 ## Pending
 
 | Item | State |
 |---|---|
 | Content of a file the App sent | The App keeps it as a data URL inside the message, so `sessions.files` has no `ref` for it: no picture on the card, no Open and Download, and a click opens its chat |
+| Published links and videos | The Engine has no kind for them, so nothing is shown for a link; a video is a `file` and shows its kind |
 | Pictures, tables and slides made by the AI | The page shows them when the Engine has some; the chat saves pages, drawings and documents |
 | Text in a PDF | It is drawn, so it cannot be selected or searched |
 | `.xls`, `.ods` | They show their kind; `workbook.ts` reads only `.xlsx` and `.xlsm` |

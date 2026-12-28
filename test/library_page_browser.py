@@ -176,7 +176,7 @@ def run():
 
         # 2. What the cards show
         visit("/library", named("Rose bakery").first)
-        card = lambda name: page.locator("div.group", has=named(name)).first
+        card = lambda name: page.locator("div.group, [data-artifact-app]").filter(has=named(name)).first
         preview = lambda name: card(name).locator("[data-asset-preview]")
         frame = lambda name: preview(name).locator("iframe")
         for name in ("Rose bakery", "Bad page"):
@@ -283,6 +283,7 @@ def run():
                     assert spread() == [False, 0], (name, width, spread())
                     page.wait_for_timeout(400)
                     shot(f"{name}-{width}-{theme}")
+            open_at("/library", 1440)
             page.get_by_role("button", name="List View").click()
             page.wait_for_timeout(800)
             assert page.get_by_role("table").evaluate("""one => { const edge = page => Math.round(page.getBoundingClientRect().left), head = one.querySelector("th"), box = getComputedStyle(one.parentElement);

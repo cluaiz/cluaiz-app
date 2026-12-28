@@ -4,19 +4,19 @@ import { EmptyState } from '@cluaiz/ui/feedback';
 import { artifactsOffered, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { openWorkRoute, type WorkRoute } from '../../notebook/workNavigation';
 import type { ArtifactHome } from '../homeArtifacts';
-import { LibraryOpening } from './LibraryOpening';
-import { LibraryPage } from './LibraryPage';
+import { ArtifactsOpening } from './ArtifactsFrame';
+import { ArtifactsView } from './ArtifactsView';
 
 /** Everything the AI made. `openId`: the item that is open over the list. `home`: only what belongs to it, with a way back to it. */
 export const ArtifactsPage: React.FC<{ openId?: string; onOpen: (id: string | null) => void; home?: ArtifactHome; onBack?: () => void }> = ({ openId, onOpen, home, onBack }) => {
     const offered = useArtifactItems(state => state.offered), epoch = useArtifactItems(state => state.epoch);
     const [asked, setAsked] = useState(-1);
     useEffect(() => { void artifactsOffered().then(() => setAsked(epoch)); }, [epoch]);
-    if (offered) return <LibraryPage made openId={openId} onOpen={onOpen} home={home} onBack={onBack} />;
+    if (offered) return <ArtifactsView openId={openId} onOpen={onOpen} home={home} onBack={onBack} />;
     return offered === false || asked === epoch
         ? <EmptyState className="h-full" title="Artifacts are not available" description="The connected Engine does not keep them, or it did not answer."
             action={onBack && <Button type="button" size="sm" variant="secondary" onClick={onBack}>Back to {home?.name}</Button>} />
-        : <LibraryOpening made place={home?.name} onBack={onBack} />;
+        : <ArtifactsOpening place={home?.name} onBack={onBack} />;
 };
 
 /** The Artifacts of one project or of Personal, inside it: the address names the home and the item that is open */

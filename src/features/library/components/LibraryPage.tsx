@@ -10,10 +10,8 @@ import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { loadWorkProjects } from '../../../store/notebook/workProjects';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { pushViewRoute } from '../../../core/router';
-import { openWorkRoute } from '../../notebook/workNavigation';
 import { openChatAt } from '../../chat/utils/openChatAt';
 import { useSentFiles } from '../hooks/useSentFiles';
-import { belongsTo, type ArtifactHome } from '../homeArtifacts';
 import { countGroups, filtered, madeAsset, sentAssets, sentKey, type LibraryFilter } from '../libraryList';
 import { withPreview } from '../cardPreview';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
@@ -43,39 +41,27 @@ const FILTERS: { id: LibraryFilter; label: string; icon: React.ComponentType<any
 /** Drawn at first, and added each time the end of the list comes near */
 const STEP = 60;
 
-interface LibraryPageProps {
-    /** Only what the AI made: the Artifacts page */
-    made?: boolean;
-    /** The item that is open; without `onOpen` the page keeps it itself */
-    openId?: string;
-    onOpen?: (id: string | null) => void;
-    /** Only what belongs to this project, or to Personal; `onBack` leads there */
-    home?: ArtifactHome;
-    onBack?: () => void;
-}
-
-/** Everything the AI made and every file the user sent, in one list. The Artifacts page is the same list without the sent files. */
-export const LibraryPage: React.FC<LibraryPageProps> = ({ made = false, openId, onOpen, home, onBack }) => {
-    const [ownId, setOwnId] = useState<string | null>(null);
-    const open = onOpen ?? setOwnId, id = onOpen ? openId : ownId;
+/** Everything the AI made and every file the user sent, in one list. What the AI made has a page of its own too, `ArtifactsView`. */
+export const LibraryPage: React.FC = () => {
+    const [id, open] = useState<string | null>(null);
     useEffect(() => {
         if (!id) return;
         const close = () => open(null);
         document.addEventListener(LIBRARY_SEARCH, close);
         return () => document.removeEventListener(LIBRARY_SEARCH, close);
-    }, [id, open]);
+    }, [id]);
     // The list stays behind an open item, so its search and place are still there
     return <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1">
-        <LibraryList made={made} home={home} onBack={onBack} onOpen={open} hidden={Boolean(id)} />
+        <LibraryList onOpen={open} hidden={Boolean(id)} />
         {id && <div className="absolute inset-0 z-30 flex flex-col bg-[var(--bg-primary)]"><ItemView key={id} id={id} onBack={() => open(null)} /></div>}
     </div>;
 };
 
-function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPageProps, 'home' | 'onBack'> & { made: boolean; onOpen: (id: string) => void; hidden: boolean }) {
+function LibraryList({ onOpen, hidden }: { onOpen: (id: string) => void; hidden: boolean }) {
     const { items, status, error, epoch } = useArtifactItems();
     // Not drawn again for each word of an answer that is written meanwhile
     const chats = useListedChats(), projects = useNotebookStore(state => state.notebooks);
-    const sent = useSentFiles(!made, epoch);
+    const sent = useSentFiles(epoch);
     const [query, setQuery] = useState(''), [tab, setTab] = useState<'all' | LibraryGroup>('all');
     const [filter, setFilter] = useState<LibraryFilter>('all');
     const [sort, setSort] = useState<LibrarySortOption>('newest'), [view, setView] = useState<'grid' | 'list'>('grid');
@@ -85,13 +71,10 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
     // Only for the names of the projects; without them the entries still stand
     useEffect(() => { if (!Object.keys(useNotebookStore.getState().notebooks).length) void loadWorkProjects().catch(() => undefined); }, [epoch]);
 
-    const homeId = home?.projectId, inHome = Boolean(home), homeName = home?.name ?? '';
     const everything = useMemo(() => {
-        // Inside a home every entry is of that home: its name on each card says nothing
-        const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => inHome ? undefined : projects[project]?.title };
-        const here = Object.values(items).filter(item => !inHome || belongsTo({ projectId: homeId, name: homeName }, item));
-        return [...here.map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)].map(withPreview);
-    }, [items, sent.files, chats, projects, inHome, homeId, homeName]);
+        const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => projects[project]?.title };
+        return [...Object.values(items).map(item => madeAsset(item, names)), ...sentAssets(sent.files, names, sentPicture, chat => chats[chat]?.engineProjectId)].map(withPreview);
+    }, [items, sent.files, chats, projects]);
     const picked = useMemo(() => filtered(everything, filter), [everything, filter]);
     const counts = useMemo(() => countGroups(picked), [picked]);
     const total = useMemo(() => filtered(everything, 'all').length, [everything]);
@@ -150,7 +133,6 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
 
     const inTrash = filter === 'trash';
     const startChat = () => {
-        if (home?.projectId) return openWorkRoute({ viewId: 'all', projectId: home.projectId, area: 'chats', chatId: null });
         useLayoutStore.getState().setActiveView('chat');
         pushViewRoute('chat');
     };
@@ -161,22 +143,21 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
             : filter === 'starred' ? { title: 'Nothing is starred', description: 'Star an item in its menu to find it here.' }
                 : tab !== 'all' && picked.length ? { title: `No ${TABS.find(({ id }) => id === tab)!.label.toLowerCase()} here`, description: 'The other tabs have items.' }
                     : filter === 'sent' ? { title: 'No files from you yet', description: 'Every file and picture you send in a chat is listed here by itself.' }
-                        : { title: made ? 'No artifacts yet' : 'Nothing here yet', start: true, description: `Ask in ${home?.projectId ? `a chat of ${home.name}` : 'a chat'} for a website, a document or a drawing. It is saved here by itself${made ? '.' : ', and so is every file you send.'}` };
+                        : { title: 'Nothing here yet', start: true, description: 'Ask in a chat for a website, a document or a drawing. It is saved here by itself, and so is every file you send.' };
 
     const loading = status === 'idle' || status === 'loading' || sent.loading;
     const problem = status === 'failed' ? error : sent.error;
     const size = inTrash ? shown.reduce((sum, asset) => sum + asset.size, 0) : 0;
-    const filters = made ? FILTERS.filter(({ id }) => id !== 'made' && id !== 'sent') : FILTERS;
     const now = FILTERS.find(({ id }) => id === filter)!, FilterIcon = now.icon;
     const chatCount = removing ? new Set(removing.usages.map(usage => usage.sessionId)).size : 0;
     return <div className="flex min-w-0 flex-1" inert={hidden || undefined}>
-        <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
-            placeholder={made ? 'Search artifacts' : 'Search the Library'}
+        <LibraryLayout title="Library" icon={Icons.Image} count={total} units={['Item', 'Items']}
+            placeholder="Search the Library"
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
             tabs={loading && !everything.length ? <TabsPlaceholder /> : tabs.length > 1 && <GroupTabs items={tabs} counts={counts} value={tab} onChange={setTab} />}
             status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
             controls={<Dropdown align="end" panelClassName="w-44" value={filter} onChange={next => setFilter(next as LibraryFilter)}
-                options={filters.map(({ id, label, icon }) => ({ value: id, label, icon }))}
+                options={FILTERS.map(({ id, label, icon }) => ({ value: id, label, icon }))}
                 trigger={<Button variant="bare" type="button" title={`Show: ${now.label}`}
                     className="h-9 px-md rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-sm text-[var(--text-primary)] flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs">
                     <FilterIcon className="w-3.5 h-3.5 shrink-0 text-[var(--accent-color)]" /><span className="font-semibold">{now.label}</span>

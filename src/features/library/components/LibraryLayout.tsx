@@ -4,13 +4,13 @@ import { useIconHover } from '@cluaiz/ui/icon';
 import type { LibrarySortOption } from '../types';
 import { Dropdown } from '@cluaiz/ui/select';
 import { Tooltip } from '@cluaiz/ui/feedback';
-import { BackButton, Button } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
 import { Input } from '@cluaiz/ui/input';
 import { LIBRARY_SEARCH } from '../searchEvent';
 import { LibrarySortButton, LibraryViewToggle, SORT_OPTIONS } from './LibraryAssetParts';
 
 // 💎 Interactive Header Branding with Parent Hover Animation
-const Branding: React.FC<{ title: string; place?: string; icon: typeof Icons.Image; count: number; units: [one: string, many: string] }> = ({ title, place, icon: Icon, count, units }) => {
+const Branding: React.FC<{ title: string; icon: typeof Icons.Image; count: number; units: [one: string, many: string] }> = ({ title, icon: Icon, count, units }) => {
     const { ref: iconRef, triggerProps } = useIconHover();
     return (
         <div {...triggerProps} className="flex items-center gap-2.5 shrink-0 group cursor-pointer">
@@ -18,12 +18,9 @@ const Branding: React.FC<{ title: string; place?: string; icon: typeof Icons.Ima
                 <Icon ref={iconRef} className="w-5 h-5 text-[var(--accent-color)]" />
             </div>
             <div className="flex items-center gap-sm min-w-0">
-                <div className="min-w-0">
-                    <h1 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] tracking-tight whitespace-nowrap">
-                        {title}
-                    </h1>
-                    {place && <p className="max-w-[7rem] truncate text-xs text-[var(--text-muted)] sm:max-w-[14rem]" title={place}>{place}</p>}
-                </div>
+                <h1 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] tracking-tight whitespace-nowrap">
+                    {title}
+                </h1>
                 <span className="text-2xs font-mono font-bold px-sm py-0.5 rounded-full bg-[var(--accent-color)]/15 text-[var(--accent-color)] border border-[var(--accent-color)]/30 uppercase tracking-wider shrink-0 hidden xs:inline-block">
                     {count} {count === 1 ? units[0] : units[1]}
                 </span>
@@ -34,9 +31,6 @@ const Branding: React.FC<{ title: string; place?: string; icon: typeof Icons.Ima
 
 export interface LibraryLayoutProps {
     title: string;
-    /** Whose list it is, under the title; `onBack` leads there */
-    place?: string;
-    onBack?: () => void;
     icon: typeof Icons.Image;
     count: number;
     units: [one: string, many: string];
@@ -56,7 +50,7 @@ export interface LibraryLayoutProps {
 }
 
 /** The page around a list of files: title, search, view, order and tabs. */
-export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, place, onBack, icon, count, units, placeholder, searchQuery, setSearchQuery,
+export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, icon, count, units, placeholder, searchQuery, setSearchQuery,
     viewMode, setViewMode, sortOption, setSortOption, tabs, status, controls, children }) => {
     const headerMenuRef = useRef<HTMLButtonElement>(null);
     const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
@@ -72,11 +66,7 @@ export const LibraryLayout: React.FC<LibraryLayoutProps> = ({ title, place, onBa
         <div style={{ fontFamily: 'var(--font-family)' }}
             className="flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] select-none">
             <header className="h-16 border-b border-[var(--border-color)]/80 bg-[var(--bg-secondary)]/80 backdrop-blur-md px-md sm:px-xl flex items-center justify-between gap-sm flex-shrink-0 z-20 min-w-0">
-                {/* Left: the title; a list inside a project has a way back */}
-                <div className="flex shrink-0 items-center gap-sm">
-                    {onBack && <BackButton onClick={onBack} label={`Back to ${place ?? 'the project'}`} />}
-                    <Branding title={title} place={place} icon={icon} count={count} units={units} />
-                </div>
+                <Branding title={title} icon={icon} count={count} units={units} />
 
                 {/* Center: Large Prominent Search Bar */}
                 <div ref={search} className="flex-1 max-w-sm sm:max-w-md mx-sm sm:mx-lg min-w-[90px]">

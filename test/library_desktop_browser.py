@@ -113,6 +113,16 @@ def run():
         assert in_folder() == want, (in_folder(), want)
         assert not copies, copies
         print("PASS: an item is shown in its folder, from its menu and when it is open, and there is no download", flush=True)
+        # The Artifacts page has it on each item, beside the folder as the system writes it
+        page.goto(PAGE + "/work?workView=artifacts", wait_until="commit")
+        row = page.locator("[data-artifact-file]").filter(has=page.locator("[title='Leads']"))
+        expect(row.locator("[data-artifact-folder]")).to_contain_text(path_of("Leads").rsplit("\\", 1)[0], timeout=60000)
+        page.wait_for_timeout(1000)
+        page.screenshot(path=str(shots / "artifacts.png"))
+        row.get_by_role("button", name="Show in folder").click()
+        page.wait_for_function("(window.shownInFolder ?? []).length === 1")
+        assert in_folder() == [path_of("Leads")], in_folder()
+        print("PASS: on the Artifacts page an item says its folder and opens it", flush=True)
         assert not errors, errors
         browser.close()
 

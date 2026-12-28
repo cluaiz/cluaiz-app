@@ -15,7 +15,7 @@ const AGAIN_MS = [1500, 6000, 20_000];
 let frames = 0;
 
 /** Whether an element is on the screen or close to it. */
-function useNear(place: RefObject<HTMLElement | null>): boolean {
+export function useNear(place: RefObject<HTMLElement | null>): boolean {
     const [near, setNear] = useState(false);
     useEffect(() => {
         if (!place.current) return;
@@ -27,14 +27,14 @@ function useNear(place: RefObject<HTMLElement | null>): boolean {
 }
 
 /** The kind of a file as a drawing of its type and a word. */
-const KindArt: React.FC<{ asset: LibraryAsset; note?: string }> = ({ asset, note }) => <span className="flex h-full w-full flex-col items-center justify-center gap-sm text-sm font-medium text-[var(--text-secondary)]">
-    <FileIcon fileName={asset.name} fileExtension={asset.extension || 'file'} size={56} />{kindWord(asset)}
-    {note && <span className="text-xs font-normal text-[var(--text-muted)]">{note}</span>}
+const KindArt: React.FC<{ asset: LibraryAsset; note?: string; small?: boolean }> = ({ asset, note, small }) => <span className="flex h-full w-full flex-col items-center justify-center gap-sm text-sm font-medium text-[var(--text-secondary)]">
+    <FileIcon fileName={asset.name} fileExtension={asset.extension || 'file'} size={small ? 96 : 56} />{!small && kindWord(asset)}
+    {note && !small && <span className="text-xs font-normal text-[var(--text-muted)]">{note}</span>}
 </span>;
 
 /** The content of a card: the picture, the page as it stands, the first lines of a text, or the kind of the file. It is read when the card
- *  comes near the screen, and a page is taken off again when it is far away. */
-export const AssetPreview: React.FC<{ asset: LibraryAsset }> = ({ asset }) => {
+ *  comes near the screen, and a page is taken off again when it is far away. `small`: beside a name that says the kind already, so the picture of the kind has no words. */
+export const AssetPreview: React.FC<{ asset: LibraryAsset; small?: boolean }> = ({ asset, small }) => {
     const place = useRef<HTMLDivElement>(null), near = useNear(place);
     // The list is made again now and then with new functions for the same content, which must not be read again
     const content = `${asset.id}\n${asset.item?.version ?? ''}`, reader = useRef(asset);
@@ -65,11 +65,11 @@ export const AssetPreview: React.FC<{ asset: LibraryAsset }> = ({ asset }) => {
     return <div ref={place} className="h-full w-full">
         {source && !now?.failed ? <img src={source} alt={asset.name} onError={() => setRead({ of: content, failed: true })}
             className={`h-full w-full ${drawing ? 'bg-white object-contain p-sm' : 'object-cover'}`} />
-            : look && 'page' in look ? <PageLookView look={look.page} near={near} asset={asset} />
-                : look && 'rows' in look ? look.rows.length ? <Rows rows={look.rows} /> : <KindArt asset={asset} />
+            : look && 'page' in look ? <PageLookView look={look.page} near={near} asset={asset} small={small} />
+                : look && 'rows' in look ? look.rows.length ? <Rows rows={look.rows} /> : <KindArt asset={asset} small={small} />
                 : look?.lines.length ? <Words lines={look.lines} />
                 : !now && (asset.thumb || asset.glance) ? <div data-card-reading className="h-full w-full"><Skeleton className="h-full w-full rounded-none" /></div>
-                : <KindArt asset={asset} note={now?.unread ? 'The preview could not be read' : undefined} />}
+                : <KindArt asset={asset} small={small} note={now?.unread ? 'The preview could not be read' : undefined} />}
     </div>;
 };
 
@@ -90,7 +90,7 @@ const Rows: React.FC<{ rows: string[][] }> = ({ rows }) => {
     </div>;
 };
 
-function PageLookView({ look: { still, title, lines }, near, asset }: { look: Extract<Glance, { page: unknown }>['page']; near: boolean; asset: LibraryAsset }) {
+function PageLookView({ look: { still, title, lines }, near, asset, small }: { look: Extract<Glance, { page: unknown }>['page']; near: boolean; asset: LibraryAsset; small?: boolean }) {
     const place = useRef<HTMLDivElement>(null), [width, setWidth] = useState(0), [drawn, setDrawn] = useState(false), [loaded, setLoaded] = useState(false);
     useEffect(() => {
         if (!near || !still || frames >= FRAMES) return;
@@ -102,7 +102,7 @@ function PageLookView({ look: { still, title, lines }, near, asset }: { look: Ex
     // One line alone would say what the name says already
     const words = title && title !== lines[0] ? [title, ...lines] : lines, framed = drawn && width > 0;
     return <div ref={place} className="relative h-full w-full">
-        {!(framed && loaded) && (words.length > 1 ? <Words lines={words.map((text, at) => ({ text, heading: at === 0 }))} /> : <KindArt asset={asset} />)}
+        {!(framed && loaded) && (words.length > 1 ? <Words lines={words.map((text, at) => ({ text, heading: at === 0 }))} /> : <KindArt asset={asset} small={small} />)}
         {framed && <iframe title={`How ${asset.name} looks`} sandbox="" srcDoc={still} scrolling="no" tabIndex={-1} aria-hidden="true" referrerPolicy="no-referrer" onLoad={() => setLoaded(true)} data-drawn={loaded || undefined}
             className={`pointer-events-none absolute left-0 top-0 block origin-top-left border-0 bg-white ${loaded ? '' : 'invisible'}`} style={{ width: PAGE_WIDTH, height: PAGE_WIDTH * 0.625, transform: `scale(${width / PAGE_WIDTH})` }} />}
     </div>;
