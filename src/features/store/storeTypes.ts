@@ -1,5 +1,6 @@
 import type { IconComponent } from '@cluaiz/ui/icon';
 import type { ModelRegistryEntry } from '../../api/engine/models/models.types';
+import type { PackagePreview } from '../../api/catalogue/tools';
 import type { StoreData } from './useStoreData';
 import type { StorePlace } from './storePlace';
 
@@ -19,6 +20,8 @@ export interface StoreItem {
     /** What the item is about, as its source says it; purposes and search read these */
     tags: string[];
     icon: { url?: string; glyph: IconComponent; tone?: 'violet' | 'teal' | 'orange' | 'blue' };
+    /** Pictures and a video its package names */
+    preview?: PackagePreview;
     state: StoreState;
     /** The state in words where "Installed" is not the word, such as "Connected" or "3 installed" */
     stateLabel?: string;

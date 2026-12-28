@@ -34,7 +34,7 @@ function packageItem(item: ToolPackage, install: { target: string; step: number;
         key: packageKey(item), kind: known.kind, id: item.id, name: item.name, maker: details?.author || (item.tool ? '' : 'On this computer'),
         summary: details?.description || installed?.description || '', tags: details?.tags ?? [],
         icon: { url: item.tool ? catalogueImage(details?.icon ?? '', item.tool.manifest) : undefined, glyph: known.glyph, tone: known.tone },
-        asks: asksOf(details?.triggers), uses: details && usesOf(details),
+        preview: details?.preview, asks: asksOf(details?.triggers), uses: details && usesOf(details),
         state: !installed ? 'available' : newerVersion(details?.version, installed.version) ? 'update' : 'installed',
         stateLabel: installed && !installed.enabled ? 'Installed, off' : undefined,
         activity: install && install.target === `${kind}:${item.id}` ? `${install.label} ${install.step}/${INSTALL_STEPS}` : undefined,

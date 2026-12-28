@@ -109,6 +109,9 @@ test('the grid of the front page: what fits, what goes with the installed tools,
     assert.deepEqual(picksOf(items, 'skill').map(pick => pick.because), ['git-log', undefined]);
     assert.equal(picksOf(items, 'connector')[0].line, 'Answers from PDF, Word and Excel files');
     assert.deepEqual(shown('plugin'), ['git-log'], 'nothing new of this kind');
+    const seen = { preview: { images: [{ url: 'https://example.com/a.png', text: 'A' }] } };
+    assert.deepEqual(names(picksOf([...items, item('connector', 'pictured', seen), item('skill', 'pictured', seen)], 'connector').map(pick => pick.item)), ['documents', 'pictured', 'popular'], 'a picture of its own decides after the picks');
+    assert.equal(picksOf([...items, item('skill', 'pictured', seen)], 'skill')[0].item.name, 'review', 'what goes with the installed tools comes first');
     assert.equal(picksOf([1, 2, 3, 4, 5, 6].map(id => item('skill', `s${id}`)), 'skill').length, 4);
     assert.deepEqual(HOME_SECTIONS.map(section => section.id), ['models', 'skills', 'plugins', 'connectors', 'cloud', 'apps']);
 });

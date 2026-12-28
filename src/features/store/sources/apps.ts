@@ -50,7 +50,7 @@ function importedItems(data: StoreData): StoreItem[] {
 function publishedItems(data: StoreData, taken: Set<string>): StoreItem[] {
     return data.tools.packages.filter(item => item.tool?.kind === 'extension' && !taken.has(item.id)).map(item => ({
         key: `app:${item.id}`, kind: 'app', id: item.id, name: item.name, maker: item.details?.author ?? '', summary: item.details?.description ?? '',
-        tags: item.details?.tags ?? [], icon: { url: catalogueImage(item.details?.icon ?? '', item.tool!.manifest), glyph: Blocks }, state: 'available',
+        tags: item.details?.tags ?? [], icon: { url: catalogueImage(item.details?.icon ?? '', item.tool!.manifest), glyph: Blocks }, preview: item.details?.preview, state: 'available',
         fact: item.details?.version && `v${item.details.version}`, created: item.details?.updated, facets: { source: ['Published'] },
         place: { store: 'Apps', package: item.id },
     }));

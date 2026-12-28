@@ -133,7 +133,7 @@ const purposesOf = (item: StoreItem) => PURPOSES.filter(purpose => item.tags.som
 
 /**
  * What is recommended of one kind, from what is on this computer only: a model by how it fits, a tool by how many installed tools
- * share a purpose with it, then `PICKS`, then the most used. What a person has comes only when there is nothing new; an app opens, so it stays.
+ * share a purpose with it, then `PICKS`, then those with a picture of their own, then the most used. What a person has comes only when there is nothing new; an app opens, so it stays.
  */
 export function picksOf(items: StoreItem[], kind: StoreKind, most = SLIDES): Pick[] {
     const known = sortItems(items.filter(item => item.kind === kind && item.state !== 'sample' && item.place), 'suggested');
@@ -142,8 +142,8 @@ export function picksOf(items: StoreItem[], kind: StoreKind, most = SLIDES): Pic
     const owned = kind === 'app' ? [] : items.filter(item => isInstalled(item) && ['skill', 'plugin', 'connector'].includes(item.kind)).map(item => ({ name: item.name, purposes: purposesOf(item) }));
     return (fresh.length ? fresh : known).map(item => {
         const purposes = purposesOf(item), goes = isInstalled(item) ? [] : owned.filter(own => own.purposes.some(purpose => purposes.includes(purpose)));
-        return { item, line: PICKS[item.key] ?? item.summary, score: goes.length, because: goes[0]?.name };
-    }).sort((a, b) => b.score - a.score || Number(b.item.key in PICKS) - Number(a.item.key in PICKS)).slice(0, most).map(({ item, line, because }) => ({ item, line, because }));
+        return { item, line: PICKS[item.key] ?? item.summary, score: goes.length, seen: Boolean(item.preview?.images.length), because: goes[0]?.name };
+    }).sort((a, b) => b.score - a.score || Number(b.item.key in PICKS) - Number(a.item.key in PICKS) || Number(b.seen) - Number(a.seen)).slice(0, most).map(({ item, line, because }) => ({ item, line, because }));
 }
 /**
  * The picks a card already shows, with the present state of their items, so a card does not change its order under a person's eyes.

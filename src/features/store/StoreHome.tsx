@@ -6,6 +6,7 @@ import { openDeveloper } from '../developer/openDeveloper';
 import { useStore } from './storeContext';
 import { Downloads } from './StoreInstalled';
 import { StoreIcon } from './StoreIcon';
+import { PreviewPicture } from './StorePreview';
 import { StoreActionButton, StoreGrid, StoreItemCard, StoreSection } from './StoreItemCard';
 import { appPictures } from './appPictures';
 import { lessMotion, StoreSlides, type StoreSlide } from './StoreSlides';
@@ -29,6 +30,12 @@ function usePicks(): Pick[][] {
     return (kept.current = FEATURED.map((card, at) => keptPicks(kept.current[at] ?? [], shelf.items, card.kind, shelf.loading.size > 0)));
 }
 
+/** The picture of a card: the package's own first one, or its kind's while it has none that can be loaded */
+function FeaturePicture({ item, art }: { item: StoreItem; art: string }) {
+    const own = item.preview?.images[0]?.url, [failed, setFailed] = useState('');
+    return own && own !== failed ? <PreviewPicture url={own} onFail={() => setFailed(own)} /> : <img src={art} alt="" />;
+}
+
 /** The grid at the top: each card slides through the best items of its kind. An app shows each of its pictures. */
 function Featured() {
     const { data: { hardware }, shelf, open } = useStore(), picks = usePicks(), [stopped, setStopped] = useState(lessMotion);
@@ -41,7 +48,7 @@ function Featured() {
             {because && <p className="store-pick">Goes with {because}, which you have</p>}
             <StoreActionButton item={item} size={look === 'large' ? 'lg' : 'sm'} />
         </div>
-        <img src={art} alt="" />
+        <FeaturePicture item={item} art={art} />
     </Card>;
     const slidesOf = (pick: Pick, card: FeaturedCard): StoreSlide[] => {
         const { item } = pick, one = { key: item.key, name: item.name };
