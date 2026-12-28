@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChatArtifactView, PageFrame, type ArtifactKind } from '@cluaiz/ui/chat';
+import { ChatArtifactView, type ArtifactKind } from '@cluaiz/ui/chat';
 import { Lucide } from '@cluaiz/ui/icon';
 import { Button, IconButton } from '@cluaiz/ui/button';
 import { Dropdown } from '@cluaiz/ui/select';
@@ -70,11 +70,11 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
     </div>;
 }
 
-/** What is no page, drawing or document: a picture in the same closed frame, text as it is, and the rest only as a file. */
+/** What is no page, drawing or document: a picture as it is, text as it is, and the rest only as a file. */
 function OtherContent({ item, content: { text, data_base64 } }: { item: ArtifactItem; content: ArtifactContent }) {
     if (item.type === 'picture' && data_base64) {
-        const page = `<!doctype html><style>html,body{height:100%;margin:0}body{display:grid;place-items:center}img{max-width:100%;max-height:100%}</style><img alt="" src="data:${sniffMimeType(data_base64, item.extension)};base64,${data_base64}">`;
-        return <div className="min-h-0 flex-1"><PageFrame artifact={{ kind: 'page', title: item.title, text: page }} hosts={[]} frameAddress={nativeApi.pageFrameAddress} /></div>;
+        // An <img> runs nothing and loads nothing, so it needs no frame and no word about what a page can send
+        return <div className="flex min-h-0 flex-1 items-center justify-center p-md"><img alt={item.title} src={`data:${sniffMimeType(data_base64, item.extension)};base64,${data_base64}`} className="max-h-full max-w-full object-contain" /></div>;
     }
     if (text !== undefined) return <pre className="m-0 min-h-0 flex-1 overflow-auto whitespace-pre-wrap p-md font-mono text-sm text-[var(--text-primary)] custom-scrollbar [overflow-wrap:anywhere]">{text}</pre>;
     return <EmptyState className="flex-1" title="There is no preview for this file" description="Download it to open it in another program." />;

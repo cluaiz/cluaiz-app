@@ -28,7 +28,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 |---|---|---|
 | Opening the page reads no chat message | With many chats the old way read every one of them | Reading the chats in the background |
 | The list of sent files is asked again while `building` is true, with pauses from 0.4 to 5 seconds | The Engine makes the list in short steps and goes on only when it is asked | One long request |
-| Content is shown only in the closed frame of the chat (`ChatArtifactView`, `PageFrame`) | A saved page is as foreign as one in an answer | Drawing it into the App |
+| A page, a drawing or a document is shown only in the closed frame of the chat (`ChatArtifactView`, `PageFrame`) | A saved page is as foreign as one in an answer | Drawing it into the App; a picture is an `<img>`, which runs and loads nothing |
 | A page on a card is a still copy: only named elements and attributes stay, read again to be sure, in a frame with an empty `sandbox` and the rule `default-src 'none'` | Three locks, each enough for scripts. Taking the elements out is needed too: a rule in a document does not stop `<link rel=prerender>` or `preconnect` | The live page of the chat, which would run every page of the list; a picture kept by the Engine, which has no method for it |
 | A page that needs its scripts to show something, or has over 300,000 characters, shows its headings and texts, or its kind | Its copy would be an empty white sheet | |
 | A drawing is an `<img>` | There the browser runs no script of an SVG and loads nothing it names | Putting it into the page |
