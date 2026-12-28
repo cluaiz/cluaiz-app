@@ -15,7 +15,8 @@ function metadata(header: SessionHeader): SessionMetadata {
         ...header.app,
         id: header.id,
         title: header.title ?? '',
-        ...(header.last_seq === 0 ? { messageCount: 0 } : {}),
+        // The Engine knows whether anything was written. A saved 0 beside written lines was never counted, so it is unknown
+        ...(header.last_seq === 0 ? { messageCount: 0 } : header.last_seq && header.app?.messageCount === 0 ? { messageCount: undefined } : {}),
         createdAt: Date.parse(header.created ?? '') || 0,
         updatedAt: Date.parse(header.updated ?? '') || 0,
         engineProjectId: header.project_id ?? undefined,

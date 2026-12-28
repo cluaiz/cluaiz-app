@@ -35,7 +35,8 @@ export const syncIndexToStorage = (sessions: Record<string, ChatSession>, active
                 title: s.title,
                 createdAt: s.createdAt,
                 updatedAt: s.updatedAt,
-                messageCount: s.hasOlderMessages || !s.messages.length ? s.messageCount ?? s.messages.length : s.messages.length,
+                // Unknown stays unknown: a 0 for a chat that was never opened would hide it from the lists
+                messageCount: s.hasOlderMessages || !s.messages.length ? s.messageCount : s.messages.length,
                 lastMessagePreview: preview || undefined,
                 tags: s.tags || [],
                 pinned: Boolean(s.pinned),
