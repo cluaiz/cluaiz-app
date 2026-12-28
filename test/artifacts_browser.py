@@ -1,7 +1,7 @@
 """Artifacts and the Library in the real App page, against a real Engine with a home of its own.
 
 python test/artifacts_browser.py <cluaiz.exe> <folder for pictures> [old]
-PAGE is the address of the App (default http://localhost:1420). The Engine runs on port 8011 and is stopped at the end. The answers
+PAGE is the address of the App (default http://localhost:1420). The Engine runs on ENGINE_PORT (default 8011) and is stopped at the end. The answers
 are written here, so no model is needed. Every address but the page and that Engine is blocked. `old`: an Engine without artifacts.
 """
 import base64, json, os, re, struct, subprocess, sys, tempfile, time, urllib.request, zlib
@@ -9,10 +9,12 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 EXE, SHOTS, OLD = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), "old" in sys.argv[3:]
-PAGE, ENGINE = os.environ.get("PAGE", "http://localhost:1420"), "http://127.0.0.1:8011"
+PAGE, PORT = os.environ.get("PAGE", "http://localhost:1420"), os.environ.get("ENGINE_PORT", "8011")
+assert PORT != "8000", "port 8000 is the Engine of the user"
+ENGINE = f"http://127.0.0.1:{PORT}"
 SHOTS.mkdir(parents=True, exist_ok=True)
 HOME = Path(tempfile.mkdtemp(prefix="artifacts-home-"))
-env = {**os.environ, "CLUAIZ_HOME": str(HOME), "CLUAIZ_HOST": "127.0.0.1", "CLUAIZ_PORT": "8011", "CLUAIZ_NONINTERACTIVE": "1"}
+env = {**os.environ, "CLUAIZ_HOME": str(HOME), "CLUAIZ_HOST": "127.0.0.1", "CLUAIZ_PORT": PORT, "CLUAIZ_NONINTERACTIVE": "1"}
 log = open(HOME / "engine.log", "w")
 engine = subprocess.Popen([str(EXE), "serve"], cwd=HOME, env=env, stdout=log, stderr=log, creationflags=0x08000000 if os.name == "nt" else 0)
 
@@ -43,6 +45,7 @@ def check(name, fine, seen=""):
 
 try:
     for _ in range(300):
+        assert engine.poll() is None, "the Engine ended: is the port free?"
         try:
             urllib.request.urlopen(ENGINE + "/health", timeout=1)
             break
@@ -102,19 +105,20 @@ try:
             route.continue_()
 
         context.route("**/*", route)
-        context.route_web_socket(re.compile(r"^wss?://(?!localhost:1420|127[.]0[.]0[.]1:(1420|8011))"), lambda socket: socket.close())
+        context.route_web_socket(re.compile(r"^wss?://(?!localhost:1420|127[.]0[.]0[.]1:(1420|" + PORT + "))"), lambda socket: socket.close())
         page = context.new_page()
         page.set_default_timeout(15000)
         page.set_default_navigation_timeout(45000)
+        expect.set_options(timeout=25000)
         page.on("pageerror", lambda error: bad.append(str(error)))
         page.on("console", lambda message: bad.append(message.text) if message.type == "error" else None)
         methods = lambda: [body.get("method") for body in asked]
         page.goto(PAGE + "/")
 
         def theme(name):
-            page.evaluate("""([token, name]) => { localStorage.setItem('cluaiz_api_token', token);
-                localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port: 8011 }));
-                localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: name }, version: 5 })); }""", [token, name])
+            page.evaluate("""([token, name, port]) => { localStorage.setItem('cluaiz_api_token', token);
+                localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({ protocol: 'http', host: '127.0.0.1', port }));
+                localStorage.setItem('cluaiz-theme-storage', JSON.stringify({ state: { theme: name }, version: 5 })); }""", [token, name, int(PORT)])
 
         def go(path, wait=2500):
             page.goto(PAGE + path)

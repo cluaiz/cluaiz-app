@@ -36,7 +36,7 @@ check("opening it reads no message", "sessions.messages" not in methods() and "s
 expect(page.locator("img[alt='door.png']")).to_have_count(1)
 check("the pictures that were sent are shown", True)
 shot("library-light")
-page.get_by_title("List View").click() if page.get_by_title("List View").count() else page.locator("header button").nth(1).click()
+page.get_by_role("button", name="List View").click()
 shot("library-list-light")
 go("/library", 3000)
 for tab, names in (("Documents", ["Office plan", "inside.txt"]), ("Pictures", ["door.png", "hall.png", "Logo"]), ("Websites and apps", ["March budget"]), ("Data", ["march.csv"])):
