@@ -101,8 +101,6 @@ export const systemApi = {
   // Permission & Auth delegates for unified system domain consumption
   getPermission: permissionApi.getPermission,
   updatePermission: permissionApi.updatePermission,
-  generateAuthToken: permissionApi.generateAuthToken,
-  revokeAuthToken: permissionApi.revokeAuthToken,
   getPendingPermissions: permissionApi.getPendingPermissions,
   approvePermission: permissionApi.approvePermission,
   rejectPermission: permissionApi.rejectPermission,

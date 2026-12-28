@@ -4,6 +4,13 @@ import { useConnectionStore } from '../../store/engine/useConnectionStore';
 import type { RequestOptions, AuthTokenSyncHandler } from './types';
 export type { RequestOptions, AuthTokenSyncHandler };
 type StopCause = 'connection' | 'cancelled' | 'timeout';
+const TOKEN = 'cluaiz_api_token', TOKEN_HOST = 'cluaiz_api_token_host';
+const LOCAL = 'this computer';
+/** The computer an Engine address points to; every loopback name is the same one */
+const computerOf = (address: string) => {
+  const name = new URL(address).hostname.toLowerCase();
+  return ['127.0.0.1', 'localhost', '[::1]', '0.0.0.0'].includes(name) ? LOCAL : name;
+};
 interface AuthSynchronization { connection: number; credential: number; handler: number; task: Promise<string | null>; }
 
 /**
@@ -17,7 +24,14 @@ interface AuthSynchronization { connection: number; credential: number; handler:
  */
 class HttpClient {
   private cachedToken: string | null = null;
+  /** The computer the key was given for: a key never goes to another one */
+  private tokenHost: string | null = null;
   private authTokenSyncHandler: AuthTokenSyncHandler | null = null;
+  /** A key read from storage was not used in this run yet; it is checked once before other calls send it */
+  private restored = false;
+  private checking: Promise<void> | null = null;
+  /** The credential version at which a refused key was dropped because the Engine answers without one */
+  private droppedAt = -1;
   private connectionVersion = 0;
   private credentialVersion = 0;
   private handlerVersion = 0;
@@ -32,6 +46,13 @@ class HttpClient {
         for (const stop of this.observations) stop('connection');
       }
     });
+    // Another window of the App connected with a new key, or dropped a refused one
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('storage', event => {
+      if (event.key !== null && event.key !== TOKEN) return;
+      this.cachedToken = null;
+      ++this.credentialVersion;
+      this.tellIdentity();
+    });
   }
 
   /**
@@ -40,6 +61,19 @@ class HttpClient {
   public setAuthTokenSyncHandler(handler: AuthTokenSyncHandler | null): void {
     ++this.handlerVersion;
     this.authTokenSyncHandler = handler;
+  }
+
+  /**
+   * The App starts with many calls at once. Sent with a key that stopped working, each would count as a wrong key,
+   * and the Engine raises an alert or makes this address wait. So one small call goes first, and the others wait for it.
+   */
+  private checkRestored(): Promise<void> | null {
+    if (this.checking || !this.getToken() || !this.restored) return this.checking;
+    this.restored = false;
+    const done = () => { this.checking = null; };
+    this.checking = this.request('/v1/cep', { method: 'POST', timeoutMs: 5000,
+      body: { jsonrpc: '2.0', id: 1, method: 'users.me', params: {} } }).then(done, done);
+    return this.checking;
   }
 
   private synchronizeAuth(handler: AuthTokenSyncHandler): Promise<string | null> {
@@ -58,13 +92,17 @@ class HttpClient {
    * Retrieves the stored or in-memory Bearer token
    */
   public getToken(): string | null {
-    if (this.cachedToken) return this.cachedToken;
+    const host = computerOf(this.getBaseUrl());
+    if (this.cachedToken) return this.tokenHost === host ? this.cachedToken : null;
     if (typeof window !== 'undefined') {
       try {
-        const stored = localStorage.getItem('cluaiz_api_token');
+        const stored = localStorage.getItem(TOKEN);
         if (stored && stored.trim()) {
           this.cachedToken = stored.trim();
-          return this.cachedToken;
+          // A key saved before its computer was written down belongs to the Engine in use
+          this.tokenHost = localStorage.getItem(TOKEN_HOST) ?? host;
+          this.restored = true;
+          return this.tokenHost === host ? this.cachedToken : null;
         }
       } catch {
         // Safe fallback in restricted environments
@@ -78,13 +116,17 @@ class HttpClient {
    */
   public setToken(token: string | null): void {
     ++this.credentialVersion;
-    this.cachedToken = token ? token.trim() : null;
+    this.cachedToken = token?.trim() || null;
+    this.restored = false;
+    this.tokenHost = this.cachedToken && computerOf(this.getBaseUrl());
     if (typeof window !== 'undefined') {
       try {
-        if (this.cachedToken) {
-          localStorage.setItem('cluaiz_api_token', this.cachedToken);
+        if (this.cachedToken && this.tokenHost) {
+          localStorage.setItem(TOKEN_HOST, this.tokenHost);
+          localStorage.setItem(TOKEN, this.cachedToken);
         } else {
-          localStorage.removeItem('cluaiz_api_token');
+          localStorage.removeItem(TOKEN);
+          localStorage.removeItem(TOKEN_HOST);
         }
       } catch {
         // Ignore storage errors
@@ -97,6 +139,16 @@ class HttpClient {
    */
   public getBaseUrl(): string {
     return useConnectionStore.getState().getBaseUrl();
+  }
+
+  /** The App asks again who it is: another key, or none, can be another user */
+  private tellIdentity(): void {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new Event('engine-credential-changed'));
+  }
+
+  /** Whether the Engine runs on this computer: only then is its session token the desktop App's to send */
+  public isLocalEngine(): boolean {
+    return computerOf(this.getBaseUrl()) === LOCAL;
   }
 
   /**
@@ -172,6 +224,10 @@ class HttpClient {
     if (caller?.aborted) stop('cancelled');
     const timer = timeout > 0 ? setTimeout(() => stop('timeout'), timeout) : undefined;
     try {
+      if (!skipAuth && authToken === undefined) {
+        const check = this.checkRestored();
+        if (check) await wait(check);
+      }
       // Only one retry, and only after an actual 401. No replay on network/5xx/unknown outcomes.
       for (let attempt = 0; attempt < 2; ++attempt) {
         guard();
@@ -207,15 +263,21 @@ class HttpClient {
           if (response.status === 401 && attempt === 0 && !skipAuth && authToken === undefined) {
             // A manually replaced key wins over a delayed refresh for this same connection.
             if (credential !== this.credentialVersion) {
-              if (this.getToken()) continue;
+              if (this.getToken() || this.droppedAt === this.credentialVersion) continue;
             } else if (this.authTokenSyncHandler) {
               const handler = this.handlerVersion;
               const refreshed = await wait(this.synchronizeAuth(this.authTokenSyncHandler));
               guard();
+              if (refreshed === '' && handler === this.handlerVersion && credential === this.credentialVersion) {
+                this.setToken(null);
+                this.droppedAt = this.credentialVersion;
+                this.tellIdentity();
+                continue;
+              }
               if (handler === this.handlerVersion && credential === this.credentialVersion && refreshed?.trim()) {
                 this.setToken(refreshed);
               }
-              if ((credential !== this.credentialVersion || (handler === this.handlerVersion && refreshed?.trim())) && this.getToken()) continue;
+              if ((credential !== this.credentialVersion || (handler === this.handlerVersion && refreshed?.trim())) && (this.getToken() || this.droppedAt === this.credentialVersion)) continue;
             }
           }
           throw denied;

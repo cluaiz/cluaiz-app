@@ -20,7 +20,8 @@ export type ApiKeyEntry = {
     limits?: (RateWindow & { remaining: number; reset_at: number })[];
 };
 export type IssuedKey = { token: string; name?: string; user?: string };
-export type ApiKeyDirectory = { tokens: ApiKeyEntry[]; key_storage?: KeyStorage };
+/** `api_auth_required`: the login switch; the Engine keeps it as it is when a key is made or removed */
+export type ApiKeyDirectory = { tokens: ApiKeyEntry[]; api_auth_required: boolean; key_storage?: KeyStorage };
 export type AuthConfig = {
     max_api_keys: number;
     key_storage?: KeyStorage;

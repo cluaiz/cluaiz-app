@@ -83,8 +83,6 @@ interface EngineState {
     initEngineSettings: () => Promise<void>;
     updatePermission: (key: keyof PermissionSchema, value: any) => Promise<void>;
     toggleApiAuth: () => Promise<void>;
-    generateApiKey: () => Promise<string>;
-    revokeApiKey: (token: string) => Promise<void>;
     updateAgentSecurityMode: (mode: 'full_access' | 'sandboxed' | 'strict') => Promise<void>;
     updateFirewall: (mode: 'auto' | 'strict' | 'off') => Promise<void>;
     updateTelemetry: (enabled: boolean) => Promise<void>;
@@ -133,7 +131,8 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
             try {
                 // 1. Seed native session token before making any engine calls (IPC in Tauri, Bridge fallback in Web)
                 try {
-                    const sessionToken = await nativeApi.getSessionToken();
+                    // Only for the Engine on this computer: the token is a secret of this computer
+                    const sessionToken = http.isLocalEngine() ? await nativeApi.getSessionToken() : null;
                     if (sessionToken) {
                         http.setToken(sessionToken);
                     }
@@ -400,16 +399,19 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                     const required = !isCurrent;
                     const { tokens } = await systemApi.getPermission().then(response => {
                         const auth = response.permission?.api_auth;
-                        if (!auth || !Array.isArray(auth.tokens) || !auth.tokens.every(token => typeof token === 'string')) {
-                            throw new Error('The Engine did not return a compatible API key inventory.');
+                        if (!auth || !Array.isArray(auth.tokens)) {
+                            throw new Error('The Engine did not return its API key settings.');
                         }
                         return auth;
                     });
                     assertConnection();
-                    const { permission } = await systemApi.updatePermission({ api_auth: { required, tokens } });
+                    // An Engine that hides the keys in its settings changes the switch alone. An older one replaces
+                    // the whole object, so it gets the keys back as it sent them; without them it would delete them.
+                    const hidden = tokens.length > 0 && tokens.every(key => typeof key === 'object' && !key.token && !key.hash);
+                    const { permission } = await systemApi.updatePermission({ api_auth: hidden ? { required } : { required, tokens } });
                     assertConnection();
                     const saved = permission?.api_auth;
-                    if (saved?.required !== required || !Array.isArray(saved.tokens)) {
+                    if (saved?.required !== required || !Array.isArray(saved.tokens) || saved.tokens.length !== tokens.length) {
                         throw new Error('The Engine did not save the requested authentication settings.');
                     }
                     await get().initEngineSettings();
@@ -417,51 +419,11 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 {
                     loading: isCurrent ? 'Disabling API authentication...' : 'Enabling API authentication...',
                     success: isCurrent ? 'API authentication disabled' : 'API authentication enabled',
-                    error: 'Failed to update API authentication'
+                    error: (err: unknown) => `API authentication was not changed: ${err instanceof Error ? err.message : String(err)}`
                 }
             );
         } finally {
             set((state) => ({ pendingKeys: { ...state.pendingKeys, api_auth: false } }));
-        }
-    },
-
-    generateApiKey: async () => {
-        set((state) => ({ pendingKeys: { ...state.pendingKeys, generate_token: true } }));
-        try {
-            return await toast.promise(
-                async () => {
-                    const token = await usePermissionStore.getState().generateAuthToken();
-                    await get().initEngineSettings();
-                    return token;
-                },
-                {
-                    loading: 'Generating API key...',
-                    success: 'New API key generated',
-                    error: 'Failed to generate API key'
-                }
-            );
-        } finally {
-            set((state) => ({ pendingKeys: { ...state.pendingKeys, generate_token: false } }));
-        }
-    },
-
-    revokeApiKey: async (token: string) => {
-        const revokeKey = `revoke_token_${token}`;
-        set((state) => ({ pendingKeys: { ...state.pendingKeys, [revokeKey]: true } }));
-        try {
-            await toast.promise(
-                async () => {
-                    await usePermissionStore.getState().revokeAuthToken(token);
-                    await get().initEngineSettings();
-                },
-                {
-                    loading: 'Revoking API key...',
-                    success: 'API key revoked',
-                    error: 'Failed to revoke API key'
-                }
-            );
-        } finally {
-            set((state) => ({ pendingKeys: { ...state.pendingKeys, [revokeKey]: false } }));
         }
     },
 

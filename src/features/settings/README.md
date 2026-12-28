@@ -20,11 +20,14 @@ from `config.get` and sends a patch containing edited fields to `config.set`.
 Serving and Operations are in Engine & Models. Embedding sources are in
 Vector Generation.
 
-`ApiSecuritySettings.tsx` manages the Engine owner's key policy and uses
-`SecurityAccessLog.tsx` for request filters and client address summaries.
-Changing plain storage to hash needs confirmation. The returned Engine
-note shows the backup path. Key creation, reveal, rotation and revocation
-share the Profile key manager.
+## Security
+
+`SecuritySettings.tsx` has the login switch, then `ProfileKeys` (the key manager of the Profile page, so both
+places do the same) and `ApiSecuritySettings.tsx`, the owner's rules for all keys, with `SecurityAccessLog.tsx`
+for request filters and client address summaries. Each rule has one line that says what it does. Saving a rule
+reads the key list again, so a new limit shows at once. Changing plain storage to hash needs a confirmation;
+the Engine's note shows the path of its backup. How keys and the login work is in
+`src/api/engine/permission/README.md`.
 
 ## Storage
 

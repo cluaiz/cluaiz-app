@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Key, Shield, Terminal } from '@cluaiz/ui/icon';
 import { client } from '../../../api';
-import { permissionApi } from '../../../api/engine/permission/permission.api';
+import { checkKey, cleanKey, connectProblem } from '../../../api/engine/permission/connectKey';
 import { usePermissionStore } from '../../../api/engine/permission/permission.store';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { toast } from '@cluaiz/ui/feedback';
@@ -13,6 +13,7 @@ export function AuthTokenModal() {
   const isOpen = usePermissionStore((s) => s.isAuthModalOpen);
   const setOpen = usePermissionStore((s) => s.setAuthModalOpen);
   const fetchPermission = usePermissionStore((s) => s.fetchPermission);
+  const before = usePermissionStore((s) => s.afterConnect !== null);
 
   const [tokenInput, setTokenInput] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -21,36 +22,27 @@ export function AuthTokenModal() {
 
   const handleConnect = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const cleanToken = tokenInput.trim();
-    if (!cleanToken) {
-      setErrorMsg('Please enter a valid API Bearer token.');
+    const key = cleanKey(tokenInput);
+    if (!key) {
+      setErrorMsg('Paste a key first.');
       return;
     }
 
     setIsVerifying(true);
     setErrorMsg(null);
-
     try {
-      // Set token via unified client and verify against permission endpoint
-      client.setToken(cleanToken);
-      const res = await permissionApi.getPermission();
-      
-      if (res && (res.status === 'success' || Boolean((res as any).permission))) {
-        toast.success('Successfully authenticated with Cluaiz Engine');
-        setOpen(false);
-        setTokenInput('');
-        // Refresh application permissions state
-        await fetchPermission();
-        // Also refresh engine settings so offline guard unlocks
-        await useEngineStore.getState().initEngineSettings();
-      } else {
-        setErrorMsg('Authentication failed: Engine rejected this token.');
-        client.setToken(null);
-      }
+      // Checked before it is used, so a wrong key never replaces one that works
+      const { owner } = await checkKey(key);
+      client.setToken(key);
+      const next = usePermissionStore.getState().afterConnect;
+      setOpen(false);
+      setTokenInput('');
+      toast.success(owner ? 'Connected to the Engine' : 'Connected with an API key. Keys and login settings need the session token.');
+      await fetchPermission();
+      await useEngineStore.getState().initEngineSettings();
+      next?.();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setErrorMsg(`Verification failed: ${msg}`);
-      client.setToken(null);
+      setErrorMsg(connectProblem(err, client.getBaseUrl()));
     } finally {
       setIsVerifying(false);
     }
@@ -63,8 +55,8 @@ export function AuthTokenModal() {
 
   return (
     <Dialog open onClose={handleClose} size="md" icon={<Shield />}
-      title="Engine authentication required"
-      description="API security is active on Cluaiz Engine"
+      title={before ? 'Connect this browser first' : 'This Engine needs a key'}
+      description={before ? 'Once the login is on, this page needs a key too. Give it one now, so you are not locked out.' : 'Its login is on, or the key used until now stopped working.'}
       onSubmit={() => void handleConnect()}
       actions={[
         { label: 'Cancel', variant: 'ghost', onClick: handleClose },
@@ -75,12 +67,13 @@ export function AuthTokenModal() {
         <div className="p-md text-sm rounded-[var(--radius-lg)] bg-[var(--bg-primary)] border border-[var(--border-color)] space-y-sm">
           <div className="flex items-center gap-sm text-[var(--text-secondary)] font-medium">
             <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
-            <span>How to find your token:</span>
+            <span>Where to get a key</span>
           </div>
 
           <p className="text-[var(--text-muted)] text-xs leading-relaxed">
-            If you already generated an API key, paste it below. Otherwise, on the
-            computer running the Engine, use this command to show its session token.
+            Run this command on the computer of the Engine. It shows the session token, which
+            may do everything and is new at every start of the Engine. An API key works too,
+            but it cannot change keys or the login.
           </p>
           <div className="flex items-center justify-between gap-sm">
             <code className="select-all text-sm">cluaiz token session</code>

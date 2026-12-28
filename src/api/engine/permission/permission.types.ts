@@ -1,6 +1,14 @@
+/** A key as the settings hold it. An Engine that keeps keys out of `config.get` sends no `token` and no `hash`. */
+export interface SavedApiKey {
+  name: string;
+  hint?: string;
+  token?: string;
+  hash?: string;
+}
+
 export interface ApiAuth {
   required: boolean;
-  tokens: string[];
+  tokens: SavedApiKey[];
 }
 
 export interface SlotConfig {
@@ -77,19 +85,6 @@ export interface PermissionResponse {
   permission: PermissionSchema;
   lan_ip?: string;
   message?: string;
-}
-
-export interface TokenListResponse {
-  tokens: string[];
-  api_auth_required: boolean;
-}
-
-export interface TokenGenerateResponse extends TokenListResponse {
-  token: string;
-}
-
-export interface TokenRevokeResponse extends TokenListResponse {
-  revoked_token: string;
 }
 
 export interface PendingPermissionRequest {

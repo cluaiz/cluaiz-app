@@ -1,41 +1,60 @@
 import { callCep } from '../../client/cep';
 import { ApiError } from '../../client/errors';
-import type { TokenListResponse, TokenGenerateResponse, TokenRevokeResponse } from './permission.types';
+import type { ApiKeyDirectory, ApiKeyEntry, ApiKeyRule, IssuedKey } from '../profile/security.api';
 
 function invalid(method: string): never {
   // Never attach a token-bearing response to errors or logs.
   throw new ApiError('Engine returned an invalid API-key acknowledgment', 200, 'INVALID_TOKENS_RESPONSE', method);
 }
 
-function keys(value: unknown, method: string): TokenListResponse {
-  const result = value as TokenListResponse | null;
+/** The Engine's key list: names, hints and rules, never a key */
+function directory(value: unknown, method: string): ApiKeyDirectory {
+  const result = value as ApiKeyDirectory | null;
   if (!result || !Array.isArray(result.tokens) || typeof result.api_auth_required !== 'boolean'
-    || !result.tokens.every(token => typeof token === 'string' && token.trim().length > 0)
-    || new Set(result.tokens).size !== result.tokens.length) invalid(method);
-  return { tokens: result.tokens, api_auth_required: result.api_auth_required };
+    || !result.tokens.every((key: ApiKeyEntry | null) => key && typeof key.name === 'string' && key.name.trim())
+    || new Set(result.tokens.map(key => key.name)).size !== result.tokens.length) invalid(method);
+  return result;
 }
 
-export async function listTokens(signal?: AbortSignal): Promise<TokenListResponse> {
-  return keys(await callCep('tokens.list', {}, { signal }), 'tokens.list');
+function issued(value: unknown, name: string, method: string): IssuedKey {
+  const key = value as IssuedKey | null;
+  if (!key || typeof key.token !== 'string' || !key.token.trim() || key.name !== name) invalid(method);
+  return { token: key.token, name: key.name, user: key.user };
 }
 
-export async function createToken(): Promise<TokenGenerateResponse> {
-  const method = 'tokens.create';
-  const value = await callCep<{ token: string }>(method);
-  const result = keys(value, method);
-  if (typeof value.token !== 'string' || !result.tokens.includes(value.token)) invalid(method);
-  return { ...result, token: value.token };
-}
-
-export async function revokeToken(token: string): Promise<TokenRevokeResponse> {
-  if (typeof token !== 'string' || !token.trim() || token !== token.trim()) {
-    throw new ApiError('An API key is required', 400, 'INVALID_TOKEN_REQUEST', 'tokens.revoke');
+function named(name: string, method: string): string {
+  if (typeof name !== 'string' || !name || name !== name.trim()) {
+    throw new ApiError('An API key name is required', 400, 'INVALID_TOKEN_REQUEST', method);
   }
+  return name;
+}
+
+export async function listKeys(signal?: AbortSignal): Promise<ApiKeyDirectory> {
+  return directory(await callCep('tokens.list', {}, { signal }), 'tokens.list');
+}
+
+/** The full key is in this reply; the App itself keeps the access it has and never starts to use the new key. */
+export async function createKey(name: string, rules: ApiKeyRule = {}): Promise<IssuedKey> {
+  const method = 'tokens.create';
+  const value = await callCep(method, { name: named(name, method), ...rules });
+  if (!directory(value, method).tokens.some(key => key.name === name)) invalid(method);
+  return issued(value, name, method);
+}
+
+export async function showKey(name: string): Promise<IssuedKey> {
+  const method = 'tokens.show';
+  return issued(await callCep(method, { token: named(name, method) }), name, method);
+}
+
+export async function rotateKey(name: string): Promise<IssuedKey> {
+  const method = 'tokens.rotate';
+  return issued(await callCep(method, { token: named(name, method) }), name, method);
+}
+
+export async function revokeKey(name: string): Promise<ApiKeyDirectory> {
   const method = 'tokens.revoke';
-  const value = await callCep<{ revoked_token: string }>(method, { token });
-  const result = keys(value, method);
-  // App sends the complete key, not an index or ambiguous masked key.
-  if (value.revoked_token !== token || result.tokens.includes(token)
-    || (!result.tokens.length && result.api_auth_required)) invalid(method);
-  return { ...result, revoked_token: value.revoked_token };
+  const value = await callCep<{ revoked?: string }>(method, { token: named(name, method) });
+  const left = directory(value, method);
+  if (value.revoked !== name || left.tokens.some(key => key.name === name)) invalid(method);
+  return left;
 }

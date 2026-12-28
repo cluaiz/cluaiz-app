@@ -4,7 +4,7 @@ import type { ApiKeyRule, IssuedKey } from '../../api/engine/profile/security.ap
 import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
 import { Button } from '@cluaiz/ui/button';
 import { Card } from '@cluaiz/ui/display';
-import { PageSkeleton } from '@cluaiz/ui/feedback';
+import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { useProfileQuery } from './useProfileQuery';
@@ -25,6 +25,9 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
     const storage = keys.data?.key_storage;
     const refresh = () => setRevision(value => value + 1);
     const error = keys.error || settings.error;
+    const copy = (key: IssuedKey) => navigator.clipboard.writeText(key.token);
+    const revokeText = (name: string) => `Programs that use ${name} are refused at once.`
+        + (count === 1 && keys.data?.api_auth_required ? ' It is the last key, and the login stays on: other programs cannot connect until you create a new one. This App keeps its access.' : '');
     return <Card className="space-y-lg p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-xs">
             <h2 className="text-lg font-semibold">API keys</h2>
@@ -64,22 +67,36 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     {storage && <ApiKeyRules disabled={busy || count >= max} />}
                     <Button type="submit" disabled={busy || !name.trim() || count >= max}>Create API key</Button>
                 </form>
+                {count >= max && <p className="text-base">All {max} keys are in use. Revoke one, or raise the maximum in Settings &gt; Security.</p>}
                 {count > 0 && <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
                     {keys.data?.tokens.map(key => <li key={key.name} className="flex flex-wrap items-center justify-between gap-md py-md">
-                        <div className="space-y-xs break-all text-base">
+                        <div className="space-y-xs [overflow-wrap:anywhere] text-base">
                             <p className="font-medium">{key.name} {key.hint && <span className="font-mono text-[var(--text-secondary)]">{key.hint}</span>}</p>
                             {storage && <p className="text-sm text-[var(--text-secondary)]">
                                 {key.expired ? 'Expired' : key.expires_at ? `Expires ${new Date(key.expires_at).toLocaleString()}` : 'No expiry'}
                                 {' · '}{key.last_used_at ? `Last used ${new Date(key.last_used_at).toLocaleString()}` : 'Never used'}
                             </p>}
+                            {key.stored === 'hash' && <p className="text-sm text-[var(--text-secondary)]">Kept as a hash, so it cannot be shown again. Rotate gives a new key.</p>}
                             {key.limits?.map(limit => <p key={limit.window_seconds} className="text-sm text-[var(--text-secondary)]">
                                 {limit.remaining} of {limit.max_requests} left per {limit.window_seconds} s
                                 {' · '}Resets {new Date(limit.reset_at * 1000).toLocaleTimeString()}
                             </p>)}
                         </div>
                         <div className="flex flex-wrap gap-sm">
-                            {storage === 'plain' && key.stored === 'plain' && <Button variant="outline" size="sm" disabled={busy}
-                                onClick={() => run(async () => setIssued({ key: await profileApi.showKey(key.name), revealed: true }))}>Show key</Button>}
+                            {key.stored === 'plain' && <>
+                                <Button variant="outline" size="sm" disabled={busy} onClick={() => run(async () => {
+                                    setCopied(undefined);
+                                    setIssued({ key: await profileApi.showKey(key.name), revealed: true });
+                                })}>Show key</Button>
+                                <Button variant="outline" size="sm" disabled={busy} onClick={() => run(async () => {
+                                    const full = await profileApi.showKey(key.name);
+                                    // The browser refused the clipboard: the key is shown, to copy it by hand
+                                    await copy(full).then(() => toast.success(`Key ${key.name} copied`), () => {
+                                        setCopied('Could not copy. Select the key and copy it.');
+                                        setIssued({ key: full, revealed: true });
+                                    });
+                                })}>Copy</Button>
+                            </>}
                             {storage && <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirm({ name: key.name, rotate: true })}>Rotate</Button>}
                             <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirm({ name: key.name, rotate: false })}>Revoke</Button>
                         </div>
@@ -91,7 +108,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
             description={issued.revealed ? undefined : 'Copy this key before closing.'}
             footer={copied && <span role="status">{copied}</span>}
             actions={[{ label: 'Copy key', onClick: () => {
-                void navigator.clipboard.writeText(issued.key.token).then(() => setCopied('Copied'), () => setCopied('Could not copy the key.'));
+                void copy(issued.key).then(() => setCopied('Copied'), () => setCopied('Could not copy. Select the key and copy it.'));
             } }]}>
             <div className="space-y-lg">
                 {issued.key.user && <div className="space-y-xs">
@@ -104,7 +121,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
         {confirm && <Dialog open size="sm" tone="danger"
             title={confirm.rotate ? 'Rotate API key' : 'Revoke API key'}
             description={confirm.rotate ? `Replace the key for ${confirm.name}? The current key stops working immediately.`
-                : count === 1 ? 'Revoking the last key also turns off API key authentication in the Engine.' : `Revoke access for ${confirm.name}?`}
+                : revokeText(confirm.name)}
             onClose={() => setConfirm(undefined)}
             actions={[
                 { label: 'Cancel', onClick: () => setConfirm(undefined) },

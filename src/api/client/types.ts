@@ -8,6 +8,7 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   authToken?: string;
 }
 
+/** After a 401: the key to use now; '' when the Engine answers without a key (the refused one is dropped); null when there is none */
 export type AuthTokenSyncHandler = () => Promise<string | null>;
 
 export interface IApiClient {

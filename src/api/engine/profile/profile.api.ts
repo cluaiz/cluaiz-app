@@ -1,5 +1,6 @@
 import { callCep } from '../../client/cep';
-import type { ApiKeyRule, ApiKeyDirectory, IssuedKey, AuthConfig } from './security.api';
+import { createKey, listKeys, revokeKey, rotateKey, showKey } from '../permission/tokens';
+import type { AuthConfig } from './security.api';
 
 export type MemberRole = 'admin' | 'member' | 'viewer';
 export type OrganizationRole = 'owner' | MemberRole;
@@ -62,11 +63,7 @@ export const profileApi = {
     removeMember: (org_id: string, user_id: string) => callCep('orgs.remove_member', { org_id, user_id }),
     authSettings: (signal?: AbortSignal) => callCep<{ auth: AuthConfig & { oidc: CompanySignIn } }>('config.get', { section: 'auth' }, { signal }),
     saveCompanySignIn: (oidc: CompanySignIn) => callCep('config.set', { section: 'auth', patch: { oidc } }),
-    listKeys: (signal?: AbortSignal) => callCep<ApiKeyDirectory>('tokens.list', {}, { signal }),
-    createKey: (name: string, rules: ApiKeyRule = {}) => callCep<IssuedKey>('tokens.create', { name, ...rules }),
-    showKey: (token: string) => callCep<IssuedKey>('tokens.show', { token }),
-    rotateKey: (token: string) => callCep<IssuedKey>('tokens.rotate', { token }),
-    revokeKey: async (name: string) => { await callCep('tokens.revoke', { token: name }); },
+    listKeys, createKey, showKey, rotateKey, revokeKey,
     usage: (range: UsageRange, signal?: AbortSignal) => callCep<{ rows: UsageRow[] }>('usage.get', { ...range, format: 'json' }, { signal }),
     usageCsv: (range: UsageRange) => callCep<{ csv: string }>('usage.get', { ...range, format: 'csv' }),
     backup: () => callCep<{ path: string }>('system.backup', {}, { timeoutMs: 0 }),

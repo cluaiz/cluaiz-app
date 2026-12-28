@@ -44,29 +44,41 @@ All operations below use the shared `POST /v1/cep` caller. Features call the fac
 |---|---|---|
 | `getPermission(signal?)` | `config.get` | `section: "engine"`; existing App `permission` container |
 | `updatePermission(patch, signal?)` | `config.set` | Engine-section patch; saved settings |
-| `listAuthTokens(signal?)` | `tokens.list` | `tokens: string[]`, `api_auth_required: boolean` |
-| `generateAuthToken()` | `tokens.create` | Same fields plus `token`, which must occur in the returned list |
-| `revokeAuthToken(token)` | `tokens.revoke` | Complete key from saved inventory; same fields plus matching `revoked_token` |
 | `getPendingPermissions(signal?)` | `approvals.list` | `pending`, possibly empty; each record has id, principal, method, target, created_at, expires_at, status |
 | `approvePermission(id, feedback?, remember?)` | `approvals.approve` | `approval_id`, optional feedback, and `remember: "chat"` for the chat card's "Allow in chat" (the Engine lets that tool run without asking in that chat for 60 minutes); matching `approval` with `approved` status |
 | `rejectPermission(id, feedback?)` | `approvals.reject` | Same input; matching `approval` with `rejected` status |
 
 Decision calls also accept the existing `{request_id, feedback?}` facade argument. The Engine timestamps stay RFC3339 strings; the App does not invent creation times. Decisions do not automatically retry the protected operation. A waiting chat call is resumed by the Engine; a generic CEP approval may require the original caller to retry with its approval metadata.
 
-## API keys and the desktop session secret
+## API keys
 
-Configurable API keys and the native desktop session secret are different credentials. The session secret is not a member of `tokens.list`. Removing an unrelated key must therefore preserve that secret. If the active credential is the exact revoked key, the store selects the first remaining configurable key, or clears it when none remain. Desktop creation preserves an already-active session credential.
+`tokens.ts` is the only place that calls `tokens.*`: `listKeys`, `createKey`, `showKey`, `rotateKey` and `revokeKey`, by key name. `profileApi` passes them on, and one manager (`features/profile/ProfileAccountControls.tsx`, `ProfileKeys`) shows them on the Profile page and in Settings > Security. A list has names, hints and rules, never a key; an answer that does not fit is an error without the answer in it. The limit of keys is the Engine's (`auth.max_api_keys`).
 
-On the legacy API authentication screen, the toggle sends the existing key
-inventory because Engine v0.2.0 replaces the whole `api_auth` object.
-Only Generate New Key calls `tokens.create`. The browser saves the acknowledged
-key after manual generation. The desktop preserves its session credential.
+| Decision | Why | Not taken |
+|---|---|---|
+| A new key never becomes the App's own | A key is its own user and not the owner: the App would lose the right to manage keys and the login | Saving the made key in the browser |
+| The login switch is saved alone (`api_auth: {required}`) | The Engine keeps the keys | Sending the list each time. It is still sent to an Engine that shows full keys in `config.get`, because that one replaces the whole object and would delete them |
+| Turning the login on in a browser without a key asks for a key first | The page would lock itself out | A warning only |
+| A pasted key is checked (`connectKey.ts`) before it replaces the one in use | A typing mistake must not cost a working key | Set, try, clear |
 
-The App applies the returned `api_auth_required` flag. In the current Engine, revoking the last configurable key turns API authentication off. Creating a key does not turn authentication on; that remains an Engine setting. The store must not guess either flag from list length. The Engine enforces its key limit; a refusal stays an error rather than returning an empty token and a success toast.
+## The key the App itself uses
+
+The shared HTTP client (`api/client/http.ts`) keeps one key in the browser's storage, with the computer it was given for. It is not sent to an Engine on another computer; ports and loopback names of this computer count as the same one. The desktop App reads the session token of the Engine on this computer, which is new at every Engine start, and never sends it elsewhere.
+
+After a 401 the rule in `permission.store.ts` decides once:
+
+| Case | What happens |
+|---|---|
+| Desktop, and the session token on disk is another one | It is used, and the call is repeated |
+| The key is refused, and the Engine answers without a key (login off) | The key is dropped, and the call is repeated without one |
+| The key is refused, and the login is on | The key is dropped and a new one is asked for (`AuthTokenModal`). It is not sent again, because the Engine counts wrong keys and can make the address wait |
+| The Engine cannot be asked | The key stays; the call fails with its own error |
+
+At an App start with a saved key one small call (`users.me`) goes first and the others wait for it, so a dead key is sent once instead of once for each call. Another window that gets or drops a key changes this one through the `storage` event.
 
 ## Concurrency and errors
 
-- Only one local key mutation runs at a time. Another simultaneous key action is refused before dispatch.
+- The key manager runs one action at a time. A change of the connection ends a running call with `STALE_CONNECTION`.
 - Each approval id has its own in-flight lock. Different decisions may complete independently; one failure cannot restore another request that was already approved.
 - Pending requests remain visible until the Engine acknowledges their exact id and requested status. A failed decision throws to the existing caller.
 - Version guards prevent old polls/settings reads from overwriting newer results. Reset or connection changes invalidate pending work; the previous Engine's result cannot update the current store or credential.
@@ -80,6 +92,6 @@ The existing chat approval card delegates decisions to this store. It disables b
 
 The chat SSE event currently carries no authoritative deadline. The card shows “Awaiting decision” instead of restarting a local countdown when rendered. Expired/missing approvals return the Engine error when answered; this change does not add background expiry synchronization or a new approval-center screen.
 
-`test/cep_permission.test.cjs` exercises the actual adapters/stores at the shared-client boundary: token limits/refusals, preserved session secrets, last-key auth state, pending/acknowledged decisions, stale polls, connection switches and Settings delegation.
+`test/cep_permission.test.cjs` exercises the actual adapters/stores at the shared-client boundary: pending/acknowledged decisions, stale polls, connection switches and the login switch. `test/api_keys.test.cjs` covers the key contract, every row of the table above, two windows, blocked storage and both kinds of Engine. `python test/api_keys_browser.py [folder]` does the same in the real page with a made-up Engine: make, copy, show, rotate, limit, login on and off, last key, Engine restart, hashed keys.
 
 Native packaged acceptance and real model-driven chat resumption need separate acceptance runs. These adapter checks do not prove that every App API group has migrated. Engine authorization, approval lifetimes, protected-call retry and persistence remain Engine-owned.

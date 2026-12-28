@@ -7,7 +7,6 @@ import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import type {
   PermissionSchema,
   PendingPermissionRequest,
-  TokenListResponse,
 } from './permission.types';
 
 export interface PermissionState {
@@ -17,46 +16,27 @@ export interface PermissionState {
   status: Status;
   error: string | null;
   isAuthModalOpen: boolean;
+  /** What waits for a working key: runs once the App is connected with one */
+  afterConnect: (() => void) | null;
 
   // Actions
   fetchPermission: () => Promise<void>;
   updatePermission: (patch: Partial<PermissionSchema>) => Promise<void>;
-  generateAuthToken: () => Promise<string>;
-  revokeAuthToken: (token: string) => Promise<void>;
   fetchPendingPermissions: () => Promise<void>;
   approvePermission: (requestId: string, feedback?: string, remember?: 'chat') => Promise<void>;
   rejectPermission: (requestId: string, feedback?: string) => Promise<void>;
-  setAuthModalOpen: (open: boolean) => void;
+  setAuthModalOpen: (open: boolean, afterConnect?: () => void) => void;
   reset: () => void;
 }
 
 export const usePermissionStore = create<PermissionState>((set, get) => {
-  let epoch = 0, permissionVersion = 0, pendingVersion = 0, tokenBusy = false;
+  /** The last key the Engine refused while its login is on; a session token left by an earlier Engine start is one */
+  let deadKey: string | null = null;
+  let epoch = 0, permissionVersion = 0, pendingVersion = 0;
   const deciding = new Set<string>();
   const assertCurrent = (started: number) => {
     if (started !== epoch) throw new ApiError('Engine connection changed; refresh before continuing', 409, 'STALE_PERMISSION_REQUEST');
   };
-  async function tokenAction<T extends TokenListResponse>(request: () => Promise<T>, apply: (saved: T) => void): Promise<T> {
-    if (tokenBusy) throw new ApiError('Another API-key action is pending', 409, 'TOKEN_ACTION_PENDING');
-    const started = epoch;
-    tokenBusy = true;
-    ++permissionVersion;
-    try {
-      const saved = await request();
-      assertCurrent(started);
-      ++permissionVersion;
-      apply(saved);
-      const current = get().permissions;
-      set({ ...(current && { permissions: { ...current,
-        api_auth: { required: saved.api_auth_required, tokens: saved.tokens } } }), status: 'success', error: null });
-      return saved;
-    } catch (err) {
-      if (started === epoch) set({ error: errorMessage(err) });
-      throw err;
-    } finally {
-      if (started === epoch) tokenBusy = false;
-    }
-  }
   async function decide(requestId: string, approved: boolean, feedback?: string, remember?: 'chat') {
     if (deciding.has(requestId)) throw new ApiError('This approval is already being submitted', 409, 'APPROVAL_ACTION_PENDING');
     const started = epoch;
@@ -77,25 +57,39 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
   useConnectionStore.subscribe((current, previous) => {
     if (current.protocol !== previous.protocol || current.host !== previous.host || current.port !== previous.port) get().reset();
   });
-  // Register automatic 401 token sync handler with centralized http client
-  http.setAuthTokenSyncHandler(async () => {
-    const started = epoch;
+  /** Whether the Engine answers a call without a key; undefined when it could not be asked */
+  async function answersWithoutKey(): Promise<boolean | undefined> {
     try {
-      // 1. In Desktop (Tauri), read the secret session token or permission.json directly from native IPC
-      if (nativeApi.isDesktop()) {
-        const sessionToken = await nativeApi.getSessionToken();
+      await http.request('/v1/cep', { method: 'POST', skipAuth: true,
+        body: { jsonrpc: '2.0', id: 1, method: 'users.me', params: {} } });
+      return true;
+    } catch (err) {
+      return err instanceof ApiError && err.status === 401 ? false : undefined;
+    }
+  }
+  // What to do after a 401, called by the shared HTTP client (AuthTokenSyncHandler)
+  http.setAuthTokenSyncHandler(async () => {
+    const started = epoch, refused = http.getToken();
+    try {
+      // The desktop App reads the session token of the Engine on this computer; it changes at every Engine start
+      if (nativeApi.isDesktop() && http.isLocalEngine()) {
+        const session = (await nativeApi.getSessionToken())?.trim();
         if (started !== epoch) return null;
-        if (sessionToken && sessionToken.trim()) {
-          return sessionToken.trim();
-        }
+        if (session && session !== refused && session !== deadKey) return session;
       }
     } catch {
-      // Return null on failure to prevent endless retry loops
+      // Without a session token the checks below decide
     }
-    // Auto-prompt user with AuthTokenModal strictly if engine explicitly enforces authentication
-    if (started === epoch && get().permissions?.api_auth?.required) {
-      set({ isAuthModalOpen: true });
+    if (refused) {
+      const open = await answersWithoutKey();
+      if (started !== epoch || http.getToken() !== refused) return null;
+      if (open) return '';
+      if (open === undefined) return null;
+      // Not sent again: every wrong key counts, and too many lock this address out for a minute
+      deadKey = refused;
+      http.setToken(null);
     }
+    if (started === epoch) set({ isAuthModalOpen: true });
     return null;
   });
 
@@ -106,15 +100,16 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
     status: 'idle',
     error: null,
     isAuthModalOpen: false,
+    afterConnect: null,
 
-    setAuthModalOpen: (open: boolean) => set({ isAuthModalOpen: open }),
+    setAuthModalOpen: (open, afterConnect) => set({ isAuthModalOpen: open, afterConnect: afterConnect ?? null }),
 
     fetchPermission: async () => {
       const started = epoch, version = ++permissionVersion;
       set({ status: 'pending', error: null });
       try {
         // 1. Seed token from native desktop session or permission.json before making the call
-        if (nativeApi.isDesktop() && !http.getToken()) {
+        if (nativeApi.isDesktop() && http.isLocalEngine() && !http.getToken()) {
           const sessionToken = await nativeApi.getSessionToken();
           assertCurrent(started);
           if (sessionToken && sessionToken.trim()) {
@@ -170,20 +165,6 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
       }
     },
 
-    generateAuthToken: async () => {
-      const saved = await tokenAction(permissionApi.generateAuthToken, result => {
-        if (!nativeApi.isDesktop() || !http.getToken()) http.setToken(result.token);
-      });
-      return saved.token;
-    },
-
-    revokeAuthToken: async (token: string) => {
-      await tokenAction(() => permissionApi.revokeAuthToken(token), saved => {
-        // A desktop session secret is not part of tokens.list; absence there does not revoke it.
-        if (http.getToken() === saved.revoked_token) http.setToken(saved.tokens[0] ?? null);
-      });
-    },
-
     fetchPendingPermissions: async () => {
       const started = epoch, version = ++pendingVersion;
       try {
@@ -199,8 +180,8 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
 
     reset: () => {
       ++epoch; ++permissionVersion; ++pendingVersion;
-      tokenBusy = false;
       deciding.clear();
+      deadKey = null;
       set({
         permissions: null,
         lanIp: null,
@@ -208,6 +189,7 @@ export const usePermissionStore = create<PermissionState>((set, get) => {
         status: 'idle',
         error: null,
         isAuthModalOpen: false,
+        afterConnect: null,
       });
     },
   };

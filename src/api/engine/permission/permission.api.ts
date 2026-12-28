@@ -1,6 +1,5 @@
 import { getConfig, setConfig } from '../config/config.api';
 import { ApiError } from '../../client/errors';
-import { listTokens, createToken, revokeToken } from './tokens';
 import { listApprovals, decideApproval } from './approvals';
 import type {
   PermissionResponse,
@@ -35,9 +34,6 @@ export const permissionApi = {
     return engineSettings({ engine: await setConfig('engine', payload, signal) });
   },
 
-  listAuthTokens: listTokens,
-  generateAuthToken: createToken,
-  revokeAuthToken: revokeToken,
   getPendingPermissions: listApprovals,
 
   /**

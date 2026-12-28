@@ -5,100 +5,22 @@ const record=(id='ap_owned',status='pending')=>({id,principal:'agent',method:'mc
     created_at:'2026-10-27T10:00:00Z',expires_at:'2026-10-27T10:05:00Z',status});
 const normalize=value=>JSON.parse(JSON.stringify(value));
 const deferred=()=>{let resolve;return {promise:new Promise(r=>resolve=r),resolve:value=>resolve(value)};};
-function storeFor(h,active='session-secret',desktop=false){
+function storeFor(h,active='session-secret',desktop=false,local=true){
     let token=active,subscriber,synchronize;
-    const http={getToken:()=>token,setToken:value=>{token=value;},setAuthTokenSyncHandler:handler=>{synchronize=handler;}};
+    const http={getToken:()=>token,setToken:value=>{token=value;},isLocalEngine:()=>local,request:async()=>{const error=Error('Offline');throw error;},setAuthTokenSyncHandler:handler=>{synchronize=handler;}};
     const connection={subscribe:fn=>{subscriber=fn;}};
     const store=load('src/api/engine/permission/permission.store.ts',{
         zustand:require('zustand'),'../../client':{http,errorMessage:h.errors.errorMessage},'./permission.api':h,
         '../../app/native/native.api':{nativeApi:{isDesktop:()=>desktop,getSessionToken:async()=> ' owned-native-key '}},'../../client/errors':h.errors,
         '../../../store/engine/useConnectionStore':{useConnectionStore:connection},
     }).usePermissionStore;
-    store.setState({permissions:{lazy_load_model:true,api_auth:{required:true,tokens:['key-a','key-b']}}});
+    store.setState({permissions:{lazy_load_model:true,api_auth:{required:true,tokens:[{name:'key-a'},{name:'key-b'}]}}});
     return {store,http,synchronize:()=>synchronize(),switchConnection:()=>subscriber({host:'new',port:8000,protocol:'http'},{host:'old',port:8000,protocol:'http'})};
 }
-
-test('token facade uses only CEP and retains real authentication state',async()=>{
-    const h=harness((url,body)=>reply(body,body.method==='tokens.list'?{tokens:[],api_auth_required:false}:
-        body.method==='tokens.create'?{tokens:['key-new'],token:'key-new',api_auth_required:false}:
-        {tokens:[],revoked_token:'key-new',api_auth_required:false}));
-    const signal=new AbortController().signal;
-    assert.deepEqual(normalize(await h.permissionApi.listAuthTokens(signal)),{tokens:[],api_auth_required:false});
-    assert.equal(h.requests[0].options.signal,signal);
-    assert.equal((await h.permissionApi.generateAuthToken()).token,'key-new');
-    assert.equal((await h.permissionApi.revokeAuthToken('key-new')).api_auth_required,false);
-    assert.ok(h.requests.every(r=>r.url==='/v1/cep'));
-    assert.deepEqual(normalize(h.requests.map(r=>[r.body.method,r.body.params])),[
-        ['tokens.list',{}],['tokens.create',{}],['tokens.revoke',{token:'key-new'}]]);
-});
 
 test('native auth synchronization returns its key without changing the credential outside the request owner',async()=>{
     const h=harness(()=>{throw Error('Unexpected network request');});const {http,synchronize}=storeFor(h,'owned-current',true);
     assert.equal(await synchronize(),'owned-native-key');assert.equal(http.getToken(),'owned-current');
-});
-
-test('token responses cannot invent a created/revoked key, auth flag or fallback list',async()=>{
-    for(const value of [null,{}, {tokens:['key-a','key-a'],api_auth_required:true},
-        {tokens:['key-a'],token:'other',api_auth_required:true}]){
-        const h=harness((url,body)=>reply(body,value));
-        await assert.rejects(h.permissionApi.generateAuthToken(),e=>e.statusText==='INVALID_TOKENS_RESPONSE');
-    }
-    for(const value of [{tokens:[],revoked_token:'other',api_auth_required:false},
-        {tokens:['key-a'],revoked_token:'key-a',api_auth_required:true},
-        {tokens:[],revoked_token:'key-a',api_auth_required:true}]){
-        const h=harness((url,body)=>reply(body,value));
-        await assert.rejects(h.permissionApi.revokeAuthToken('key-a'),e=>e.statusText==='INVALID_TOKENS_RESPONSE');
-    }
-    const h=harness(()=>{throw Error('Must not dispatch');});
-    await assert.rejects(h.permissionApi.revokeAuthToken('  '));assert.equal(h.requests.length,0);
-});
-
-test('CEP token limit and save failures keep real error identity without a success value',async()=>{
-    const h=harness((url,body)=>({jsonrpc:'2.0',id:body.id,error:{code:-32005,message:'At most 5 API keys',data:{type:'token_limit'}}}));
-    const {store,http}=storeFor(h);
-    await assert.rejects(store.getState().generateAuthToken(),e=>e.code===-32005&&e.data.type==='token_limit');
-    assert.equal(http.getToken(),'session-secret');assert.equal(store.getState().permissions.api_auth.tokens.length,2);
-    assert.equal(store.getState().error,'At most 5 API keys');
-});
-
-test('revoking another API key preserves the desktop session secret and applies last-key auth-off',async()=>{
-    const h=harness((url,body)=>reply(body,{tokens:[],api_auth_required:false,revoked_token:'key-a'}));
-    const {store,http}=storeFor(h);await store.getState().revokeAuthToken('key-a');
-    assert.equal(http.getToken(),'session-secret');
-    assert.deepEqual(normalize(store.getState().permissions.api_auth),{required:false,tokens:[]});
-});
-
-test('revoking the active key switches only after matching acknowledgment; refusal leaves state untouched',async()=>{
-    let denied=true;const h=harness((url,body)=>denied?Promise.reject(Error('Write refused')):
-        reply(body,{tokens:['key-b'],api_auth_required:true,revoked_token:'key-a'}));
-    const {store,http}=storeFor(h,'key-a');
-    await assert.rejects(store.getState().revokeAuthToken('key-a'),/Write refused/);
-    assert.equal(http.getToken(),'key-a');assert.equal(store.getState().permissions.api_auth.tokens.length,2);
-    denied=false;await store.getState().revokeAuthToken('key-a');assert.equal(http.getToken(),'key-b');
-});
-
-test('creation preserves an existing session and serializes local token mutations',async()=>{
-    const hold=deferred();const h=harness(async(url,body)=>{await hold.promise;return reply(body,{token:'new-key',tokens:['new-key'],api_auth_required:false});});
-    const {store,http}=storeFor(h,'session-secret',true);const pending=store.getState().generateAuthToken();
-    await assert.rejects(store.getState().revokeAuthToken('key-a'),e=>e.statusText==='TOKEN_ACTION_PENDING');
-    assert.equal(h.requests.length,1);hold.resolve();assert.equal(await pending,'new-key');
-    assert.equal(http.getToken(),'session-secret');assert.equal(store.getState().permissions.api_auth.required,false);
-});
-
-test('token completions after connection change cannot overwrite keys or session',async()=>{
-    const hold=deferred();const h=harness(async(url,body)=>{await hold.promise;return reply(body,{token:'new-key',tokens:['new-key'],api_auth_required:true});});
-    const {store,http,switchConnection}=storeFor(h);const pending=store.getState().generateAuthToken();switchConnection();hold.resolve();
-    await assert.rejects(pending,e=>e.statusText==='STALE_PERMISSION_REQUEST');
-    assert.equal(store.getState().permissions,null);assert.equal(store.getState().error,null);assert.equal(http.getToken(),'session-secret');
-});
-
-test('older permission reads cannot restore a key already revoked',async()=>{
-    const hold=deferred();const h=harness(async(url,body)=>{
-        if(body.method==='config.get'){await hold.promise;return reply(body,{engine:{lazy_load_model:true,api_auth:{required:true,tokens:['key-a']}}});}
-        return reply(body,{tokens:[],api_auth_required:false,revoked_token:'key-a'});
-    });const {store}=storeFor(h);const reading=store.getState().fetchPermission();
-    await store.getState().revokeAuthToken('key-a');hold.resolve();await reading;
-    assert.equal(store.getState().permissions.api_auth.required,false);assert.equal(store.getState().status,'success');
 });
 
 test('approval facade sends approval_id, preserves feedback and validates actual identity/status/times',async()=>{
@@ -152,20 +74,6 @@ test('pending reads and decisions after reset cannot repopulate a different conn
     assert.equal(store.getState().pendingRequests.length,0);assert.equal(store.getState().error,null);
 });
 
-test('settings token actions reuse permission store and propagate errors rather than toast false success',async()=>{
-    const {create}=require('zustand');const calls=[];
-    const permission={generateAuthToken:async()=>{calls.push('create');return 'created';},revokeAuthToken:async()=>{calls.push('revoke');throw Error('Not saved');}};
-    const engine=load('src/store/engine/useEngineStore.ts',{
-        zustand:{create},'../../core/tauri-api':{isTauri:()=>false},'@tauri-apps/api/event':{},
-        './useConnectionStore':{useConnectionStore:{}},'../../api':{usePermissionStore:{getState:()=>permission}},
-        '@cluaiz/ui/feedback':{toast:{promise:fn=>fn()}},
-    }).useEngineStore;
-    engine.setState({initEngineSettings:async()=>{calls.push('refresh');}});
-    assert.equal(await engine.getState().generateApiKey(),'created');
-    await assert.rejects(engine.getState().revokeApiKey('key-a'),/Not saved/);
-    assert.deepEqual(calls,['create','refresh','revoke']);assert.equal(engine.getState().pendingKeys.generate_token,false);
-});
-
 test('legacy authentication toggle never creates keys and preserves the existing inventory', async () => {
     const calls = [];
     const connection = { protocol: 'http', host: '127.0.0.1', port: 8011 };
@@ -197,11 +105,4 @@ test('legacy authentication toggle never creates keys and preserves the existing
     await store.getState().toggleApiAuth();
     await store.getState().toggleApiAuth();
     assert.deepEqual(calls, ['enable', 'refresh', 'disable', 'refresh', 'enable', 'refresh', 'disable', 'refresh']);
-});
-
-test('manual API key generation saves the acknowledged key for the browser', async () => {
-    const h = harness((url, body) => reply(body, { token: 'new-key', tokens: ['new-key'], api_auth_required: false }));
-    const { store, http } = storeFor(h);
-    await store.getState().generateAuthToken();
-    assert.equal(http.getToken(), 'new-key');
 });
