@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { useThemeStore, applyRadiusToDom, isThemeDark } from '../store/ui/useThemeStore';
-import { THEMES, THEME_CHOICES, themePalette } from '@cluaiz/ui/theme';
+import { useThemeStore, appPalette, isAppDark, isMidBackground, isThemeDark } from '../store/ui/useThemeStore';
+import { THEMES } from '@cluaiz/ui/theme';
 import { fontStack, loadFonts } from '../config/fonts';
 import { resolveCodeTheme } from '../config/codeThemes';
 import { deriveThemeVars } from '@cluaiz/ui/theme';
@@ -17,6 +17,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         fontFamily, 
         darkAccent, 
         lightAccent,
+        themeBackgrounds,
         localFontSize,
         bgGlowOpacity,
         borderRadius,
@@ -43,9 +44,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }, [followSystem, setTheme]);
 
     // Code block colours: one <style> element holding the chosen highlight.js style, and the set's own
-    // background and text colour for the block body (the App's colours when the choice is 'auto')
+    // background and text colour for the block body. With 'auto' the body has the App's colours, except on a background
+    // far from black and white, where the words of the set could not be read: there it keeps the set's own.
+    const dark = useThemeStore(isAppDark), midBackground = useThemeStore(isMidBackground);
     useEffect(() => {
-        const { theme: set, custom } = resolveCodeTheme(codeTheme, isThemeDark(theme));
+        const { theme: set, custom: chosen } = resolveCodeTheme(codeTheme, dark), custom = chosen || midBackground;
         const css = set.css ?? '';
         document.documentElement.style.setProperty('--code-bg', custom ? set.bg! : 'var(--bg-primary)');
         document.documentElement.style.setProperty('--code-fg', custom ? set.fg! : 'var(--text-primary)');
@@ -56,7 +59,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
             document.head.appendChild(tag);
         }
         tag.textContent = css;
-    }, [codeTheme, theme]);
+    }, [codeTheme, dark, midBackground]);
 
     // Reduce motion: CSS stops transitions (base.css .reduce-motion); MotionConfig below stops framer-motion
     useEffect(() => {
@@ -70,9 +73,8 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
     useEffect(() => {
         const root = document.documentElement;
-        // A Settings theme is its family's variant for the chosen accent (background, accent and text together)
-        const accent = isThemeDark(theme) ? darkAccent : lightAccent;
-        const activeTheme = THEME_CHOICES.includes(theme) ? themePalette(theme, accent) : (THEMES[theme] || THEMES.dark);
+        // The chosen background gives page, surfaces, borders and text; the accent only the brand colour
+        const activeTheme = appPalette({ theme, darkAccent, lightAccent, themeAccents: {}, themeBackgrounds });
 
         // Remove previous theme classes
         Object.values(THEMES).forEach((t) => {
@@ -86,10 +88,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         root.classList.remove('custom-cursor-active');
 
         // Every derived variable comes from one pure function in the SDK (the showcase sandbox uses it too)
-        const isDarkTheme = isThemeDark(theme);
         const { vars, rootFontSize } = deriveThemeVars(activeTheme, {
-            dark: isDarkTheme,
-            accent: isDarkTheme ? darkAccent : lightAccent,
+            dark: activeTheme.dark,
+            accent: isThemeDark(theme) ? darkAccent : lightAccent,
+            backgroundTint: activeTheme.tint,
             bgGlowOpacity,
             borderStrength,
             fontSize: localFontSize,
@@ -99,7 +101,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
         });
         for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
         root.style.fontSize = rootFontSize;
-    }, [theme, textScale, fontFamily, darkAccent, lightAccent, localFontSize, bgGlowOpacity, borderRadius, borderStrength, compactMode]);
+    }, [theme, textScale, fontFamily, darkAccent, lightAccent, themeBackgrounds, localFontSize, bgGlowOpacity, borderRadius, borderStrength, compactMode]);
 
     return (
         <MotionConfig reducedMotion={reduceMotion ? 'always' : 'user'}>

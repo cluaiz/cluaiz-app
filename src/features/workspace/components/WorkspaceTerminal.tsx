@@ -10,7 +10,7 @@ import { useTerminalExecution } from '../hooks/useTerminalExecution';
 import { terminalPath, changeTerminalDirectory, completeTerminalPath, terminalCommand } from '../hooks/terminalPaths';
 import { Button } from '@cluaiz/ui/button';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
-import { useThemeStore } from '../../../store/ui/useThemeStore';
+import { themeKey, useThemeStore } from '../../../store/ui/useThemeStore';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 
 export interface TerminalTarget {
@@ -54,7 +54,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
     const isWindows = host.windows;
     const defaultShell = isWindows ? 'cmd' as const : 'sh' as const;
 
-    const { theme } = useThemeStore();
+    const theme = useThemeStore(themeKey);
 
     const getBaseRootPath = useCallback(() => host.workspace, [host.workspace]);
 

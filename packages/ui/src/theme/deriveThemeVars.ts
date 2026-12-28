@@ -1,14 +1,23 @@
 import type { ThemeVariables } from './themes';
 import { SHADOW_VALUES } from './shadows';
 
+/** The background glow of a fresh App. A background chosen apart from the brand colour stays as it is up to this value. */
+export const DEFAULT_BACKGROUND_GLOW = 15;
+
 /** The Settings > Theme values that change the theme tokens. */
 export interface ThemeKnobs {
-    /** The theme is a dark one (dark and light themes keep separate accents and shadows). */
+    /** The background is dark (dark and light backgrounds have separate shadows). */
     dark: boolean;
     /** Accent colour as #rrggbb. */
     accent: string;
     /** Background glow, 0 to 100: how much accent is mixed into the backgrounds and the border. */
     bgGlowOpacity: number;
+    /**
+     * Whose colour the glow takes up to DEFAULT_BACKGROUND_GLOW, for a background that does not belong to `accent`
+     * (ThemePalette.tint): the accent of the background's own ready dot, or null for no glow at all, so a chosen
+     * background is shown exactly. Above the default, `accent` is mixed in as always. Left out: `accent`.
+     */
+    backgroundTint?: string | null;
     /** Borders and contrast, 0 to 100. 50 keeps the theme; below fades the border; above moves border and text toward the text colour. */
     borderStrength: number;
     /** Text size in px; 14 is the default. */
@@ -70,15 +79,26 @@ export function deriveThemeVars(theme: ThemeVariables, knobs: ThemeKnobs): Deriv
     const accentContrast = contrastColor(accent);
     vars['--accent-contrast'] = accentContrast;
 
+    const tint = knobs.backgroundTint === undefined ? accent : knobs.backgroundTint;
+    const percent = (share: number, glow: number) => `${Number((share * glow / 100).toFixed(3))}%`;
+    /** `value` with the background glow; `share` is the percentage at full glow. */
+    const glowing = (value: string, share: number) => {
+        if (tint?.toLowerCase() === accent.toLowerCase()) return `color-mix(in srgb, ${accent} calc(var(--bg-glow-opacity) * ${share}%), ${value})`;
+        const own = Math.min(knobs.bgGlowOpacity, DEFAULT_BACKGROUND_GLOW);
+        const more = (knobs.bgGlowOpacity - own) / (100 - DEFAULT_BACKGROUND_GLOW) * 100;
+        const base = tint ? `color-mix(in srgb, ${tint} ${percent(share, own)}, ${value})` : value;
+        return more ? `color-mix(in srgb, ${accent} ${percent(share, more)}, ${base})` : base;
+    };
+
     for (const [name, value] of Object.entries(theme.properties)) {
         if (name === '--accent-color') vars[name] = accent;
         else if (name === '--accent-glow') vars[name] = `rgba(${r}, ${g}, ${b}, 0.25)`;
         else if (name === '--bg-primary' || name === '--bg-secondary' || name === '--bg-tertiary') {
-            vars[name] = `color-mix(in srgb, ${accent} calc(var(--bg-glow-opacity) * 10%), ${value})`;
+            vars[name] = glowing(value, 10);
             // Same colour under a second name, for the Floating panel shades (core/panelStyle.ts)
             vars[name.replace('--bg-', '--theme-bg-')] = `var(${name})`;
         } else if (name === '--border-color') {
-            vars[name] = `color-mix(in srgb, ${accent} calc(var(--bg-glow-opacity) * 15%), ${value})`;
+            vars[name] = glowing(value, 15);
         } else vars[name] = value;
     }
 
@@ -101,7 +121,7 @@ export function deriveThemeVars(theme: ThemeVariables, knobs: ThemeKnobs): Deriv
     vars['--chat-bubble-fg-my'] = accentContrast;
     vars['--chat-bubble-font-size'] = `${14.5 * textSizeScale * knobs.textScale}px`;
     vars['--bg-glow-opacity'] = (knobs.bgGlowOpacity / 100).toString();
-    // The foundation shadows (FOUNDATION.md section 7): theme-made, one set for light and one for dark themes.
+    // The foundation shadows (FOUNDATION.md section 7): theme-made, one set for light and one for dark backgrounds.
     Object.assign(vars, SHADOW_VALUES[knobs.dark ? 'dark' : 'light']);
     vars['--scrollbar-bg'] = p['--bg-secondary'];
     vars['--scrollbar-thumb'] = p['--border-color'];

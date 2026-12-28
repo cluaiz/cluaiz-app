@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { useThemeStore, isThemeDark, type PanelStyle } from '../../../store/ui/useThemeStore';
+import { useThemeStore, appPalette, isAppDark, themeColours, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { ALargeSmall, AppWindow, Clock, CodeXml, Contrast, FoldVertical, Layers, PanelLeft, PanelRight, Pause, Sparkles, SunDim, SunMoon, Type, ZoomIn } from '@cluaiz/ui/icon';
 import { SettingSection } from '../SharedComponents';
 import { Dropdown } from '@cluaiz/ui/select';
 import { ElasticSlider } from '@cluaiz/ui/choice';
 import { ZoomControl } from '../../../components/ui/ZoomControl';
-import { THEME_CHOICES, THEME_ACCENTS } from '@cluaiz/ui/theme';
+import { DEFAULT_BACKGROUND_GLOW, THEME_CHOICES } from '@cluaiz/ui/theme';
 import { codeThemesFor, resolveCodeTheme } from '../../../config/codeThemes';
 import { FONTS, loadAllFonts } from '../../../config/fonts';
 import { ThemePreviewCard } from '@cluaiz/ui/theme';
@@ -44,15 +44,13 @@ const TEXT_SIZE_DEFAULT = 14;
  * short choices use one segmented control; every on / off setting uses one Switch.
  */
 export function ThemeSettings() {
+    const state = useThemeStore();
     const {
         theme,
         setTheme,
         fontFamily,
         setFontFamily,
-        darkAccent,
-        lightAccent,
-        themeAccents,
-        setThemeAccent,
+        setThemeColours,
         bgGlowOpacity,
         setBgGlowOpacity,
         nightLight,
@@ -79,13 +77,16 @@ export function ThemeSettings() {
         setPanelBodyShade,
         panelSidebarShade,
         setPanelSidebarShade
-    } = useThemeStore();
+    } = state;
 
     // The picker draws each font name in its own font, so the fonts are downloaded when this page opens
     useEffect(() => { loadAllFonts(); }, []);
 
-    const isDark = isThemeDark(theme);
-    // A light code set saved on a light theme shows as 'Match theme' while a dark theme is on
+    // Night light and the code sets go by the background on screen, which can be light in a dark family
+    const isDark = isAppDark(state);
+    /** Not a ready dot: the glow starts to mix the brand colour in only above its default (deriveThemeVars) */
+    const ownColours = appPalette(state).tint !== themeColours(state).accent.toLowerCase();
+    // A light code set saved on a light background shows as 'Match theme' while a dark one is on
     const { custom: customCode } = resolveCodeTheme(codeTheme, isDark);
 
     return (
@@ -98,10 +99,10 @@ export function ThemeSettings() {
                         <ThemePreviewCard
                             key={id}
                             id={id}
-                            accent={themeAccents[id] ?? (theme === id ? (isDark ? darkAccent : lightAccent) : THEME_ACCENTS[id][0])}
+                            {...themeColours(state, id)}
                             active={theme === id}
                             onClick={() => setTheme(id)}
-                            onAccent={color => setThemeAccent(id, color)}
+                            onColours={colours => setThemeColours(id, colours)}
                         />
                     ))}
                 </div>
@@ -116,7 +117,7 @@ export function ThemeSettings() {
                     <ThemeRow
                         icon={CodeXml}
                         title="Code blocks"
-                        description={isDark ? 'Colours of code in chat answers. Dark themes offer dark sets only.' : 'Colours of code in chat answers.'}
+                        description={isDark ? 'Colours of code in chat answers. Dark backgrounds offer dark sets only.' : 'Colours of code in chat answers.'}
                         control={
                             <div className="w-[220px]">
                                 <Dropdown
@@ -130,13 +131,13 @@ export function ThemeSettings() {
                         <CodeSample />
                     </ThemeRow>
                     {/* Light and glow belong to the look of the theme, so they sit in this card (owner, 2026-11-29) */}
-                    {/* Night light is a warm tint for white backgrounds, so it is offered on light themes only */}
+                    {/* Night light is a warm tint for white backgrounds, so it is offered on light backgrounds only */}
                     {!isDark && (
                         <>
                             <ThemeRow
                                 icon={SunDim}
                                 title="Night light"
-                                description="Warm, yellow tint over the light theme so white areas are easier on the eyes."
+                                description="Warm, yellow tint over a light background so white areas are easier on the eyes."
                                 control={<><ValueBadge>{nightLight}%</ValueBadge><ResetChip label="Off" active={nightLight === 0} onClick={() => setNightLight(0)} /></>}
                             >
                                 <ElasticSlider min={0} max={100} step={1} value={nightLight} onChange={setNightLight} />
@@ -153,7 +154,7 @@ export function ThemeSettings() {
                     <ThemeRow
                         icon={Sparkles}
                         title="App background tint"
-                        description="Mixes the accent colour into the backgrounds and borders of the whole App."
+                        description={`Mixes the brand colour into the backgrounds and borders of the whole App.${ownColours ? ` Your background stays as you chose it up to ${DEFAULT_BACKGROUND_GLOW}%.` : ''}`}
                         control={<><ValueBadge>{bgGlowOpacity}%</ValueBadge><ResetChip label="None" active={bgGlowOpacity === 0} onClick={() => setBgGlowOpacity(0)} /></>}
                     >
                         <ElasticSlider min={0} max={100} step={1} value={bgGlowOpacity} onChange={setBgGlowOpacity} />

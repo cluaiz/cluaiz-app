@@ -104,3 +104,79 @@ test('muted text can be read on every surface of every variant: 4.5:1',()=>{
         }
     }
 });
+
+// -- background and brand colour, each chosen alone
+
+const BACKGROUND=['--bg-primary','--bg-secondary','--bg-tertiary','--border-color','--text-primary','--text-secondary','--text-muted'];
+const SURFACES=BACKGROUND.slice(0,3);
+const PAINTED=[...SURFACES,'--border-color','--shadow-md','--text-primary','--text-muted'];
+const pick=(from,names)=>Object.fromEntries(names.map(name=>[name,from[name]]));
+const luminance=hex=>[0.2126,0.7152,0.0722].reduce((sum,share,at)=>{const part=parseInt(hex.slice(1+at*2,3+at*2),16)/255;return sum+share*(part<=0.04045?part/12.92:((part+0.055)/1.055)**2.4);},0);
+const contrast=(a,b)=>{const [low,high]=[luminance(a),luminance(b)].sort((x,y)=>x-y);return (high+0.05)/(low+0.05);};
+const hex=(...parts)=>`#${parts.map(part=>part.toString(16).padStart(2,'0')).join('')}`;
+/** What ThemeProvider sets for a pair of colours. */
+const painted=(id,accent,background,glow=15)=>{const palette=themePalette(id,accent,background);return deriveThemeVars(palette,{...DEFAULTS,dark:palette.dark,accent,backgroundTint:palette.tint,bgGlowOpacity:glow}).vars;};
+
+test('every ready dot has the colours it had before the two were chosen apart',()=>{
+    const before=require('./fixtures/theme_dots.json');
+    for(const id of THEME_CHOICES){
+        assert.equal(new Set(THEME_VARIANTS[id].map(dot=>dot.bg)).size,6,`${id} backgrounds are unique`);
+        THEME_VARIANTS[id].forEach(({bg,accent},at)=>{
+            const p=themePalette(id,accent).properties;
+            assert.equal(['--bg-primary','--bg-secondary','--bg-tertiary','--border-color','--accent-color','--accent-glow','--text-primary','--text-secondary','--text-muted'].map(name=>p[name]).join(' | '),before[id][at],`${id} ${accent}`);
+            assert.deepEqual({...themePalette(id,accent,bg).properties},{...p});
+            const knobs={...DEFAULTS,accent,dark:!LIGHT_THEMES.includes(id)};
+            assert.deepEqual({...painted(id,accent,bg)},{...deriveThemeVars(themePalette(id,accent),knobs).vars},'the glow of a ready dot is the same too');
+        });
+    }
+});
+
+test('another brand colour moves nothing but the brand; another background never moves the brand',()=>{
+    for(const id of THEME_CHOICES)for(const bg of [...THEME_VARIANTS[id].map(dot=>dot.bg),'#123456','#f4ecd8','#808080']){
+        const first=themePalette(id,'#ff0000',bg).properties,second=themePalette(id,'#00c2ff',bg).properties;
+        assert.equal(first['--bg-primary'],bg);
+        assert.deepEqual(pick(first,BACKGROUND),pick(second,BACKGROUND),`${id} ${bg}`);
+        assert.equal(first['--accent-color'],'#ff0000');
+        assert.equal(second['--accent-color'],'#00c2ff');
+        // With the default glow, on the page
+        assert.deepEqual(pick(painted(id,'#ff0000',bg),PAINTED),pick(painted(id,'#00c2ff',bg),PAINTED),`${id} ${bg} as painted`);
+    }
+    // From a ready dot: a new brand colour keeps exactly what the dot painted
+    const [dot]=THEME_VARIANTS.jade,mix=share=>`color-mix(in srgb, ${dot.accent} ${share}, `;
+    assert.equal(painted('jade',dot.accent,dot.bg)['--bg-primary'],`${mix('calc(var(--bg-glow-opacity) * 10%)')}${dot.bg})`);
+    assert.equal(painted('jade','#ff0000',dot.bg)['--bg-primary'],`${mix('1.5%')}${dot.bg})`,'0.15 * 10% written out');
+});
+
+test('a chosen background is painted exactly up to the default glow, and more glow mixes the brand colour in',()=>{
+    for(const glow of [0,15])assert.equal(painted('dark','#ff0000','#123456',glow)['--bg-primary'],'#123456');
+    assert.equal(painted('dark','#ff0000','#123456',100)['--bg-primary'],'color-mix(in srgb, #ff0000 10%, #123456)');
+    assert.equal(painted('dark','#ff0000','#123456',100)['--border-color'].startsWith('color-mix(in srgb, #ff0000 15%, #'),true);
+    assert.ok(painted('dark','#ff0000','#000000',100)['--bg-primary'].startsWith('color-mix(in srgb, #ff0000 10%, color-mix('));
+});
+
+test('text follows the background: 7:1 and 4.5:1 on all surfaces wherever white or black can reach it',()=>{
+    let seen=0,short=0,lowest=21;
+    const check=bg=>{
+        const {properties:p,dark}=themePalette('dark','#ff0000',bg),ends=[contrast(bg,'#ffffff'),contrast(bg,'#000000')];
+        const on=name=>Math.min(...SURFACES.map(surface=>contrast(p[name],p[surface])));
+        assert.equal(dark,ends[0]>=ends[1],bg);
+        assert.equal(themePalette('light','#ff0000',bg).dark,dark,`${bg}: the family does not decide`);
+        for(const name of ['--text-secondary','--text-muted'])assert.ok(on(name)>=4.5,`${bg} ${name}: ${on(name).toFixed(2)}`);
+        const primary=on('--text-primary');
+        if(Math.max(...ends)>=7)assert.ok(primary>=7,`${bg}: ${primary.toFixed(2)}`);
+        else {assert.ok(primary>=Math.max(...ends)-0.001,`${bg}: ${primary.toFixed(2)} is the most there is`);short++;}
+        seen++;lowest=Math.min(lowest,primary);
+    };
+    for(let r=0;r<=255;r+=15)for(let g=0;g<=255;g+=15)for(let b=0;b<=255;b+=15)check(hex(r,g,b));
+    const greys=[];
+    for(let v=0;v<=255;v++){check(hex(v,v,v));if(Math.max(contrast(hex(v,v,v),'#ffffff'),contrast(hex(v,v,v),'#000000'))<7)greys.push(hex(v,v,v));}
+    assert.deepEqual([greys[0],greys.at(-1)],['#5a5a5a','#949494'],'greys where no text reaches 7:1');
+    assert.ok(lowest>=4.55,String(lowest));
+    console.log(`${seen} backgrounds, ${short} where no colour reaches 7:1, lowest primary text ${lowest.toFixed(2)}`);
+});
+
+test('without a saved background: the one of the dot, else the mixed one; a broken value counts as none',()=>{
+    for(const {bg,accent} of THEME_VARIANTS.ocean)assert.equal(themePalette('ocean',accent).properties['--bg-primary'],bg);
+    assert.equal(themePalette('dark','#ff0000').properties['--bg-primary'],'#120505');
+    assert.equal(themePalette('light','#0000ff','blue').properties['--bg-primary'],'#f7f7ff');
+});

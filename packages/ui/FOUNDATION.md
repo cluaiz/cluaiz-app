@@ -24,11 +24,14 @@ The rule: **code writes `var(--name)`, never a raw value.** No hex, `rgb()`, Tai
 
 How they are set:
 
-- Each theme in `themes.ts` gives its own value for all 8. Dark themes give dark surfaces and light text;
-  light themes the reverse.
-- Each theme keeps its own accent; `THEME_ACCENTS` lists the ones offered on its card (`ThemePreviewCard`,
-  the card Settings > Theme shows).
-- Settings > Theme adds Background glow (a little accent mixed into the surfaces and the border) and Borders
+- `themePalette(id, accent, background)` in `themes.ts` gives all 8. Surfaces, border and text come from the
+  background, and the accent stands alone. Text is light or dark by the background, not by the theme's family: at least
+  7:1 (primary) and 4.5:1 (muted) on all three surfaces. On greys from `#5a5a5a` to `#949494` no colour reaches 7:1;
+  there primary text is pure black or white, never below 4.58:1.
+- Each theme keeps its own background and accent; `THEME_VARIANTS` lists the pairs offered as dots on its card
+  (`ThemePreviewCard`, the card Settings > Theme shows), and the last dot picks each of the two alone.
+- Settings > Theme adds Background glow (a little accent mixed into the surfaces and the border; on a background chosen
+  apart from the accent only above the default, `ThemeKnobs.backgroundTint`) and Borders
   and contrast (fades or strengthens the border and the secondary and muted text).
 - `deriveThemeVars()` turns theme plus settings into the variables; `ThemeProvider` sets them on `<html>`.
 

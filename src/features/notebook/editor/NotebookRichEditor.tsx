@@ -24,7 +24,7 @@ import { Dialog } from '@cluaiz/ui/overlay';
 import { Input } from '@cluaiz/ui/input';
 import { Button } from '@cluaiz/ui/button';
 import EmojiPicker, { Theme } from "emoji-picker-react";
-import { useThemeStore } from "../../../store/ui/useThemeStore";
+import { isAppDark, useThemeStore } from "../../../store/ui/useThemeStore";
 import { AiFillYoutube } from "react-icons/ai";
 const { Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Link: LinkIcon, Underline: UnderlineIcon, Palette, ExternalLink, Type, List, ListOrdered, CheckSquare, Quote, ChevronDown, Smile, Plus, Trash2, Rows3, Columns3 } = NotebookIcons;
 
@@ -463,7 +463,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
   onClose: () => void;
   editor: any;
 }) {
-  const theme = useThemeStore((state) => state.theme);
+  const dark = useThemeStore(isAppDark);
 
   const handleEmojiClick = (emojiObj: any) => {
     if (editor) {
@@ -475,7 +475,7 @@ function EmojiInsertModal({ isOpen, onClose, editor }: {
   return (
     <Dialog open={isOpen} onClose={onClose} size="sm" aria-label="Choose an emoji" bodyClassName="p-0">
       <EmojiPicker
-        theme={theme === "dark" ? Theme.DARK : Theme.LIGHT}
+        theme={dark ? Theme.DARK : Theme.LIGHT}
         onEmojiClick={handleEmojiClick}
         autoFocusSearch={false}
         lazyLoadEmojis={true}

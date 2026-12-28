@@ -68,7 +68,7 @@ that folder only.
 
 | Subpath | Exports |
 |---|---|
-| `/theme` | `THEMES`, `THEME_CHOICES`, `THEME_ACCENTS`, `ThemePreviewCard`, `themeTokens`, `deriveThemeVars`, `deriveRadii`, `contrastColor`, `SHADOW_VALUES`; CSS: `/theme/tokens.css` |
+| `/theme` | `THEMES`, `THEME_CHOICES`, `THEME_ACCENTS`, `THEME_VARIANTS`, `themePalette` (a background and a brand colour, each chosen alone), `ThemePreviewCard`, `themeTokens`, `deriveThemeVars`, `deriveRadii`, `contrastColor`, `contrastRatio`, `SHADOW_VALUES`; CSS: `/theme/tokens.css` |
 | `/utils` | `cn`, `toCssPx` |
 | `/hooks` | `useIsInView`, `useScrollReveal`, `useZoom`, `useContextMenu`, `useCloseOnOutsideScroll` |
 | `/motion` | `useReducedMotion`, `Slot`, `Reveal`, `motionDuration`, `motionEase`, `motionSpring` |

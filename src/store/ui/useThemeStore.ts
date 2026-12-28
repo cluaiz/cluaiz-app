@@ -4,11 +4,13 @@ import { persist } from 'zustand/middleware';
 export type PanelStyle = 'flat' | 'floating' | 'islands' | 'bordered';
 export type PanelShadow = 'none' | 'outside' | 'inside';
 
-import { LIGHT_THEMES, RENAMED_THEMES, THEME_ACCENTS, type AppTheme } from '@cluaiz/ui/theme';
+import { DEFAULT_BACKGROUND_GLOW, LIGHT_THEMES, RENAMED_THEMES, THEMES, THEME_ACCENTS, THEME_CHOICES, contrastRatio, themePalette, type AppTheme, type ThemePalette, type ThemeVariant } from '@cluaiz/ui/theme';
 export type { AppTheme };
 export type FontFamily = string;
 
-/** Themes with a light background; every other theme is dark (the list lives in the SDK) */
+/** The light families; every other one is dark (the list lives in the SDK). A family says which accent slot and which
+ * side of the system setting a theme takes, not how its background looks: a chosen background can be the reverse, so
+ * anything that must be readable asks `isAppDark`. */
 export { LIGHT_THEMES };
 export const isThemeDark = (theme: AppTheme): boolean => !LIGHT_THEMES.includes(theme);
 
@@ -20,6 +22,8 @@ interface ThemeState {
     lightAccent: string;
     /** Accent chosen on each theme's card; picking a theme brings its own accent back */
     themeAccents: Partial<Record<AppTheme, string>>;
+    /** Background chosen with it. A theme without one has the background that belongs to its accent (themePalette) */
+    themeBackgrounds: Partial<Record<AppTheme, string>>;
     /** Text size of the whole App in px of normal text, 11 to 18 (14 is the default) */
     localFontSize: number;
     compactMode: boolean;
@@ -52,8 +56,8 @@ interface ThemeState {
     borderRadius: number; // Preserves semantic tokens.css
 
     setTheme: (theme: AppTheme) => void;
-    /** Selects the theme and sets its accent (also the dark or light accent the rest of the App reads) */
-    setThemeAccent: (theme: AppTheme, color: string) => void;
+    /** Selects the theme and sets its background and its accent (also the dark or light accent the rest of the App reads) */
+    setThemeColours: (theme: AppTheme, colours: ThemeVariant) => void;
     setTextScale: (scale: number) => void;
     setFontFamily: (font: string) => void;
     setDarkAccent: (color: string) => void;
@@ -88,10 +92,11 @@ export const useThemeStore = create<ThemeState>()(
             darkAccent: THEME_ACCENTS.dark[0], // the first dot of Black: OLED black with white
             lightAccent: THEME_ACCENTS.light[0], // the first dot of White
             themeAccents: {},
+            themeBackgrounds: {},
             localFontSize: 14,
             compactMode: false,
             modernBubbles: true,
-            bgGlowOpacity: 15,
+            bgGlowOpacity: DEFAULT_BACKGROUND_GLOW,
             nightLight: 0,
             nightLightAuto: false,
             followSystem: false,
@@ -113,11 +118,12 @@ export const useThemeStore = create<ThemeState>()(
                 if (!accent) return { theme, ...remembered };
                 return isThemeDark(theme) ? { theme, darkAccent: accent, ...remembered } : { theme, lightAccent: accent, ...remembered };
             }),
-            setThemeAccent: (theme, color) => set(state => ({
+            setThemeColours: (theme, { bg, accent }) => set(state => ({
                 theme,
                 ...(isThemeDark(theme) ? { preferredDark: theme } : { preferredLight: theme }),
-                themeAccents: { ...state.themeAccents, [theme]: color },
-                ...(isThemeDark(theme) ? { darkAccent: color } : { lightAccent: color }),
+                themeAccents: { ...state.themeAccents, [theme]: accent },
+                themeBackgrounds: { ...state.themeBackgrounds, [theme]: bg },
+                ...(isThemeDark(theme) ? { darkAccent: accent } : { lightAccent: accent }),
             })),
             setTextScale: (textScale) => set({ textScale: Math.max(0.8, Math.min(1.2, textScale)) }),
             setFontFamily: (fontFamily) => set({ fontFamily }),
@@ -187,3 +193,32 @@ export const useThemeStore = create<ThemeState>()(
         }
     )
 );
+
+type ThemeColours = Pick<ThemeState, 'theme' | 'darkAccent' | 'lightAccent' | 'themeAccents' | 'themeBackgrounds'>;
+
+/** The accent and the saved background of a theme, the open one or any other card. */
+export function themeColours(state: ThemeColours, theme: AppTheme = state.theme): { accent: string; background?: string } {
+    const accent = theme === state.theme ? (isThemeDark(theme) ? state.darkAccent : state.lightAccent) : state.themeAccents[theme] ?? THEME_ACCENTS[theme]?.[0];
+    return { accent, background: state.themeBackgrounds[theme] };
+}
+
+/** The palette the App shows now. The themes that are not offered in Settings have fixed colours. */
+export function appPalette(state: ThemeColours): ThemePalette {
+    const { accent, background } = themeColours(state);
+    return THEME_CHOICES.includes(state.theme) ? themePalette(state.theme, accent, background) : { ...(THEMES[state.theme] ?? THEMES.dark), dark: true, tint: accent };
+}
+
+/** The background now on screen is dark. Selector: `useThemeStore(isAppDark)`. */
+export const isAppDark = (state: ThemeColours): boolean => appPalette(state).dark;
+
+/** Changes with every colour of the theme, for pictures drawn from the colours (charts, diagrams, the terminal). */
+export const themeKey = (state: ThemeColours): string => {
+    const { accent, background } = themeColours(state);
+    return `${state.theme} ${accent} ${background ?? ''}`;
+};
+
+/** The background is so far from black and white that the words of a code set are hard to read on it. */
+export const isMidBackground = (state: ThemeColours): boolean => {
+    const { dark, properties } = appPalette(state);
+    return contrastRatio(properties['--bg-primary'], dark ? '#ffffff' : '#000000') < 15;
+};

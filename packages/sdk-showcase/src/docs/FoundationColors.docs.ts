@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
 import { THEME_ACCENTS, THEME_CHOICES, THEMES } from '@cluaiz/ui/theme';
 import { COLOR_VARS, ColorsNotes, ColorsPreview, LightDarkExample, StatesExample, SurfacesExample, TextExample } from '../foundations/ColorsPage';
-import { isDarkTheme, type SandboxSettings } from '../foundations/sandbox';
+import type { SandboxSettings } from '../foundations/sandbox';
 import type { ComponentDoc, ControlField, ControlValues } from '../types';
 
 const fields: ControlField[] = [
@@ -11,19 +11,24 @@ const fields: ControlField[] = [
     { name: 'borders', kind: 'range', min: 0, max: 100, default: 50 },
 ];
 
+/** A background picked on a card belongs to that card's theme; the theme control above starts on the theme's own. */
+const backgroundOf = (values: ControlValues) => (values.backgroundOf === values.theme && values.background ? String(values.background) : undefined);
+
 const settingsOf = (values: ControlValues): SandboxSettings => ({
-    theme: String(values.theme), accent: String(values.accent), glow: Number(values.backgroundGlow), borders: Number(values.borders),
+    theme: String(values.theme), accent: String(values.accent), background: backgroundOf(values), glow: Number(values.backgroundGlow), borders: Number(values.borders),
 });
 
-const code = (values: ControlValues) => `// Settings > Theme gives the theme and three knobs; deriveThemeVars makes the 8 colour variables.
-const { vars } = deriveThemeVars(THEMES.${values.theme}, {
-    dark: ${isDarkTheme(String(values.theme))},
+const code = (values: ControlValues) => `// Settings > Theme gives the theme and the knobs; deriveThemeVars makes the 8 colour variables.
+const palette = themePalette('${values.theme}', '${values.accent}'${backgroundOf(values) ? `, '${backgroundOf(values)}'` : ''});
+const { vars } = deriveThemeVars(palette, {
+    dark: palette.dark,
     accent: '${values.accent}',
+    backgroundTint: palette.tint,
     bgGlowOpacity: ${values.backgroundGlow},
     borderStrength: ${values.borders},
     fontSize: 14,
     textScale: 1,
-    fontFamily: THEMES.${values.theme}.properties['--font-family'],
+    fontFamily: palette.properties['--font-family'],
     compactMode: false,
 });
 for (const [name, value] of Object.entries(vars)) document.documentElement.style.setProperty(name, value);
@@ -40,7 +45,7 @@ const doc: ComponentDoc = {
     group: 'Foundations',
     order: 1,
     description: 'The App has 8 colours: 3 surfaces, 3 text colours, 1 border and 1 accent. The theme and Settings > Theme set them; every component reads them. Pick a theme card or change the knobs below.',
-    importLine: "import { THEMES, deriveThemeVars } from '@cluaiz/ui/theme';",
+    importLine: "import { themePalette, deriveThemeVars } from '@cluaiz/ui/theme';",
     props: COLOR_VARS.map(item => ({
         name: item.name,
         type: THEMES.dark.properties[item.name as keyof typeof THEMES.dark.properties] ?? '',
@@ -69,7 +74,7 @@ const doc: ComponentDoc = {
         fields,
         render: (values, set) => h(ColorsPreview, {
             settings: settingsOf(values),
-            onChange: next => set({ ...(next.theme ? { theme: next.theme } : {}), ...(next.accent ? { accent: next.accent } : {}) }),
+            onChange: next => set({ ...(next.theme ? { theme: next.theme } : {}), ...(next.accent ? { accent: next.accent } : {}), ...(next.background ? { background: next.background, backgroundOf: next.theme ?? '' } : {}) }),
         }),
         code,
     },

@@ -25,7 +25,8 @@ export interface ThemeVariables {
  * Settings themes (owner, 2026-12-14): four dark and four light families. Each family is one colour (black, jade,
  * ocean, aubergine), and each of its six dots is a full variant: the dot sets the background, the accent and the
  * text together, all shades of that colour. Only the background and the accent are written here; every other
- * surface and text colour is mixed from them (themePalette), so a variant never has a stray colour.
+ * surface and text colour is mixed from them (themePalette), so a variant never has a stray colour. The last dot of
+ * a card opens a picker for a background and a brand colour of your own, each chosen alone.
  */
 export const THEME_CHOICES: AppTheme[] = ['dark', 'jade', 'ocean', 'aubergine', 'light', 'jade-light', 'ocean-light', 'aubergine-light'];
 
@@ -95,32 +96,107 @@ function mixHex(a: string, b: string, amount: number): string {
     return `#${ca.map((c, i) => Math.round(c + (cb[i] - c) * amount).toString(16).padStart(2, '0')).join('')}`;
 }
 
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+/** WCAG relative luminance of '#rrggbb', 0 (black) to 1 (white). */
+function luminance(hex: string): number {
+    const [r, g, b] = [1, 3, 5].map(i => {
+        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast of two '#rrggbb' colours, 1 to 21. */
+export function contrastRatio(a: string, b: string): number {
+    const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (high + 0.05) / (low + 0.05);
+}
+
+/** The colours that belong to a background: everything of a palette except the brand colour. */
+interface Shades { dark: boolean; secondary: string; tertiary: string; border: string; text: string; textSecondary: string; muted: string }
+
+/** The shades of a ready dot: surfaces step from its background toward its accent, and text is a tint of that accent. */
+function readyShades(bg: string, accent: string, dark: boolean): Shades {
+    const text = dark ? mixHex('#fafafa', accent, 0.12) : mixHex('#0a0a0a', accent, 0.25);
+    return {
+        dark,
+        secondary: mixHex(bg, accent, dark ? 0.035 : 0.03),
+        tertiary: mixHex(bg, accent, dark ? 0.07 : 0.06),
+        border: mixHex(bg, accent, 0.13),
+        text,
+        textSecondary: mixHex(bg, text, 0.8),
+        // At least 4.5:1 on all three surfaces of every variant; a light background needs the bigger share
+        muted: mixHex(bg, text, dark ? 0.55 : 0.66),
+    };
+}
+
 /**
- * The full theme for a family and an accent. A dot's accent gives that dot's background; any other accent (from
- * the colour picker) gets a background mixed from it, so the picked colour also tints the background.
+ * The shades of any other background, made from that background alone. Text is light or dark, whichever reads better
+ * on it, so a light background in a dark family gets dark text. Primary text has 7:1 and muted text 4.5:1 on all
+ * three surfaces. Between about #5a5a5a and #949494 neither white nor black reaches 7:1 on the background itself;
+ * there the text is pure white or black, 4.58:1 at the worst grey, and the surfaces step away from the text.
  */
-export function themePalette(id: string, accent?: string): ThemeVariables {
+function shadesOf(bg: string): Shades {
+    const dark = contrastRatio(bg, '#ffffff') >= contrastRatio(bg, '#000000');
+    const [end, other] = dark ? ['#ffffff', '#000000'] : ['#000000', '#ffffff'];
+    const [near, far] = dark ? [0.035, 0.07] : [0.03, 0.06];
+    const toward = contrastRatio(mixHex(bg, end, far), end) >= 7 ? end : other;
+    const surfaces = [bg, mixHex(bg, toward, near), mixHex(bg, toward, far)];
+    const worst = (colour: string) => Math.min(...surfaces.map(surface => contrastRatio(surface, colour)));
+    const soft = dark ? '#fafafa' : '#0a0a0a';
+    const text = [mixHex(soft, bg, 0.06), soft].find(colour => worst(colour) >= 7) ?? end;
+    let share = dark ? 0.55 : 0.66;
+    while (share < 1 && worst(mixHex(bg, text, share)) < 4.5) share = Math.min(1, share + 0.03);
+    return {
+        dark,
+        secondary: surfaces[1],
+        tertiary: surfaces[2],
+        border: mixHex(bg, end, 0.13),
+        text,
+        textSecondary: mixHex(bg, text, Math.max(0.8, share)),
+        muted: mixHex(bg, text, share),
+    };
+}
+
+/** A family with its two chosen colours worked out. */
+export interface ThemePalette extends ThemeVariables {
+    /** The background is dark, so text is light. It follows the background, not the family. */
+    dark: boolean;
+    /** The accent of the ready dot this background belongs to, or null for a background of your own (ThemeKnobs.backgroundTint). */
+    tint: string | null;
+}
+
+/**
+ * The full theme for a family, a brand colour and a background. The two are independent: page, surfaces, borders and
+ * text come from the background, and the brand colour changes only --accent-color and --accent-glow.
+ * Without a background: the one of the dot with this accent, else one mixed from the accent.
+ */
+export function themePalette(id: string, accent?: string, background?: string): ThemePalette {
     const variants = THEME_VARIANTS[id] ?? THEME_VARIANTS.dark;
-    const dark = !LIGHT_THEMES.includes(id as AppTheme);
-    const hex = /^#[0-9a-f]{6}$/i.test(accent ?? '') ? accent!.toLowerCase() : variants[0].accent;
-    const bg = variants.find(variant => variant.accent === hex)?.bg ?? (dark ? mixHex('#050505', hex, 0.05) : mixHex('#ffffff', hex, 0.03));
-    // Surfaces step from the background toward the accent; text is the accent's own tint near white or black.
-    const text = dark ? mixHex('#fafafa', hex, 0.12) : mixHex('#0a0a0a', hex, 0.25);
-    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    const darkFamily = !LIGHT_THEMES.includes(id as AppTheme);
+    const hex = HEX6.test(accent ?? '') ? accent!.toLowerCase() : variants[0].accent;
+    const bg = HEX6.test(background ?? '') ? background!.toLowerCase()
+        : variants.find(variant => variant.accent === hex)?.bg ?? (darkFamily ? mixHex('#050505', hex, 0.05) : mixHex('#ffffff', hex, 0.03));
+    // A dot's background keeps that dot's shades with every brand colour
+    const tint = variants.find(variant => variant.bg === bg)?.accent ?? null;
+    const shades = tint ? readyShades(bg, tint, darkFamily) : shadesOf(bg);
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
     return {
         name: FAMILY_NAMES[id] ?? id,
         class: `theme-${id}`,
+        dark: shades.dark,
+        tint,
         properties: {
             '--bg-primary': bg,
-            '--bg-secondary': mixHex(bg, hex, dark ? 0.035 : 0.03),
-            '--bg-tertiary': mixHex(bg, hex, dark ? 0.07 : 0.06),
-            '--border-color': mixHex(bg, hex, dark ? 0.13 : 0.13),
+            '--bg-secondary': shades.secondary,
+            '--bg-tertiary': shades.tertiary,
+            '--border-color': shades.border,
             '--accent-color': hex,
-            '--accent-glow': `rgba(${r}, ${g}, ${b}, ${dark ? 0.25 : 0.15})`,
-            '--text-primary': text,
-            '--text-secondary': mixHex(bg, text, 0.8),
-            // At least 4.5:1 on all three surfaces of every variant; a light background needs the bigger share
-            '--text-muted': mixHex(bg, text, dark ? 0.55 : 0.66),
+            '--accent-glow': `rgba(${r}, ${g}, ${b}, ${shades.dark ? 0.25 : 0.15})`,
+            '--text-primary': shades.text,
+            '--text-secondary': shades.textSecondary,
+            '--text-muted': shades.muted,
             '--radius-base': '8px',
             '--font-family': 'system-ui, -apple-system, sans-serif',
             '--border-style': 'solid',

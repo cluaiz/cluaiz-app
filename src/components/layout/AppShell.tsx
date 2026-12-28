@@ -3,7 +3,7 @@ import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
 import { useShortcutStore, bindingsMatch, parseKeyboardEvent, DICTATION_SHORTCUT, type ActionId } from '../../store/ui/useShortcutStore';
 import { ResizableSidebar } from './ResizableSidebar';
 import { TitleBar } from './TitleBar';
-import { useThemeStore, isThemeDark } from '../../store/ui/useThemeStore';
+import { useThemeStore, isAppDark } from '../../store/ui/useThemeStore';
 import { usePanelStyle } from '../../core/panelStyle';
 import { openStore } from '../../features/store/openStore';
 import { useViewport } from '../../core/viewport';
@@ -31,8 +31,8 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
         rightPanelOpen
     } = useLayoutStore();
 
-    // Night light: a warm layer multiplied over the whole window on light themes only (dark themes do not glare)
-    const nightLightLevel = useThemeStore(state => (isThemeDark(state.theme) ? 0 : state.nightLight));
+    // Night light: a warm layer multiplied over the whole window on light backgrounds only (dark ones do not glare)
+    const nightLightLevel = useThemeStore(state => (isAppDark(state) ? 0 : state.nightLight));
     const nightLightAuto = useThemeStore(state => state.nightLightAuto);
     const { floating, islands, panelClass, panelStyle, frameStyle } = usePanelStyle();
     // Phone: one pane at a time (the list or the page); tablet: the sidebar panel is a drawer (src/core/viewport.ts)

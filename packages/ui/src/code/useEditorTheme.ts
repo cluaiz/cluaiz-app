@@ -20,10 +20,16 @@ export const LIGHT_THEME_KEYS: readonly string[] = Object.entries(THEMES)
     .filter(([, t]) => brightness(t.properties['--bg-primary']) > 0.5)
     .map(([key]) => key);
 
+/** The family with the opposite background, for a page whose own background is not the one of its family. */
+const OPPOSITE: Record<string, string> = Object.fromEntries(
+    [['dark', 'light'], ['jade', 'jade-light'], ['ocean', 'ocean-light'], ['aubergine', 'aubergine-light']].flatMap(([dark, light]) => [[dark, light], [light, dark]]),
+);
+
 /**
  * The theme the page shows: the theme class that ThemeProvider (App) or mount() (showcase) puts on
  * <html> or <body>, and the --accent-color the page has set. Monaco themes take hex values, not CSS
- * variables, so the editor reads them and follows every change through a MutationObserver.
+ * variables, so the editor reads them and follows every change through a MutationObserver. A light background chosen
+ * in a dark family (its text is dark) gives the light editor of that family, and the reverse.
  */
 function readDomTheme(): EditorTheme {
     if (typeof document === 'undefined') return { lightThemes: LIGHT_THEME_KEYS };
@@ -33,7 +39,9 @@ function readDomTheme(): EditorTheme {
         theme = Object.keys(THEMES).find(key => node.classList.contains(THEMES[key].class));
         if (theme) break;
     }
-    const accent = getComputedStyle(document.body ?? document.documentElement).getPropertyValue('--accent-color').trim();
+    const style = getComputedStyle(document.body ?? document.documentElement);
+    const accent = style.getPropertyValue('--accent-color').trim(), text = style.getPropertyValue('--text-primary').trim();
+    if (theme && OPPOSITE[theme] && /^#[0-9a-f]{6}$/i.test(text) && (brightness(text) < 0.5) !== LIGHT_THEME_KEYS.includes(theme)) theme = OPPOSITE[theme];
     return { theme, accentColor: /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined, lightThemes: LIGHT_THEME_KEYS };
 }
 

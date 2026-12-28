@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Monitor, Tablet, Smartphone, Maximize2, Minimize2, RotateCcw, ExternalLink, Terminal, Search, ChevronRight, ChevronDown, Copy, Check, ZoomIn, ZoomOut, Sparkles, Globe, FileText, Code2, Layers, Image as ImageIcon, PlayCircle } from '@cluaiz/ui/icon';
-import { useThemeStore, isThemeDark } from '../../../store/ui/useThemeStore';
+import { useThemeStore, isAppDark as appIsDark } from '../../../store/ui/useThemeStore';
 import { MarkdownRenderer } from '../../../components/connected/MarkdownRenderer';
 import { Input } from '@cluaiz/ui/input';
 
@@ -20,8 +20,7 @@ interface ConsoleLogItem {
 }
 
 export const ResponsePreview: React.FC<ResponsePreviewProps> = ({ content, className = '' }) => {
-    const { theme } = useThemeStore();
-    const isAppDark = isThemeDark(theme);
+    const isAppDark = useThemeStore(appIsDark);
 
     const [viewport, setViewport] = useState<ViewportMode>('full');
     const [zoom, setZoom] = useState<number>(100);

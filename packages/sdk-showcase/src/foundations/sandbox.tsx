@@ -59,6 +59,8 @@ export function scaleVars(dark = true): Record<string, string> {
 export interface SandboxSettings {
     theme?: string;
     accent?: string;
+    /** Left out: the background that belongs to the accent (themePalette). */
+    background?: string;
     borders?: number;
     glow?: number;
     font?: string;
@@ -71,9 +73,11 @@ export const SANDBOX_DEFAULTS = { theme: 'dark', accent: THEME_ACCENTS.dark[0], 
 export function sandboxStyle(settings: SandboxSettings = {}): React.CSSProperties {
     const theme = settings.theme && THEMES[settings.theme] ? settings.theme : SANDBOX_DEFAULTS.theme;
     const accent = settings.accent || THEME_ACCENTS[theme]?.[0] || SANDBOX_DEFAULTS.accent;
-    const { vars } = deriveThemeVars(themePalette(theme, accent), {
-        dark: isDarkTheme(theme),
+    const palette = themePalette(theme, accent, settings.background);
+    const { vars } = deriveThemeVars(palette, {
+        dark: palette.dark,
         accent,
+        backgroundTint: palette.tint,
         bgGlowOpacity: settings.glow ?? SANDBOX_DEFAULTS.glow,
         borderStrength: settings.borders ?? SANDBOX_DEFAULTS.borders,
         fontSize: 14,
@@ -83,7 +87,7 @@ export function sandboxStyle(settings: SandboxSettings = {}): React.CSSPropertie
     });
     // deriveThemeVars gives its own corners; the scale's named corners replace them.
     for (const name of Object.keys(vars)) if (name.startsWith('--radius-')) delete vars[name];
-    return { ...vars, ...scaleVars(isDarkTheme(theme)) } as React.CSSProperties;
+    return { ...vars, ...scaleVars(palette.dark) } as React.CSSProperties;
 }
 
 /**

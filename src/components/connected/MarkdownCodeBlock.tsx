@@ -5,7 +5,7 @@ import { Artifact } from './Artifact';
 import { ProjectCard } from '../../features/workspace/components/ProjectCard';
 import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
-import { useThemeStore } from '../../store/ui/useThemeStore';
+import { themeKey, useThemeStore } from '../../store/ui/useThemeStore';
 import { isFlowText, useFlowApplyTarget } from '../../features/automation/applyTarget';
 import { releaseFeatures } from '../../core/releaseFeatures';
 
@@ -25,7 +25,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, allowWork
     // Only show "Open in Workspace" when a real coding project is actually active and open alongside chat.
     const allowWorkspaceOpen = allowWorkspaceProp && CODE_WORKSPACE_ENABLED && hasLinkedWorkspace;
     const setSplitPaneWidth = useLayoutStore(state => state.setSplitPaneWidth);
-    const theme = useThemeStore(state => state.theme);
+    const theme = useThemeStore(themeKey);
     const visual = blockKind(language, value);
     const flowTarget = useFlowApplyTarget(state => state.target);
     const isFlow = useMemo(() => Boolean(flowTarget) && /^(ya?ml|json)$/i.test(language) && isFlowText(value), [flowTarget, language, value]);

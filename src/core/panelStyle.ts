@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { isThemeDark, useThemeStore } from '../store/ui/useThemeStore';
+import { isAppDark, useThemeStore } from '../store/ui/useThemeStore';
 import { useViewport } from './viewport';
 
 /**
@@ -55,7 +55,7 @@ export function usePanelStyle() {
     const body = useThemeStore(state => state.panelBodyShade);
     const sidebar = useThemeStore(state => state.panelSidebarShade);
     const shadow = useThemeStore(state => state.panelShadow);
-    const dark = useThemeStore(state => isThemeDark(state.theme));
+    const dark = useThemeStore(isAppDark);
     /** Every style except Flat draws the body as a rounded panel inside the frame */
     const floating = style !== 'flat';
     const islands = style === 'islands';

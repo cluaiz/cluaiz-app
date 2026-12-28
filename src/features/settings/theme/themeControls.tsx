@@ -1,4 +1,4 @@
-import { isThemeDark, useThemeStore, type PanelStyle } from '../../../store/ui/useThemeStore';
+import { isAppDark, useThemeStore, type PanelStyle } from '../../../store/ui/useThemeStore';
 import { islandsFrame } from '../../../core/panelStyle';
 import React from 'react';
 import { Check } from '@cluaiz/ui/icon';
@@ -181,7 +181,7 @@ export function OptionTile({ label, active, onClick, children }: {
  * shows its three cards (icon rail, sidebar panel, body) as the App draws them.
  */
 export function PanelPreview({ variant }: { variant: PanelStyle }) {
-    const dark = useThemeStore(state => isThemeDark(state.theme));
+    const dark = useThemeStore(isAppDark);
     const line = (width: string) => <div className="h-[3px] rounded-full bg-[var(--text-muted)]/60" style={{ width }} />;
     const rounded = variant !== 'flat';
     const islands = variant === 'islands';

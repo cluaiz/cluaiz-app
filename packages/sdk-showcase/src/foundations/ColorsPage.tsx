@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { THEME_ACCENTS, THEME_CHOICES, ThemePreviewCard, type AppTheme } from '@cluaiz/ui/theme';
+import { THEME_ACCENTS, THEME_CHOICES, THEMES, ThemePreviewCard, type AppTheme } from '@cluaiz/ui/theme';
 import { Button } from '@cluaiz/ui/button';
 import { Caption, Feel, Pair, Sandbox, type SandboxSettings } from './sandbox';
 import { Section, TokenName, useResolved } from './shared';
@@ -92,7 +92,7 @@ function ColorList() {
 
 /**
  * The main preview: the theme cards from Settings > Theme (the same ThemePreviewCard) and the 8 colours they
- * give. A click on a card picks that theme and its first accent; the dots pick an accent.
+ * give. A click on a card picks that theme and its first dot; a dot or the last dot's picker sets background and brand.
  */
 export function ColorsPreview({ settings, onChange }: { settings: SandboxSettings; onChange: (next: SandboxSettings) => void }) {
     return (
@@ -101,8 +101,9 @@ export function ColorsPreview({ settings, onChange }: { settings: SandboxSetting
                 {THEME_CHOICES.map(id => (
                     <ThemePreviewCard key={id} id={id as AppTheme} active={settings.theme === id}
                         accent={settings.theme === id && settings.accent ? settings.accent : THEME_ACCENTS[id][0]}
-                        onClick={() => onChange({ theme: id, accent: THEME_ACCENTS[id][0] })}
-                        onAccent={color => onChange({ theme: id, accent: color })} />
+                        background={settings.theme === id ? settings.background : undefined}
+                        onClick={() => onChange({ theme: id, accent: THEME_ACCENTS[id][0], background: THEMES[id].properties['--bg-primary'] })}
+                        onColours={({ bg, accent }) => onChange({ theme: id, accent, background: bg })} />
                 ))}
             </div>
             <div className="h-px bg-[var(--border-color)]" />
