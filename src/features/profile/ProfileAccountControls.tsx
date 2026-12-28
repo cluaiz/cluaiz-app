@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { profileApi, type CompanySignIn } from '../../api/engine/profile/profile.api';
+import { profileApi, type CompanySignIn, type ProfileUser } from '../../api/engine/profile/profile.api';
 import type { ApiKeyRule, IssuedKey } from '../../api/engine/profile/security.api';
 import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
 import { Button } from '@cluaiz/ui/button';
@@ -7,12 +7,16 @@ import { Card } from '@cluaiz/ui/display';
 import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
+import { CopyId, Fold } from './ProfileParts';
+import { personName, plural } from './profileText';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
 type Actions = { busy: boolean; run: ProfileAction };
 
-export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: () => void }) {
+/** `listFirst`: the keys stand above the form, which opens with a button. `limit`: shows only so many, with `onShowAll` for the rest. */
+export function ProfileKeys({ busy, run, onCreated, listFirst = false, limit, onShowAll }: Actions & { onCreated?: () => void; listFirst?: boolean; limit?: number; onShowAll?: () => void }) {
+    const [making, setMaking] = useState(!listFirst);
     const [revision, setRevision] = useState(0);
     const [name, setName] = useState('');
     const [issued, setIssued] = useState<{ key: IssuedKey; revealed?: boolean }>();
@@ -28,14 +32,15 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
     const copy = (key: IssuedKey) => navigator.clipboard.writeText(key.token);
     const revokeText = (name: string) => `Programs that use ${name} are refused at once.`
         + (count === 1 && keys.data?.api_auth_required ? ' It is the last key, and the login stays on: other programs cannot connect until you create a new one. This App keeps its access.' : '');
-    return <Card className="space-y-lg p-5">
+    return <Card className={listFirst ? '' : 'space-y-lg p-5'}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-xs">
             <h2 className="text-lg font-semibold">API keys</h2>
             {count !== undefined && max !== undefined && <p className="text-sm tabular-nums text-[var(--text-secondary)]">{count} of {max} API keys used</p>}
         </div>
+        {listFirst && <p className="text-sm text-[var(--text-secondary)]">A key lets another program, or another person&apos;s App, use this Engine. Whoever has the key can do what it allows.</p>}
         {error ? <div role="alert"><p>{error}</p><Button variant="outline" onClick={refresh}>Retry</Button></div>
             : count === undefined || max === undefined ? <PageSkeleton variant="list" count={3} label="Loading API keys" /> : <>
-                <form className="space-y-md" onSubmit={event => {
+                {making && <form className={`space-y-md ${listFirst ? 'order-1 border-t border-[var(--border-color)] pt-lg' : ''}`} onSubmit={event => {
                     event.preventDefault();
                     if (!name.trim() || busy || count >= max) return;
                     const values = new FormData(event.currentTarget);
@@ -53,6 +58,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     run(async () => {
                         const key = await profileApi.createKey(name.trim(), rules);
                         setName('');
+                        setMaking(!listFirst);
                         setCopied(undefined);
                         setIssued({ key });
                         refresh();
@@ -66,10 +72,13 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                     </label>
                     {storage && <ApiKeyRules disabled={busy || count >= max} />}
                     <Button type="submit" disabled={busy || !name.trim() || count >= max}>Create API key</Button>
-                </form>
+                    {listFirst && <Button type="button" variant="ghost" className="ml-sm" onClick={() => setMaking(false)}>Cancel</Button>}
+                </form>}
+                {!making && count < max && <Button variant="outline" className="order-1 self-start" onClick={() => setMaking(true)}>New API key</Button>}
+                {listFirst && count === 0 && <p className="text-base text-[var(--text-secondary)]">No API keys yet.</p>}
                 {count >= max && <p className="text-base">All {max} keys are in use. Revoke one, or raise the maximum in Settings &gt; Security.</p>}
-                {count > 0 && <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
-                    {keys.data?.tokens.map(key => <li key={key.name} className="flex flex-wrap items-center justify-between gap-md py-md">
+                {count > 0 && <ul className={`divide-y divide-[var(--border-color)] ${listFirst ? '' : 'border-t border-[var(--border-color)]'}`}>
+                    {keys.data?.tokens.slice(0, limit).map(key => <li key={key.name} className="flex flex-wrap items-center justify-between gap-md py-md">
                         <div className="space-y-xs [overflow-wrap:anywhere] text-base">
                             <p className="font-medium">{key.name} {key.hint && <span className="font-mono text-[var(--text-secondary)]">{key.hint}</span>}</p>
                             {storage && <p className="text-sm text-[var(--text-secondary)]">
@@ -102,6 +111,7 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
                         </div>
                     </li>)}
                 </ul>}
+                {limit !== undefined && count > limit && <Button variant="ghost" size="sm" className="self-start" onClick={onShowAll}>Show all {count} keys</Button>}
             </>}
         {issued && <Dialog open onClose={() => { setIssued(undefined); setCopied(undefined); }} size="md"
             title={issued.revealed ? 'API key' : 'Copy your new API key'}
@@ -139,45 +149,31 @@ export function ProfileKeys({ busy, run, onCreated }: Actions & { onCreated?: ()
     </Card>;
 }
 
-export function ProfileUsers({ busy, run }: Actions) {
-    const [revision, setRevision] = useState(0);
-    const { data, error } = useProfileQuery(profileApi.users, revision);
-    const refresh = () => setRevision(value => value + 1);
-    return <section aria-label="Users and API keys" className="space-y-lg">
-        <div>
-            <h2 className="text-2xl font-bold">Users &amp; API keys</h2>
-            <p className="mt-xs text-base text-[var(--text-secondary)]">
-                Create a named API key to issue a user identity. Use its user ID to grant organization access.
-            </p>
-        </div>
-        <ProfileKeys busy={busy} run={run} onCreated={refresh} />
-        <Card className="divide-y divide-[var(--border-color)]">
-            <div className="flex items-center justify-between gap-sm px-lg py-md sm:px-5">
-                <div>
-                    <h3 className="text-lg font-semibold">Known users</h3>
-                    <p className="text-sm text-[var(--text-secondary)]">Users are listed after their first connection or when added to an organization.</p>
-                </div>
-                <Button variant="ghost" size="sm" onClick={refresh}>Refresh</Button>
-            </div>
-            {error ? <p role="alert" className="px-lg py-md text-base">{error}</p>
-                : !data ? <PageSkeleton variant="list" count={4} label="Loading users" />
-                    : data.users.map(user => <div key={user.id} className="grid gap-xs px-lg py-md text-base sm:grid-cols-2 sm:px-5">
-                        <span dir="auto" className="break-words font-medium">{user.name || user.id}</span>
-                        <span className="break-all font-mono text-[var(--text-secondary)]">{user.id}</span>
-                    </div>)}
-        </Card>
-    </section>;
+/** Every user of this Engine, with the ID an organization adds them by */
+export function ProfileUsers({ users, onRefresh }: { users: readonly ProfileUser[]; onRefresh: () => void }) {
+    return <Fold title="Everyone this Engine knows" description={`${plural(users.length, 'user')} with their IDs. A user appears with the first connection, or when added to an organization.`}>
+        <ul className="divide-y divide-[var(--border-color)]">
+            {users.map(user => <li key={user.id} className="flex flex-wrap items-center justify-between gap-x-lg gap-y-xs py-sm">
+                <span dir="auto" className="min-w-0 text-base font-medium [overflow-wrap:anywhere]">{personName(user.id, users)}</span>
+                <CopyId id={user.id} what={`User ID of ${personName(user.id, users)}`} />
+            </li>)}
+        </ul>
+        <Button variant="outline" size="sm" onClick={onRefresh}>Refresh</Button>
+    </Fold>;
 }
 
-const fields = [{ key: 'issuer', label: 'Issuer' }, { key: 'audience', label: 'Audience' }, { key: 'role_claim', label: 'Role claim' }] as const;
+const fields = [
+    { key: 'issuer', label: 'Issuer', help: 'The https address of your sign-in provider. Empty turns company sign-in off.' },
+    { key: 'audience', label: 'Audience', help: 'The name or ID your provider gave to this Engine.' },
+    { key: 'role_claim', label: 'Role claim', help: 'Optional: the field of the sign-in that holds the role of the person.' },
+] as const;
 
 export function ProfileCompanySignIn({ busy, run }: Actions) {
     const [revision, setRevision] = useState(0);
     const [draft, setDraft] = useState<CompanySignIn>();
     const { data, error } = useProfileQuery(profileApi.authSettings, revision);
     const config = draft ?? data?.auth.oidc;
-    return <Card className="space-y-lg p-5">
-        <h3 className="font-semibold">Company sign-in</h3>
+    return <Fold title="Company sign-in" description="People use their company account (OpenID Connect) in place of an API key">
         {error ? <p role="alert">{error}</p> : !config ? <PageSkeleton variant="list" count={3} label="Loading sign-in settings" /> :
             <form className="space-y-md" onSubmit={event => {
                 event.preventDefault();
@@ -188,12 +184,13 @@ export function ProfileCompanySignIn({ busy, run }: Actions) {
                     setRevision(value => value + 1);
                 }, 'Company sign-in settings saved.');
             }}>
-                {fields.map(({ key, label }) => <label key={key} className="block text-base">
+                {fields.map(({ key, label, help }) => <label key={key} className="block text-base">
                     {label}
                     <Input wrapperClassName="mt-xs" value={config[key] ?? ''} disabled={busy}
                         onChange={event => setDraft({ ...config, [key]: event.target.value })} />
+                    <span className="mt-xs block text-sm text-[var(--text-secondary)]">{help}</span>
                 </label>)}
                 <Button type="submit" disabled={!draft || busy}>Save sign-in settings</Button>
             </form>}
-    </Card>;
+    </Fold>;
 }
