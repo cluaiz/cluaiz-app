@@ -149,12 +149,12 @@ test('actual store preserves selected chat and shows an error when deletion fail
  const h=deletionHarness({storage:async()=>{throw Error('disk full');}}),notices=[],routes=[];
  const storage={chatStorageManager:{}};
  // Failed writes are remembered in their own module; share one instance between the store and its sync.
- const pending=load('src/store/chat/pendingWrites.ts',{'../../services/storage/ChatStorageManager':storage,'../engine/useConnectionStore':{useConnectionStore:{subscribe:()=>{}}}});
+ const typed={dropTyped(){},dropTypedOf(){},keepUntilSaved(){},restoreTyped:async()=>new Map()};const pending=load('src/store/chat/pendingWrites.ts',{'./typedMessages':typed,'../../services/storage/ChatStorageManager':storage,'../engine/useConnectionStore':{useConnectionStore:{subscribe:()=>{}}}});
  const {useChatStore}=load('src/store/chat/useChatStore.ts',{
   zustand:require('zustand'),'./useChatPrefsStore':{currentChatPrefs:()=>({})},
   '../../services/storage/ChatStorageManager':storage,
   // The store's storage sync moved into its own module; load it with the same storage stub.
-  './temporaryRow':load('src/store/chat/temporaryRow.ts',{}),'./pendingWrites':pending,'./sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage,'./pendingWrites':pending}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
+  './temporaryRow':load('src/store/chat/temporaryRow.ts',{}),'./typedMessages':typed,'./pendingWrites':pending,'./sessionStorageSync':load('src/store/chat/sessionStorageSync.ts',{'../../services/storage/ChatStorageManager':storage,'./pendingWrites':pending}),'../../api/engine/chat/chatHistory.api':{chatRecordsApi:{}},
   '../../core/router':{pushChatRoute:id=>routes.push(id)},'./deletion':h,
   '@cluaiz/ui/feedback':{toast:{error:message=>notices.push(message)}},'../../api/client/errors':{errorMessage:error=>error.message},
  });

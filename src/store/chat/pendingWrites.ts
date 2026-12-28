@@ -1,4 +1,5 @@
 import { chatStorageManager } from '../../services/storage/ChatStorageManager';
+import { dropTyped, dropTypedOf } from './typedMessages';
 import type { ChatMessage } from './types';
 
 /** Per chat, writes the Engine has not confirmed: messages whose save failed (with that attempt's content) and
@@ -42,6 +43,7 @@ export async function writesOver(sessionId: string): Promise<void> {
 
 /** A message's save went through. */
 export function markSaved(sessionId: string, id: string): void {
+    dropTyped(id);
     writes.get(sessionId)?.unsaved.delete(id);
     prune(sessionId);
 }
@@ -61,7 +63,7 @@ export function markUnsaved(sessionId: string, message: ChatMessage): void {
 /** The user deleted these messages; until the Engine confirms, they are left out of loaded pages and requests. */
 export function markDeleting(sessionId: string, ids: string[]): void {
     const found = entry(sessionId);
-    for (const id of ids) { found.deleting.set(id, 'running'); found.unsaved.delete(id); }
+    for (const id of ids) { found.deleting.set(id, 'running'); found.unsaved.delete(id); dropTyped(id); }
 }
 
 /** The delete went through. */
@@ -94,6 +96,7 @@ export function withoutDeleted(sessionId: string, messages: ChatMessage[]): Chat
 
 /** Drops a chat's remembered writes (the chat was deleted). */
 export function forgetWrites(sessionId: string): void {
+    dropTypedOf(sessionId);
     writes.delete(sessionId);
 }
 

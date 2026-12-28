@@ -10,6 +10,7 @@ import { chatRecordsApi } from '../../api/engine/chat/chatHistory.api';
 import { historyWithOlderSaved, loadOlderPage, savedPage, sessionFromIndexItem, sessionFromRecoveredPage, syncIndexToStorage, syncSessionMeta, withMemory, withSaveError, withoutSaveError } from './sessionStorageSync';
 
 import { forgetWrites, hasFailedWrites, markDeleted, markDeleteFailed, markDeleting, markSaved, markUnsaved, retryWrites, track, unsavedMessages, withoutDeleted } from './pendingWrites';
+import { keepUntilSaved, restoreTyped } from './typedMessages';
 import type { ChatMessage, ChatPermissionRequest, ChatSession, ChatStore, CreateChatSessionOptions } from './types';
 export type { ChatMessage, ChatSession } from './types';
 
@@ -75,11 +76,12 @@ export const useChatStore = create<ChatStore>()(
                     }
                 } catch {}
 
+                const restored = await restoreTyped().catch(error => { console.warn('[ChatStore] Messages from before could not be saved yet:', error); return new Map<string, string>(); });
                 const index = await chatStorageManager.loadSessionsIndex();
                 const sessionsMap: Record<string, ChatSession> = {};
                 if (index && index.sessions && index.sessions.length > 0) {
                     for (const s of index.sessions) {
-                        sessionsMap[s.id] = sessionFromIndexItem(s);
+                        sessionsMap[s.id] = sessionFromIndexItem(restored.has(s.id) ? { ...s, lastMessagePreview: restored.get(s.id)!.slice(0, 60) } : s);
                     }
                 }
 
@@ -345,6 +347,8 @@ export const useChatStore = create<ChatStore>()(
 
             // Persist user message immediately on dispatch (never for private chats)
             if (!get().sessions[sessionId]?.isIncognito && message.sender === 'user' && (message.text || message.attachments?.length || message.parts?.length)) {
+                const chat = get().sessions[sessionId];
+                if (chat) keepUntilSaved(chat, newMessage);
                 void saveMessage(sessionId, newMessage).then(saved => saved && syncIndexToStorage(get().sessions, get().activeSessionId));
             }
         },

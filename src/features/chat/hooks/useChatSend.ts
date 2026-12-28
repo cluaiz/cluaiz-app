@@ -20,6 +20,7 @@ import { maybeGenerateChatTitle } from '../utils/chatTitleGenerator';
 import { endedTools } from '../utils/endedTools';
 import { answerEnded, openWhileAsking } from '../../../store/chat/answerEnd';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
+import { keepBeforeChat } from '../../../store/chat/typedMessages';
 import { withSubject, type ChatSubject } from '../utils/chatSubject';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' } | null;
@@ -69,18 +70,22 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
         if (!sessionId) {
             creatingChat = true;
+            const inBox = isIncognito ? undefined : keepBeforeChat(messageText);
             try {
                 sessionId = await createDraftChat(isIncognito);
                 if (isIncognito) store.updateSession(sessionId, s => ({ ...s, privateMode }));
             } catch (error) {
                 toast.error(`Could not start the chat. ${errorMessage(error)}`);
+                inBox?.();
                 return;
             } finally {
                 creatingChat = false;
             }
             // The user may have opened another chat while sessions.create was pending.
             // Keep that chat's composer and do not send an invisible request.
-            if (useChatStore.getState().activeSessionId !== sessionId) return;
+            if (useChatStore.getState().activeSessionId !== sessionId) { inBox?.(); return; }
+            // The chat keeps it from its first message on, a moment from now in the same step
+            inBox?.();
         } else if (isIncognito) {
             store.updateSession(sessionId, s => ({ ...s, isIncognito: true, privateMode }));
         }
