@@ -6,13 +6,46 @@ rail as "Agents"; the view id and the address stay `automation`.
 
 ## How it is laid out
 
-The sidebar (SDK `SidebarNav`) has the pages:
+The sidebar has two tabs, Menu and Chat (`components/layout/SidebarMenuChat.tsx`, the one of the website widget). Menu (SDK `SidebarNav`)
+has the pages:
 
 ```text
-New chat · Overview · Automations · Used in chat · Helper agents · Runs · Approvals · Connections
+Overview · Automations · Used in chat · Helper agents · Runs · Approvals · Connections
 ```
 
 The agent files of Personal and of each project (`.agents/`) are in Work (`notebook/agents/`), which uses the parts described below.
+
+## Chats of this section
+
+`chat/AgentsChat.tsx` is the Chat tab: New chat, then the chats of this section with their place and time (`SideChats`). They are the App's own
+chats and stay in the Chats list too; only a mark says that they belong here (`chat/agentsChats.ts`, `isAgentsChat`):
+
+- `app.section = "agents"` in the chat's record, written with the first save of a chat that is started here;
+- `app.automation`, which the Engine writes into a chat that an automation's step keeps.
+
+An older chat without a mark is not listed, because its title proves nothing. The chat stays mounted behind Menu, so a draft is kept, and its id is
+in the address (`c`), so a reload opens it again. A chat of an automation opens beside that automation; while it answers, the
+open file is read every 2 seconds (`studio/useFollowChat.ts`), but never over unsaved changes. When an answer ends, the lists are read again.
+
+**Automation and chat.** An automation lives in Personal or a project, never inside a chat. What the records prove is shown: the number of chats its
+steps keep (`chat/keptChats.ts`) in its row, "This automation" in the editor's Chat tab (those chats, and the chats that started its newest 20
+runs), and "Started by" with a link to the chat in the details of a run (`trigger.caller` of `automations.run_get`).
+
+Tests: `test/chat_origins.test.ts`.
+
+## The list of automations
+
+`workflows/WorkflowsPage.tsx` groups by where an automation lives (`workflows/flowGroups.ts`): Personal, then each project by name with its count,
+in each its folders and then what is in none. With one place chosen, only its folders. A search or another order gives one flat list whose rows name
+place and folder.
+
+- **Open and closed** is remembered on this computer. Before the first click everything is open with up to 40 automations, else only Personal.
+- **Folders are read from the files** (`folders/flowFolders.ts`), because `automations.list` does not return `meta`: one call a file, four at a time,
+  those of the open places first, shown while the others are read, and kept until the file's hash changes.
+- **A row** (`home/WorkflowRow.tsx`) has the name, one line of text, how it starts, the last result and the switch. Below 700 px of the
+  list the second line holds result and start instead of the description. Badges and a tree beside the list were dropped: they repeated the headings.
+
+Tests: `test/automation_flow_groups.test.ts`.
 
 ## Places: Personal, a project, or all of them
 
@@ -20,7 +53,7 @@ An automation is kept in Personal or in one project, and cannot be anywhere else
 (`places/PlaceChooser.tsx`): All places, Personal, or a project. It is kept in the address with the filters of the page
 (`automationRoute.ts`): `/automation?s=runs&home=all|personal|<project id>&status=failed`. A section, a place, a tab and an open
 automation are steps for Back; a filter replaces the address. `from=all` says that the open automation was opened from the list of
-all places, so closing it goes back there. An older `s=activity` opens the Activity tab of Runs. An address with an automation and no
+all places, so closing it goes back there. An older `s=activity` opens the Activity tab of Runs, an older `s=chat` the Chat tab. An address with an automation and no
 place is an older link: Personal.
 
 - **All places** (`useFlows({ all, places })`). `automations.list` answers one place, so the lists are read four at a time and shown as
@@ -624,8 +657,8 @@ Tests: `test/automation_helpers.test.ts`.
   for 3 frames; the "+" stayed behind, 112 px became 248 px).
 - **Automations** is the automation list (`workflows/WorkflowsPage.tsx`). Its status "Needs attention" is an error in the file, a trigger that
   cannot start, or a last run that failed.
-- **New chat** (`chat/AgentsChat.tsx`) is the App's own chat window (`ChatWorkspace`, as Work's project chats use
-  it) inside the section, as a new draft in the open home's project; its file tools change that home's `.agents/`.
+- **New chat** in the Chat tab is the App's own chat window (`ChatWorkspace`, as Work's project chats use
+  it), as a new draft in the open home's project; its file tools change that home's `.agents/`.
 - **The "/" list** (`chat/useSlashItems.tsx`): Personal and the added projects; each opens its AGENTS.md, automations,
   rules, skills and memory. A pick puts that file in the message. Before the first message the chat moves to the home
   of the picked file. Installed tools are only in the "@" list.
@@ -673,6 +706,10 @@ stops at the first result that loses a step, lacks the line or breaks the Engine
 
 | Item | Why open |
 |---|---|
+| The chat that made an automation | the Engine stores no maker with an automation (`automations.save`); it would have to keep the calling chat's session id |
+| All chats that started runs | the caller is only in `automations.run_get`, one call a run, so the newest 20 are read; `automations.runs` does not return it |
+| Folders without reading each file | `automations.list` does not return `meta` |
+| The automations a chat can use, shown in that chat | not built; a chat gets them as tools (`automation_<name>`) |
 | Helper agents of a project or of Personal | the Engine keeps agents only inside a chat session today |
 | Only some tools for a helper agent | `agents.set` keeps the list, but a run does not limit the agent to it |
 | Templates page | the Engine has no template methods |

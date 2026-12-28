@@ -34,6 +34,8 @@ import { useProjectFlows } from './useProjectFlows';
 import { EditorHome } from './editorHome';
 import { useFlowDocument } from './useFlowDocument';
 import { useFlowRuns } from './useFlowRuns';
+import { useAgentsSide } from '../chat/agentsChats';
+import { useFollowChat } from './useFollowChat';
 import { FlowChats, type ChatContext } from './FlowChats';
 import { useStudioPane } from './studioPane';
 import { currentViewport } from '../../../core/viewport';
@@ -46,11 +48,11 @@ const EMPTY_GRAPH = { nodes: [], edges: [], pointers: new Map<string, string>() 
 /** Canvas, nodes panel, inspector and runs for one flow file. The nodes panel fills the App sidebar (and its flyout) when
  * they are given; without them it floats over the canvas behind the toolbar's +. */
 
-export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, sidebar, flyout, chatRoot, placeName }: { target?: FlowSummary; onClose: () => void; onSaved: (flow: FlowSummary) => void;
+export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, sidebar, flyout, rootOf, placeName }: { target?: FlowSummary; onClose: () => void; onSaved: (flow: FlowSummary) => void;
     /** The name of the place this automation is kept in */
     placeName?: string;
-    /** The folder the home's chats work in (a project's files, or Personal's) */
-    chatRoot?: string;
+    /** The folder a place's chats work in (a project's files, or Personal's) */
+    rootOf: (projectId?: string) => string | undefined;
     /** Another automation made from here (the selection bar's "Move to a new automation"): the list shows it */
     onCreated?: (flow: FlowSummary) => void;
     dirtyRef: RefObject<boolean>; sidebar?: HTMLDivElement | null; flyout?: HTMLDivElement | null }) {
@@ -65,9 +67,12 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     const pane = useStudioPane(state => state.pane);
     const setPane = useStudioPane(state => state.setPane);
     useEffect(() => {
-        useStudioPane.setState({ open: true, pane: 'nodes' });
+        useStudioPane.setState({ open: true, pane: useAgentsSide.getState().side === 'chat' ? 'chat' : 'nodes' });
         return () => useStudioPane.setState({ open: false });
     }, []);
+    const arrived = useAgentsSide(state => state.arrived), came = useRef(arrived);
+    // A chat of this automation was opened from outside while it is on screen
+    useEffect(() => { if (came.current !== arrived) { came.current = arrived; setPane('chat'); } }, [arrived, setPane]);
     const [chatSeen, setChatSeen] = useState(false);
     const [askCard, setAskCard] = useState<ChatContext | null>(null);
     const takeCard = useCallback(() => setAskCard(null), []);
@@ -75,6 +80,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
     useEffect(() => { if (pane === 'chat') setChatSeen(true); }, [pane]);
     const { catalog, error: catalogError } = useFlowCatalog();
     const runs = useFlowRuns(doc.summary?.name, api);
+    useFollowChat(pane === 'chat', doc.reread, runs.refresh);
     const [selected, setSelected] = useState<string | null>(null);
     /** Cards picked together with `selected` by the last paste */
     const [pastedIds, setPastedIds] = useState<string[]>([]);
@@ -557,7 +563,7 @@ export function FlowStudio({ target, onClose, onSaved, onCreated, dirtyRef, side
             </div>
             {/* One chat window only: in the sidebar, or in its flyout while the sidebar is folded */}
             {chatSeen && (index === 0) === !collapsed && <div className={pane === 'chat' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
-                <FlowChats projectId={home ?? undefined} root={chatRoot} automation={doc.summary?.name ?? undefined} context={askCard} onContextTaken={takeCard} />
+                <FlowChats projectId={home ?? undefined} rootOf={rootOf} automation={doc.summary?.name ?? undefined} runs={runs.runs} context={askCard} onContextTaken={takeCard} />
             </div>}
         </div>, slot, `side-${index}`))}
         {renamed && doc.value && <RenameDialog name={renamed.type === 'step' ? renamed.data.stepId : renamed.type === 'trigger' ? String(valueAt(doc.value, [...renamed.data.path, 'id']) ?? renamed.data.kind) : ''}

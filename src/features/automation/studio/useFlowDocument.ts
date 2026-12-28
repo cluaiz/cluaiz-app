@@ -48,6 +48,19 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
         return () => controller.abort();
     }, [target, put, api]);
 
+    /** Takes the file as it is on disk now (a chat changed it), as one undo step. Nothing while there are unsaved changes here */
+    const kept = useRef(saved);
+    kept.current = saved;
+    const reread = useCallback(async () => {
+        const name = summary?.name;
+        if (!name || kept.current === null || latest.current !== kept.current) return;
+        const file = await api.get({ name }).catch(() => null);
+        if (!file || latest.current !== kept.current || file.text === latest.current) return;
+        const h = history.current;
+        h.past = [...h.past.slice(-HISTORY + 1), latest.current]; h.future = []; h.mark = '';
+        setFormat(file.format); put(file.text); setSaved(file.text);
+    }, [summary?.name, api, put]);
+
     const parsed = useMemo(() => text === null ? { value: null, error: '' } : readFlow(text), [text]);
 
     useEffect(() => {
@@ -130,7 +143,7 @@ export function useFlowDocument(target: FlowSummary | undefined, api: EditorFlow
         text, format, summary, value: parsed.value, parseError: parsed.error, error,
         problems, checking, saving, confirming, dirty: text !== null && text !== saved, isNew: saved === null && !target,
         canUndo: history.current.past.length > 0, canRedo: history.current.future.length > 0,
-        replace, change, undo: () => step('past'), redo: () => step('future'), save, turn, turning,
+        reread, replace, change, undo: () => step('past'), redo: () => step('future'), save, turn, turning,
         /** The confirm dialog's button: what it goes on to */
         confirmLabel: after.current === 'enable' ? 'Confirm and turn on' : 'Confirm and save',
         confirm: () => { const yes = confirming ? yesTo(confirming) : true; setConfirming(null); void (after.current === 'enable' ? turn(true, yes) : save(yes)); }, cancelConfirm: () => setConfirming(null),

@@ -1,47 +1,44 @@
-import { useEffect, useState } from 'react';
-import { PageSkeleton } from '@cluaiz/ui/feedback';
+import { useCallback, useEffect } from 'react';
 import type { ChatWindowComposerHandle, MentionItem } from '@cluaiz/ui/chat';
+import type { Home } from '../../../api/engine/automation';
 import { useChatStore } from '../../../store/chat/useChatStore';
+import type { ChatSession } from '../../../store/chat/types';
 import { ChatWorkspace } from '../../chat/components/ChatWorkspace';
+import { SideChats } from '../../chat/components/SideChats';
+import { setDraftSection } from '../../chat/utils/draftChat';
+import { AGENTS_SECTION, agentsChat, isAgentsChat } from './agentsChats';
 import { slashTarget, useSlashItems, type AgentsHome } from './useSlashItems';
 
-export interface ChatFile { path: string; name: string; isFolder: boolean }
-/** Puts a file or folder into the message box of the open chat */
-export const addToChat = ({ path, name, isFolder }: ChatFile) =>
-    document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: { path, name, isFolder } }));
+/** Marks the chats that begin here, and tells the project of the open one; a new one gets `draft` */
+export function useAgentsDraft(draft: string | undefined): string | undefined {
+    useEffect(() => { setDraftSection(AGENTS_SECTION); return () => setDraftSection(undefined); }, []);
+    return useChatStore(state => state.activeSessionId ? state.sessions[state.activeSessionId]?.engineProjectId ?? undefined : draft);
+}
 
 /**
- * A new chat inside the Agents section, in the chosen home: the App's own chat window (`ChatWorkspace`, as Work's
- * project chats use it). A project's chat runs in that project, so its file tools read and change that project's
- * `.agents/` (AGENTS.md, rules, skills, memory, automations); with no project it works in the default workspace.
- * Beside a file page it starts with `attach` in its message box and stays in its home (no `onHome`).
+ * The Chat tab of the section's sidebar: the App's normal chats that were started here or that an automation keeps, of every
+ * place. A new one is made in `home`: a project's chat runs in that project, so its file tools read and change that project's
+ * `.agents/`; with no project it works in the default workspace.
  */
-export function AgentsChat({ projectId, root, homes, onHome, attach, fresh = '' }: {
-    projectId?: string; root?: string; homes: AgentsHome[]; onHome?: (home: string | null) => void; attach?: ChatFile; fresh?: string;
-}) {
-    const hydrated = useChatStore(state => state.isHydrated);
-    const [ready, setReady] = useState(false);
-    const slashItems = useSlashItems(homes, projectId ?? null, fresh);
-    // A fresh draft each time the section opens a chat or the home changes; a sent message makes it a saved chat.
-    // The window stays while the home changes, so what is typed in the message box moves along.
-    useEffect(() => {
-        if (!hydrated) return;
-        void useChatStore.getState().switchSession(null, false, projectId).then(() => setReady(true));
-        return () => {
-            if (projectId && useChatStore.getState().draftProjectId === projectId) useChatStore.setState({ draftProjectId: undefined });
-        };
-    }, [hydrated, projectId]);
-    useEffect(() => {
-        if (ready && attach) addToChat(attach);
-    }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+export function AgentsSidebarChat({ home, homes, onHome, onPick }: { home: Home; homes: AgentsHome[]; onHome: (home: Home) => void; onPick: (chat: ChatSession) => void }) {
+    const open = agentsChat.use(state => state.open), asked = agentsChat.use(state => state.asked);
+    const names = homes.map(place => `${place.id}|${place.name}`).join('\n');
+    const placeOf = useCallback((chat: ChatSession) => homes.find(place => place.id === (chat.engineProjectId ?? null))?.name ?? 'A project that is not here', [names]); // eslint-disable-line react-hooks/exhaustive-deps
+    return <SideChats projectId={home ?? undefined} belongs={isAgentsChat} placeOf={placeOf} listFirst start={open} asked={asked} onOpen={agentsChat.keep}
+        onPick={id => { const chat = useChatStore.getState().sessions[id]; if (chat) onPick(chat); }}>
+        <AgentsChat home={home} homes={homes} onHome={onHome} />
+    </SideChats>;
+}
+
+function AgentsChat({ home, homes, onHome }: { home: Home; homes: AgentsHome[]; onHome: (home: Home) => void }) {
+    const projectId = useAgentsDraft(home ?? undefined);
+    const slashItems = useSlashItems(homes, projectId ?? null, '');
     const pick = (item: MentionItem, composer: ChatWindowComposerHandle | null) => {
-        const { home, ...file } = slashTarget(item);
-        // A chat belongs to one home: before the first message it moves to the picked file's home, later it stays
+        const { home: to, ...file } = slashTarget(item);
+        // A chat belongs to one place: before the first message it moves to the picked file's place, later it stays
         const started = useChatStore.getState().activeSessionId !== null;
         composer?.insertPath(file.path, file.isFolder, file.name);
-        if (onHome && !started && home !== (projectId ?? null)) onHome(home);
+        if (!started && to !== (projectId ?? null)) onHome(to);
     };
-
-    if (!hydrated || !ready) return <PageSkeleton variant="chat" label="Loading agent chat" />;
-    return <ChatWorkspace projectChat={Boolean(projectId)} projectRoot={root} slashItems={slashItems} onSlashPick={pick} />;
+    return <ChatWorkspace projectChat={Boolean(projectId)} projectRoot={homes.find(place => place.id === (projectId ?? null))?.bases[0]} slashItems={slashItems} onSlashPick={pick} />;
 }

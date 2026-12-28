@@ -1,8 +1,8 @@
 import { AUTOMATION_FILTER_PARAMS } from '../../core/router';
 
 /** The pages of the Agents section. Agent files (Personal and each project) are in Work, not here. */
-export type Section = 'chat' | 'home' | 'workflows' | 'agents' | 'helpers' | 'runs' | 'approvals' | 'connections';
-const SECTIONS: Section[] = ['chat', 'home', 'workflows', 'agents', 'helpers', 'runs', 'approvals', 'connections'];
+export type Section = 'home' | 'workflows' | 'agents' | 'helpers' | 'runs' | 'approvals' | 'connections';
+const SECTIONS: Section[] = ['home', 'workflows', 'agents', 'helpers', 'runs', 'approvals', 'connections'];
 
 export type FilterKey = typeof AUTOMATION_FILTER_PARAMS[number];
 /** What a list is narrowed to, as text; a key that is not there is not narrowed */
