@@ -255,7 +255,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             ? extensionPath(selectedExtension) : `/${view}`;
         // `q`, `status` and `tab` are used by more than one view: the address that shows this view already keeps its own
         const own: readonly string[] = view === 'automation' && url.pathname.startsWith('/automation') ? AUTOMATION_QUERY_PARAMS
-            : view === 'app-store' && url.pathname.startsWith(`/${view}`) ? STORE_QUERY_PARAMS : [];
+            : view === 'app-store' && url.pathname.startsWith(`/${view}`) ? STORE_QUERY_PARAMS : view === 'apis' ? ['tab'] : [];
         const wasSdkPath = isLegacySdkPath(url.pathname, url.hash);
         if (view === 'app-studio' && (wasSdkPath || url.searchParams.get('section') === 'components')) {
             url.searchParams.set('panel', 'sdk');
@@ -281,7 +281,7 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
             }
             url.hash = '';
         }
-        if ((view !== 'apis' && !own.includes('tab')) || wasSettings) {
+        if (!own.includes('tab') || wasSettings) {
             url.searchParams.delete('tab');
         }
         if (view !== 'apis') {
