@@ -67,7 +67,7 @@ test('the rail: Developer stands above Settings, nothing is called Apps or APIs,
     const { SidebarIconRail } = load('src/components/layout/SidebarIconRail.tsx', { react, 'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
       '../../store/ui/useLayoutStore': { useLayoutStore: () => ({ activeView, settingsOpen: false }) }, '../../store/workspace/useProjectStore': { CODE_WORKSPACE_ENABLED: true }, '../../features/browser': {},
       '../../core/router': {}, '../../core/releaseFeatures': { releaseFeatures: { automation: true } }, '@cluaiz/ui/icon': parts(names), '@cluaiz/ui/feedback': parts(['Tooltip']), '../ui/CluaizLogo': parts(['CluaizLogo']),
-      '../../features/settings/components/AppUpdateNotice': parts(['AppUpdateNotice']), '../../features/developer/developerPlace': load('src/features/developer/developerPlace.ts', {}), '../../features/developer/openDeveloper': {},
+      '../../features/settings/components/AppUpdateNotice': parts(['AppUpdateNotice']), '../../features/library/searchEvent': {}, '../../features/developer/developerPlace': load('src/features/developer/developerPlace.ts', {}), '../../features/developer/openDeveloper': {},
       '../../features/store/openStore': {}, './RailApps': parts(['RailApps']), './SidebarButtons': parts(['DockIconButton', 'ExpandSidebarButton']) });
     return nodes(SidebarIconRail({})).filter(item => item.type === 'DockIconButton').map(item => item.props);
   };
