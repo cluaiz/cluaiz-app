@@ -8,7 +8,7 @@ import { LibraryAsset } from '../types';
 import { openAttachmentInWorkspace } from '../../chat/utils/workspaceAttachmentOpener';
 import { openChat } from '../../chat/origins/openChat';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
+import { toast } from '@cluaiz/ui/feedback';
 import { Button } from '@cluaiz/ui/button';
 import {
     AssetGrid,
@@ -18,6 +18,7 @@ import {
     type AssetActions,
 } from './LibraryAssetParts';
 import { LibraryLayout } from './LibraryLayout';
+import { LibraryOpening } from './LibraryOpening';
 import { LibraryPage } from './LibraryPage';
 
 /** The Library with an Engine that keeps artifacts and an index of the sent files; with an older one, what the chats hold. */
@@ -26,7 +27,7 @@ export const LibraryHub: React.FC = () => {
     const [asked, setAsked] = useState(-1);
     useEffect(() => { void artifactsOffered().then(() => setAsked(epoch)); }, [epoch]);
     if (offered) return <LibraryPage />;
-    return offered === false || asked === epoch ? <ChatFilesLibrary /> : <PageSkeleton variant="cards" count={8} label="Loading the Library" />;
+    return offered === false || asked === epoch ? <ChatFilesLibrary /> : <LibraryOpening />;
 };
 
 const ChatFilesLibrary: React.FC = () => {

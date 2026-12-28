@@ -334,6 +334,10 @@ The current SDK does not expose arbitrary filesystem, terminal, browser/CDP, bac
 
 `ExtensionWorkspaceHost` resolves a registered view, creates its session and activates it in an effect. Unmount closes the session, aborts its jobs and calls the module cleanup. If an async activation finishes after unmount, its cleanup still runs. React StrictMode may activate separate short-lived sessions; no work begins during render.
 
+Projects and the Library are pages of the App itself: they have no grants and nothing to start, so `builtInPages.ts` loads their code when the App is idle and
+`ExtensionWorkspaceHost` draws them without a session. A page whose code is there is on screen in the first frame; before that its own frame is (`opening`),
+never a general workspace screen. Every other extension keeps the steps above.
+
 Save state while the view is active. Module cleanup releases listeners/resources after the SDK session closes; it must not start new SDK calls or depend on saving through a disposed session.
 
 Activation or view-render failure shows a workspace-specific error with a return-to-chat action. Unknown contributions do not silently become chat. This contains ordinary React/activation failures; it cannot isolate an infinite loop or native crash in trusted same-process code.

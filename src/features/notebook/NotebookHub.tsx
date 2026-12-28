@@ -23,7 +23,7 @@ import { AddProjectMenu } from './disk/AddProjectMenu';
 import { errorText } from './disk/diskApi';
 import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../api/engine/projects/projects.api';
-import { loadWorkProjects, rememberWorkProject, updateWorkProject } from '../../store/notebook/workProjects';
+import { loadWorkProjects, rememberWorkProject, updateWorkProject, workProjectsKnown } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
 import { artifactOfView, artifactView, openWorkRoute, PERSONAL_VIEW, useWorkRoute } from './workNavigation';
 import { ArtifactsPage } from '../library/components/ArtifactsPage';
@@ -332,7 +332,7 @@ export const NotebookHub: React.FC = () => {
                     <div className="flex-1 overflow-y-auto p-lg sm:p-xl max-w-7xl mx-auto w-full pb-28">
 
                         {/* Items Presentation (Grid vs List) */}
-                        {loading ? <PageSkeleton variant="cards" count={4} label="Loading projects" /> : loadError ? (
+                        {loading && !workProjectsKnown() ? <PageSkeleton variant="cards" count={4} label="Loading projects" /> : loadError ? (
                             <div role="alert" className="space-y-md text-base">
                                 <p>{loadError}</p>
                                 <Button size="sm" onClick={() => void reload()}>Try again</Button>

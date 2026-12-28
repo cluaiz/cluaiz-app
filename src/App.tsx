@@ -16,10 +16,13 @@ import { ExtensionWorkspaceHost } from './features/extensions/ExtensionWorkspace
 import { BrowserBridge } from './features/browser';
 import { ExtensionActivities } from './features/extensions/ExtensionActivities';
 import { DesktopLifecycleBootstrap } from './core/DesktopLifecycleBootstrap';
+import { loadBuiltInPagesWhenIdle } from './extensions/builtInPages';
 import { bundledWorkspaceRoutes } from './extensions/bundled';
 import { ApiWorkspace } from './features/api/ApiWorkspace';
 import { AutomationWorkspace } from './features/automation';
 import { AssetPreviewModal } from './features/library';
+import { LibraryOpening } from './features/library/components/LibraryOpening';
+import { ProjectsOpening } from './features/notebook/ProjectsOpening';
 import { StorePage } from './features/store/StorePage';
 import { openDeveloper } from './features/developer/openDeveloper';
 import { AppStudio } from './features/extensions/AppStudio';
@@ -156,6 +159,7 @@ function MainAppContent() {
         return true;
     };
 
+    useEffect(() => loadBuiltInPagesWhenIdle(), []);
     useEffect(() => startApprovalExpiry(), []);
     useEffect(() => startSavingAnswers(), []);
     useEffect(() => startWidgetAlerts(), []);
@@ -321,13 +325,13 @@ function MainAppContent() {
                     ) : activeView === 'profile' ? (
                         <ProfilePage onNewChat={orgId => startChatFromShortcut(false, orgId)} />
                     ) : activeView === 'notebook' ? (
-                        <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.notebook} />
+                        <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.notebook} opening={<ProjectsOpening />} />
                     ) : activeView === 'apis' ? (
                         <ApiWorkspace />
                     ) : activeView === 'automation' ? (
                         <AutomationWorkspace sidebar={automationSidebar} flyout={automationFlyout} />
                     ) : activeView === 'library' ? (
-                        <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.library} />
+                        <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.library} opening={<LibraryOpening />} />
                     ) : activeView === 'extensions' ? (
                         <ExtensionWorkspaceHost extensionId={activeExtension?.extensionId || ''} viewId={activeExtension?.viewId || ''} />
                     ) : (

@@ -1,10 +1,18 @@
 import { projectsApi, type EngineProject } from '../../api/engine/projects/projects.api';
 import { useNotebookStore, type Notebook } from './useNotebookStore';
+import { useProfileAccess } from '../../features/profile/ProfileAccessState';
+import { useConnectionStore } from '../engine/useConnectionStore';
 import { readProjectModes } from '../../features/notebook/projectModes';
 
 const text = (value: unknown) => typeof value === 'string' ? value : undefined;
 const timestamp = (value?: string) => value ? Date.parse(value) || 0 : 0;
 let listGeneration = 0;
+/** The Engine and the sign-in the projects in the store were read with */
+const owner = () => `${useConnectionStore.getState().getBaseUrl()}\n${useProfileAccess.getState().credentialEpoch}`;
+let readFor: string | undefined;
+
+/** Whether the projects of this Engine and user are there already, so a page can show them while it reads them again */
+export const workProjectsKnown = () => readFor === owner();
 
 function toNotebook(project: EngineProject): Notebook {
     const app = project.app ?? {};
@@ -28,9 +36,10 @@ export function rememberWorkProject(project: EngineProject) {
 }
 
 export async function loadWorkProjects() {
-    const generation = ++listGeneration;
+    const generation = ++listGeneration, from = owner();
     const { projects } = await projectsApi.list();
     if (generation !== listGeneration) return;
+    readFor = from;
     const notebooks = Object.fromEntries(projects.map((project) => [project.id, toNotebook(project)]));
     useNotebookStore.setState(({ currentFolderId }) => ({
         notebooks,

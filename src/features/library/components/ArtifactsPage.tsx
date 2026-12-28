@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { EmptyState, PageSkeleton } from '@cluaiz/ui/feedback';
+import { EmptyState } from '@cluaiz/ui/feedback';
 import { artifactsOffered, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { openWorkRoute, type WorkRoute } from '../../notebook/workNavigation';
 import type { ArtifactHome } from '../homeArtifacts';
+import { LibraryOpening } from './LibraryOpening';
 import { LibraryPage } from './LibraryPage';
 
 /** Everything the AI made. `openId`: the item that is open over the list. `home`: only what belongs to it, with a way back to it. */
@@ -15,7 +16,7 @@ export const ArtifactsPage: React.FC<{ openId?: string; onOpen: (id: string | nu
     return offered === false || asked === epoch
         ? <EmptyState className="h-full" title="Artifacts are not available" description="The connected Engine does not keep them, or it did not answer."
             action={onBack && <Button type="button" size="sm" variant="secondary" onClick={onBack}>Back to {home?.name}</Button>} />
-        : <PageSkeleton variant="cards" count={8} label="Loading Artifacts" />;
+        : <LibraryOpening made place={home?.name} onBack={onBack} />;
 };
 
 /** The Artifacts of one project or of Personal, inside it: the address names the home and the item that is open */

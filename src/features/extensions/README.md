@@ -8,7 +8,7 @@ be injected explicitly.
 # Extension workspace view host
 
 - **Purpose:** mount an App-owned bundled contribution inside the existing shell; optionally reuse the chat workspace alongside it.
-- **Entry:** `ExtensionWorkspaceHost.tsx` accepts `extensionId`, `viewId` and an optional host registry for composition/tests.
+- **Entry:** `ExtensionWorkspaceHost.tsx` accepts `extensionId`, `viewId` and an optional host registry for composition/tests. `opening` is what a built-in page (Projects, Library) shows until its code is loaded once.
 - **Core owner:** [manifest, SDK and lifetime contract](../../extensions/README.md).
 - **Design:** existing Button, theme variables, App shell and ChatWorkspace. No separate theme/chat implementation.
 

@@ -42,6 +42,9 @@ Browser storage holds presentation preferences such as layout and sort order.
 In the folder preview, a closed folder's arrow nudges right on hover. Opening
 the folder turns the arrow down to show that its contents are expanded.
 
+`ProjectsOpening.tsx` is the frame of the list until the code of the page is loaded for the first time. After
+the projects were read once, the list is drawn at once and read again behind it (`workProjectsKnown`).
+
 Work URLs use `/work` and restore the selected view, Engine project, open
 folder or file, and Agent, Chats, or Study when present. Old `/notebook`
 links open the same destination under `/work`. Folder and file names are relative to the

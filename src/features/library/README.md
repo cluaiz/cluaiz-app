@@ -10,6 +10,7 @@ without the sent files; `artifacts` of a project or of Personal is that page wit
 | `homeArtifacts.ts` | The `artifacts` tile of a project and of Personal, its count, and which items belong to it |
 | `components/LibraryPage.tsx` | The list: tabs, filter, search, order, grid or table |
 | `components/LibraryLayout.tsx` | The frame around a list: title, search, view, order and tabs |
+| `components/LibraryOpening.tsx` | The same frame with quiet places for tabs and cards, until the first list is here |
 | `components/ItemView.tsx` | One item over the whole page, with its versions |
 | `components/useItemActions.tsx` | The "..." menu of an item and its dialogs |
 | `components/LibraryAssetParts.tsx` | Cards, table and tabs; the Library of an older Engine uses them too |
@@ -54,6 +55,8 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 - `test/work_home_tiles.test.tsx`: the tile, its count and its address.
 - `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
   a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing, the tabs, an empty page, 200 items, and 390, 1024 and 1440 px in dark and light. Nothing outside the page is reached.
+- `test/library_open_browser.py [folder for pictures]`: each frame of the first 600 ms after a click on Library from seven places and on Projects from three, with an Engine
+  that takes a second to answer: never another page or the code workspace, and from the second opening on the last list in the first frame (measured 2026-12-28).
 - `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending

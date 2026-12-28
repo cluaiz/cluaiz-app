@@ -3,7 +3,7 @@ import * as Icons from '@cluaiz/ui/icon';
 import { Button } from '@cluaiz/ui/button';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown, DropdownItem } from '@cluaiz/ui/select';
-import { EmptyState, PageSkeleton, toast } from '@cluaiz/ui/feedback';
+import { EmptyState, toast } from '@cluaiz/ui/feedback';
 import { loadArtifacts, refreshArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { useListedChats } from '../../../store/chat/listedChats';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
@@ -19,6 +19,7 @@ import { withPreview } from '../cardPreview';
 import { removeSent, sentContent, sentPicture } from '../sentFile';
 import type { LibraryAsset, LibraryGroup, LibrarySortOption } from '../types';
 import { ItemView } from './ItemView';
+import { CardsPlaceholder, TabsPlaceholder } from './LibraryOpening';
 import { LibraryLayout } from './LibraryLayout';
 import { AssetGrid, AssetTable, CategoryTabButton, downloadAsset, filterLibraryAssets, formatBytes, type AssetActions } from './LibraryAssetParts';
 import { downloadItem, tried, useItemActions } from './useItemActions';
@@ -164,7 +165,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
         <LibraryLayout onBack={onBack} place={home?.name} title={made ? 'Artifacts' : 'Library'} icon={made ? Icons.Layers as typeof Icons.Image : Icons.Image} count={total} units={['Item', 'Items']}
             placeholder={made ? 'Search artifacts' : 'Search the Library'}
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
-            tabs={tabs.length > 1 && <div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
+            tabs={loading && !everything.length ? <TabsPlaceholder /> : tabs.length > 1 && <div className="flex max-w-full items-center overflow-x-auto p-xs rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-xs">
                 {tabs.map(({ id, label, icon }) => <CategoryTabButton key={id} label={label} count={counts[id]} icon={icon} isActive={tab === id} onClick={() => setTab(id)} />)}
             </div>}
             status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
@@ -179,7 +180,7 @@ function LibraryList({ made, home, onBack, onOpen, hidden }: Pick<LibraryPagePro
                 <Button type="button" size="sm" variant="secondary" onClick={() => { if (status === 'failed') void loadArtifacts(); if (sent.error) sent.again(); }}>Try again</Button>
             </div>}
             {shown.length ? view === 'grid' ? <AssetGrid assets={shown.slice(0, drawn)} actions={actions} /> : <AssetTable assets={shown.slice(0, drawn)} actions={actions} />
-                : loading ? <PageSkeleton variant="cards" count={8} label="Loading the list" />
+                : loading ? <CardsPlaceholder label="Loading the list" />
                     : !problem && <EmptyState className="min-h-[380px]" icon={query ? <Icons.Search /> : <FilterIcon />}
                         title={empty.title} description={empty.description}
                         action={query ? <Button type="button" size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button>
