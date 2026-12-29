@@ -11,7 +11,7 @@ import { bringBack, complete, remove, untick } from '../taskActions';
 import { openTasks } from '../taskNavigation';
 import { doneTodoRow, openTodos } from '../taskRows';
 import { TaskForm } from '../TaskForm';
-import { refreshTasks, useNow, useTasksStore } from '../tasksStore';
+import { dropTodo, refreshTasks, useNow, useTasksStore } from '../tasksStore';
 import type { TaskAnswer } from './taskCalls';
 
 const NOT_FOUND = -32004;
@@ -24,7 +24,10 @@ function useTodo(given: TaskAnswer['task'], gone: boolean) {
     // null: it was deleted. `fixed`: this Engine does not say, so the card shows the answer as it was and cannot change it.
     const [read, setRead] = useState<Todo | null | 'fixed' | undefined>(gone ? null : undefined);
     const look = useCallback(() => todosApi.get(given.id).then(setRead, error => {
-        if (error instanceof CepError) setRead(error.code === NOT_FOUND ? null : 'fixed');
+        if (error instanceof CepError) {
+            if (error.code === NOT_FOUND) { dropTodo(given.id); setRead(null); }
+            else setRead('fixed');
+        }
     }), [given.id]);
     useEffect(() => { void look(); }, [look, event, kept?.version]);
     const deleted = !kept && read === null;

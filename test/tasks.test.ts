@@ -8,7 +8,7 @@ import { taskAnswer, withTasks } from '../src/features/tasks/chat/taskCalls';
 import { dayWords } from '../src/features/tasks/days';
 import { remindWords } from '../src/features/tasks/remind';
 import { readRepeat, repeatWords, writeRepeat } from '../src/features/tasks/repeat';
-import { calendarRows, listOf, needsYou, openTodos, questionRows, todayOf, type TaskSources } from '../src/features/tasks/taskRows';
+import { calendarRows, listOf, needsYou, openTodos, plannedFlows, questionRows, todayOf, type TaskSources } from '../src/features/tasks/taskRows';
 import { isQuiet, readTaskSettings, TASK_SETTINGS, weekStartOf } from '../src/features/tasks/taskSettings';
 import { readWorkRoute, tasksView, viewOfTasks } from '../src/features/notebook/workNavigation';
 
@@ -51,6 +51,19 @@ test('today and the number beside Tasks: what waits and what is late, each once'
     assert.deepEqual(today.finished.map(row => [row.title, row.times, row.text]), [['Mail', 3, 'no 3']], 'the same automation that failed three times is one line with the last reason');
     assert.equal(needsYou(from, NOW), 3);
     assert.equal(questionRows(from)[0].home, null);
+});
+
+test('planned flows deduplicate the same instant written in UTC and with a local offset', () => {
+    const localAt = new Date('2026-12-28T18:00:00+05:30');
+    const utcIso = localAt.toISOString();
+    const otherAt = new Date('2026-12-28T19:00:00+05:30').toISOString();
+    const flows = [{ name: 'Daily report', project: 'C:/work', path: 'C:/work/Daily report.yaml', format: 'yaml' as const, enabled: true, home: null,
+        triggers: [{ id: 't1', kind: 'schedule' as const, status: 'active' as const, next_at: utcIso }, { id: 't2', kind: 'schedule' as const, status: 'active' as const, next_at: otherAt }] }];
+    const planned = [{ kind: 'automation' as const, name: 'Daily report', title: 'Daily report', at: '2026-12-28T18:00:00+05:30', day: '2026-12-28', project_id: null, status: 'planned' }];
+    const rows = plannedFlows({ planned, flows });
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].at, localAt.getTime());
+    assert.equal(rows[1].at, new Date(otherAt).getTime());
 });
 
 test('the list has an automation once, the calendar on each of its days, and a very frequent one as one line a day', () => {

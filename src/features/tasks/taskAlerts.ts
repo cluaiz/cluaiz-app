@@ -27,6 +27,11 @@ function put(key: string, show: () => string): void {
     if (before) toast.dismiss(before);
     shown.set(key, show());
 }
+/** Closes the open reminder toast of a task once it is done, snoozed or deleted */
+export function dismissTaskAlert(id: string): void {
+    const key = `todo:${id}`, toastId = shown.get(key);
+    if (toastId) { toast.dismiss(toastId); shown.delete(key); }
+}
 
 interface Notice { key: string; title: string; text: string; open: () => void; actions?: { action: string; title: string }[]; data?: Record<string, unknown> }
 /** Sound, and the notification of the system when the App is not in front. In quiet hours neither: the message still stands in the App. */
@@ -107,12 +112,17 @@ export function startTaskAlerts(): () => void {
         });
     };
     const events = useSystemEventsStore.subscribe((now, before) => {
-        if (before.lost && !now.lost) lookMissed();
+        if ((before.lost && !now.lost) || now.restarted !== before.restarted) lookMissed();
         if (now.taskEvents === before.taskEvents) return;
         const settings = useTaskSettings.getState(), due = now.taskEvents.filter(event => event.name === 'todo.due').map(event => dueReminder(event.data)).filter(one => one !== null);
         if (due.length) remind(due);
         for (const { name, data } of now.taskEvents) {
             if (name === 'todo.missed') lookMissed();
+            if (name === 'todo.deleted' && typeof data.id === 'string') dismissTaskAlert(data.id);
+            if (name === 'todo.changed' && typeof data.id === 'string' && shown.has(`todo:${data.id}`)) {
+                const id = data.id;
+                void todosApi.get(id).then(todo => { if (todo.done_at) dismissTaskAlert(id); }, () => { /* leave as shown */ });
+            }
             if (name === 'approval.decided' && typeof data.approval_id === 'string') { const known = shown.get(`ask:${data.approval_id}`); if (known) toast.dismiss(known); }
             if (name === 'automation.failed' && settings.tellFailed && typeof data.run_id === 'string') void runEnded(data.run_id, true);
             if (name === 'automation.finished' && settings.tellFinished && typeof data.run_id === 'string') void runEnded(data.run_id, false);

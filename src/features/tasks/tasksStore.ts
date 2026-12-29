@@ -32,10 +32,24 @@ interface TasksState extends TaskSources {
     cut: boolean;
     /** Counts the Engines and sign-ins: an answer for an earlier one is left out */
     epoch: number;
+    todosRev: number;
+    runsRev: number;
+    /** Brief lock after answering an approval so a double click never answers the next question */
+    approvalCooldown: boolean;
 }
-const EMPTY = { offered: null, todos: [], done: [], planned: [], flows: [], runs: [], live: [], questions: [], jobs: [], places: placesFrom([], []), projects: [], read: new Set<Source>(), problems: {}, cut: false };
+const EMPTY = { offered: null, todos: [], done: [], planned: [], flows: [], runs: [], live: [], questions: [], jobs: [], places: placesFrom([], []), projects: [], read: new Set<Source>(), problems: {}, cut: false, todosRev: 0, runsRev: 0, approvalCooldown: false };
 export const useTasksStore = create<TasksState>(() => ({ ...EMPTY, epoch: 0 }));
 const get = useTasksStore.getState, set = useTasksStore.setState;
+let runsSig = '';
+let approvalTimer: ReturnType<typeof setTimeout> | undefined;
+export function beginApproval(): void {
+    clearTimeout(approvalTimer);
+    set({ approvalCooldown: true });
+}
+export function finishApproval(ms = 750): void {
+    clearTimeout(approvalTimer);
+    approvalTimer = setTimeout(() => { approvalTimer = undefined; set({ approvalCooldown: false }); }, ms);
+}
 
 const PAGE = 200;
 /** Days asked for around today: what a repeating task missed, and its next time */
@@ -125,7 +139,16 @@ function read(source: Source): Promise<void> {
     if (known) { again.add(source); return known; }
     const { epoch } = get();
     const mine = READERS[source]().then(
-        found => { if (epoch === get().epoch) set(state => ({ ...found, read: new Set(state.read).add(source), problems: { ...state.problems, [source]: undefined } })); },
+        found => {
+            if (epoch !== get().epoch) return;
+            const bump: Partial<TasksState> = {};
+            if (source === 'todos') bump.todosRev = get().todosRev + 1;
+            else if (source === 'runs') {
+                const sig = (found.runs ?? []).map(run => `${run.run_id}:${run.status}`).join(',');
+                if (sig !== runsSig) { runsSig = sig; bump.runsRev = get().runsRev + 1; }
+            }
+            set(state => ({ ...found, ...bump, read: new Set(state.read).add(source), problems: { ...state.problems, [source]: undefined } }));
+        },
         error => {
             if (epoch !== get().epoch) return;
             set(state => ({ read: new Set(state.read).add(source), problems: { ...state.problems, [source]: notOffered(error) ? undefined : errorMessage(error) } }));
@@ -143,19 +166,28 @@ export const refreshTasks = (sources: Source[] = ALL): Promise<void> => Promise.
 
 /** Puts a changed task into the list at once; the days it falls on come with the next answer of the Engine */
 export function keepTodo(todo: Todo): void {
-    set(state => ({ todos: todo.done_at ? state.todos.filter(one => one.id !== todo.id) : state.todos.some(one => one.id === todo.id) ? state.todos.map(one => one.id === todo.id ? todo : one) : [...state.todos, todo],
+    set(state => ({ todosRev: state.todosRev + 1, todos: todo.done_at ? state.todos.filter(one => one.id !== todo.id) : state.todos.some(one => one.id === todo.id) ? state.todos.map(one => one.id === todo.id ? todo : one) : [...state.todos, todo],
         done: todo.done_at ? [todo, ...state.done.filter(one => one.id !== todo.id)] : state.done.filter(one => one.id !== todo.id) }));
 }
-export const dropTodo = (id: string): void => set(state => ({ todos: state.todos.filter(one => one.id !== id), done: state.done.filter(one => one.id !== id), planned: state.planned.filter(one => one.id !== id) }));
+export const dropTodo = (id: string): void => set(state => ({ todosRev: state.todosRev + 1, todos: state.todos.filter(one => one.id !== id), done: state.done.filter(one => one.id !== id), planned: state.planned.filter(one => one.id !== id) }));
 
 /** How many places show the tasks now: nothing is read while nobody looks */
 let watched = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let watchTimer: ReturnType<typeof setInterval> | undefined;
+let quietTicks = 0;
 const due = new Set<Source>();
 const FROM_EVENT: [RegExp, Source[]][] = [[/^todo\./, ['todos']], [/^automation\./, ['runs', 'flows', 'todos']], [/^approval\./, ['questions', 'runs']], [/^job\./, ['jobs']]];
 useSystemEventsStore.subscribe((now, before) => {
+    if ((before.lost && !now.lost) || now.restarted !== before.restarted) {
+        set({ offered: null });
+        if (watched) void refreshTasks();
+        return;
+    }
+    if (now.taskEvents !== before.taskEvents) {
+        for (const event of now.taskEvents) if (event.name === 'todo.deleted' && typeof event.data.id === 'string') dropTodo(event.data.id);
+    }
     if (!watched) return;
-    if (before.lost && !now.lost) { void refreshTasks(); return; }
     if (now.taskEvents === before.taskEvents) return;
     for (const event of now.taskEvents) for (const [name, sources] of FROM_EVENT) if (name.test(event.name)) for (const source of sources) due.add(source);
     clearTimeout(timer);
@@ -164,13 +196,15 @@ useSystemEventsStore.subscribe((now, before) => {
 
 function startAgain(): void {
     reading.clear(); again.clear();
+    clearTimeout(approvalTimer); approvalTimer = undefined; runsSig = '';
     set(state => ({ ...EMPTY, epoch: state.epoch + 1 }));
     if (watched) void refreshTasks();
 }
 useConnectionStore.subscribe((now, before) => { if (now.host !== before.host || now.port !== before.port || now.protocol !== before.protocol) startAgain(); });
 useProfileAccess.subscribe((now, before) => { if (now.credentialEpoch !== before.credentialEpoch) startAgain(); });
 
-const LIVE_MS = 5_000, QUIET_MS = 60_000;
+const LIVE_MS = 15_000, QUIET_TICKS = 4;
+const onVisible = () => { if (!document.hidden) void refreshTasks(); };
 /** The time, new every half minute, so that a task becomes late while the page is open */
 export function useNow(): number {
     const [now, setNow] = useState(() => Date.now());
@@ -178,21 +212,31 @@ export function useNow(): number {
     return now;
 }
 
-/** Keeps the tasks up to date while something shows them: at once after an event, every 5 seconds while something runs, else every minute */
+/** Keeps the tasks up to date while something shows them: one shared watcher, at once after an event, every 15 s while something runs, else every minute */
 export function useWatchTasks(): void {
     useEffect(() => {
         watched++;
-        if (watched === 1 || !get().read.size) void refreshTasks();
-        let last = Date.now();
-        const clock = setInterval(() => {
-            if (document.hidden) return;
-            const { live, jobs } = get(), moving = live.some(run => run.status !== 'waiting') || jobs.some(job => !job.ended_at);
-            if (moving) void refreshTasks(['runs', 'jobs', 'questions']);
-            else if (Date.now() - last >= QUIET_MS) { last = Date.now(); void refreshTasks(); }
-        }, LIVE_MS);
-        const seen = () => { if (!document.hidden) void refreshTasks(); };
-        document.addEventListener('visibilitychange', seen);
-        return () => { watched--; clearInterval(clock); document.removeEventListener('visibilitychange', seen); };
+        if (watched === 1) {
+            quietTicks = 0;
+            void refreshTasks();
+            watchTimer = setInterval(() => {
+                if (document.hidden) return;
+                const { live, jobs } = get(), moving = live.some(run => run.status !== 'waiting') || jobs.some(job => !job.ended_at);
+                if (moving) { quietTicks = 0; void refreshTasks(['runs', 'jobs', 'questions']); }
+                else if (++quietTicks >= QUIET_TICKS) { quietTicks = 0; void refreshTasks(); }
+            }, LIVE_MS);
+            document.addEventListener('visibilitychange', onVisible);
+        } else if (!get().read.size) {
+            void refreshTasks();
+        }
+        return () => {
+            watched--;
+            if (watched === 0) {
+                clearInterval(watchTimer);
+                watchTimer = undefined;
+                document.removeEventListener('visibilitychange', onVisible);
+            }
+        };
     }, []);
 }
 

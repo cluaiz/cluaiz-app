@@ -47,8 +47,7 @@ is what waits for the person or is overdue. A project and Personal have the same
 
 ## Failure and recovery
 
-A change on an old version is refused by the Engine: the App says that the task was changed somewhere else and shows the newest state. When the
-Engine comes back, or another person signs in, everything is read again and an answer for the earlier one is left out (`epoch`).
+A change sends only the fields edited since the form opened; if the same field changed on the Engine meanwhile, it is refused and the newest state is shown. Open forms stay in place with typed text when a task moves to another day elsewhere. A brief lock after answering a question keeps a double click from answering the next one. When the Engine comes back or restarts, `todos.*` availability and missed reminders are checked again. A single shared watcher polls every 15 s while work runs and every minute when quiet.
 
 ## Tests
 

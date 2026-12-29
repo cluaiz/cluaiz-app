@@ -11,6 +11,7 @@ import { addDays, dayOf, dayWords, timeWords } from './days';
 import { answer, canStop, complete, moveTo, runAgain, stop } from './taskActions';
 import { TaskForm } from './TaskForm';
 import { useTaskFocus } from './taskNavigation';
+import { useTasksStore } from './tasksStore';
 import type { TaskKind, TaskRow, TaskState } from './taskRows';
 
 export const KINDS: Record<TaskKind, { icon?: typeof Workflow; word: string; many: string }> = {
@@ -36,18 +37,23 @@ export interface TaskLineProps {
     now: number;
     /** A heading over the row says its day */
     dayKnown?: boolean;
+    editing?: boolean;
+    onEditingChange?: (open: boolean) => void;
 }
 
 /** One line: what, when, whose, and what can be done with it. A click on an own task opens it for changes in its place. */
-export function TaskLine({ row, place, now, dayKnown = false }: TaskLineProps) {
-    const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), line = useRef<HTMLLIElement>(null);
+export function TaskLine({ row, place, now, dayKnown = false, editing, onEditingChange }: TaskLineProps) {
+    const [localOpen, setLocalOpen] = useState(false), [busy, setBusy] = useState(false), line = useRef<HTMLLIElement>(null);
+    const open = editing ?? localOpen;
+    const setOpen = (next: boolean) => { if (onEditingChange) onEditingChange(next); else setLocalOpen(next); };
+    const cooling = useTasksStore(state => state.approvalCooldown);
     const focus = useTaskFocus(state => state.id), today = dayOf(now), { kind, state, todo } = row;
     useEffect(() => {
         if (!todo || focus !== todo.id || state === 'done') return;
         useTaskFocus.setState({ id: null });
-        setOpen(true);
+        if (onEditingChange) onEditingChange(true); else setLocalOpen(true);
         line.current?.scrollIntoView({ block: 'center' });
-    }, [focus, todo, state]);
+    }, [focus, todo, state, onEditingChange]);
     const run = async (work: Promise<unknown>) => { setBusy(true); await work; setBusy(false); };
     const mine = kind === 'mine', done = state === 'done', Icon = KINDS[kind].icon, asked = kind === 'question', end = mine ? undefined : ENDS[state];
     const request = row.question?.target ?? (row.job?.approval ? JSON.stringify(row.job.approval.parameters ?? {}) : undefined), canAnswer = asked && Boolean(row.question || row.job?.approval);
@@ -78,8 +84,8 @@ export function TaskLine({ row, place, now, dayKnown = false }: TaskLineProps) {
                 {state === 'late' && row.day === today && todo && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(moveTo(row, addDays(today, 1), row.time ?? null))}>Tomorrow</Button>}
                 {(state === 'failed' || state === 'missed') && flow && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(runAgain(row))}>{state === 'missed' ? 'Run now' : 'Run again'}</Button>}
                 {canStop(row) && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(stop(row))}>Stop</Button>}
-                {canAnswer ? <><Button size="sm" variant="outline" disabled={busy} onClick={() => void run(answer(row, false))}>Deny</Button>
-                    <Button size="sm" disabled={busy} onClick={() => void run(answer(row, true))}>Approve</Button></> : asked && toFlow && <Button size="sm" variant="outline" onClick={toFlow}>Open</Button>}
+                {canAnswer ? <><Button size="sm" variant="outline" disabled={busy || cooling} onClick={() => void run(answer(row, false))}>Deny</Button>
+                    <Button size="sm" disabled={busy || cooling} onClick={() => void run(answer(row, true))}>Approve</Button></> : asked && toFlow && <Button size="sm" variant="outline" onClick={toFlow}>Open</Button>}
             </div>
         </div>
     </li>;

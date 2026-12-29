@@ -24,6 +24,8 @@ interface SystemEventsState {
   running: boolean;
   /** Two reads in a row got no answer: the Engine is off, or away. */
   lost: boolean;
+  /** Counts Engine restarts observed via latest_seq resetting below cursor */
+  restarted: number;
   dismissLoad: () => void;
   applyEvents: (events: SystemEventRecord[]) => void;
   startWatching: () => () => void;
@@ -109,6 +111,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
     securityAlert: null,
     running: false,
     lost: false,
+    restarted: 0,
 
     dismissLoad: () => {
       if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
@@ -169,6 +172,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
             if (get().lost) set({ lost: false });
             // An Engine that restarted counts its events from 1 again: look again from the start
             if (initialized && page.latest_seq < cursor) {
+              set(state => ({ restarted: state.restarted + 1 }));
               initialized = false;
               continue;
             }

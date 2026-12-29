@@ -8,7 +8,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -648,6 +648,209 @@ def looks(c, tag):
     c.shot(f"{tag}-week")
 
 
+class ZuluEngine(Engine):
+    """next_at as the Engine writes it (automation/core trigger time_text): UTC with milliseconds"""
+
+    def call(self, method, p):
+        out = super().call(method, p)
+        if method == "automations.list" and "result" in out:
+            for flow in out["result"]["automations"]:
+                for trigger in flow["triggers"]:
+                    when = datetime.fromisoformat(trigger["next_at"]).astimezone(timezone.utc)
+                    trigger["next_at"] = when.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        return out
+
+
+def double_asks():
+    engine = FULL()
+    first = engine.asks[0]
+    engine.asks = [first, {**first, "id": "ask_second", "principal": "automation:C:/work:zz", "target": first["target"].replace("newsletter", "invoice"), "created_at": at(0, "14:25")}]
+    engine.runs = []
+    engine.jobs = []
+    return engine
+
+
+def double_approve(c):
+    """A double click on Approve answers only the first question, never the next one that slides into its place"""
+    c.open()
+    waiting = c.group("Waiting for you")
+    expect(waiting).to_contain_text("Send the newsletter to 212 people?")
+    expect(waiting).to_contain_text("Send the invoice to 212 people?")
+    box = waiting.get_by_role("button", name="Approve").first.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    c.page.mouse.click(x, y)
+    c.page.wait_for_timeout(350)
+    c.page.mouse.click(x, y)
+    c.page.wait_for_timeout(500)
+    assert c.calls("approvals.approve") == [{"approval_id": "ap_1"}], c.calls("approvals.approve")
+    expect(waiting).to_contain_text("Send the invoice to 212 people?")
+    second = waiting.get_by_role("button", name="Approve").first
+    expect(second).to_be_enabled(timeout=5000)
+    second.click()
+    expect(waiting).to_have_count(0)
+    assert c.calls("approvals.approve") == [{"approval_id": "ap_1"}, {"approval_id": "ask_second"}], c.calls("approvals.approve")
+
+
+def concurrent_edit(c):
+    """Saving only a note sends only the note and keeps a remote title/time; a conflicting edit still warns"""
+    c.open("list")
+    one = next(todo for todo in c.engine.todos.values() if todo["title"] == "Order paper")
+    c.row("Order paper").get_by_role("button", name="Order paper", exact=True).click()
+    form = c.page.get_by_role("form")
+    expect(form).to_be_visible()
+    one.update(title="Order paper and ink", time="18:00", version=one["version"] + 1)
+    c.engine.tell("todo.changed", id=one["id"])
+    c.page.wait_for_timeout(1000)
+    form.get_by_label("Note").fill("my note")
+    form.get_by_role("button", name="Save").click()
+    expect(form).to_have_count(0)
+    sent = c.calls("todos.update")[-1]
+    assert sent.get("note") == "my note" and "title" not in sent and "time" not in sent, sent
+    assert (one["title"], one["time"], one["note"]) == ("Order paper and ink", "18:00", "my note"), one
+    # Conflicting edit on the same field is refused and keeps the remote value
+    c.row("Order paper and ink").get_by_role("button", name="Order paper and ink", exact=True).click()
+    form = c.page.get_by_role("form")
+    expect(form).to_be_visible()
+    one.update(title="Order paper and pens", version=one["version"] + 1)
+    c.engine.tell("todo.changed", id=one["id"])
+    c.page.wait_for_timeout(1000)
+    form.get_by_label("Title").fill("My own title")
+    form.get_by_role("button", name="Save").click()
+    c.sees("changed somewhere else")
+    assert one["title"] == "Order paper and pens", one
+
+
+def form_moved(c):
+    """When an open task moves to another day elsewhere, its open form stays with the typed note"""
+    c.open("list")
+    one = next(todo for todo in c.engine.todos.values() if todo["title"] == "Order paper")
+    c.row("Order paper").get_by_role("button", name="Order paper", exact=True).click()
+    form = c.page.get_by_role("form")
+    form.get_by_label("Note").fill("a long note")
+    one.update(date=day(1), version=one["version"] + 1)
+    c.engine.tell("todo.changed", id=one["id"])
+    c.page.wait_for_timeout(1200)
+    expect(c.page.get_by_role("form")).to_have_count(1)
+    expect(form.get_by_label("Note")).to_have_value("a long note")
+    form.get_by_role("button", name="Save").click()
+    expect(c.page.get_by_role("form")).to_have_count(0)
+    assert one["date"] == day(1) and one["note"] == "a long note", one
+
+
+def card_deleted(c):
+    """After visiting Tasks and returning to the chat, a changed task uses the new version and a deleted one shows Task deleted"""
+    open_chat(c)
+    c.page.get_by_role("group", name=re.compile("dentist")).get_by_role("button", name="Open in Tasks").click()
+    expect(c.page.get_by_role("heading", level=1, name="Tasks")).to_be_visible()
+    expect(c.page.get_by_role("form", name="Change Call the dentist")).to_be_visible()
+    # Navigate back via SPA history so the in-memory store stays populated
+    c.page.go_back()
+    c.page.wait_for_timeout(600)
+    if "c=s_1" not in c.page.url:
+        c.page.evaluate("history.pushState({}, '', '/?c=s_1'); window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))")
+    card = c.page.get_by_role("group", name=re.compile("Call the dentist"))
+    expect(card).to_be_visible(timeout=20000)
+    one = next(todo for todo in c.engine.todos.values() if todo["title"] == "Call the dentist")
+    one["version"] += 1
+    c.engine.tell("todo.changed", id=one["id"])
+    c.page.wait_for_timeout(600)
+    card.get_by_role("button", name="Edit").click()
+    c.page.get_by_label("Note").fill("updated")
+    c.button("Save").click()
+    expect(card).to_be_visible()
+    assert c.calls("todos.update")[-1]["version"] == 2, c.calls("todos.update")
+    expect(c.page.get_by_text("changed somewhere else")).to_have_count(0)
+    c.engine.trash[one["id"]] = c.engine.todos.pop(one["id"])
+    c.engine.tell("todo.deleted", id=one["id"])
+    deleted = c.page.get_by_role("group", name=re.compile("dentist")).first
+    expect(deleted).to_contain_text("Task deleted", timeout=10000)
+    expect(deleted.get_by_role("button", name="Bring back")).to_be_visible()
+    for btn in ("Done", "Edit", "Delete"):
+        expect(deleted.get_by_role("button", name=btn)).to_have_count(0)
+
+
+def engine_updated(c):
+    """If the Engine restarts with todos.* added while the App is open, the Tasks page detects it without reload"""
+    c.open()
+    c.sees("Your own tasks and reminders need a newer Engine.")
+    away = {"on": True}
+    real = c.engine.answer
+
+    def answer(route):
+        if away["on"] and route.request.url.startswith(ENGINE):
+            return route.abort()
+        return real(route)
+
+    c.page.context.unroute_all(behavior="ignoreErrors")
+    c.page.context.route(re.compile(r"^https?://(?!localhost:1420/)"), answer)
+    for route, *_ in c.engine.waiting:
+        try:
+            route.abort()
+        except Exception:
+            pass
+    c.engine.waiting = []
+    c.page.wait_for_timeout(5000)
+    c.engine.gone = ()
+    away["on"] = False
+    expect(c.page.get_by_text("need a newer Engine")).to_have_count(0, timeout=20000)
+    expect(c.button("New task").first).to_be_visible()
+    assert len(c.calls("todos.list")) > 0, c.engine.sent
+
+
+def flow_dedup(c):
+    """UTC .000Z next_at and local-offset planned.between for the same instant show as one row"""
+    c.open()
+    c.page.wait_for_timeout(900)
+    expect(c.group("Today").locator("li").filter(has_text="Daily report")).to_have_count(1)
+    c.tab("Calendar")
+    c.page.wait_for_timeout(1200)
+    c.page.locator(f"[data-day-button='{day()}']").click()
+    c.page.wait_for_timeout(600)
+    expect(c.page.locator("li[data-task]").filter(has_text="Daily report")).to_have_count(1)
+
+
+def wait_calm(c, ms):
+    """Waits `ms`, answering any `system.events` long-poll after 15 s just as the real Engine does when wait_ms expires"""
+    import time
+    end = time.monotonic() + ms / 1000.0
+    held_since = {}
+    while True:
+        left = end - time.monotonic()
+        if left <= 0:
+            break
+        now = time.monotonic()
+        still = []
+        for entry in c.engine.waiting:
+            route, body, headers = entry
+            started = held_since.setdefault(id(route), now)
+            if now - started >= 14.5:
+                held_since.pop(id(route), None)
+                try:
+                    route.fulfill(json={"jsonrpc": "2.0", "id": body["id"], "result": c.engine.page_of(body["params"])}, headers=headers)
+                except Exception:
+                    pass
+            else:
+                still.append(entry)
+        c.engine.waiting = still
+        c.page.wait_for_timeout(int(min(500, left * 1000)))
+
+
+def calm_polling(c):
+    """A single running automation does not hammer runs, work or planned.between while Today or Calendar is open"""
+    c.open()
+    wait_calm(c, 3000)
+    c.engine.sent.clear()
+    wait_calm(c, 20000)
+    runs_today, jobs_today = len(c.calls("automations.runs")), len(c.calls("work.list"))
+    assert runs_today <= 4 and jobs_today <= 2, f"today polling: runs={runs_today}, jobs={jobs_today}"
+    c.tab("Calendar")
+    wait_calm(c, 2500)
+    c.engine.sent.clear()
+    wait_calm(c, 20000)
+    planned_cal, runs_cal = len(c.calls("planned.between")), len(c.calls("automations.runs"))
+    assert planned_cal == 0 and runs_cal <= 4, f"calendar polling: planned={planned_cal}, runs={runs_cal}"
+
+
 MISSED = [{"id": "td_3", "day": day(-2), "title": "Pay the electricity bill", "at": at(-2), "remind": 0, "times": 1}, {"id": "td_5", "day": None, "title": "Read the book about gardens", "at": None, "remind": 0, "times": 1}]
 OLD = ("todos.", "planned.", "work.all")
 CASES = {
@@ -656,6 +859,10 @@ CASES = {
     "many": (many, lambda: Engine([{"title": f"Errand {n} ", "date": day(n % 40), "time": f"{8 + n % 12:02}:{n % 4 * 15:02}"} for n in range(1000)])),
     "reminders": (reminders, lambda: FULL(missed=MISSED)), "away": (away, FULL), "settings": (settings, FULL), "old-settings": (old_settings, lambda: FULL(gone=OLD)),
     "chat-card": (chat_card, lambda: in_chat(*ALL_DONE)), "chat-old": (chat_old, lambda: in_chat(ALL_DONE[0], gone=OLD)),
+    "double-approve": (double_approve, double_asks), "concurrent-edit": (concurrent_edit, FULL), "form-moved": (form_moved, FULL),
+    "card-deleted": (card_deleted, lambda: in_chat(("added", "Call the dentist", {}))),
+    "engine-updated": (engine_updated, lambda: FULL(gone=OLD)), "flow-dedup": (flow_dedup, lambda: ZuluEngine(TODOS, FLOWS)),
+    "calm-polling": (calm_polling, FULL),
 }
 
 

@@ -9,8 +9,9 @@ import { releaseFeatures } from '../../core/releaseFeatures';
 import { dateOf, dayOf, longDay, minutesOf, timeOf, timeWords } from './days';
 import { calendarRows, inHome, matches, type TaskRow } from './taskRows';
 import { moveTo } from './taskActions';
-import { TaskForm } from './TaskForm';
+import { clearTaskDraft, TaskForm } from './TaskForm';
 import { TaskLine } from './TaskLine';
+import { OrphanTaskForm } from './TaskList';
 import { useTaskSettings, weekStartOf } from './taskSettings';
 import { useTasksStore } from './tasksStore';
 
@@ -19,7 +20,7 @@ const RUNS = 200;
 
 /** What is on the days on screen: the plan of the Engine, or, from an Engine without one, what ran on them. The next times are in the store. */
 function useSpan(from: string, to: string, home: Home | undefined) {
-    const { offered, todos, runs } = useTasksStore(), [read, setRead] = useState<Read | null>(null), [error, setError] = useState('');
+    const { offered, todosRev, runsRev } = useTasksStore(), [read, setRead] = useState<Read | null>(null), [error, setError] = useState('');
     useEffect(() => {
         let alive = true;
         const ask = async (): Promise<Read> => {
@@ -30,8 +31,8 @@ function useSpan(from: string, to: string, home: Home | undefined) {
         };
         if (offered !== null) ask().then(found => { if (alive) { setRead(found); setError(''); } }, reason => { if (alive) setError(errorMessage(reason)); });
         return () => { alive = false; };
-        // A changed task or a run that ended is on another day now
-    }, [offered, from, to, home, todos, runs]);
+        // A changed task or a run whose state changed is on another day now
+    }, [offered, from, to, home, todosRev, runsRev]);
     return { read: read?.from === from ? read : null, error };
 }
 
@@ -46,6 +47,10 @@ const eventOf = (row: TaskRow): CalendarEvent => ({
 export function CalendarView({ home, words, now, placeOf }: { home: Home | undefined; words: string; now: number; placeOf: (row: TaskRow) => string | undefined }) {
     const { offered, todos, done, flows, places } = useTasksStore(), { firstDay, calendarView, set } = useTaskSettings();
     const today = dayOf(now), [day, setDay] = useState(today), [place, setPlace] = useState<CalendarPlace | null>(null), [adding, setAdding] = useState(false);
+    const [editing, setEditing] = useState<{ id: string; key: string; row: TaskRow } | null>(null);
+    const editingRef = useRef(editing);
+    editingRef.current = editing;
+    useEffect(() => () => { if (editingRef.current) clearTaskDraft(editingRef.current.id); }, []);
     const view = calendarView, weekStart = weekStartOf(firstDay), { from, to } = calendarSpan(view, day, weekStart), { read, error } = useSpan(from, to, home);
     const rows = useMemo(() => inHome(calendarRows({ planned: read?.planned ?? [], runs: read?.runs ?? [], todos, done, flows, places }, now), home)
         .filter(row => row.day! >= from && row.day! <= to && (!words || matches(row, words, placeOf(row) ?? ''))), [read, todos, done, flows, places, now, home, from, to, words, placeOf]);
@@ -55,6 +60,9 @@ export function CalendarView({ home, words, now, placeOf }: { home: Home | undef
     useEffect(() => { opened.current?.scrollIntoView({ block: 'nearest' }); }, [place, adding]);
     const choose = (next: CalendarPlace, add: boolean) => { setPlace(next); setAdding(add); };
     const inMonth = view === 'month', chosen = place ? rows.filter(row => row.day === place.day && (inMonth || place.minutes === null || row.time === timeOf(place.minutes))) : [];
+    const activeEditKey = editing
+        ? chosen.find(row => row.key === editing.key)?.key ?? chosen.find(row => row.todo?.id === editing.id)?.key ?? null
+        : null;
     const move = (event: CalendarEvent, next: CalendarPlace) => {
         const row = rows.find(one => one.key === event.id);
         if (row) void moveTo(row, next.day, next.minutes === null ? null : timeOf(next.minutes));
@@ -66,8 +74,10 @@ export function CalendarView({ home, words, now, placeOf }: { home: Home | undef
             <Button size="sm" variant="ghost" onClick={() => setPlace(null)}>Close</Button>
         </div>
         {offered && adding && <TaskForm key={`${place.day} ${place.minutes}`} day={place.day} time={place.minutes === null ? null : timeOf(place.minutes)} home={home ?? null} fixedHome={home !== undefined} onDone={() => { setAdding(false); if (!chosen.length) setPlace(null); }} />}
-        {chosen.length > 0 ? <ul className="max-h-96 overflow-y-auto">{chosen.map(row => <TaskLine key={row.key} row={row} now={now} dayKnown place={placeOf(row)} />)}</ul>
-            : !(offered && adding) && <p className="px-sm pb-sm text-sm text-[var(--text-secondary)]">Nothing on this day.</p>}
+        {editing && !activeEditKey && <OrphanTaskForm editing={editing} onDone={() => setEditing(null)} />}
+        {chosen.length > 0 ? <ul className="max-h-96 overflow-y-auto">{chosen.map(row => <TaskLine key={row.key} row={row} now={now} dayKnown place={placeOf(row)}
+            editing={row.key === activeEditKey} onEditingChange={next => setEditing(next && row.todo ? { id: row.todo.id, key: row.key, row } : null)} />)}</ul>
+            : !(offered && adding) && !editing && <p className="px-sm pb-sm text-sm text-[var(--text-secondary)]">Nothing on this day.</p>}
     </section>;
     return <div className="space-y-sm">
         <EventCalendar view={view} onView={next => { set({ calendarView: next }); setPlace(null); }} day={day} onDay={next => { setDay(next); setPlace(null); }} now={now} weekStart={weekStart} events={events}

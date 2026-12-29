@@ -7,7 +7,8 @@ import { todosApi, type Todo, type TodoFields } from '../../api/engine/todos/tod
 import { workApi } from '../../api/engine/work/work.api';
 import { decideChatApproval } from '../chat/approvals';
 import { dayWords, dayOf, timeWords } from './days';
-import { dropTodo, keepTodo, refreshTasks, useTasksStore, type Source } from './tasksStore';
+import { dismissTaskAlert } from './taskAlerts';
+import { beginApproval, dropTodo, finishApproval, keepTodo, refreshTasks, useTasksStore, type Source } from './tasksStore';
 import type { TaskRow } from './taskRows';
 
 /** Does it and reads what changed; false when it did not work, which is said once. */
@@ -22,37 +23,45 @@ async function attempt(work: () => Promise<void>, sources: Source[]): Promise<bo
 const undo = (message: string, back: () => Promise<void>) => toast.success(message, { duration: 7000, action: { label: 'Undo', variant: 'secondary', onClick: () => void attempt(back, ['todos']) } });
 const quoted = (title: string) => `“${title.length > 60 ? `${title.slice(0, 59)}…` : title}”`;
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-const known = (todo: Todo) => { const { todos, done } = useTasksStore.getState(); return [...todos, ...done].find(one => one.id === todo.id) ?? todo; };
+const known = (todo: Todo) => {
+    const { todos, done } = useTasksStore.getState(), stored = [...todos, ...done].find(one => one.id === todo.id);
+    return stored && stored.version > todo.version ? stored : todo;
+};
 
 /** Only one day of a repeating task is ticked off */
 export const complete = (row: TaskRow, done = true) => attempt(async () => {
     // A repeating task that was ended as a whole is opened again as a whole; without its day the Engine would end all of it
     const todo = row.todo!, day = todo.repeat && !todo.done_at ? row.on ?? todo.next?.day : undefined;
     keepTodo(await todosApi.complete(todo.id, done, day));
-    if (done) undo(`Done: ${quoted(row.title)}`, async () => keepTodo(await todosApi.complete(todo.id, false, day)));
+    if (done) {
+        dismissTaskAlert(todo.id);
+        undo(`Done: ${quoted(row.title)}`, async () => keepTodo(await todosApi.complete(todo.id, false, day)));
+    }
 }, ['todos']);
 
 /** The same from a reminder, which knows only the names */
 export const completeDay = (id: string, title: string, day: string | null) => attempt(async () => {
     const at = day ?? undefined;
     keepTodo(await todosApi.complete(id, true, at));
+    dismissTaskAlert(id);
     undo(`Done: ${quoted(title)}`, async () => keepTodo(await todosApi.complete(id, false, at)));
 }, ['todos']);
 export const untick = (id: string, day?: string) => attempt(async () => { keepTodo(await todosApi.complete(id, false, day)); }, ['todos']);
 export const bringBack = (id: string) => attempt(async () => { keepTodo(await todosApi.restore(id)); }, ['todos']);
-export const snooze = (id: string, day: string | null, minutes: number) => attempt(async () => { await todosApi.snooze(id, minutes, day ?? undefined); }, ['todos']);
+export const snooze = (id: string, day: string | null, minutes: number) => attempt(async () => { await todosApi.snooze(id, minutes, day ?? undefined); dismissTaskAlert(id); }, ['todos']);
 
 export const create = (fields: TodoFields & { title: string }) => attempt(async () => {
     keepTodo(await todosApi.create({ ...fields, ...(fields.date && { timezone: zone() }) }));
 }, ['todos']);
 
 export const change = (todo: Todo, fields: TodoFields) => attempt(async () => {
-    keepTodo(await todosApi.update(todo.id, known(todo).version, { ...fields, ...((fields.date || fields.time) && { timezone: zone() }) }));
+    keepTodo(await todosApi.update(todo.id, todo.version, { ...fields, ...((fields.date || fields.time) && { timezone: zone() }) }));
 }, ['todos']);
 
 export const remove = (todo: Todo) => attempt(async () => {
     await todosApi.remove(todo.id, known(todo).version);
     dropTodo(todo.id);
+    dismissTaskAlert(todo.id);
     undo(`Deleted: ${quoted(todo.title)}`, async () => keepTodo(await todosApi.restore(todo.id)));
 }, ['todos']);
 
@@ -64,8 +73,9 @@ export const moveTo = (row: TaskRow, date: string, time: string | null) => attem
         keepTodo(await todosApi.move(todo.id, row.on, { date, time }));
         undo(`${quoted(row.title)} is on ${where} this time. The other days stay.`, async () => keepTodo(await todosApi.move(todo.id, row.on!, { date: from.date!, time: from.time })));
     } else {
-        keepTodo(await todosApi.update(todo.id, known(todo).version, { date, time, timezone: zone() }));
-        undo(`${quoted(row.title)} is on ${where} now.`, async () => keepTodo(await todosApi.update(todo.id, known(todo).version, from)));
+        const updated = await todosApi.update(todo.id, known(todo).version, { date, time, timezone: zone() });
+        keepTodo(updated);
+        undo(`${quoted(row.title)} is on ${where} now.`, async () => keepTodo(await todosApi.update(todo.id, known(updated).version, from)));
     }
 }, ['todos']);
 
@@ -78,13 +88,17 @@ export const moveAllToday = (rows: TaskRow[]) => attempt(async () => {
     }
 }, ['todos']);
 
-/** The card in the chat that asked shows the answer too */
-export const answer = (row: TaskRow, yes: boolean) => attempt(async () => {
-    const id = row.question?.id ?? row.job?.approval?.approval_id;
-    if (!id) return;
-    if (row.question?.session_id) await decideChatApproval({ sessionId: row.question.session_id, requestId: id }, yes);
-    else await decideApproval(yes, id);
-}, ['questions', 'runs', 'jobs']);
+/** The card in the chat that asked shows the answer too; a brief cooldown keeps a double click from answering the next question */
+export const answer = (row: TaskRow, yes: boolean): Promise<boolean> => {
+    if (useTasksStore.getState().approvalCooldown) return Promise.resolve(false);
+    beginApproval();
+    return attempt(async () => {
+        const id = row.question?.id ?? row.job?.approval?.approval_id;
+        if (!id) return;
+        if (row.question?.session_id) await decideChatApproval({ sessionId: row.question.session_id, requestId: id }, yes);
+        else await decideApproval(yes, id);
+    }, ['questions', 'runs', 'jobs']).finally(() => finishApproval(750));
+};
 
 export const stop = (row: TaskRow) => attempt(async () => {
     if (row.run?.task_id) await flowsApi.stop(row.run.task_id);

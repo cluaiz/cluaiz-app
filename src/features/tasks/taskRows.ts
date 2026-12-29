@@ -88,7 +88,8 @@ export function openTodos({ todos, planned }: Pick<TaskSources, 'todos' | 'plann
 }
 
 function flowRow(name: string, title: string, home: Home, at: string, state: TaskState = 'open', text?: string): TaskRow {
-    return { key: `flow:${idIn(home, name)}:${at}`, kind: 'automation', state, title, day: dayOf(at), time: clockOf(at), at: new Date(at).getTime(), home, text, flow: { name, home } };
+    const ms = new Date(at).getTime();
+    return { key: `flow:${idIn(home, name)}:${Number.isFinite(ms) ? ms : at}`, kind: 'automation', state, title, day: dayOf(at), time: clockOf(at), at: ms, home, text, flow: { name, home } };
 }
 const FLOW_STATE: Record<string, TaskState> = { queued: 'running', done: 'done', succeeded: 'done', failed: 'failed', missed: 'missed', running: 'running', waiting: 'waiting', cancelled: 'stopped' };
 

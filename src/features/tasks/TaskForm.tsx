@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
 import { Input, TextArea } from '@cluaiz/ui/input';
 import { Calendar, Dropdown, DropdownItem, type DropdownEntry } from '@cluaiz/ui/select';
@@ -70,37 +70,75 @@ export interface TaskFormProps {
     onDone: () => void;
 }
 
+interface FormDraft {
+    baseTodo?: Todo; baseDay: string | null; baseTime: string | null;
+    title: string; note: string; day: string | null; time: string | null;
+    rule: string | null; remind: number[] | null; project: string | null; own: boolean;
+}
+const drafts = new Map<string, FormDraft>();
+export function clearTaskDraft(id?: string): void {
+    if (id === undefined) drafts.clear();
+    else drafts.delete(id);
+}
+
 /** A task, new or changed, in its place on the page. Only the title is needed. */
 export function TaskForm({ row, day: atDay = null, time: atTime = null, home = null, fixedHome, onDone }: TaskFormProps) {
     const todo = row?.todo, projects = useTasksStore(state => state.projects);
-    const [title, setTitle] = useState(row?.title ?? ''), [note, setNote] = useState(todo?.note ?? '');
-    const [day, setDay] = useState<string | null>(row ? row.day ?? null : atDay), [time, setTime] = useState<string | null>(row ? row.time ?? null : atTime);
-    const [rule, setRule] = useState<string | null>(todo?.repeat ?? null), [remind, setRemind] = useState<number[] | null>(todo?.remind ?? null);
-    const [project, setProject] = useState<string | null>(todo ? todo.project_id ?? null : home), [own, setOwn] = useState(false);
+    const [saved] = useState(() => (todo ? drafts.get(todo.id) : undefined));
+    const [base] = useState(() => saved ? { todo: saved.baseTodo, day: saved.baseDay, time: saved.baseTime }
+        : { todo, day: row ? row.day ?? null : atDay, time: row ? row.time ?? null : atTime });
+    const [title, setTitle] = useState(saved?.title ?? row?.title ?? ''), [note, setNote] = useState(saved?.note ?? todo?.note ?? '');
+    const [day, setDay] = useState<string | null>(saved ? saved.day : base.day), [time, setTime] = useState<string | null>(saved ? saved.time : base.time);
+    const [rule, setRule] = useState<string | null>(saved ? saved.rule : todo?.repeat ?? null), [remind, setRemind] = useState<number[] | null>(saved ? saved.remind : todo?.remind ?? null);
+    const [project, setProject] = useState<string | null>(saved ? saved.project : todo ? todo.project_id ?? null : home), [own, setOwn] = useState(saved?.own ?? false);
     const [busy, setBusy] = useState(false), id = useId();
-    const moved = Boolean(row) && (day !== (row!.day ?? null) || time !== (row!.time ?? null));
+    useEffect(() => {
+        if (!base.todo) return;
+        drafts.set(base.todo.id, { baseTodo: base.todo, baseDay: base.day, baseTime: base.time, title, note, day, time, rule, remind, project, own });
+    }, [base, title, note, day, time, rule, remind, project, own]);
+    const close = () => { if (base.todo) drafts.delete(base.todo.id); onDone(); };
+    const baseTodo = base.todo;
+    const moved = Boolean(baseTodo) && (day !== base.day || time !== base.time);
     /** A new time of a task that repeated before: for this day only, or for all */
-    const asks = moved && Boolean(todo?.repeat) && rule === todo?.repeat && Boolean(day);
-    const ruleWords = repeatWords(rule, rule === todo?.repeat ? todo?.repeat_text_parts : null);
+    const asks = moved && Boolean(baseTodo?.repeat) && rule === baseTodo?.repeat && Boolean(day);
+    const ruleWords = repeatWords(rule, rule === baseTodo?.repeat ? baseTodo?.repeat_text_parts : null);
     const { options, value } = repeatChoices(day ?? dayOf(Date.now()), rule, ruleWords), repeat = readRepeat(rule);
     const pickDay = (next: string | null) => { setDay(next); if (!next) { setTime(null); setRule(null); setRemind(null); } };
     const save = async (onlyThis = false) => {
         const name = title.trim();
         if (!name || busy) return;
         setBusy(true);
-        const fields: TodoFields = !todo ? { ...(note.trim() && { note: note.trim() }), date: day, time, repeat: rule, remind, project_id: project } : {
-            ...(name !== todo.title && { title: name }), ...(note.trim() !== (todo.note ?? '') && { note: note.trim() }), ...(rule !== (todo.repeat ?? null) && { repeat: rule }),
-            ...(JSON.stringify(remind) !== JSON.stringify(todo.remind ?? null) && { remind }), ...(project !== (todo.project_id ?? null) && { project_id: project }),
-            ...(moved && !onlyThis && { ...(day !== (row!.day ?? null) && { date: day }), time }),
+        const noteTrimmed = note.trim();
+        const titleChanged = Boolean(baseTodo) && name !== baseTodo!.title;
+        const noteChanged = Boolean(baseTodo) && noteTrimmed !== (baseTodo!.note ?? '');
+        const ruleChanged = Boolean(baseTodo) && rule !== (baseTodo!.repeat ?? null);
+        const remindChanged = Boolean(baseTodo) && JSON.stringify(remind) !== JSON.stringify(baseTodo!.remind ?? null);
+        const projectChanged = Boolean(baseTodo) && project !== (baseTodo!.project_id ?? null);
+        const dayChanged = Boolean(baseTodo) && moved && !onlyThis && day !== base.day;
+        const timeChanged = Boolean(baseTodo) && moved && !onlyThis && time !== base.time;
+        const fields: TodoFields = !baseTodo ? { ...(noteTrimmed && { note: noteTrimmed }), date: day, time, repeat: rule, remind, project_id: project } : {
+            ...(titleChanged && { title: name }), ...(noteChanged && { note: noteTrimmed }), ...(ruleChanged && { repeat: rule }),
+            ...(remindChanged && { remind }), ...(projectChanged && { project_id: project }),
+            ...(dayChanged && { date: day }), ...(timeChanged && { time }),
         };
-        const done = !todo ? await create({ ...fields, title: name })
-            : (!Object.keys(fields).length || await change(todo, fields)) && (!onlyThis || await moveTo(row!, day!, time));
+        const liveDay = row ? row.day ?? null : null, liveTime = row ? row.time ?? null : null;
+        const conflict = Boolean(todo && baseTodo && todo.version !== baseTodo.version) && (
+            (titleChanged && todo!.title !== baseTodo!.title) ||
+            (noteChanged && (todo!.note ?? '') !== (baseTodo!.note ?? '')) ||
+            (ruleChanged && (todo!.repeat ?? null) !== (baseTodo!.repeat ?? null)) ||
+            (remindChanged && JSON.stringify(todo!.remind ?? null) !== JSON.stringify(baseTodo!.remind ?? null)) ||
+            (projectChanged && (todo!.project_id ?? null) !== (baseTodo!.project_id ?? null)) ||
+            (dayChanged && liveDay !== base.day) ||
+            (timeChanged && liveTime !== base.time)
+        );
+        const done = !baseTodo ? await create({ ...fields, title: name })
+            : (!Object.keys(fields).length || await change(conflict || !todo ? baseTodo : todo, fields)) && (!onlyThis || await moveTo(row!, day!, time));
         setBusy(false);
-        if (done) onDone();
+        if (done) close();
     };
     const projectName = projects.find(one => one.id === project)?.name ?? 'Personal';
-    return <form aria-label={todo ? `Change ${todo.title}` : 'New task'} className="space-y-md p-md" onClick={event => event.stopPropagation()}
-        onSubmit={event => { event.preventDefault(); if (!asks) void save(); }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); onDone(); } }}>
+    return <form aria-label={baseTodo ? `Change ${baseTodo.title}` : 'New task'} className="space-y-md p-md" onClick={event => event.stopPropagation()}
+        onSubmit={event => { event.preventDefault(); if (!asks) void save(); }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); close(); } }}>
         <Input autoFocus aria-label="Title" placeholder="What has to be done?" value={title} maxLength={500} onChange={event => setTitle(event.target.value)} />
         <div className="flex flex-wrap items-center gap-sm">
             <DateField day={day} onChange={pickDay} optional={!rule} />
@@ -126,9 +164,9 @@ export function TaskForm({ row, day: atDay = null, time: atTime = null, home = n
                 <span id={id} className="text-sm text-[var(--text-secondary)]">Move to {dayWords(day!, dayOf(Date.now()))}{time ? `, ${timeWords(time)}` : ''}:</span>
                 <Button type="button" size="sm" disabled={!title.trim() || busy} aria-describedby={id} onClick={() => void save(true)}>Only this day</Button>
                 <Button type="button" size="sm" variant="secondary" disabled={!title.trim() || busy} aria-describedby={id} onClick={() => void save()}>Every time</Button>
-            </> : <Button type="submit" size="sm" disabled={!title.trim() || busy}>{todo ? 'Save' : 'Add task'}</Button>}
-            <Button type="button" size="sm" variant="ghost" onClick={onDone}>Cancel</Button>
-            {todo && <DeleteButton todo={todo} onDone={onDone} />}
+            </> : <Button type="submit" size="sm" disabled={!title.trim() || busy}>{baseTodo ? 'Save' : 'Add task'}</Button>}
+            <Button type="button" size="sm" variant="ghost" onClick={close}>Cancel</Button>
+            {baseTodo && <DeleteButton todo={todo ?? baseTodo} onDone={close} />}
         </div>
     </form>;
 }
