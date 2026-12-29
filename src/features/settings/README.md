@@ -39,23 +39,24 @@ the Engine's note shows the path of its backup. How keys and the login work is i
 
 **Local storage.** `StorageUsage.tsx` shows what `storage.usage` counted: the space Cluaiz uses, the disk, and each
 kind of file by size. A kind opens to its largest things (`storage.usage` with `kind`). The page warns when less than
-5 % of the disk is free. While the Engine still counts, the page asks again every 2 s. An Engine without the call gets
-one line that says so; the App does not estimate, because only the Engine sees its files. Delete is there for models
+5 % of the disk is free. While the Engine still counts, the page asks again every 2 s. An Engine without the call
+still names the sizes of its models and temporary media, so those are shown and every other row says "Not counted
+yet"; the App does not estimate, because only the Engine sees its files. Delete is there for models
 and unfinished downloads, which have a call to delete them; the other kinds are deleted on their own pages.
 
 `DeleteChoice` sets how things are deleted: to the system's bin, ask every time, or for good. The Engine keeps the
 choice (`config.set`, section `delete`), so every window and the CLI follow the same one, and the bin is its default.
 `DeleteThing.tsx` has the question. It is asked when the choice is "ask", when the choice cannot be read, and always
 for a thing that never goes to a bin (an unfinished download). The message after a delete says where the thing went
-as the Engine answers it, not as it was asked: a server has no bin. Without the setting (an older Engine) there is no
-choice on the page and each delete is asked first.
+as the Engine answers it, not as it was asked: a server has no bin. Without the setting (an older Engine) the
+cards are there but closed, with "Delete for good" chosen, because that is what it does; each delete is asked first.
 
 **External storage** holds the S3-compatible stores and where files are saved. **Database** holds the stores for
 chats: main store, backup copies, sync and copying. Main-store changes wait for the Engine's copy and verification
 task. Bulk copies to a remote store are blocked when a local-only rule is present.
 
 `python test/storage_browser.py [folder for pictures] [case]` checks all of this in the running dev App with a made-up
-Engine (12 cases, also 390 px dark and 1024 px light).
+Engine (13 cases, also 390 px dark and 1024 px light).
 
 `AddStorageDatabase.tsx` collects connection fields for SQL, MongoDB or a
 plugin on the Database tab, and for S3-compatible storage on the External

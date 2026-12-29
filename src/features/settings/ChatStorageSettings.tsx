@@ -153,7 +153,7 @@ function OwnerStorageSettings() {
     const local = <>
         <StorageUsage revision={revision} busy={busy} onReload={reload} onDelete={askDelete} />
         {deleteMode.error ? <p role="alert" className="px-md text-base">Could not read how things are deleted.</p>
-            : deleteMode.data && <DeleteChoice mode={deleteMode.data} busy={busy} onChange={mode => void run(() => saveMode(mode), 'The choice could not be saved.')} />}
+            : deleteMode.data !== undefined && <DeleteChoice mode={deleteMode.data} busy={busy} onChange={mode => void run(() => saveMode(mode), 'The choice could not be saved.')} />}
         <SettingSection title="Backup and cleanup">
             <div className="divide-y divide-[var(--border-color)]">
                 <div className="flex flex-wrap items-center justify-between gap-md px-lg py-md text-base">

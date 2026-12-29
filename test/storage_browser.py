@@ -55,7 +55,7 @@ class Engine:
             self.config["default"] = p["rule"]
         return {"result": {
             "users.me": lambda: {"user": {"id": "u_owner", "name": "Owner"}, "working_org": "org_u_owner", "orgs": [{"id": "org_u_owner", "name": "Owner", "role": "owner", "personal": True}]},
-            "projects.list": lambda: {"projects": []}, "sessions.list": lambda: {"sessions": [], "next": None}, "rpc.discover": lambda: {"methods": []}, "orgs.list": lambda: {"orgs": []},
+            "models.list": lambda: [{"id": i, "name": n, "format": "gguf", "size": b} for i, n, b in self.items["models"]], "projects.list": lambda: {"projects": []}, "sessions.list": lambda: {"sessions": [], "next": None}, "rpc.discover": lambda: {"methods": []}, "orgs.list": lambda: {"orgs": []},
             "storage.usage": lambda: self.usage(p), "storage.session_config": lambda: self.config, "storage.status": lambda: {"file_count": 2, "total_size_bytes": 3 * MB},
             "storage.sync_status": lambda: {"replicas": [], "outboxes": {}}, "config.get": lambda: {p["section"]: {}}, "system.backup": lambda: {"path": "C:/b.zip"},
         }.get(method, lambda: {})()}
@@ -159,11 +159,22 @@ def choose(c):
 
 
 def old(c):
-    c.says("This Engine does not count its space yet.")
-    expect(c.page.get_by_role("radio")).to_have_count(0)
+    c.says("in models and temporary media. A newer Engine counts the rest too.")
+    expect(c.box.get_by_text("Not counted yet")).to_have_count(8)
+    for name in ("Move to", "Ask every time", "Delete for good"):
+        expect(c.page.get_by_role("radio", name=re.compile("^" + name))).to_be_disabled()
+    c.open("Models")
+    c.says("27.4 GB")
+    c.shot()
+    c.button("Delete LFM2 8B").click()
+    c.says("It is deleted for good.")
+    assert not c.engine.asked("models.delete"), "Deleted before the answer"
+    c.button("Delete for good", exact=True).click()
+    c.says("LFM2 8B was deleted for good.")
+    expect(c.button("Delete LFM2 8B")).to_have_count(0)
+    assert "mode" not in c.engine.asked("models.delete")[-1], "An older Engine does not know the choice"
     c.button("Back up now").click()
     c.says("Backup saved to C:/b.zip")
-    c.shot()
 
 
 def broken(c):
@@ -220,10 +231,17 @@ def looks(c):
         c.shot("-" + name.split()[0].lower())
 
 
+def looks_old(c):
+    c.says("Not counted yet")
+    c.fits()
+    c.shot()
+
+
 STORES = lambda: {"office-db": {"kind": "sql", "url": "postgres://x"}, "team-files": {"kind": "objects", "url": "s3://team-files"}}
-CASES = {"bin": (bin_, {}), "ask": (ask, {"mode": "ask"}), "no-bin": (no_bin, {"went": "permanent"}), "choose": (choose, {}), "old": (old, {"gone": ("storage.usage", "delete")}), "broken": (broken, {"broken": ("storage.usage",)}),
+OLD = {"gone": ("storage.usage", "delete")}
+CASES = {"bin": (bin_, {}), "ask": (ask, {"mode": "ask"}), "no-bin": (no_bin, {"went": "permanent"}), "choose": (choose, {}), "old": (old, OLD), "broken": (broken, {"broken": ("storage.usage",)}),
          "counting": (counting, {"count_after": 2}), "roomy": (roomy, {"free": 200 * GB}), "external": (external, {}), "database": (database, {"stores": True}),
-         "look-390-dark": (looks, {"stores": True}), "look-1024-light": (looks, {"stores": True})}
+         "look-390-dark": (looks, {"stores": True}), "look-1024-light": (looks, {"stores": True}), "look-old-390-dark": (looks_old, OLD)}
 
 
 def run():
@@ -234,7 +252,7 @@ def run():
             if ONLY not in name:
                 continue
             engine, errors = Engine(**{**more, **({"stores": STORES()} if "stores" in more else {})}), []
-            width, theme = (int(name.split("-")[1]), name.split("-")[2]) if name.startswith("look") else (1440, "light")
+            width, theme = (int(name.split("-")[-2]), name.split("-")[-1]) if name.startswith("look") else (1440, "light")
             context = browser.new_context(viewport={"width": width, "height": 1000})
             home = re.escape(PAGE.split("://")[1])
             context.route(re.compile(r"^https?://(?!" + home + "/)"), engine.answer)
