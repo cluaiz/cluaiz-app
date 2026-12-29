@@ -73,7 +73,8 @@ async function save({ chat, message }: Required<Pick<Typed, 'chat' | 'message'>>
     if ((['widget', 'section', 'extensionId'] as const).some(mark => chat[mark] && !header[mark])) await chatStorageManager.saveSessionMetadata(chat.id, { ...chat, title: '' });
     const last = (await chatStorageManager.loadSessionMessages(chat.id)).filter(row => row.sender === 'user' || row.id === message.id);
     // The request had arrived: the Engine wrote the question into its own log
-    const logged = last.at(-1)?.id.startsWith('engine-message:') && last.at(-1)!.text.includes(message.text.trim());
+    const newest = last[last.length - 1]; // Not .at(): the SDK build, which reads this file too, is ES2020
+    const logged = newest?.id.startsWith('engine-message:') && newest.text.includes(message.text.trim());
     if (!logged && !last.some(row => row.id === message.id)) await chatStorageManager.appendMessage(chat.id, message);
 }
 
