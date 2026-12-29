@@ -13,11 +13,11 @@ export interface StorageUsage {
     largest?: { id: string; name: string; bytes: number }[];
 }
 
-/** How deleted things go: to the system's bin, after a question each time, or for good */
-export const deleteModes = ['bin', 'ask', 'permanent'] as const;
+/** How deleted things go: to the system's bin, or for good */
+export const deleteModes = ['bin', 'permanent'] as const;
 export type DeleteMode = typeof deleteModes[number];
-/** What a delete call can be told; `ask` is a question for the person, never for the Engine */
-export type DeleteWay = Exclude<DeleteMode, 'ask'>;
+/** The Engine deleted nothing, because the thing was to go to a bin and there is none that takes it */
+export const isNoBin = (error: unknown) => error instanceof CepError && (error.data as { type?: string } | undefined)?.type === 'no_bin';
 
 /** An Engine without the method or the settings section answers with one of these codes: null then */
 const orNull = <T>(call: Promise<T>): Promise<T | null> => call.catch(error => {

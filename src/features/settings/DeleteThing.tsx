@@ -1,28 +1,21 @@
-import { useState } from 'react';
 import { Button } from '@cluaiz/ui/button';
-import { Checkbox } from '@cluaiz/ui/choice';
 import { Dialog } from '@cluaiz/ui/overlay';
-import type { DeleteMode, DeleteWay } from '../../api/engine/storage/storageUsage.api';
+import type { DeleteMode } from '../../api/engine/storage/storageUsage.api';
 
 /** What the system calls its bin */
 export const BIN = navigator.userAgent.includes('Windows') ? 'Recycle Bin' : 'Trash';
 
-/** `forGood`: it never goes to a bin. `run` answers where it went, when the Engine says it. */
-export interface Deleting { name: string; size?: string; forGood?: boolean; run: (way?: DeleteWay) => Promise<DeleteWay | undefined> }
+/** `forGood`: it never goes to a bin. `noBin`: the Engine refused, because there is no bin for it. `run` answers where it went, when the Engine says it. */
+export interface Deleting { name: string; size?: string; forGood?: boolean; noBin?: boolean; run: (mode?: DeleteMode) => Promise<DeleteMode | undefined> }
 
-/** The question before a delete. `mode` null: this Engine only deletes for good, so that is what it asks. */
-export function DeleteDialog({ thing, mode, onRun, onClose }: {
-    thing: Deleting; mode: DeleteMode | null; onRun: (way: DeleteWay | undefined, remember: boolean) => void; onClose: () => void;
-}) {
-    const [remember, setRemember] = useState(false);
-    const size = thing.size ? `It takes ${thing.size}. ` : '';
-    return <Dialog open size="md" tone="danger" title={`Delete ${thing.name}?`} onClose={onClose}
-        description={mode ? `${size}In the ${BIN} it keeps that space until the bin is emptied.` : `${size}It is deleted for good.`}>
-        {mode && <label className="flex items-center gap-sm text-base"><Checkbox checked={remember} onChange={event => setRemember(event.target.checked)} />Remember my choice</label>}
+/** Asked before every delete. Title, text, colour and button all say which of the two it is, so a changed setting is seen. */
+export function DeleteDialog({ thing, mode, onRun, onClose }: { thing: Deleting; mode: DeleteMode; onRun: () => void; onClose: () => void }) {
+    const bin = mode === 'bin', size = thing.size ? `It takes ${thing.size}. ` : '';
+    return <Dialog open size="sm" tone={bin ? 'default' : 'danger'} title={bin ? `Move ${thing.name} to the ${BIN}?` : `Delete ${thing.name} permanently?`} onClose={onClose}
+        description={bin ? `${size}You can put it back from the ${BIN}.` : `${thing.noBin ? `The ${BIN} cannot take it. ` : ''}${size}It cannot be put back.`}>
         <div className="mt-lg flex flex-wrap justify-end gap-sm">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant={mode ? 'outline' : 'destructive'} onClick={() => onRun(mode ? 'permanent' : undefined, remember)}>Delete for good</Button>
-            {mode && <Button onClick={() => onRun('bin', remember)}>Move to {BIN}</Button>}
+            <Button variant={bin ? 'default' : 'destructive'} onClick={onRun}>{bin ? `Move to ${BIN}` : 'Delete permanently'}</Button>
         </div>
     </Dialog>;
 }

@@ -5,7 +5,7 @@ import { SelectableCard } from '@cluaiz/ui/choice';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { chatStorageApi } from '../../api/engine/chat/chatStorage.api';
 import { modelsApi } from '../../api/engine/models/models.api';
-import { storageUsageApi, type DeleteMode, type DeleteWay, type StorageUsage as Usage, type UsageKind } from '../../api/engine/storage/storageUsage.api';
+import { storageUsageApi, type DeleteMode, type StorageUsage as Usage, type UsageKind } from '../../api/engine/storage/storageUsage.api';
 import { formatBytes } from '../../utils/formatBytes';
 import { useModelDownloadStore } from '../extensions/modelDownloadStore';
 import { useProfileQuery } from '../profile/useProfileQuery';
@@ -29,8 +29,8 @@ const kinds: Record<UsageKind, { label: string; many?: string; text?: string; op
 const LOW = 0.05;
 const COUNTING_MS = 2000;
 
-const removers: Partial<Record<UsageKind, Pick<Deleting, 'forGood'> & { run: (id: string, way?: DeleteWay) => Promise<DeleteWay | undefined> }>> = {
-    models: { run: async (id, way) => (await modelsApi.deleteModel(id, undefined, way)).went },
+const removers: Partial<Record<UsageKind, Pick<Deleting, 'forGood'> & { run: (id: string, mode?: DeleteMode) => Promise<DeleteMode | undefined> }>> = {
+    models: { run: async (id, mode) => (await modelsApi.deleteModel(id, undefined, mode)).went },
     downloads: { forGood: true, run: async id => { await modelsApi.discardDownload(id); return undefined; } },
 };
 
@@ -73,7 +73,7 @@ export function StorageUsage({ revision, busy, onReload, onDelete }: {
     const remove = (kind: UsageKind, item: { id: string; name: string; bytes: number }): Deleting | undefined => {
         const remover = removers[kind];
         return remover && { name: item.name, size: formatBytes(item.bytes), forGood: remover.forGood,
-            run: async way => { const went = await remover.run(item.id, way); useModelDownloadStore.getState().installedChanged(); return went; } };
+            run: async mode => { const went = await remover.run(item.id, mode); useModelDownloadStore.getState().installedChanged(); return went; } };
     };
     return <>
         <SettingSection title="Used space">
@@ -147,19 +147,18 @@ function Largest({ kind, revision, busy, items, remove, onDelete }: {
 
 const choices: { mode: DeleteMode; title: string; text: string }[] = [
     { mode: 'bin', title: `Move to ${BIN}`, text: 'It can be put back from there. The space is free after the bin is emptied.' },
-    { mode: 'ask', title: 'Ask every time', text: 'A small window asks before each delete.' },
-    { mode: 'permanent', title: 'Delete for good', text: 'The space is free at once. It cannot be put back.' },
+    { mode: 'permanent', title: 'Delete permanently', text: 'It cannot be put back. The space is free at once.' },
 ];
 
 /** `mode` null: an Engine that knows only one way */
 export function DeleteChoice({ mode, busy, onChange }: { mode: DeleteMode | null; busy: boolean; onChange: (mode: DeleteMode) => void }) {
     return <SettingSection title="When something is deleted">
         <div className="space-y-md p-lg">
-            <div role="radiogroup" aria-label="When something is deleted" className="grid gap-sm sm:grid-cols-3">
+            <div role="radiogroup" aria-label="When something is deleted" className="grid gap-sm sm:grid-cols-2">
                 {choices.map(item => <SelectableCard key={item.mode} role="radio" selected={(mode ?? 'permanent') === item.mode} disabled={busy || !mode} title={item.title} description={item.text}
                     onClick={() => { if (mode !== item.mode) onChange(item.mode); }} />)}
             </div>
-            <p className="text-sm text-[var(--text-secondary)]">{mode ? `On a server, or for things in a database, there is no ${BIN}. There it is deleted for good.` : 'This Engine always deletes for good, after a question. The choice opens with a newer Engine.'}</p>
+            <p className="text-sm text-[var(--text-secondary)]">{mode ? `On a server, or for things in a database, there is no ${BIN}: it is deleted permanently. You are always asked first.` : 'This Engine always deletes permanently, and asks first. The choice opens with a newer Engine.'}</p>
         </div>
     </SettingSection>;
 }

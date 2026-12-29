@@ -44,12 +44,15 @@ still names the sizes of its models and temporary media, so those are shown and 
 yet"; the App does not estimate, because only the Engine sees its files. Delete is there for models
 and unfinished downloads, which have a call to delete them; the other kinds are deleted on their own pages.
 
-`DeleteChoice` sets how things are deleted: to the system's bin, ask every time, or for good. The Engine keeps the
-choice (`config.set`, section `delete`), so every window and the CLI follow the same one, and the bin is its default.
-`DeleteThing.tsx` has the question. It is asked when the choice is "ask", when the choice cannot be read, and always
-for a thing that never goes to a bin (an unfinished download). The message after a delete says where the thing went
-as the Engine answers it, not as it was asked: a server has no bin. Without the setting (an older Engine) the
-cards are there but closed, with "Delete for good" chosen, because that is what it does; each delete is asked first.
+`DeleteChoice` sets how things are deleted: to the system's bin (the default) or permanently. The Engine keeps the choice
+(`config.set`, section `delete`), so every window and the CLI follow the same one. There is no "ask every time", because every
+delete is asked: the window of `DeleteThing.tsx` says in its title, text, colour and button whether the thing goes to
+the bin or is deleted permanently. Without a question for the bin, people would get used to a delete that just
+happens, and would not notice that the setting had changed. "Permanently" is asked also for a thing that never goes to
+a bin (an unfinished download), when the choice cannot be read, and when the Engine answers `no_bin`: then nothing was
+deleted yet, for example on a server. The message after a delete
+says where the thing went as the Engine answers it. With an older Engine the two cards are there but closed, with
+"Delete permanently" chosen, because that is what it does.
 
 **External storage** holds the S3-compatible stores and where files are saved. **Database** holds the stores for
 chats: main store, backup copies, sync and copying. Main-store changes wait for the Engine's copy and verification

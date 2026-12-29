@@ -9,7 +9,7 @@ import { Checkbox, SelectableCard } from '@cluaiz/ui/choice';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
-import { storageUsageApi, type DeleteMode, type DeleteWay } from '../../api/engine/storage/storageUsage.api';
+import { isNoBin, storageUsageApi, type DeleteMode } from '../../api/engine/storage/storageUsage.api';
 import { formatBytes } from '../../utils/formatBytes';
 import { useProfileAccess } from '../profile/ProfileAccessState';
 import { useProfileQuery } from '../profile/useProfileQuery';
@@ -119,16 +119,19 @@ function OwnerStorageSettings() {
         return isLocal(latest, destination) || !hasLocalOnly(latest);
     };
     const saveMode = async (mode: DeleteMode) => { await storageUsageApi.setDeleteMode(mode); };
-    const runDelete = (thing: Deleting, way?: DeleteWay, remember = false) => {
+    const runDelete = (thing: Deleting, mode?: DeleteMode) => {
         setDeleting(undefined);
         void run(async () => {
-            if (remember && way) await saveMode(way);
-            const went = await thing.run(way);
-            setNotice({ text: went === 'bin' ? `${thing.name} was moved to the ${BIN}.` : `${thing.name} was deleted for good.` });
+            const went = await thing.run(mode).catch(error => {
+                if (!isNoBin(error)) throw error;
+                setDeleting({ ...thing, noBin: true });
+                return null;
+            });
+            if (went !== null) setNotice({ text: went === 'bin' ? `${thing.name} was moved to the ${BIN}.` : `${thing.name} was deleted permanently.` });
         }, `${thing.name} could not be deleted. Close it first if it is in use.`);
     };
-    // The choice is read: `bin` and `permanent` need no question. Not known, or an Engine without it: ask
-    const askDelete = (thing: Deleting) => deleteMode.data === 'permanent' || (deleteMode.data === 'bin' && !thing.forGood) ? runDelete(thing, deleteMode.data) : setDeleting(thing);
+    /** An Engine without the choice deletes permanently */
+    const modeOf = (thing: Deleting): DeleteMode => deleteMode.data === 'bin' && !thing.forGood && !thing.noBin ? 'bin' : 'permanent';
 
     const row = (name: string, role: string, actions?: ReactNode) => <div key={name} className="flex flex-wrap items-center gap-sm px-lg py-md text-base">
         <span className="mr-auto break-all font-medium">{storeLabel(name)}</span>
@@ -151,7 +154,7 @@ function OwnerStorageSettings() {
     const saveFilesIn = (assets?: string) => void run(async () => { await chatStorageApi.setRule('default', undefined, { ...storage.default, assets }); });
 
     const local = <>
-        <StorageUsage revision={revision} busy={busy} onReload={reload} onDelete={askDelete} />
+        <StorageUsage revision={revision} busy={busy} onReload={reload} onDelete={setDeleting} />
         {deleteMode.error ? <p role="alert" className="px-md text-base">Could not read how things are deleted.</p>
             : deleteMode.data !== undefined && <DeleteChoice mode={deleteMode.data} busy={busy} onChange={mode => void run(() => saveMode(mode), 'The choice could not be saved.')} />}
         <SettingSection title="Backup and cleanup">
@@ -256,7 +259,7 @@ function OwnerStorageSettings() {
         <Tabs items={tabs} value={tab} onChange={next => { setTab(next); setNotice(undefined); }} aria-label="Storage sections" />
         {notice && <p className="px-md text-base" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
         {tab === 'local' ? local : tab === 'external' ? external : database}
-        {deleting && <DeleteDialog thing={deleting} mode={deleting.forGood ? null : deleteMode.data ?? null} onRun={(way, remember) => runDelete(deleting, way, remember)} onClose={() => setDeleting(undefined)} />}
+        {deleting && <DeleteDialog thing={deleting} mode={modeOf(deleting)} onRun={() => runDelete(deleting, deleteMode.data ? modeOf(deleting) : undefined)} onClose={() => setDeleting(undefined)} />}
         {confirmation && <Dialog open size="sm" tone={confirmation.destructive ? 'danger' : 'default'}
             title={confirmation.title}
             description={confirmation.text}

@@ -18,10 +18,10 @@ GB, MB = 1024 ** 3, 1024 ** 2
 
 
 class Engine:
-    """`gone`: answered as an older Engine does. `went`: where a delete goes when it is not what was asked. `count_after`: calls until counted."""
+    """`gone`: answered as an older Engine does. `bin`: whether there is a bin. `count_after`: calls until counted."""
 
-    def __init__(self, mode="bin", gone=(), went=None, count_after=0, free=3.5 * GB, stores=None, default=None, broken=()):
-        self.mode, self.gone, self.went, self.count_after, self.free, self.broken = mode, gone, went, count_after, free, set(broken)
+    def __init__(self, mode="bin", gone=(), bin=True, count_after=0, free=3.5 * GB, stores=None, default=None, broken=()):
+        self.mode, self.gone, self.bin, self.count_after, self.free, self.broken = mode, gone, bin, count_after, free, set(broken)
         self.config = {"stores": stores or {}, "default": default or {}, "projects": {}, "sessions": {}}
         self.items = {"models": [("minicpm-v-4.7-35b:Q6_K", "MiniCPM-V 4.7 35B", 27.4 * GB), ("lfm2-8b:Q4_K_M", "LFM2 8B", 4.7 * GB)], "downloads": [("bonsai-9b", "Bonsai 9B", 1.5 * GB)], "chats": [("s1", "A very long chat title that goes on and on " * 3, 90 * MB)]}
         self.sent = []
@@ -48,9 +48,11 @@ class Engine:
             return {"result": {"delete": {"mode": self.mode}}}
         if method in ("models.delete", "models.discard"):
             kind = "models" if method == "models.delete" else "downloads"
+            if p.get("mode") == "bin" and not self.bin:
+                return {"error": {"code": -32005, "message": "No bin takes this folder", "data": {"type": "no_bin"}}}
             name = p.get("model")
             self.items[kind] = [i for i in self.items[kind] if i[0] != name]
-            return {"result": {"model": name, "dir": "C:/x", "removed": "C:/x", **({"went": self.went or p.get("mode")} if "delete" not in self.gone else {})}}
+            return {"result": {"model": name, "dir": "C:/x", "removed": "C:/x", **({"went": p.get("mode")} if "delete" not in self.gone else {})}}
         if method == "storage.set_rule":
             self.config["default"] = p["rule"]
         return {"result": {
@@ -118,59 +120,68 @@ def bin_(c):
     c.says("MiniCPM-V 4.7 35B")
     c.shot()
     c.button("Delete LFM2 8B").click()
+    c.says(re.compile("Move LFM2 8B to the (Recycle Bin|Trash)"))
+    c.shot("-question")
+    assert not c.engine.asked("models.delete"), "Deleted before the answer"
+    c.button(re.compile("^Move to")).click()
     c.says(re.compile("LFM2 8B was moved to the (Recycle Bin|Trash)"))
     expect(c.button("Delete LFM2 8B")).to_have_count(0)
     assert c.engine.asked("models.delete")[-1]["mode"] == "bin", "The choice was not sent"
-    # A partial download has no bin, so also with this choice it is asked first
+    # A partial download has no bin, and its question says so
     c.button("Show them").click()
     c.button("Delete Bonsai 9B").click()
-    c.says("It is deleted for good.")
+    c.says("It cannot be put back.")
     assert not c.engine.asked("models.discard"), "Deleted before the answer"
     expect(c.button(re.compile("^Move to"))).to_have_count(0)
-    c.button("Delete for good", exact=True).click()
-    c.says("Bonsai 9B was deleted for good.")
+    c.button("Delete permanently", exact=True).click()
+    c.says("Bonsai 9B was deleted permanently.")
     expect(c.box.get_by_text("Unfinished downloads take")).to_have_count(0)
 
 
-def ask(c):
+def for_good(c):
     c.open("Models")
     c.button("Delete LFM2 8B").click()
+    c.says("It cannot be put back.")
     c.shot()
     c.button("Cancel").click()
     assert not c.engine.asked("models.delete"), "Cancel deleted it"
     c.button("Delete LFM2 8B").click()
-    c.page.get_by_text("Remember my choice").click()
-    c.button("Delete for good", exact=True).click()
-    c.says("LFM2 8B was deleted for good.")
-    assert c.engine.mode == "permanent" and c.engine.asked("models.delete")[-1]["mode"] == "permanent"
-    expect(c.page.get_by_role("radio", name=re.compile("^Delete for good"))).to_be_checked()
+    c.button("Delete permanently", exact=True).click()
+    c.says("LFM2 8B was deleted permanently.")
+    assert c.engine.asked("models.delete")[-1]["mode"] == "permanent"
 
 
 def no_bin(c):
     c.open("Models")
     c.button("Delete LFM2 8B").click()
-    c.says("LFM2 8B was deleted for good.")
+    c.button(re.compile("^Move to")).click()
+    c.says(re.compile("The (Recycle Bin|Trash) cannot take it."))
+    expect(c.button("Delete LFM2 8B")).to_have_count(1)
+    c.button("Delete permanently", exact=True).click()
+    c.says("LFM2 8B was deleted permanently.")
+    assert [p["mode"] for p in c.engine.asked("models.delete")] == ["bin", "permanent"]
 
 
 def choose(c):
-    c.page.get_by_role("radio", name=re.compile("^Ask every time")).click()
-    expect(c.page.get_by_role("radio", name=re.compile("^Ask every time"))).to_be_checked()
-    assert c.engine.mode == "ask"
+    expect(c.page.get_by_role("radio")).to_have_count(2)
+    c.page.get_by_role("radio", name=re.compile("^Delete permanently")).click()
+    expect(c.page.get_by_role("radio", name=re.compile("^Delete permanently"))).to_be_checked()
+    assert c.engine.mode == "permanent"
 
 
 def old(c):
     c.says("in models and temporary media. A newer Engine counts the rest too.")
     expect(c.box.get_by_text("Not counted yet")).to_have_count(8)
-    for name in ("Move to", "Ask every time", "Delete for good"):
+    for name in ("Move to", "Delete permanently"):
         expect(c.page.get_by_role("radio", name=re.compile("^" + name))).to_be_disabled()
     c.open("Models")
     c.says("27.4 GB")
     c.shot()
     c.button("Delete LFM2 8B").click()
-    c.says("It is deleted for good.")
+    c.says("It cannot be put back.")
     assert not c.engine.asked("models.delete"), "Deleted before the answer"
-    c.button("Delete for good", exact=True).click()
-    c.says("LFM2 8B was deleted for good.")
+    c.button("Delete permanently", exact=True).click()
+    c.says("LFM2 8B was deleted permanently.")
     expect(c.button("Delete LFM2 8B")).to_have_count(0)
     assert "mode" not in c.engine.asked("models.delete")[-1], "An older Engine does not know the choice"
     c.button("Back up now").click()
@@ -239,7 +250,7 @@ def looks_old(c):
 
 STORES = lambda: {"office-db": {"kind": "sql", "url": "postgres://x"}, "team-files": {"kind": "objects", "url": "s3://team-files"}}
 OLD = {"gone": ("storage.usage", "delete")}
-CASES = {"bin": (bin_, {}), "ask": (ask, {"mode": "ask"}), "no-bin": (no_bin, {"went": "permanent"}), "choose": (choose, {}), "old": (old, OLD), "broken": (broken, {"broken": ("storage.usage",)}),
+CASES = {"bin": (bin_, {}), "for-good": (for_good, {"mode": "permanent"}), "no-bin": (no_bin, {"bin": False}), "choose": (choose, {}), "old": (old, OLD), "broken": (broken, {"broken": ("storage.usage",)}),
          "counting": (counting, {"count_after": 2}), "roomy": (roomy, {"free": 200 * GB}), "external": (external, {}), "database": (database, {"stores": True}),
          "look-390-dark": (looks, {"stores": True}), "look-1024-light": (looks, {"stores": True}), "look-old-390-dark": (looks_old, OLD)}
 
