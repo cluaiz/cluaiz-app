@@ -49,10 +49,11 @@ export async function unloadLoadedModel(model: string, signal?: AbortSignal): Pr
   return {unloaded, busy};
 }
 
-export async function removeInstalledModel(model: string, signal?: AbortSignal) {
-  const value = await callCep<unknown>('models.delete', modelTarget(model), {signal, timeoutMs: 0});
+/** `mode`: to the system's bin or for good; left out, the Engine does what it is set to */
+export async function removeInstalledModel(model: string, signal?: AbortSignal, mode?: 'bin' | 'permanent') {
+  const value = await callCep<unknown>('models.delete', {...modelTarget(model), ...(mode && {mode})}, {signal, timeoutMs: 0});
   if (!object(value) || value.model !== model || !text(value.dir)) throw invalid('models.delete');
-  return {status: 'success', model, dir: value.dir};
+  return {status: 'success', model, dir: value.dir, went: (['bin', 'permanent'] as const).find(way => way === value.went)};
 }
 
 /** Deletes what a stopped download left (its `.part` and finished files); an installed model is never touched */
