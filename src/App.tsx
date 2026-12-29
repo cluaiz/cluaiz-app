@@ -77,7 +77,7 @@ function MainAppContent() {
             const current = new AbortController();
             request = current;
             useProfileAccess.setState(state => ({
-                identity: undefined, identityPending: true, showTeam: false, credentialEpoch: state.credentialEpoch + 1,
+                identity: undefined, identityPending: true, credentialEpoch: state.credentialEpoch + 1,
             }));
             void profileApi.identity(current.signal).then(identity => {
                 if (!current.signal.aborted) useProfileAccess.setState({ identity, identityPending: false });

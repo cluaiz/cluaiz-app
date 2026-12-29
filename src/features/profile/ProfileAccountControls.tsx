@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { profileApi, type CompanySignIn, type ProfileUser } from '../../api/engine/profile/profile.api';
-import { profileData } from './profileSource';
+import { profileApi } from '../../api/engine/profile/profile.api';
 import type { ApiKeyEntry as ApiKey, ApiKeyRule, IssuedKey } from '../../api/engine/profile/security.api';
 import { ApiKeyRules, readRateWindows } from './ApiKeyRules';
 import { Button } from '@cluaiz/ui/button';
@@ -8,8 +7,6 @@ import { Card } from '@cluaiz/ui/display';
 import { PageSkeleton, toast } from '@cluaiz/ui/feedback';
 import { Input } from '@cluaiz/ui/input';
 import { Dialog } from '@cluaiz/ui/overlay';
-import { CopyId, Fold } from './ProfileParts';
-import { personName } from './profileText';
 import { useProfileQuery } from './useProfileQuery';
 import type { ProfileAction } from './ProfileNotifications';
 
@@ -164,51 +161,4 @@ export function ProfileKeys(actions: Actions) {
             </>}
         {keys.dialogs}
     </Card>;
-}
-
-/** Every user of this Engine, with the ID an organization adds them by */
-export function ProfileUsers({ users, onRefresh }: { users: readonly ProfileUser[]; onRefresh: () => void }) {
-    return <Fold title="Everyone this Engine knows">
-        <ul className="divide-y divide-[var(--border-color)]">
-            {users.map(user => <li key={user.id} className="flex flex-wrap items-center justify-between gap-x-lg gap-y-xs py-sm">
-                <span dir="auto" className="min-w-0 text-base font-medium [overflow-wrap:anywhere]">{personName(user.id, users)}</span>
-                <span className="flex min-w-0 items-center gap-sm"><span className="min-w-0 break-all font-mono text-sm">{user.id}</span><CopyId id={user.id} what={`User ID of ${personName(user.id, users)}`} /></span>
-            </li>)}
-        </ul>
-        <Button variant="outline" size="sm" onClick={onRefresh}>Refresh</Button>
-    </Fold>;
-}
-
-const fields = [
-    { key: 'issuer', label: 'Issuer', help: 'The https address of your sign-in provider. Empty turns company sign-in off.' },
-    { key: 'audience', label: 'Audience', help: 'The name or ID your provider gave to this Engine.' },
-    { key: 'role_claim', label: 'Role claim', help: 'Optional: the field of the sign-in that holds the role of the person.' },
-] as const;
-
-export function ProfileCompanySignIn({ busy, run }: Actions) {
-    const [revision, setRevision] = useState(0);
-    const [draft, setDraft] = useState<CompanySignIn>();
-    const { data, error } = useProfileQuery(profileData.authSettings, revision);
-    const config = draft ?? data?.auth.oidc;
-    return <Fold title="Company sign-in">
-        <p className="text-base text-[var(--text-secondary)]">People use their company account (OpenID Connect) in place of an API key.</p>
-        {error ? <p role="alert">{error}</p> : !config ? <PageSkeleton variant="list" count={3} label="Loading sign-in settings" /> :
-            <form className="space-y-md" onSubmit={event => {
-                event.preventDefault();
-                if (!draft || busy) return;
-                run(async () => {
-                    await profileData.saveCompanySignIn(draft);
-                    setDraft(undefined);
-                    setRevision(value => value + 1);
-                }, 'Company sign-in settings saved.');
-            }}>
-                {fields.map(({ key, label, help }) => <label key={key} className="block text-base">
-                    {label}
-                    <Input wrapperClassName="mt-xs" value={config[key] ?? ''} disabled={busy}
-                        onChange={event => setDraft({ ...config, [key]: event.target.value })} />
-                    <span className="mt-xs block text-sm text-[var(--text-secondary)]">{help}</span>
-                </label>)}
-                <Button type="submit" disabled={!draft || busy}>Save sign-in settings</Button>
-            </form>}
-    </Fold>;
 }

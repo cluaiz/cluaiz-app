@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import type { ProfileIdentity } from '../../api/engine/profile/profile.api';
 
 export const useProfileAccess = create<{
-    identity?: ProfileIdentity; identityPending: boolean; credentialEpoch: number; showTeam: boolean; keyControls?: boolean;
-}>(() => ({ identityPending: false, credentialEpoch: 0, showTeam: false }));
+    identity?: ProfileIdentity; identityPending: boolean; credentialEpoch: number; keyControls?: boolean;
+}>(() => ({ identityPending: false, credentialEpoch: 0 }));
 
 /** The question who the user is, is answered or has failed, and is not asked again. */
 export const accessAnswered = async () => {
