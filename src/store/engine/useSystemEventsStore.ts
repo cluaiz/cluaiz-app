@@ -17,6 +17,8 @@ interface SystemEventsState {
   loadEvents: readonly SystemEventRecord[];
   /** The newest changes of saved artifacts (`artifact.*`) */
   artifactEvents: readonly SystemEventRecord[];
+  /** The newest events that change what the Tasks page shows (`isTaskEvent`) */
+  taskEvents: readonly SystemEventRecord[];
   lastSeq: number;
   securityAlert: SystemEventRecord | null;
   running: boolean;
@@ -38,6 +40,7 @@ const RECENT_EVENTS = 50;
 
 const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+const isTaskEvent = (event: SystemEventRecord) => /^(todo|automation|approval|job)\./.test(event.name);
 const isLoadEvent = (event: SystemEventRecord) => event.name.startsWith('model.load') || event.name === 'model.unloaded';
 
 export function reduceLoadEvent(prev: ActiveEngineLoad | null, event: SystemEventRecord): ActiveEngineLoad | null {
@@ -101,6 +104,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
     activeLoad: null,
     loadEvents: [],
     artifactEvents: [],
+    taskEvents: [],
     lastSeq: 0,
     securityAlert: null,
     running: false,
@@ -116,12 +120,13 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       let nextLoad = get().activeLoad;
       let nextSeq = get().lastSeq;
       let securityAlert = get().securityAlert;
-      const loadEvents: SystemEventRecord[] = [], artifactEvents: SystemEventRecord[] = [];
+      const loadEvents: SystemEventRecord[] = [], artifactEvents: SystemEventRecord[] = [], taskEvents: SystemEventRecord[] = [];
       for (const event of events) {
         if (event.seq <= nextSeq) continue;
         nextSeq = event.seq;
         if (event.name === 'security.alert') securityAlert = event;
         if (event.name.startsWith('artifact.')) artifactEvents.push(event);
+        if (isTaskEvent(event)) taskEvents.push(event);
         if (isLoadEvent(event)) {
           nextLoad = reduceLoadEvent(nextLoad, event);
           loadEvents.push(event);
@@ -133,7 +138,7 @@ export const useSystemEventsStore = create<SystemEventsState>((set, get) => {
       } else if (nextLoad?.status === 'loaded') {
         scheduleClear();
       }
-      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents, securityAlert, ...(artifactEvents.length ? { artifactEvents } : {}) });
+      set({ activeLoad: nextLoad, lastSeq: nextSeq, loadEvents, securityAlert, ...(artifactEvents.length ? { artifactEvents } : {}), ...(taskEvents.length ? { taskEvents } : {}) });
     },
 
     startWatching: () => {

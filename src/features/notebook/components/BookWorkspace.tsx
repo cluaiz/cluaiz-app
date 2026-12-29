@@ -16,6 +16,8 @@ import { toast } from '@cluaiz/ui/feedback';
 import { errorText } from '../disk/diskApi';
 import { AgentsPage } from '../agents/AgentsPage';
 import { HomeArtifacts } from '../../library/components/ArtifactsPage';
+import { CheckSquare } from '@cluaiz/ui/icon/lucide';
+import { HomeTasks } from '../../tasks';
 import { useArtifactsOffered } from '../../../store/library/useArtifactItems';
 import { SourcesPage } from '../../sources/SourcesPage';
 import { addSourceMenu } from '../../sources/addSourceMenu';
@@ -142,6 +144,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
     }
     if (route.area === 'sources' && home) return <SourcesPage key={home.base} home={home} route={route} onBack={goToProject} />;
     if (route.area === 'artifacts') return <HomeArtifacts key={book.id} name={book.title} route={route} onBack={goToProject} />;
+    if (route.area === 'tasks') return <HomeTasks key={book.id} name={book.title} route={route} onBack={goToProject} />;
     if (route.area === 'chats' && route.chatId !== undefined) {
         return <WorkProjectChatContent key={book.id} projectId={book.id} chatId={route.chatId}
             root={book.path} base={base} projectName={book.title} route={route} />;
@@ -186,7 +189,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                     )}
                     {/* No hard line under the banner: it fades into the page's theme background so the two read as one */}
                     <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-[linear-gradient(to_bottom,transparent_0%,color-mix(in_srgb,var(--bg-primary)_12%,transparent)_30%,color-mix(in_srgb,var(--bg-primary)_40%,transparent)_55%,color-mix(in_srgb,var(--bg-primary)_75%,transparent)_80%,var(--bg-primary)_100%)]" />
-                    <div className="absolute right-3 top-3 z-sticky flex gap-sm">
+                    <div className="absolute inset-x-3 top-3 z-sticky flex flex-wrap justify-end gap-sm max-sm:gap-xs max-sm:[&_button>*]:hidden">
                         {(studying || (book.path && studyRoot === book.path)) && <Button size="sm" variant="secondary"
                             onClick={() => openWorkRoute({ ...route, area: studying ? undefined : 'study' })}>
                             {studying ? 'All files' : 'Study'}
@@ -196,6 +199,7 @@ export const BookWorkspace: React.FC<{ book: Notebook; route: WorkRoute }> = ({ 
                             setCollapsed(false);
                             if (viewport === 'phone') useLayoutStore.getState().setMobilePane('list');
                         }}><MessageSquare size="sm" aria-hidden="true" /> Chats</Button>
+                        <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => openWorkRoute({ viewId: route.viewId, projectId: book.id, area: 'tasks' })}><CheckSquare size={14} aria-hidden="true" /> Tasks</Button>
                         <Button size="sm" variant="secondary" onClick={openAgent} className="gap-1.5">
                             <Bot size="sm" /> Agent
                         </Button>

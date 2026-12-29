@@ -32,16 +32,20 @@ export interface WorkJob {
 export interface WorkChat { session_id: string; project_id?: string }
 export interface WorkStart extends WorkChat { request_id: string; message: string; title?: string; agent?: string; model?: string; approval_mode?: string }
 
+function jobsOf(reply: { jobs?: WorkJob[] } | undefined): WorkJob[] {
+    const jobs = reply?.jobs;
+    if (!Array.isArray(jobs) || !jobs.every(job => typeof job?.task_id === 'string' && typeof job.session_id === 'string')) throw new ApiError('Engine returned an invalid list of agents', 200, 'INVALID_CEP_RESPONSE', 'work.list');
+    return jobs;
+}
+
 export const workApi = {
     /** Whether agents can work beside a chat here: the Engine offers the methods to this sign-in. Throws when it gave no answer to that. */
     available: () => callCep<{ methods?: { name?: string }[] }>('rpc.discover', { group: 'work' })
         .then(found => Boolean(found?.methods?.some(method => method?.name === 'work.list'))),
     /** Newest first. */
-    list: (chat: WorkChat, signal?: AbortSignal) => callCep<{ jobs?: WorkJob[] }>('work.list', chat, { signal }).then(reply => {
-        const jobs = reply?.jobs;
-        if (!Array.isArray(jobs) || !jobs.every(job => typeof job?.task_id === 'string' && typeof job.session_id === 'string')) throw new ApiError('Engine returned an invalid list of agents', 200, 'INVALID_CEP_RESPONSE', 'work.list');
-        return jobs;
-    }),
+    list: (chat: WorkChat, signal?: AbortSignal) => callCep<{ jobs?: WorkJob[] }>('work.list', chat, { signal }).then(jobsOf),
+    /** The work of every chat of this user. An older Engine gives one chat only and refuses this (-32602). */
+    all: (signal?: AbortSignal) => callCep<{ jobs?: WorkJob[] }>('work.list', {}, { signal }).then(jobsOf),
     start: (start: WorkStart) => callCep<{ task_id: string }>('work.start', start, { timeoutMs: 30_000 }),
     cancel: (chat: WorkChat, task_id: string) => callCep<unknown>('work.cancel', { ...chat, task_id }),
 };

@@ -327,6 +327,8 @@ App and the SDK use the same code. Each takes props only; the App keeps the stor
   have faces, never the voice. An accent ring turns while the agent works; done, waiting, failed and stopped are a sign in the corner.
   `quiet` (in a stack, or beside the word of the state): no sign on the face, and a slow ring in the face's light colour. `over` ("+2"): the face lies
   blurred (0.6px) under a layer of its own dark colour, a bit stronger behind the text. The text has at least 4.5:1 on each of the 12 colours, in each theme.
+- `ToolCallAccordion`: the row of a tool call. `link` is a button beside the name; `card` is what the call made, drawn by the host and always in sight under the row,
+  also while the row is closed.
 - `ChatAgentsMenu`: the agents of the chat, at work or finished, as an item of the tool row, and the list it opens: name, state, time, task, what it does now,
   its steps. The item is a stack without words: 24px faces, each 6px over the one before with a 2px gap cut out of the lower one (a mask, so it has the
   colour of what lies behind), three clear faces and the next one under "+N". Who works comes first. A red dot says that something failed; when nobody works the
@@ -476,6 +478,15 @@ full bar. `BarChart` (`@cluaiz/ui/display`) is standing bars over time: the line
 or the arrow keys choose another. `labels="all"` is for few bars (12 at most): each has its label, and the last bar stands out. The number is always in words too, so nobody has to read a height.
 
 `placeholderOnFocus` of `ChatWindowComposer` and `InlinePromptInput` keeps the hint until something is typed, for a hint about a key such as `/`.
+
+## EventCalendar
+
+`EventCalendar` (`@cluaiz/ui/display`) shows events in a month, a week or a day; to pick a date there is `Calendar`. It only shows and moves: on which
+days something falls is known by the caller. `filled` is what a person planned, `dashed` is what runs by itself, and red text is late or failed; the
+label says each of these in words too. A click on a day or an hour chooses it and `detail` opens there in place, under the week or over the hours.
+A month shows three lines a day, then two and "+ n more". Below 560px a day of the month has marks in place of titles, and a week shows the hours
+of one day. Events are dragged with the mouse or a pen; with the keyboard Alt and an arrow key move the event in focus. The arrow keys walk over the
+days of a month, Page Up and Page Down turn it.
 
 ## CardGrid, AreaStrip and NumberTable
 

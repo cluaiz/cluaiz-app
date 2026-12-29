@@ -73,6 +73,9 @@ With an Engine that keeps artifacts, Artifacts is a page of its own under Views 
 `workView=artifact:<id>`), and pinned items stand below it. The page is
 `features/library/components/ArtifactsPage.tsx`. With an older Engine the sidebar has no Artifacts line.
 
+The line Tasks (`workView=tasks`, `tasks:list`, `tasks:calendar`; in a project `workArea=tasks`) opens `features/tasks`. Its number is what
+waits for the person or is overdue.
+
 An empty project card shows Add a description beneath the name. Clicking it
 opens the card editor and focuses the description. Read or edit saved
 descriptions on the card or in the Details pane

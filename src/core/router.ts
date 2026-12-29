@@ -21,6 +21,7 @@ export type SettingsTabId =
     | 'security'
     | 'theme'
     | 'notifications'
+    | 'tasks'
     | 'shortcuts'
     | 'help';
 
@@ -36,6 +37,7 @@ export const VALID_SETTINGS_TABS: SettingsTabId[] = [
     'security',
     'theme',
     'notifications',
+    'tasks',
     'shortcuts',
     'help'
 ];

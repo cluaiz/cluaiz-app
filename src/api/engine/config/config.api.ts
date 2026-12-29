@@ -16,6 +16,8 @@ export interface ConfigSections {
   kv: ChatMemorySettings;
   context: Record<string, unknown>;
   agent_files: AgentFilesConfig;
+  /** `remind`: minutes before a task that does not say it itself; `day_time`: when one without a time reminds, "09:00" */
+  todos: { remind: number[]; day_time: string };
 }
 
 function sectionValue<S extends keyof ConfigSections>(reply: unknown, section: S): ConfigSections[S] {

@@ -15,3 +15,4 @@ export * from './CardGrid';
 export * from './cardOrder';
 export * from './AreaStrip';
 export * from './NumberTable';
+export * from './EventCalendar';

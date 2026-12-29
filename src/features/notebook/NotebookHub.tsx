@@ -25,8 +25,9 @@ import { toast } from '@cluaiz/ui/feedback';
 import { projectsApi } from '../../api/engine/projects/projects.api';
 import { loadWorkProjects, rememberWorkProject, workProjectsKnown } from '../../store/notebook/workProjects';
 import { useWorkspaceStore } from '../../store/notebook/useWorkspaceStore';
-import { artifactOfView, artifactView, openWorkRoute, PERSONAL_VIEW, useWorkRoute } from './workNavigation';
+import { artifactOfView, artifactView, openWorkRoute, PERSONAL_VIEW, tasksView, useWorkRoute, viewOfTasks } from './workNavigation';
 import { ArtifactsPage } from '../library/components/ArtifactsPage';
+import { TasksPlace } from '../tasks';
 import { PersonalPage } from './agents/AgentsPage';
 
 const cn = (...classes: (string | undefined | null | false)[]) => classes.filter(Boolean).join(' ');
@@ -62,6 +63,7 @@ export const NotebookHub: React.FC = () => {
     const workspaceId = route.viewId;
     const personal = workspaceId === PERSONAL_VIEW;
     const artifact = route.projectId ? undefined : artifactOfView(workspaceId);
+    const tasks = route.projectId ? undefined : viewOfTasks(workspaceId);
     const workspace = useWorkspaceStore((store) => store.workspaces.find((item) => item.id === workspaceId));
     const sortTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -178,7 +180,7 @@ export const NotebookHub: React.FC = () => {
         <div className="flex flex-col h-full w-full bg-[var(--bg-primary)] overflow-hidden font-sans text-[var(--text-primary)] selection:bg-[var(--accent-color)]/30">
             {/* 💎 Reusable Header (Identical structure to LibraryHub) */}
             {/* Only the project list has this bar; inside a project its own page header is enough */}
-            {!currentFolderId && !activePageId && !personal && artifact === undefined && (
+            {!currentFolderId && !activePageId && !personal && artifact === undefined && tasks === undefined && (
             <header className="flex-none h-14 bg-[var(--bg-primary)]/85 backdrop-blur-xl border-b border-[var(--border-color)] px-lg sm:px-xl flex items-center justify-between gap-lg z-40 sticky top-0">
                 {/* Left: Back button + Title / Breadcrumbs */}
                 <div className="flex items-center gap-md min-w-0 shrink-0">
@@ -308,6 +310,7 @@ export const NotebookHub: React.FC = () => {
             {/* Main Body Switcher */}
             <div className="flex-1 overflow-hidden relative flex flex-col">
                 {artifact !== undefined ? <ArtifactsPage openId={artifact ?? undefined} onOpen={(id) => openWorkRoute({ viewId: artifactView(id) })} />
+                    : tasks !== undefined ? <TasksPlace view={tasks} onView={(view) => openWorkRoute({ viewId: tasksView(view) })} />
                     : personal && !currentFolderId ? <PersonalPage route={route} /> : activePage ? (
                     // 1. PAGE EDITOR VIEW
                     activePage.file ? <FilePreview page={activePage} onBack={handleBack} /> : <PageEditorWorkspace page={activePage} onBack={handleBack} />

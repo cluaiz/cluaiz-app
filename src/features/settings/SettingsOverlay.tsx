@@ -9,6 +9,7 @@ import { ThemeSettings } from './theme/ThemeSettings';
 import { ChatStorageSettings } from './ChatStorageSettings';
 import { ChatHistorySettings } from './ChatHistorySettings';
 import { NotificationsSettings } from './NotificationsSettings';
+import { TasksSettings } from '../tasks/TasksSettings';
 import { ShortcutsSettings } from './ShortcutsSettings';
 import { EngineSettings } from './EngineSettings';
 import { InferenceSettings } from './InferenceSettings';
@@ -43,6 +44,7 @@ const ScrollText = navIcon(AnimateLucide.ScrollTextIcon);
 const Shield = navIcon(AnimateLucide.ShieldIcon);
 const Palette = navIcon(AnimateLucide.PaletteIcon);
 const Bell = navIcon(AnimateLucide.BellIcon);
+const ListChecks = navIcon(AnimateLucide.ListChecksIcon);
 const Keyboard = navIcon(AnimateLucide.KeyboardIcon);
 const HelpCircle = navIcon(AnimateLucide.CircleQuestionMarkIcon);
 
@@ -114,6 +116,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
         { id: 'security' as const, label: 'Security & Access', icon: Shield, desc: 'SSO, credentials & permissions' },
         { id: 'theme' as const, label: 'Theme', icon: Palette, desc: 'Themes, scaling, bubbles & fonts' },
         { id: 'notifications' as const, label: 'Notifications', icon: Bell, desc: 'Chimes, volume & email digests' },
+        { id: 'tasks' as const, label: 'Tasks', icon: ListChecks, desc: 'Reminders, quiet hours & calendar' },
         { id: 'shortcuts' as const, label: 'Keyboard Shortcuts', icon: Keyboard, desc: 'Global hotkeys and bindings' },
     ];
 
@@ -141,6 +144,8 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 return <ThemeSettings />;
             case 'notifications':
                 return <NotificationsSettings />;
+            case 'tasks':
+                return <TasksSettings />;
             case 'shortcuts':
                 return <ShortcutsSettings />;
             case 'help':
@@ -321,6 +326,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                                     {activeTab === 'security' && 'Manage user access, biometric integrations, active SSO options, and credentials.'}
                                     {activeTab === 'theme' && 'Personalize visual theme colors, interface scaling, and chat fonts.'}
                                     {activeTab === 'notifications' && 'Tailor sound effects volume, desktop push updates, and inbox digest frequencies.'}
+                                    {activeTab === 'tasks' && 'When you are reminded, how it sounds, and how the calendar looks.'}
                                     {activeTab === 'shortcuts' && 'Customize global keyboard shortcuts and bindings for quick actions.'}
                                     {activeTab === 'help' && 'Review documentation, get support, or raise bug issues.'}
                                 </p>

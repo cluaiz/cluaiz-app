@@ -124,15 +124,17 @@ async function mayNotify(): Promise<boolean> {
 /**
  * Tells the user, when the App is out of sight, that something waits for them in the App (such as
  * an install's permission question); a click brings the App to the front, where the question is.
+ * With `message` the click, or the button that was pressed, comes back to the App as that message with its
+ * `action` ('open' for a click); where the system has no buttons a click calls `onOpen`.
  */
-export async function notifyWaiting({ tag, title, body }: { tag: string; title: string; body: string }) {
+export async function notifyWaiting({ tag, title, body, actions, message, onOpen }: { tag: string; title: string; body: string; actions?: { action: string; title: string }[]; message?: { type: string } & Record<string, unknown>; onOpen?: () => void }) {
     if (!await mayNotify()) return;
     const registration = await worker();
     try {
-        if (registration) await registration.showNotification(title, { body, tag, icon: '/logo/logo.png', requireInteraction: true });
+        if (registration) await registration.showNotification(title, { body, tag, icon: '/logo/logo.png', requireInteraction: true, data: { message }, ...({ actions } as object) });
         else {
             const plain = new Notification(title, { body, tag, icon: '/logo/logo.png' });
-            plain.onclick = () => { window.focus(); plain.close(); };
+            plain.onclick = () => { window.focus(); plain.close(); onOpen?.(); };
         }
     } catch { /* notifications are a convenience; the question still waits in the App */ }
 }

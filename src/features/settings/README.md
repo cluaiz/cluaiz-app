@@ -13,6 +13,10 @@ bindings and resolves collisions when it adds these actions.
 In the chat composer, Ctrl+D goes to Dictate even if an older saved
 global binding also uses Ctrl+D.
 
+## Tasks
+
+The page is `TasksSettings.tsx` in `src/features/tasks/`: reminders (kept by the Engine), sound, quiet hours and the calendar.
+
 ## Engine contract settings
 
 `EngineContractSettings.tsx` reads serving, operations and embedding settings

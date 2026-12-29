@@ -16,11 +16,19 @@ export const artifactOfView = (viewId: string): string | null | undefined =>
 /** A list of the projects with one mode, which the sidebar had before: a saved address of one shows all projects */
 const OLD_MODE = 'mode:';
 
+/** The Tasks page; `tasks:list` and `tasks:calendar` are its other views. Without one: the view used last. */
+export const TASKS_VIEW = 'tasks';
+const TASKS = 'tasks:';
+export const tasksView = (view?: string) => view ? TASKS + view : TASKS_VIEW;
+/** The view that the address names, null when it names none, undefined for any other page */
+export const viewOfTasks = (viewId: string): string | null | undefined =>
+    viewId === TASKS_VIEW ? null : viewId.startsWith(TASKS) ? viewId.slice(TASKS.length) || null : undefined;
+
 export interface WorkRoute {
     viewId: string;
     projectId?: string;
-    area?: 'agent' | 'chats' | 'study' | 'sources' | 'artifacts';
-    /** The folders that are open; in `artifacts` the one item that is open */
+    area?: 'agent' | 'chats' | 'study' | 'sources' | 'artifacts' | 'tasks';
+    /** The folders that are open; in `artifacts` the one item that is open, in `tasks` its view */
     trail: string[];
     file?: string;
     chatId?: string | null;
@@ -43,7 +51,7 @@ export function readWorkRoute(search: string): WorkRoute {
     return {
         viewId, projectId, trail, file,
         ...(area === 'chats' && params.has('c') ? { chatId: params.get('c') || null } : {}),
-        area: area === 'agent' || area === 'chats' || area === 'study' || area === 'sources' || area === 'artifacts' ? area : undefined,
+        area: area === 'agent' || area === 'chats' || area === 'study' || area === 'sources' || area === 'artifacts' || area === 'tasks' ? area : undefined,
         invalidPath: trail.some((segment) => !validSegment(segment)) || (file !== undefined && !validSegment(file)),
     };
 }

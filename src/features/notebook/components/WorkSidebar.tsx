@@ -6,11 +6,13 @@ import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWo
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
 import { showPage } from '../../../store/ui/useLayoutStore';
 import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
-import { artifactOfView, artifactView, ARTIFACTS_VIEW, openWorkRoute, PERSONAL_VIEW, useWorkRoute } from '../workNavigation';
+import { artifactOfView, artifactView, ARTIFACTS_VIEW, openWorkRoute, PERSONAL_VIEW, TASKS_VIEW, useWorkRoute, viewOfTasks } from '../workNavigation';
 import { artifactsOffered, loadArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { Lucide, User } from '@cluaiz/ui/icon';
 import { ClockIcon, LayoutGridIcon } from '@animateicons/react/lucide';
+import { CheckSquare } from '@cluaiz/ui/icon/lucide';
 import { Button } from '@cluaiz/ui/button';
+import { useTaskCount } from '../../tasks';
 
 const AllProjectsIcon = createAnimateIconsIcon(LayoutGridIcon);
 const RecentlyOpenedIcon = createAnimateIconsIcon(ClockIcon);
@@ -41,7 +43,7 @@ export function WorkSidebar() {
     useEffect(() => { void artifactsOffered().then((found) => found ? loadArtifacts() : undefined); }, [epoch]);
     const kept = useMemo(() => Object.values(items).filter((item) => !item.deleted), [items]);
     const pinned = useMemo(() => kept.filter((item) => item.pinned).sort((a, b) => a.title.localeCompare(b.title)), [kept]);
-    const openItem = artifactOfView(activeId);
+    const openItem = artifactOfView(activeId), onTasks = viewOfTasks(activeId) !== undefined, needsYou = useTaskCount();
 
     // Picking anything here returns the page to the project cards (on a phone it also switches to the page)
     const go = (id: string) => { openWorkRoute({ viewId: id }); setCurrentFolderId(null); setActivePageId(null); showPage(); };
@@ -68,6 +70,10 @@ export function WorkSidebar() {
             <NotebookIcons.Layers className="h-4 w-4 shrink-0" /><span className="flex-1">Artifacts</span>
             <span className="tabular-nums text-[var(--text-muted)]">{kept.length}</span>
         </Button>}
+        <Button variant="bare" type="button" aria-current={onTasks ? 'page' : undefined} onClick={() => go(TASKS_VIEW)} className={navClass(onTasks)}>
+            <CheckSquare className="h-4 w-4 shrink-0" /><span className="flex-1">Tasks</span>
+            {needsYou > 0 && <span className="tabular-nums text-[var(--text-primary)]" title="Waiting for you or overdue" aria-label={`${needsYou} waiting for you or overdue`}>{needsYou}</span>}
+        </Button>
         {pinned.length > 0 && <div className="mt-sm border-t border-[var(--border-color)]/60">
             <div className={sectionClass}>Pinned</div>
             {pinned.map(({ id, title, type }) => {

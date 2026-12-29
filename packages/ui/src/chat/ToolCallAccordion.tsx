@@ -17,6 +17,8 @@ export interface ToolCallData {
     title?: string;
     /** A button beside the row that leads to what the call worked on */
     link?: { label: string; onOpen: () => void };
+    /** What the call made, always in sight under the row */
+    card?: React.ReactNode;
 }
 
 export interface ToolCallAccordionProps {
@@ -117,6 +119,8 @@ export const ToolCallAccordion: React.FC<ToolCallAccordionProps> = ({ toolCall }
             </Button>
             {toolCall.link && <Button variant="bare" type="button" onClick={toolCall.link.onOpen} className="py-xs font-sans text-[var(--accent-color)] underline-offset-2 hover:underline cursor-pointer" style={{ fontSize: 'inherit' }}>{toolCall.link.label}</Button>}
             </div>
+
+            {toolCall.card && <div className="my-sm w-full max-w-xl font-sans select-text">{toolCall.card}</div>}
 
             {/* Live running execution indicator */}
             {toolCall.status === 'running' && (
