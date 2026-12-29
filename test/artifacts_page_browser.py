@@ -1,6 +1,6 @@
 """The Artifacts page in the real App page, with made-up items: python test/artifacts_page_browser.py [folder for pictures] [part ...]
 
-Parts: list, origin, sizes (default: all). As library_page_browser.py the script answers for the Engine itself; every other address,
+Parts: list, origin, sizes, open (default: all). As library_page_browser.py the script answers for the Engine itself; every other address,
 port 8000 included, is blocked and counted.
 """
 import os
@@ -14,11 +14,14 @@ from library_page_browser import Engine, ROOT, stamp
 from store_browser import PAGE, setup_routes
 
 GONE = {"code": -32004, "message": "No such session", "data": {"type": "session_not_found"}}
+LINES = "# Office move\n\n" + "\n\n".join(f"## Week {at}\n\nMeasure every room and label the boxes, then tell the bank and pay the deposit." for at in range(1, 30))
 
 
 class Made(Engine):
     """Says also where an item lies and what an unknown session was"""
-    slow, away = 0, False
+    away = False
+    # A list: the contents that are asked for wait in it until `release`, so the page can be looked at meanwhile
+    held = None
 
     def fill(self, count, sent=True):
         super().fill(count, sent)
@@ -35,8 +38,6 @@ class Made(Engine):
 
     def reply(self, method, params):
         if method == "artifacts.get":
-            if params.get("content") is not False:
-                time.sleep(self.slow)
             found = self.content_of(params)
             return found if self.away else {**found, "path": self.path(found["artifact"])}
         if method == "sessions.header" and params["session_id"] == "auto":
@@ -51,13 +52,20 @@ class Made(Engine):
         body = route.request.post_data_json if route.request.method == "POST" and route.request.url.endswith("/v1/cep") else {}
         if (body or {}).get("method") == "sessions.header" and body["params"]["session_id"] == "gone":
             return route.fulfill(json={"jsonrpc": "2.0", "id": body["id"], "error": GONE}, headers={"Access-Control-Allow-Origin": "*"})
+        if self.held is not None and (body or {}).get("method") == "artifacts.get" and body["params"].get("content") is not False:
+            return self.held.append(route)
         return super().answer(route)
+
+    def release(self):
+        held, self.held = self.held, None
+        for route in held:
+            super().answer(route)
 
 
 def run():
     shots = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / ".agent" / "artifacts-page-proof").resolve()
     shots.mkdir(parents=True, exist_ok=True)
-    parts = sys.argv[2:] or ["list", "origin", "sizes"]
+    parts = sys.argv[2:] or ["list", "origin", "sizes", "open"]
     engine, outside, errors = Made(), [], []
     with sync_playwright() as runtime:
         browser = runtime.chromium.launch(channel=os.environ.get("CHANNEL", "msedge"))
@@ -220,9 +228,109 @@ def run():
             assert files.count() > 80, files.count()
             passed(f"0, 1, 13 and 1,000 items at 1440 and 390 px, dark and light; 1,000 are there {took:.1f} s after the address was opened")
 
+        if "open" in parts:
+            engine.fill(12)
+            row = lambda title, kind, extension, content: (engine.items.append({**engine.items[0], "id": f"x_{extension}", "title": title, "type": kind, "extension": extension, "size": len(content)}), engine.content.update({f"x_{extension}": content}))
+            row("Prices", "table", "tsv", "name\tprice\n" + "\n".join(f"Van {at}\t{at * 3}" for at in range(400)))
+            row("Notes", "file", "txt", "\n".join(f"Line {at} of the notes" for at in range(200)))
+            row("Report", "file", "pdf", pdf())
+            row("Intro", "file", "mp4", video(shots))
+            row("Broken", "file", "webm", b"no video at all" * 100)
+            engine.content["x_large"] = pdf(6_000_000)
+            engine.items.append({**engine.items[0], "id": "x_large", "title": "Large", "type": "document", "extension": "pdf", "size": len(engine.content["x_large"])})
+            engine.items[1]["size"], engine.content["a_1"] = len(LINES), LINES
+            want = (("a_0", "page"), ("a_1", "document"), ("a_2", "picture"), ("a_3", "picture"), ("x_tsv", "table"), ("x_txt", "text"), ("x_pdf", "pdf"), ("x_mp4", "picture"), ("a_10", "file"))
+            place = page.locator("[data-content-skeleton]")
+            visit(ALL, named("Rose bakery"))
+            expect(one("Intro")).to_contain_text("Video")
+            expect(one("Large")).to_contain_text("PDF")
+            one("Intro").scroll_into_view_if_needed()
+            page.wait_for_timeout(1500)
+            shot("cards-of-video-and-pdf")
+            for width, height in ((1440, 940), (390, 844)):
+                page.set_viewport_size({"width": width, "height": height})
+                theme("dark" if width == 1440 else "light")
+                all_of_it(width)
+                for name, shape in want:
+                    engine.held = []
+                    page.evaluate("id => { history.pushState({}, '', `/work?workView=artifact:${id}`); dispatchEvent(new PopStateEvent('popstate')); }", name)
+                    expect(place).to_have_attribute("data-content-skeleton", shape)
+                    expect(place.locator("[aria-hidden=true]").first).to_be_visible()
+                    box, bar = place.bounding_box(), page.locator("[data-artifact-item]").bounding_box()
+                    assert box["width"] > bar["width"] - 2 and box["height"] > bar["height"] - 44, (name, box, bar)
+                    ends = place.evaluate("one => { const at = one.getBoundingClientRect(); return Math.max(...[...one.querySelectorAll('[aria-hidden=true]')].map(part => part.getBoundingClientRect().bottom)) - at.top; }")
+                    assert shape == "file" or ends > box["height"] * .9, (name, "it fills the place", ends, box)
+                    shot(f"skeleton-{shape}-{name}-{width}")
+                    engine.release()
+                    expect(place).to_have_count(0)
+                    page.wait_for_timeout(500)
+                    shot(f"content-{shape}-{name}-{width}")
+                    page.evaluate("history.back()")
+                    expect(page.locator("[data-artifact-item]")).to_have_count(0)
+            page.set_viewport_size({"width": 1440, "height": 940})
+            theme("dark")
+            show = lambda name: page.evaluate("id => { history.pushState({}, '', `/work?workView=artifact:${id}`); dispatchEvent(new PopStateEvent('popstate')); }", name)
+            show("x_mp4")
+            film = page.locator("[data-artifact-item] video")
+            page.wait_for_function("() => document.querySelector('[data-artifact-item] video')?.readyState >= 2")
+            before = film.bounding_box()
+            assert film.evaluate("async one => { one.muted = true; await one.play(); one.pause(); one.currentTime = 1.5; await new Promise(done => one.onseeked = done); return [one.videoWidth, one.duration >= 1.9, one.currentTime >= 1.4]; }") == [640, True, True]
+            assert film.bounding_box() == before
+            shot("video-open")
+            show("x_webm")
+            expect(page.get_by_text("This video cannot be played here")).to_be_visible()
+            began = time.time()
+            show("x_large")
+            expect(page.locator("[data-pdf-pages='2'] canvas").first).to_be_visible(timeout=30000)
+            shot("large-pdf-open")
+            passed(f"a video plays and can be moved through, a broken one says so, and a PDF of {len(engine.content['x_large']) / 1e6:.1f} MB has its first page after {time.time() - began:.1f} s")
+            engine.held = []
+            page.goto(PAGE + "/work?workView=artifact:a_0", wait_until="commit")
+            expect(place).to_be_visible(timeout=60000)
+            expect(page.locator("[data-artifact-item=a_0]")).to_be_visible()
+            expect(place.locator("[aria-hidden=true]").first).to_be_visible()
+            page.wait_for_timeout(300)
+            shot("skeleton-after-reload")
+            engine.release()
+            expect(place).to_have_count(0)
+            visit(ALL, named("Rose bakery"))
+            page.evaluate("""() => { window.flashed = 0; new MutationObserver(() => { if (document.querySelector('[data-content-skeleton] [aria-hidden=true]')) window.flashed++; }).observe(document.body, { childList: true, subtree: true });
+                history.pushState({}, '', '/work?workView=artifact:a_1'); dispatchEvent(new PopStateEvent('popstate')); }""")
+            expect(page.get_by_text("Week 1", exact=True)).to_be_visible()
+            print("skeletons seen with a fast Engine:", page.evaluate("window.flashed"), flush=True)
+            passed("an item that opens has a skeleton of its own shape over the whole place, also after a reload")
+
         strange = [url for url in outside if not url.endswith("/cluaiz-tools/main/registry.json")]
         assert not strange and not errors, (strange, errors)
         browser.close()
+
+
+def video(folder):
+    """Two seconds of a test picture; needs ffmpeg"""
+    import subprocess
+    made = folder / "intro.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=10:duration=2", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(made)], check=True)
+    return made.read_bytes()
+
+
+def pdf(size=0):
+    """`size`: with a picture of noise, so that it has about as many bytes"""
+    import io
+    from reportlab.pdfgen import canvas
+    data = io.BytesIO()
+    sheet = canvas.Canvas(data)
+    if size:
+        from PIL import Image
+        from reportlab.lib.utils import ImageReader
+        side = int((size / 3) ** .5)
+        noise = ImageReader(Image.frombytes("RGB", (side, side), os.urandom(side * side * 3)))
+    for number in (1, 2):
+        if size:
+            sheet.drawImage(noise, 80, 200, 400, 400)
+        sheet.drawString(80, 760, f"Page {number} of the report")
+        sheet.showPage()
+    sheet.save()
+    return data.getvalue()
 
 
 if __name__ == "__main__":

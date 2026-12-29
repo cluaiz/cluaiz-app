@@ -51,7 +51,7 @@ test('a project lists its own items, Personal those of no project', () => {
 
 test('a card says the kind and the time in plain words', () => {
     const words = (more: Partial<ArtifactItem>) => kindWord(madeAsset(item(more), names));
-    assert.deepEqual([words({}), words({ type: 'drawing', extension: 'svg' }), words({ type: 'file', extension: 'pdf' }), words({ type: 'file', extension: '' })], ['Web page', 'Drawing', 'PDF', 'File']);
+    assert.deepEqual([words({}), words({ type: 'drawing', extension: 'svg' }), words({ type: 'file', extension: 'pdf' }), words({ type: 'file', extension: 'mp4' }), words({ type: 'file', extension: 'mp3' }), words({ type: 'file', extension: '' })], ['Web page', 'Drawing', 'PDF', 'Video', 'Sound', 'File']);
     assert.deepEqual(sent([file({ name: 'a.docx', type: '' }), file({ name: 'b.mp3', type: 'audio/mpeg' }), file({ name: 'c.png', type: 'image/png' }), file({ name: 'd', type: '' })]).map(kindWord), ['Word document', 'Sound', 'Picture', 'File']);
     const now = Date.parse('2026-12-28T12:00:00Z');
     assert.deepEqual([whenWords(0, now), whenWords(now - 1000, now)], ['', 'just now']);

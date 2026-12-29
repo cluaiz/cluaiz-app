@@ -8,6 +8,7 @@ import { useChatStore } from '../../store/chat/useChatStore';
 import { artifactsOffered, findChatArtifacts, useArtifactItems } from '../../store/library/useArtifactItems';
 import { itemOf, messageAt, saveBlock } from '../../features/chat/utils/saveAnswer';
 import { Button } from '@cluaiz/ui/button';
+import { ContentSkeleton } from '../../features/library/components/ContentSkeleton';
 import { MarkdownRenderer } from './MarkdownRenderer';
 
 const CodeEditor = lazy(() => import('@cluaiz/ui/code').then(module => ({ default: module.CodeEditor })));
@@ -79,7 +80,7 @@ export function Artifact({ place, language, value, fallback }: { place?: string;
             scrollBody={false} className="h-[calc(100dvh-6rem)]" bodyClassName="flex min-h-0 flex-1 flex-col p-0">
             {dialog && <ChatArtifactView artifact={dialog.artifact} writing={dialog.writing} onClose={() => setDialog(null)}
                 actions={!dialog.writing && place ? <SaveButton chatId={chatId} place={place} artifact={dialog.artifact} /> : undefined}
-                maximized={full} onToggleMaximized={() => setFull(!full)} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress} />}
+                maximized={full} onToggleMaximized={() => setFull(!full)} waiting={<ContentSkeleton shape="page" />} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress} />}
         </Dialog>
     </>;
 }
@@ -91,5 +92,5 @@ export function ArtifactPane() {
     if (!open) return null;
     return <ChatArtifactView key={open.id} artifact={open.artifact} writing={open.writing} onClose={useArtifactStore.getState().close}
         actions={open.writing ? undefined : <SaveButton chatId={open.chatId} place={open.id} artifact={open.artifact} />}
-        maximized={maximized} onToggleMaximized={toggle} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress} />;
+        maximized={maximized} onToggleMaximized={toggle} waiting={<ContentSkeleton shape="page" />} renderCode={renderCode} renderDocument={renderDocument} frameAddress={nativeApi.pageFrameAddress} />;
 }

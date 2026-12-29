@@ -1,6 +1,8 @@
 import * as Icons from '@cluaiz/ui/icon';
 import { Skeleton } from '@cluaiz/ui/feedback';
+import { ARTIFACTS_VIEW, artifactOfView, openWorkRoute, useWorkRoute } from '../../notebook/workNavigation';
 import { ArtifactsOpening } from './ArtifactsFrame';
+import { ItemOpening } from './ContentSkeleton';
 import { LibraryLayout } from './LibraryLayout';
 
 const nothing = () => undefined;
@@ -20,7 +22,8 @@ export function CardsPlaceholder({ label, count = 6 }: { label: string; count?: 
 
 /** The frame of the Library while its first list is on the way: the page that comes has the same one. `made`: of the Artifacts page. */
 export function LibraryOpening({ made = false }: { made?: boolean }) {
-    if (made) return <ArtifactsOpening />;
+    const { viewId } = useWorkRoute();
+    if (made) return artifactOfView(viewId) ? <ItemOpening onBack={() => openWorkRoute({ viewId: ARTIFACTS_VIEW })} /> : <ArtifactsOpening />;
     return <LibraryLayout title="Library" icon={Icons.Image} count={0} units={['Item', 'Items']} placeholder="Search the Library" searchQuery="" setSearchQuery={nothing}
         viewMode="grid" setViewMode={nothing} sortOption="newest" setSortOption={nothing} tabs={<TabsPlaceholder />} status="">
         <CardsPlaceholder label="Loading the Library" />

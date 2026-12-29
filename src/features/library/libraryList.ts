@@ -82,6 +82,7 @@ export function countGroups(assets: LibraryAsset[]): Record<'all' | LibraryGroup
 
 const KIND_WORDS: [string, RegExp][] = [
     ['PDF', /^pdf$/], ['Word document', /^(docx?|odt|rtf)$/], ['Slides', /^(pptx?|odp)$/], ['Table', /^(csv|tsv|xlsx?|ods)$/], ['Web page', /^(x?html?)$/], ['Drawing', /^svg$/],
+    ['Video', /^(mp4|m4v|webm|mov|mkv)$/], ['Sound', /^(mp3|wav|ogg|m4a|aac|flac)$/],
 ];
 /** What an entry is, in a word everybody knows. */
 export function kindWord({ item, extension, type, group }: LibraryAsset): string {

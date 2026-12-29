@@ -18,6 +18,8 @@ export interface PageFrameProps {
      *  Null, or no function: there is none, and the frame is made here, which cannot stop every way out. An error,
      *  or no answer, counts as an address that is silent. */
     frameAddress?: () => Promise<string | null>;
+    /** Fills the place until the closed frame has the page */
+    waiting?: React.ReactNode;
 }
 
 const Line: React.FC<{ icon: typeof Globe; children: React.ReactNode }> = ({ icon: Icon, children }) =>
@@ -26,7 +28,7 @@ const Line: React.FC<{ icon: typeof Globe; children: React.ReactNode }> = ({ ico
     </div>;
 
 /** Runs a page or a drawing. Says so above it when the page could send out what is in it. */
-export const PageFrame: React.FC<PageFrameProps> = ({ artifact: { kind, text, title }, hosts, frameAddress }) => {
+export const PageFrame: React.FC<PageFrameProps> = ({ artifact: { kind, text, title }, hosts, frameAddress, waiting }) => {
     const [address, setAddress] = useState<string | null | undefined>(frameAddress ? undefined : null);
     // What the document measured, for the page it measured it with
     const [measured, setMeasured] = useState<{ page: string; closed: boolean } | null>(null);
@@ -61,7 +63,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({ artifact: { kind, text, ti
     const shown = { title, sandbox: FRAME_RIGHTS, referrerPolicy: 'no-referrer' as const, className: 'block min-h-0 w-full flex-1 border-0 bg-white',
         // White and light: a page without colours of its own is made for that
         style: { colorScheme: 'light' } };
-    return <div className="flex h-full flex-col" data-page-frame={open ? 'open' : now === 'silent' ? 'silent' : measuredThis ? 'closed' : 'waiting'}>
+    return <div className="relative flex h-full flex-col" data-page-frame={open ? 'open' : now === 'silent' ? 'silent' : measuredThis ? 'closed' : 'waiting'}>
         {open && <Line icon={ShieldAlert}><span className="min-w-0 flex-1">This {kind} can send what is in it to other computers. {now === 'open' ? 'It runs without the protection of the App.' : 'The browser here cannot stop that.'}</span></Line>}
         {dropped && <Line icon={Globe}><span className="min-w-0 flex-1 break-words">The files from {hosts.join(', ')} were not loaded.</span></Line>}
         {now === 'silent' && <Line icon={ShieldAlert}>
@@ -69,6 +71,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({ artifact: { kind, text, ti
             <Button type="button" variant="secondary" size="sm" onClick={() => { setTried(null); setFailed(false); setAttempt(attempt + 1); }}>Try again</Button>
             <Button type="button" variant="secondary" size="sm" onClick={() => setTried({ page, now: 'open' })}>Open anyway</Button>
         </Line>}
+        {waiting && !own && !measuredThis && now !== 'silent' && <div className="absolute inset-0 z-10 flex bg-[var(--bg-primary)]">{waiting}</div>}
         {own ? <iframe {...shown} srcDoc={frameDocument({ kind, text }, dropped ? [] : hosts)} />
             : address && now !== 'silent' && <iframe key={`${now}\n${page}`} ref={frame} {...shown} src={`${address}/${now === 'hosts' ? `?hosts=${allowed}` : ''}`} />}
     </div>;

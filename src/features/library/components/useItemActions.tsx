@@ -35,9 +35,10 @@ function saveCopy({ artifact, text, data_base64 }: ArtifactContent): void {
 /** The desktop App shows the file where it is. A browser cannot, and with an Engine on another computer there is no file here: both get a copy. */
 export const FILE_ACTION = isTauri() ? { label: 'Show in folder', icon: FolderOpen } : { label: 'Download', icon: Lucide.Download };
 export async function fileOf(item: ArtifactItem, version?: number): Promise<void> {
-    const content = await artifactsApi.get(item.id, version);
-    if (isTauri() && content.path) return revealItemInDir(content.path);
-    saveCopy(content);
+    // Where it is needs no content, which can be a long video
+    const path = isTauri() ? (await artifactsApi.describe(item.id, version)).path : undefined;
+    if (path) return revealItemInDir(path);
+    saveCopy(await artifactsApi.get(item.id, version));
     if (isTauri()) toast.info('The Engine runs on another computer, so a copy was downloaded.');
 }
 

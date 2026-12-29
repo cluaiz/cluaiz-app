@@ -63,7 +63,7 @@ export const artifactsApi = {
         callCep<{ artifacts: ArtifactItem[]; total: number; next?: string | null }>('artifacts.list', params, { timeoutMs: 30_000 }),
     get: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version }, { timeoutMs: 30_000 }),
     /** The item and its versions without the content */
-    describe: (id: string) => callCep<ArtifactContent>('artifacts.get', { id, content: false }),
+    describe: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version, content: false }),
     update: (id: string, change: { title?: string; starred?: boolean; pinned?: boolean }) => callCep<ArtifactItem>('artifacts.update', { id, ...change }),
     /** To Trash; `forever` removes one that is in Trash */
     remove: (id: string, forever = false) => callCep<{ id: string; deleted: string | null }>('artifacts.delete', { id, forever }),

@@ -74,12 +74,14 @@ export interface ChatArtifactViewProps {
     renderDocument?: (text: string) => React.ReactNode;
     /** Where the App serves the closed frame of a page */
     frameAddress?: PageFrameProps['frameAddress'];
+    /** Fills the place of a page or a drawing until its closed frame has it */
+    waiting?: PageFrameProps['waiting'];
     /** False: no download button, for a file that is on this computer already. Default true */
     download?: boolean;
 }
 
 /** An artifact with its preview, its text, copy and download. Fills the pane or dialog it stands in. */
-export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, onBack, actions, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress, download = true }) => {
+export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, writing = false, onClose, onBack, actions, maximized = false, onToggleMaximized, renderCode, renderDocument, frameAddress, waiting, download = true }) => {
     const { kind, title, file, text } = artifact;
     const [picked, setPicked] = useState<'preview' | 'code' | null>(null);
     const [copied, setCopied] = useState(false);
@@ -121,7 +123,7 @@ export const ChatArtifactView: React.FC<ChatArtifactViewProps> = ({ artifact, wr
             <div className="min-h-0 flex-1 overflow-hidden">
                 {view === 'code' ? code
                     : kind === 'document' ? <div className="h-full overflow-auto p-xl custom-scrollbar"><div className="mx-auto max-w-[760px] text-sm">{renderDocument?.(text) ?? code}</div></div>
-                        : <PageFrame artifact={artifact} hosts={hosts.filter(host => allowed.includes(host))} frameAddress={frameAddress} />}
+                        : <PageFrame artifact={artifact} hosts={hosts.filter(host => allowed.includes(host))} frameAddress={frameAddress} waiting={waiting} />}
             </div>
         </section>
     );

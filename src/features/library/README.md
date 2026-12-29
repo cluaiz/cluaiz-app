@@ -21,7 +21,9 @@ made, to use it: websites and apps large, the files under them by project; `arti
 | `components/LibraryAssetParts.tsx` | Cards, table (rows straight on the page, no frame around them) and tabs; the Library of an older Engine uses them too |
 | `components/AssetPreview.tsx` | The upper part of a card: the picture, the page as it stands, the first lines of a text, or the kind of the file |
 | `components/FileView.tsx` | A CSV, TSV, Excel or PDF file opened, for an item and for a sent file; `fileKind` says which endings it shows |
+| `components/ContentSkeleton.tsx` | What fills the place of an item until its content is here, in the shape of what comes |
 | `components/SheetView.tsx` | One table: search, sorting, number of rows, over the DataTable of the SDK |
+| `components/MediaView.tsx` | A video or a sound, played with the controls of the window; `mediaKind` says which endings |
 | `components/PdfView.tsx`, `pdfFile.ts` | The pages of a PDF, and the reader (pdf.js) with its fonts |
 | `tableText.ts` | Rows from text, numbers in text, the order of rows |
 | `workbook.ts` | The sheets of an `.xlsx` file |
@@ -50,6 +52,8 @@ made, to use it: websites and apps large, the files under them by project; `arti
 | At most 16 pages are drawn at once, only near the screen, and taken off when far away; the others show their words | Each is a frame of its own | |
 | Content over 1 MB (10 MB for a picture) is not read for a card | The Engine gives only the whole content | |
 | The tile of a home asks the Engine for the count (`artifacts.list` with `project_id` or `personal`, `limit` 1); its page filters the list the App has already | The count needs no list. The list follows the events of the Engine, so the page is right without a second read | One more list for each home |
+| While an item is read, its whole place has the shape of what comes: a page, a picture, lines, a sheet, rows. After 150 ms, and the next step of the same opening goes on without a pause | One small card stood at the top left of an empty page. Content that is here sooner would only make it flash | `PageSkeleton`, whose shapes are those of lists and do not fill a page |
+| `ChatArtifactView` takes `waiting` and shows it until the closed frame has the page | The document of the frame measures for up to a second, and the frame was white until then | |
 | A tab with nothing in it is not there, and an empty page says how something gets there | A row of zeros was the first thing to see | |
 | The Library is only the Library: the code workspace opens beside the chat | The width of that pane is kept, so once it had been open anywhere every opening of the Library showed it too | The pane beside the list, which nothing in the Library opened |
 | A page that opens again shows its last list at once and reads both lists anew behind it (`refreshArtifacts`, `useSentFiles`) | A loading screen on every click said nothing. A folder put into `artifacts` by hand has no event, so without the new reading it was not there until the App started again | Reading the list only once |
@@ -57,6 +61,8 @@ made, to use it: websites and apps large, the files under them by project; `arti
 | The card of a CSV or TSV shows its first rows; the card of a PDF or an Excel file shows its kind | Both would have to be read whole for one small picture | |
 | A PDF is drawn by pdf.js (`pdfjs-dist` 6.5.438, Apache-2.0) onto pictures, loaded when the first PDF opens (154 KB, and 396 KB for its worker, gzip) | The browser's own PDF view needs a frame without `sandbox`, which a foreign file must not get, and the windows of macOS and Linux draw it differently or not at all. In a picture nothing of the file runs and no link opens | `unpdf`: it has no worker, so a big file would stop the page |
 | The `legacy` build of pdf.js, and its own fonts (`useSystemFonts: false`) | The windows of older macOS and Linux lack what the newer build calls; a page looks the same on each system | |
+| A video or a sound is played from a `blob:` address; one the window cannot play says so and offers the file | It can be played from any place at once. Which formats play depends on the window: Linux needs the codecs of the system | A `data:` address, which cannot be moved through well when it is long |
+| "Show in folder" asks only for the path (`artifacts.get` with `content: false`) | It read the whole file before, 18 MB for a video of 14 MB | |
 | Only the pages near the screen are pictures, and at most 16 million dots each | A page takes about 15 MB of memory, and some browsers refuse a bigger picture | |
 | `.xlsx` is read by `workbook.ts`: the browser unpacks the zip (`DecompressionStream`) | The SDK writes `.xlsx` without a library too. 130 lines read what a table needs: values, days, percent, money, hidden sheets | `read-excel-file`, `exceljs`, `xlsx`: a package more for the same rows |
 | The first row names the columns, unless it has only numbers | Nearly every table is written so | A switch for it |
@@ -83,8 +89,8 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 - `test/library_files_browser.py [folder for pictures]`: a CSV of 20,000 rows, broken and wide ones, sheets, a PDF of 12 pages, files that are broken or locked, sent files, at 390 and
   1440 px in dark and light. Needs `openpyxl` and `reportlab`. Run with Edge on Windows; not run in the windows of macOS and Linux.
 - `test/library_artifacts.test.ts`: what stands where on the Artifacts page, how much of it is drawn, folders of Windows, a network and Linux.
-- `test/artifacts_page_browser.py [folder for pictures] [list] [origin] [sizes]`: the Artifacts page: order, search, Trash, the way to the chat, the project and the folder,
-  items of an automation, of a deleted chat and of none, 0, 1, 13 and 1,000 items, 390 and 1440 px in dark and light.
+- `test/artifacts_page_browser.py [folder for pictures] [list] [origin] [sizes] [open]`: the Artifacts page: order, search, Trash, the way to the chat, the project and the folder,
+  items of an automation, of a deleted chat and of none, 0, 1, 13 and 1,000 items, 390 and 1440 px in dark and light; `open`: the skeleton of each kind while the answer of the Engine is held back, a video that plays, a broken one, and a PDF of 7.5 MB (needs `ffmpeg`, `reportlab` and `pillow`).
 - `test/work_home_tiles.test.tsx`: the tile, its count and its address.
 - `test/library_page_browser.py [folder for pictures]`: the real page with made-up items and an Engine that the script answers for: the tile, its page,
   a reload, what each kind of card shows, and a hostile page and drawing that must run and load nothing, the tabs, an empty page, 200 items, and 390, 1024 and 1440 px in dark and light. Nothing outside the page is reached.
@@ -99,7 +105,8 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
 | Item | State |
 |---|---|
 | Content of a file the App sent | The App keeps it as a data URL inside the message, so `sessions.files` has no `ref` for it: no picture on the card, no Open and Download, and a click opens its chat |
-| Published links and videos | The Engine has no kind for them, so nothing is shown for a link; a video is a `file` and shows its kind |
+| Published links | The Engine has no kind for them, so nothing is shown |
+| A picture of a video or a PDF on its card | The Engine gives only the whole file, so the card says "Video" or "PDF" |
 | Pictures, tables and slides made by the AI | The page shows them when the Engine has some; the chat saves pages, drawings and documents |
 | Text in a PDF | It is drawn, so it cannot be selected or searched |
 | `.xls`, `.ods` | They show their kind; `workbook.ts` reads only `.xlsx` and `.xlsm` |

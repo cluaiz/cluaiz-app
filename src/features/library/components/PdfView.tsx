@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, IconButton } from '@cluaiz/ui/button';
-import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { Lucide } from '@cluaiz/ui/icon';
 import { openPdf, type PDFDocumentProxy } from '../pdfFile';
+import { ContentSkeleton } from './ContentSkeleton';
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 /** Of a page at 100%, in px; a narrower place makes it smaller */
@@ -41,10 +41,11 @@ export default function PdfView({ read, name, onError }: { read: () => Promise<U
     const step = (by: number) => setZoom(ZOOMS[ZOOMS.indexOf(zoom) + by]);
     const sheet = Math.round(Math.min(width, PAGE_WIDTH) * zoom);
     return <div className="relative flex min-h-0 flex-1 flex-col">
+        {!pdf && <div className="absolute inset-0 z-10 flex"><ContentSkeleton shape="pdf" label="Loading the pages" /></div>}
         <div ref={place} role="document" aria-label={name} tabIndex={0} onScroll={seen} className="min-h-0 flex-1 overflow-auto bg-[var(--bg-secondary)] p-md outline-none custom-scrollbar" data-pdf-pages={pdf?.numPages}>
-            {pdf ? width > 0 && <div className="mx-auto flex w-max flex-col gap-md">
+            {pdf && width > 0 && <div className="mx-auto flex w-max flex-col gap-md">
                 {Array.from({ length: pdf.numPages }, (_, at) => <Page key={at} pdf={pdf} number={at + 1} width={sheet} shape={shape} />)}
-            </div> : <PageSkeleton variant="media" label="Loading the pages" />}
+            </div>}
         </div>
         {pdf && <div className="absolute bottom-sm right-sm z-10 flex h-8 items-center gap-xs rounded-[var(--radius-md)] border border-[var(--border-color)] bg-[var(--bg-secondary)] px-xs shadow-[var(--shadow-sm)]">
             <span role="status" className="px-xs text-xs tabular-nums text-[var(--text-secondary)]">{now} / {pdf.numPages}</span>
