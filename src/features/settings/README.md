@@ -35,15 +35,31 @@ the Engine's note shows the path of its backup. How keys and the login work is i
 
 ## Storage
 
-`ChatStorageSettings.tsx` shows the default chat store, media cache count and
-size, and sync state from the Engine. With an empty configuration, the default
-is This computer. The Engine owner can change the main store, assign backup
-copies, assign an object store for files, sync, copy chats, and clear temporary
-media. Main-store changes wait for the Engine's copy and verification task.
-Bulk copies to a remote store are blocked when a local-only rule is present.
+`ChatStorageSettings.tsx` has three tabs. Everything is for the Engine owner only.
 
-`AddStorageDatabase.tsx` collects connection fields for SQL, MongoDB,
-S3-compatible storage or a plugin. The Engine tests new connection details
+**Local storage.** `StorageUsage.tsx` shows what `storage.usage` counted: the space Cluaiz uses, the disk, and each
+kind of file by size. A kind opens to its largest things (`storage.usage` with `kind`). The page warns when less than
+5 % of the disk is free. While the Engine still counts, the page asks again every 2 s. An Engine without the call gets
+one line that says so; the App does not estimate, because only the Engine sees its files. Delete is there for models
+and unfinished downloads, which have a call to delete them; the other kinds are deleted on their own pages.
+
+`DeleteChoice` sets how things are deleted: to the system's bin, ask every time, or for good. The Engine keeps the
+choice (`config.set`, section `delete`), so every window and the CLI follow the same one, and the bin is its default.
+`DeleteThing.tsx` has the question. It is asked when the choice is "ask", when the choice cannot be read, and always
+for a thing that never goes to a bin (an unfinished download). The message after a delete says where the thing went
+as the Engine answers it, not as it was asked: a server has no bin. Without the setting (an older Engine) there is no
+choice on the page and each delete is asked first.
+
+**External storage** holds the S3-compatible stores and where files are saved. **Database** holds the stores for
+chats: main store, backup copies, sync and copying. Main-store changes wait for the Engine's copy and verification
+task. Bulk copies to a remote store are blocked when a local-only rule is present.
+
+`python test/storage_browser.py [folder for pictures] [case]` checks all of this in the running dev App with a made-up
+Engine (12 cases, also 390 px dark and 1024 px light).
+
+`AddStorageDatabase.tsx` collects connection fields for SQL, MongoDB or a
+plugin on the Database tab, and for S3-compatible storage on the External
+storage tab, where its form opens at once. The Engine tests new connection details
 inside `storage.set_store` before saving. `storage.test_store` tests a saved
 store by name. Saved rows show names and roles. Connection errors in the form
 avoid echoing diagnostics that may contain credentials.
@@ -64,4 +80,6 @@ inspect the project and session entries returned by `storage.session_config`.
 
 | Pending | Dependency |
 | --- | --- |
+| Try the used space and the delete choice on a real Engine | An Engine with `storage.usage` and the `delete` section |
+| The same delete choice on the pages of chats, artifacts, files, automations, projects and tools | The `mode` field in their delete calls |
 | Separate test button for unsaved connection details | An Engine method that accepts an unsaved store specification |

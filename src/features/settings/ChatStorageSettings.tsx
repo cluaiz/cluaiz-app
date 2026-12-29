@@ -1,18 +1,22 @@
-import { useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { chatStorageApi, type StorageConfig } from '../../api/engine/chat/chatStorage.api';
 import { isEngineOwner, profileApi } from '../../api/engine/profile/profile.api';
 import { ApiError } from '../../api/client/errors';
 import { Button } from '@cluaiz/ui/button';
 import { Badge } from '@cluaiz/ui/display';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
-import { Checkbox } from '@cluaiz/ui/choice';
+import { Checkbox, SelectableCard } from '@cluaiz/ui/choice';
+import { Tabs } from '@cluaiz/ui/navigation';
 import { Dialog } from '@cluaiz/ui/overlay';
 import { Dropdown } from '@cluaiz/ui/select';
+import { storageUsageApi, type DeleteMode, type DeleteWay } from '../../api/engine/storage/storageUsage.api';
 import { formatBytes } from '../../utils/formatBytes';
 import { useProfileAccess } from '../profile/ProfileAccessState';
 import { useProfileQuery } from '../profile/useProfileQuery';
 import { AddStorageDatabase } from './AddStorageDatabase';
+import { BIN, DeleteDialog, type Deleting } from './DeleteThing';
 import { SettingSection } from './SharedComponents';
+import { DeleteChoice, StorageUsage } from './StorageUsage';
 
 const computer = 'files';
 const storeLabel = (name: string) => name === computer ? 'This computer' : name;
@@ -76,17 +80,23 @@ export function ChatStorageSettings() {
     return owner ? <OwnerStorageSettings /> : <p className="p-lg text-base text-[var(--text-secondary)]">The Engine owner manages storage.</p>;
 }
 
+const tabs = [{ id: 'local', label: 'Local storage' }, { id: 'external', label: 'External storage' }, { id: 'database', label: 'Database' }] as const;
+type StorageTab = typeof tabs[number]['id'];
+
 function OwnerStorageSettings() {
+    const [tab, setTab] = useState<StorageTab>('local');
+    const [deleting, setDeleting] = useState<Deleting>();
     const [revision, setRevision] = useState(0);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
     const [confirmation, setConfirmation] = useState<Confirmation>();
     const [from, setFrom] = useState('');
     const [to, setTo] = useState('');
-    const config = useProfileQuery(chatStorageApi.config, revision);
-    const state = useProfileQuery(chatStorageApi.status, revision);
-    const media = useProfileQuery(chatStorageApi.mediaStatus, revision);
-    const reload = () => setRevision(value => value + 1);
+    const config = useProfileQuery(chatStorageApi.config, revision, true);
+    const state = useProfileQuery(chatStorageApi.status, revision, true);
+    const media = useProfileQuery(chatStorageApi.mediaStatus, revision, true);
+    const deleteMode = useProfileQuery(storageUsageApi.deleteMode, revision, true);
+    const reload = useCallback(() => setRevision(value => value + 1), []);
     const run = async (action: () => Promise<void>, failure = 'The storage operation failed. Check the connection and storage rules.') => {
         if (busy) return;
         setBusy(true); setNotice(undefined);
@@ -108,12 +118,105 @@ function OwnerStorageSettings() {
         const latest = await chatStorageApi.config();
         return isLocal(latest, destination) || !hasLocalOnly(latest);
     };
-    return <div className="space-y-lg">
-        <SettingSection title="Storage and sync">
-            <div className="space-y-sm p-md text-base">
-                <p>Chats are saved by default in <strong>{storeLabel(primary)}</strong>.</p>
-                {storage.default.assets && <p>Files are saved in {storeLabel(storage.default.assets)}.</p>}
-                {media.data && <p>Temporary media on this computer · {media.data.file_count} files · {formatBytes(media.data.total_size_bytes)}</p>}
+    const saveMode = async (mode: DeleteMode) => { await storageUsageApi.setDeleteMode(mode); };
+    const runDelete = (thing: Deleting, way?: DeleteWay, remember = false) => {
+        setDeleting(undefined);
+        void run(async () => {
+            if (remember && way) await saveMode(way);
+            const went = await thing.run(way);
+            setNotice({ text: went === 'bin' ? `${thing.name} was moved to the ${BIN}.` : `${thing.name} was deleted for good.` });
+        }, `${thing.name} could not be deleted. Close it first if it is in use.`);
+    };
+    // The choice is read: `bin` and `permanent` need no question. Not known, or an Engine without it: ask
+    const askDelete = (thing: Deleting) => deleteMode.data === 'permanent' || (deleteMode.data === 'bin' && !thing.forGood) ? runDelete(thing, deleteMode.data) : setDeleting(thing);
+
+    const row = (name: string, role: string, actions?: ReactNode) => <div key={name} className="flex flex-wrap items-center gap-sm px-lg py-md text-base">
+        <span className="mr-auto break-all font-medium">{storeLabel(name)}</span>
+        <Badge variant="outline">{role}</Badge>
+        {actions}
+        {name !== computer && <>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
+                const result = await chatStorageApi.testStore(name);
+                setNotice({ text: result.ok ? 'Connection passed.' : 'Connection failed.', error: !result.ok });
+            }, 'Connection failed.')}>Test</Button>
+            <Button size="sm" variant="ghost" disabled={busy || name === configuredPrimary || replicas.includes(name) || storage.default.assets === name}
+                onClick={() => setConfirmation({ title: 'Remove store', text: `Remove ${name} from Settings? Its saved data stays in the store.`, label: 'Remove store',
+                    destructive: true, action: async () => { await chatStorageApi.removeStore(name); setNotice({ text: 'Store removed.' }); },
+                })}>Remove</Button>
+        </>}
+    </div>;
+    const connect = (files: boolean) => <AddStorageDatabase key={String(files)} files={files} existing={Object.keys(storage.stores)}
+        onSaved={() => { reload(); setNotice({ text: 'Connection passed. Store saved.' }); }} />;
+    const cloud = names(storage).filter(name => storage.stores[name]?.kind === 'objects');
+    const saveFilesIn = (assets?: string) => void run(async () => { await chatStorageApi.setRule('default', undefined, { ...storage.default, assets }); });
+
+    const local = <>
+        <StorageUsage revision={revision} busy={busy} onReload={reload} onDelete={askDelete} />
+        {deleteMode.error ? <p role="alert" className="px-md text-base">Could not read how things are deleted.</p>
+            : deleteMode.data && <DeleteChoice mode={deleteMode.data} busy={busy} onChange={mode => void run(() => saveMode(mode), 'The choice could not be saved.')} />}
+        <SettingSection title="Backup and cleanup">
+            <div className="divide-y divide-[var(--border-color)]">
+                <div className="flex flex-wrap items-center justify-between gap-md px-lg py-md text-base">
+                    <p>Chats, people and settings of this Engine in one file.</p>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async () => { setNotice({ text: `Backup saved to ${(await profileApi.backup()).path}` }); }, 'The backup could not be made. Check the free space of this Engine.')}>Back up now</Button>
+                </div>
+                {media.data && <div className="flex flex-wrap items-center justify-between gap-md px-lg py-md text-base">
+                    <p>Temporary media · {media.data.file_count} files · {formatBytes(media.data.total_size_bytes)}</p>
+                    <Button size="sm" variant="outline" disabled={busy || !media.data.file_count} onClick={() => setConfirmation({
+                        title: 'Clear temporary media', text: 'Remove the temporary media cache from this computer?', label: 'Clear cache', destructive: true,
+                        action: async () => {
+                            const result = await chatStorageApi.clean();
+                            setNotice({ text: `Removed ${result.removed_files} temporary files.` });
+                        },
+                    })}>Clear</Button>
+                </div>}
+            </div>
+        </SettingSection>
+    </>;
+
+    const external = <>
+        {cloud.length > 0 && <>
+            <SettingSection title="Where files are saved">
+                <div role="radiogroup" aria-label="Where files are saved" className="grid gap-sm p-lg sm:grid-cols-2">
+                    <SelectableCard role="radio" selected={!storage.default.assets} disabled={busy} title={primary === computer ? 'With the chats, on this computer' : `With the chats, in ${primary}`} description="No separate place for files."
+                        onClick={() => { if (storage.default.assets) saveFilesIn(undefined); }} />
+                    {cloud.map(name => <SelectableCard key={name} role="radio" selected={storage.default.assets === name} disabled={busy || remoteBlocked(name)} title={name} description="S3-compatible storage"
+                        onClick={() => { if (storage.default.assets !== name) saveFilesIn(name); }} />)}
+                </div>
+            </SettingSection>
+            <SettingSection title="Connected storage"><div className="divide-y divide-[var(--border-color)]">{cloud.map(name => row(name, storage.default.assets === name ? 'Files' : 'Available'))}</div></SettingSection>
+        </>}
+        {!cloud.length && <p className="text-base text-[var(--text-secondary)]">Files stay on this computer. Connect S3-compatible storage to keep them somewhere else.</p>}
+        {connect(true)}
+    </>;
+
+    const database = <>
+        <SettingSection title="Where chats are saved">
+            {hasLocalOnly(storage) && stores.some(name => remoteBlocked(name)) && <p className="px-lg pt-md text-base text-[var(--text-secondary)]">{localOnlyMessage}</p>}
+            <div className="divide-y divide-[var(--border-color)]">
+                {stores.map(name => row(name, name === primary ? 'Main' : replicas.includes(name) ? 'Backup copy' : 'Available', name !== configuredPrimary && <>
+                    <Button size="sm" variant="outline" disabled={busy || remoteBlocked(name)} onClick={() => setConfirmation({
+                        title: 'Change main store', text: `Copy and verify existing chats before making ${storeLabel(name)} the main store?`,
+                        label: 'Make main', action: async () => {
+                            if (!(await guardBulkDestination(name))) {
+                                setNotice({ text: localOnlyMessage, error: true });
+                                return;
+                            }
+                            await chatStorageApi.switchPrimary(name);
+                            setNotice({ text: `${storeLabel(name)} is now the main store.` });
+                        },
+                    })}>Make main</Button>
+                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
+                        await chatStorageApi.setRule('default', undefined, { ...storage.default,
+                            replicas: replicas.includes(name) ? replicas.filter(item => item !== name) : [...replicas, name],
+                        });
+                    })}>{replicas.includes(name) ? 'Stop backup copy' : 'Use as backup copy'}</Button>
+                </>))}
+            </div>
+        </SettingSection>
+        {connect(false)}
+        <SettingSection title="Sync">
+            <div className="space-y-sm p-lg text-base">
                 {state.error ? <p role="alert">Could not load sync status.</p> : !state.data ? <PageSkeleton variant="list" count={3} label="Loading sync status" /> : <>
                     {!state.data.replicas.length && !Object.keys(state.data.outboxes).length && <p>No chat copies waiting to sync.</p>}
                     {state.data.replicas.map(replica => <p key={replica.name}>{storeLabel(replica.name)} · {replica.sessions_behind} chats and {replica.events_behind} events behind
@@ -127,59 +230,6 @@ function OwnerStorageSettings() {
                     const failed = status.replicas.some(row => row.last_error) || status.records?.some(row => row.last_error);
                     setNotice({ text: failed ? 'Sync finished with store errors. See sync status.' : 'Sync finished.', error: Boolean(failed) });
                 })}>Sync now</Button>
-            </div>
-        </SettingSection>
-        {notice && <p className="px-md text-base" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
-        <SettingSection title="Stores">
-            <div className="space-y-md p-md">
-                {hasLocalOnly(storage) && stores.some(name => remoteBlocked(name)) &&
-                    <p className="text-base text-[var(--text-secondary)]">{localOnlyMessage}</p>}
-                {names(storage).map(name => {
-                    const objectStore = storage.stores[name]?.kind === 'objects';
-                    const role = name === primary ? 'Main' : objectStore && storage.default.assets === name ? 'Files'
-                        : replicas.includes(name) ? 'Backup copy' : 'Available';
-                    return <div key={name} className="flex flex-wrap items-center gap-sm py-xs text-base">
-                        <span className="mr-auto break-all font-medium">{storeLabel(name)}</span>
-                        <Badge variant="outline">{role}</Badge>
-                        {name !== computer && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
-                            const result = await chatStorageApi.testStore(name);
-                            setNotice({ text: result.ok ? 'Connection passed.' : 'Connection failed.', error: !result.ok });
-                        }, 'Connection failed.')}>Test connection</Button>}
-                        {!objectStore && name !== configuredPrimary && <>
-                            <Button size="sm" variant="outline" disabled={busy || remoteBlocked(name)} onClick={() => setConfirmation({
-                                title: 'Change main store', text: `Copy and verify existing chats before making ${storeLabel(name)} the main store?`,
-                                label: 'Make main', action: async () => {
-                                    if (!(await guardBulkDestination(name))) {
-                                        setNotice({ text: localOnlyMessage, error: true });
-                                        return;
-                                    }
-                                    await chatStorageApi.switchPrimary(name);
-                                    setNotice({ text: `${storeLabel(name)} is now the main store.` });
-                                },
-                            })}>Make main</Button>
-                            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(async () => {
-                                await chatStorageApi.setRule('default', undefined, { ...storage.default,
-                                    replicas: replicas.includes(name) ? replicas.filter(item => item !== name) : [...replicas, name],
-                                });
-                            })}>{replicas.includes(name) ? 'Stop backup copy' : 'Use as backup copy'}</Button>
-                        </>}
-                        {objectStore && <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async () => {
-                            await chatStorageApi.setRule('default', undefined, { ...storage.default,
-                                assets: storage.default.assets === name ? undefined : name });
-                        })}>{storage.default.assets === name ? 'Use default for files' : 'Use for files'}</Button>}
-                        {name !== computer && <Button size="sm" variant="ghost" disabled={busy || name === configuredPrimary || replicas.includes(name) || storage.default.assets === name}
-                            onClick={() => setConfirmation({ title: 'Remove store', text: `Remove ${name} from Settings? Its saved data stays in the store.`, label: 'Remove store',
-                                destructive: true, action: async () => { await chatStorageApi.removeStore(name); setNotice({ text: 'Store removed.' }); },
-                            })}>Remove</Button>}
-                    </div>;
-                })}
-                <AddStorageDatabase existing={Object.keys(storage.stores)} onSaved={() => { reload(); setNotice({ text: 'Connection passed. Store saved.' }); }} />
-            </div>
-        </SettingSection>
-        <SettingSection title="Backup">
-            <div className="flex flex-wrap items-center justify-between gap-md p-md text-base">
-                <p>Chats, people and settings of this Engine in one file.</p>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(async () => { setNotice({ text: `Backup saved to ${(await profileApi.backup()).path}` }); }, 'The backup could not be made. Check the free space of this Engine.')}>Back up</Button>
             </div>
         </SettingSection>
         {stores.length > 1 && <SettingSection title="Copy chats between stores">
@@ -200,13 +250,13 @@ function OwnerStorageSettings() {
                     })}>Copy chats</Button>
             </div>
         </SettingSection>}
-        {Boolean(media.data?.file_count) && <Button variant="ghost" disabled={busy} onClick={() => setConfirmation({
-            title: 'Clear temporary media', text: 'Remove the temporary media cache from this computer?', label: 'Clear cache', destructive: true,
-            action: async () => {
-                const result = await chatStorageApi.clean();
-                setNotice({ text: `Removed ${result.removed_files} temporary files.` });
-            },
-        })}>Clear temporary media</Button>}
+    </>;
+
+    return <div className="space-y-lg">
+        <Tabs items={tabs} value={tab} onChange={next => { setTab(next); setNotice(undefined); }} aria-label="Storage sections" />
+        {notice && <p className="px-md text-base" role={notice.error ? 'alert' : 'status'}>{notice.text}</p>}
+        {tab === 'local' ? local : tab === 'external' ? external : database}
+        {deleting && <DeleteDialog thing={deleting} mode={deleting.forGood ? null : deleteMode.data ?? null} onRun={(way, remember) => runDelete(deleting, way, remember)} onClose={() => setDeleting(undefined)} />}
         {confirmation && <Dialog open size="sm" tone={confirmation.destructive ? 'danger' : 'default'}
             title={confirmation.title}
             description={confirmation.text}

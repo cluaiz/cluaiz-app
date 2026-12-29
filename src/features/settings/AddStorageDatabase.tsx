@@ -22,26 +22,28 @@ const cards = [
 
 type Choice = typeof cards[number];
 
-export function AddStorageDatabase({ existing, onSaved }: { existing: string[]; onSaved: () => void }) {
+/** `files`: only cloud storage for files, so its form opens at once; else the databases chats can be saved in */
+export function AddStorageDatabase({ existing, files = false, onSaved }: { existing: string[]; files?: boolean; onSaved: () => void }) {
+    const offered = cards.filter(item => (item.kind === 'objects') === files), first = offered.length === 1 ? offered[0] : undefined;
     const [visible, setVisible] = useState(false);
-    const [choice, setChoice] = useState<Choice>();
+    const [choice, setChoice] = useState<Choice | undefined>(first);
     const [busy, setBusy] = useState(false);
     const close = () => {
         setVisible(false);
-        setChoice(undefined);
+        setChoice(first);
     };
     return <>
-        <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Plus size={16} />Add database</Button>
+        <Button variant="outline" aria-haspopup="dialog" onClick={() => setVisible(true)}><Plus size={16} />{files ? 'Connect storage' : 'Connect database'}</Button>
         <Dialog open={visible} onClose={close} dismissible={!busy} size="md"
             title={<span className="flex items-center gap-sm">
-                {choice && <BackButton label="Back to database types" disabled={busy} onClick={() => setChoice(undefined)} />}
-                {choice ? `Add ${choice.label}` : 'Add database'}
+                {choice && !first && <BackButton label="Back to database types" disabled={busy} onClick={() => setChoice(undefined)} />}
+                {choice ? `Connect ${choice.label}` : 'Connect database'}
             </span>}
             scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
             {choice ? <StoreEditor choice={choice} existing={existing} busy={busy} setBusy={setBusy} onClose={close}
                 onSaved={() => { close(); onSaved(); }} />
                 : <div className="grid min-h-0 gap-sm overflow-y-auto px-lg pb-lg sm:grid-cols-2">
-                    {cards.map(item => <StoreChoice key={item.kind} item={item} onClick={() => setChoice(item)} />)}
+                    {offered.map(item => <StoreChoice key={item.kind} item={item} onClick={() => setChoice(item)} />)}
                 </div>}
         </Dialog>
     </>;
