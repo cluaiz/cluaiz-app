@@ -171,7 +171,10 @@ def choose(c):
 
 def old(c):
     c.says("in models and temporary media. A newer Engine counts the rest too.")
-    expect(c.box.get_by_text("Not counted yet")).to_have_count(8)
+    expect(c.box.get_by_text("Not counted yet")).to_have_count(1)
+    c.says("Not counted yet on this Engine:")
+    c.says("Chats")
+    c.says("Backups")
     for name in ("Move to", "Delete permanently"):
         expect(c.page.get_by_role("radio", name=re.compile("^" + name))).to_be_disabled()
     c.open("Models")
@@ -208,6 +211,7 @@ def roomy(c):
 def external(c):
     c.tab("External storage")
     c.says("Files stay on this computer.")
+    c.shot("-empty")
     c.button("Connect storage").click()
     c.says("Bucket URL")
     c.button("Cancel").click()
@@ -248,11 +252,32 @@ def looks_old(c):
     c.shot()
 
 
+THEMES = ("dark", "jade", "ocean", "aubergine", "light", "jade-light", "ocean-light", "aubergine-light")
+THEME_DEFAULTS = {
+    "dark": ("#000000", "#fafafa", True),
+    "jade": ("#080c0b", "#6fa898", True),
+    "ocean": ("#080b0d", "#6b98ad", True),
+    "aubergine": ("#0b090d", "#9d88b5", True),
+    "light": ("#ffffff", "#18181b", False),
+    "jade-light": ("#fafcfb", "#0c6b5b", False),
+    "ocean-light": ("#fafbfc", "#216a85", False),
+    "aubergine-light": ("#fbfafc", "#6b4a8c", False),
+}
 STORES = lambda: {"office-db": {"kind": "sql", "url": "postgres://x"}, "team-files": {"kind": "objects", "url": "s3://team-files"}}
 OLD = {"gone": ("storage.usage", "delete")}
 CASES = {"bin": (bin_, {}), "for-good": (for_good, {"mode": "permanent"}), "no-bin": (no_bin, {"bin": False}), "choose": (choose, {}), "old": (old, OLD), "broken": (broken, {"broken": ("storage.usage",)}),
          "counting": (counting, {"count_after": 2}), "roomy": (roomy, {"free": 200 * GB}), "external": (external, {}), "database": (database, {"stores": True}),
-         "look-390-dark": (looks, {"stores": True}), "look-1024-light": (looks, {"stores": True}), "look-old-390-dark": (looks_old, OLD)}
+         "look-390-dark": (looks, {"stores": True}), "look-1024-light": (looks, {"stores": True}), "look-old-390-dark": (looks_old, OLD),
+         **{f"theme-1440-{theme}": (looks, {"stores": True}) for theme in THEMES}}
+
+
+def viewport_and_theme(name):
+    if name.startswith("theme-"):
+        parts = name.split("-", 2)
+        return int(parts[1]), parts[2]
+    if name.startswith("look-"):
+        return int(name.split("-")[-2]), name.split("-")[-1]
+    return 1440, "light"
 
 
 def run():
@@ -263,13 +288,15 @@ def run():
             if ONLY not in name:
                 continue
             engine, errors = Engine(**{**more, **({"stores": STORES()} if "stores" in more else {})}), []
-            width, theme = (int(name.split("-")[-2]), name.split("-")[-1]) if name.startswith("look") else (1440, "light")
+            width, theme = viewport_and_theme(name)
             context = browser.new_context(viewport={"width": width, "height": 1000})
             home = re.escape(PAGE.split("://")[1])
             context.route(re.compile(r"^https?://(?!" + home + "/)"), engine.answer)
             context.route_web_socket(re.compile(r"^wss?://(?!" + home + "/)"), lambda socket: None)
+            bg, accent, is_dark = THEME_DEFAULTS[theme]
+            slot = "darkAccent" if is_dark else "lightAccent"
             context.add_init_script(f"""if (window === top) {{ localStorage.setItem('cluaiz_connection_fallback', JSON.stringify({{ protocol: 'http', host: '127.0.0.1', port: 8023 }}));
-                localStorage.setItem('cluaiz-theme-storage', JSON.stringify({{ state: {{ theme: '{theme}' }}, version: 5 }})); }}""")
+                localStorage.setItem('cluaiz-theme-storage', JSON.stringify({{ state: {{ theme: '{theme}', {slot}: '{accent}', themeAccents: {{ '{theme}': '{accent}' }}, themeBackgrounds: {{ '{theme}': '{bg}' }} }}, version: 5 }})); }}""")
             page = context.new_page()
             page.set_default_timeout(10000)
             page.on("pageerror", lambda error: errors.append(str(error)))

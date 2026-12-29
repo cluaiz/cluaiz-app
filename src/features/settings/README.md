@@ -37,29 +37,34 @@ the Engine's note shows the path of its backup. How keys and the login work is i
 
 `ChatStorageSettings.tsx` has three tabs. Everything is for the Engine owner only.
 
-**Local storage.** `StorageUsage.tsx` shows what `storage.usage` counted: the space Cluaiz uses, the disk, and each
-kind of file by size. A kind opens to its largest things (`storage.usage` with `kind`). The page warns when less than
-5 % of the disk is free. While the Engine still counts, the page asks again every 2 s. An Engine without the call
-still names the sizes of its models and temporary media, so those are shown and every other row says "Not counted
-yet"; the App does not estimate, because only the Engine sees its files. Delete is there for models
-and unfinished downloads, which have a call to delete them; the other kinds are deleted on their own pages.
+**Local storage.** `StorageUsage.tsx` shows what `storage.usage` counted: a hero total, disk summary tiles, a segmented
+storage bar (each counted kind beside Other files and Free) with a matching legend, and each counted kind sorted by size.
+Every kind carries an icon and a distinct theme-token colour plus CSS pattern so segments stay distinguishable across
+all 8 themes, including black-and-white themes. Hovering a bar segment or legend item highlights its counterpart. A kind
+opens to its largest things (`storage.usage` with `kind`). The page warns when less than 5 % of the disk is free. While
+the Engine still counts, the page asks again every 2 s. An Engine without the call still names the sizes of its models
+and temporary media, so those are shown as rows and the remaining uncounted kinds are collapsed into one short line
+(`Not counted yet on this Engine: ...`); the App does not estimate, because only the Engine sees its files. Delete is
+there for models and unfinished downloads, which have a call to delete them; the other kinds are deleted on their own
+pages.
 
-`DeleteChoice` sets how things are deleted: to the system's bin (the default) or permanently. The Engine keeps the choice
-(`config.set`, section `delete`), so every window and the CLI follow the same one. There is no "ask every time", because every
-delete is asked: the window of `DeleteThing.tsx` says in its title, text, colour and button whether the thing goes to
-the bin or is deleted permanently. Without a question for the bin, people would get used to a delete that just
-happens, and would not notice that the setting had changed. "Permanently" is asked also for a thing that never goes to
-a bin (an unfinished download), when the choice cannot be read, and when the Engine answers `no_bin`: then nothing was
-deleted yet, for example on a server. The message after a delete
-says where the thing went as the Engine answers it. With an older Engine the two cards are there but closed, with
-"Delete permanently" chosen, because that is what it does.
+`DeleteChoice` sets how things are deleted: to the system's bin (the default) or permanently, shown as two radio cards
+with clear icons and badges. The Engine keeps the choice (`config.set`, section `delete`), so every window and the CLI
+follow the same one. There is no "ask every time", because every delete is asked: the window of `DeleteThing.tsx` says
+in its title, text, colour, icon and button whether the thing goes to the bin or is deleted permanently. Without a
+question for the bin, people would get used to a delete that just happens, and would not notice that the setting had
+changed. "Permanently" is asked also for a thing that never goes to a bin (an unfinished download), when the choice
+cannot be read, and when the Engine answers `no_bin`: then nothing was deleted yet, for example on a server. The message
+after a delete says where the thing went as the Engine answers it. With an older Engine the two cards are there but
+closed, with "Delete permanently" chosen, because that is what it does.
 
-**External storage** holds the S3-compatible stores and where files are saved. **Database** holds the stores for
-chats: main store, backup copies, sync and copying. Main-store changes wait for the Engine's copy and verification
-task. Bulk copies to a remote store are blocked when a local-only rule is present.
+**External storage** holds the S3-compatible stores and where files are saved, with an `EmptyState` card and short
+guidance tiles before any bucket is connected. **Database** holds the stores for chats (main store, backup copies, sync
+and copying in a responsive two-column grid on wide screens). Main-store changes wait for the Engine's copy and
+verification task. Bulk copies to a remote store are blocked when a local-only rule is present.
 
 `python test/storage_browser.py [folder for pictures] [case]` checks all of this in the running dev App with a made-up
-Engine (13 cases, also 390 px dark and 1024 px light).
+Engine (13 functional and viewport cases plus all 8 themes at 1440 px, including 390 px dark and 1024 px light).
 
 `AddStorageDatabase.tsx` collects connection fields for SQL, MongoDB or a
 plugin on the Database tab, and for S3-compatible storage on the External
