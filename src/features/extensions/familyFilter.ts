@@ -7,13 +7,13 @@ import { setToolkitParams, toolkitParam } from './toolkitNavigation';
 import { useToolkitUrl } from './useToolkitUrl';
 import { Boxes, FileBox, HardDrive } from '@cluaiz/ui/icon';
 
-/** The catalogue's tasks (Hugging Face pipeline tags) behind each model type, in menu order */
+/** The catalogue's tasks (Hugging Face pipeline tags, and `Speech-to-Text` as the catalogue names it) behind each model type, in menu order */
 const TYPE_TASKS: Record<string, RegExp> = {
   chat: /^(text-generation|text2text-generation|text-to-text|conversational|image-text-to-text)$/,
   vision: /^(image|video)-/,
   embedding: /^(feature-extraction|sentence-similarity)$/,
   tts: /^text-to-(speech|audio)$/,
-  stt: /^automatic-speech-recognition$/,
+  stt: /^(automatic-speech-recognition|speech-to-text)$/,
 };
 export const TYPE_LABELS: Record<string, string> = { ...KIND_LABELS, vision: 'Vision' };
 

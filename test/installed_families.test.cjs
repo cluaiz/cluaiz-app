@@ -25,6 +25,7 @@ test('a family page offers only the types and formats its models have, and filte
   const chat={...model('a','F','r/a'),tasks:['image-text-to-text'],variants:[{format:'gguf'}]};
   const voice={...model('b','F','r/b'),tasks:['text-to-speech'],variants:[{format:'onnx'}]};
   assert.deepEqual(plain(filters.modelTypes(chat)),['chat','vision']);
+  for(const task of ['Speech-to-Text','automatic-speech-recognition'])assert.deepEqual(plain(filters.modelTypes({...chat,tasks:[task]})),['stt']);
   const filter=filters.useFamilyFilter([chat,voice],[]);
   assert.deepEqual(plain(filter.categories.map(c=>[c.id,c.options.map(o=>o.value)])),
     [['type',['','chat','vision','tts']],['format',['','gguf','onnx']],['show',['','installed']]]);
