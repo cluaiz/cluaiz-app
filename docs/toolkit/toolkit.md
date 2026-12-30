@@ -12,7 +12,7 @@ Open the **Cluaiz Store** from the shop icon in the rail. Everything you can add
 | Plugins | Small programs a model can call, for example Math, Text, Time, Web Search and OCR |
 | Skills | Instructions for one kind of work, for example code review or git |
 | Connectors | MCP servers: programs that give a model access to files, git, web pages and more |
-| Apps | Workspaces that open inside Cluaiz, such as the website widget, and the packages you import |
+| Apps | Workspaces that open inside Cluaiz, from the packages you import |
 | Installed | Everything you have, in one place |
 
 Plugins, skills and connectors come from the public [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools)
@@ -51,7 +51,7 @@ first, or the connector will not start.
 
 ## Apps
 
-**Website Widget** comes with Cluaiz. To add an app, choose its `.tgz` package under **Apps > Install an extension
+To add an app, choose its `.tgz` package under **Apps > Install an extension
 package**; you see what it asks for before it is installed. To make one, open the SDK under **Developer** in the rail.
 
 ## Mistakes and limits

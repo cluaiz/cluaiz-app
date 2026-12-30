@@ -26,7 +26,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '@cluaiz/ui/display';
 import { SwipeableChatCard } from './SwipeableChatCard';
 import { developerSideOf } from '../../features/developer/developerPlace';
-import { AppsSidebarBody } from './AppsDirectory';
+import { AppsDirectory } from './AppsDirectory';
 import { CloseSidebarButton } from './SidebarButtons';
 import { useExtensionName } from './useExtensionName';
 import { SidebarIconRail } from './SidebarIconRail';
@@ -233,7 +233,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
 
     // 🚀 Collapsed Sidebar Floating Flyout State
     const [isFlyoutOpen, setIsFlyoutOpen] = useState(false);
-    const renderStoreDirectory = () => <AppsSidebarBody activeView={activeView}
+    const renderStoreDirectory = () => <AppsDirectory activeView={activeView}
         activeExtensionId={activeExtension?.extensionId} onNavigate={() => setIsFlyoutOpen(false)} />;
     const startSidebarChat = () => {
         const projectId = activeFilter === 'Project' ? projectFilter : null;

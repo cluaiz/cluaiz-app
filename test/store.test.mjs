@@ -169,7 +169,7 @@ test('the tabs: cloud is a place inside Models, apps stand last, and every tab h
 
 test('what is built into Cluaiz is not an app of the Store', () => {
     const apps = readStore(data()).items.filter(entry => entry.kind === 'app');
-    assert.deepEqual(apps.map(entry => entry.id), ['cluaiz.website-widget']);
+    assert.deepEqual(apps.map(entry => entry.id), []);
 });
 
 test('a filter that would narrow nothing is not offered, and rare topics are left out', () => {

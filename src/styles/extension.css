@@ -3,7 +3,6 @@
 @plugin "@tailwindcss/typography";
 @source "../../packages/ui/src";
 @source "../core/ThemeProvider.tsx";
-@source "../features/website-widget/**/*.tsx";
 @source "../../packages/page-builder/src";
 @import "@cluaiz/ui/theme/tokens.css";
 @import "./components.css";

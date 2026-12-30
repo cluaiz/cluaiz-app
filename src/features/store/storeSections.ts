@@ -6,7 +6,6 @@ import type { StoreItem, StoreKind } from './storeTypes';
 import connectorsArt from './pictures/connectors.webp';
 import modelsArt from './pictures/models.webp';
 import pluginsArt from './pictures/plugins.webp';
-import widgetArt from './pictures/cluaiz.website-widget-1.webp';
 import skillsArt from './pictures/skills.webp';
 
 /** Every kind of item: its words and icon. The order is the order of search results. */
@@ -114,14 +113,12 @@ export const homeSections = (items: StoreItem[], loading: Set<string>, sections 
 
 /** Items a card of the front page puts first when nothing else decides, with a line of their own */
 export const PICKS: Record<string, string> = {
-    'app:cluaiz.website-widget': 'Put a chat on your website that answers from your own knowledge.',
     'skill:deep-research': 'A cited report from a research question',
     'connector:documents': 'Answers from PDF, Word and Excel files',
 };
 /** The grid at the top of the front page: each card slides through the best items of one kind. Another card is one more entry. */
 export interface FeaturedCard { kind: StoreKind; source: string; label: string; look: 'large' | 'side' | 'small'; art: string }
 export const FEATURED: FeaturedCard[] = [
-    { kind: 'app', source: 'apps', label: 'Apps', look: 'large', art: widgetArt },
     { kind: 'family', source: 'models', label: 'Models for this computer', look: 'side', art: modelsArt },
     { kind: 'skill', source: 'packages', label: 'Skills', look: 'small', art: skillsArt },
     { kind: 'connector', source: 'packages', label: 'Connectors', look: 'small', art: connectorsArt },

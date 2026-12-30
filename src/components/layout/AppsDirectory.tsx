@@ -1,23 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MainViewId } from '../../core/router';
 import { openInstalledExtensionWorkspace } from '../../extensions/navigation';
 import { installedExtensions, type InstalledExtensionRecord } from '../../extensions/packages/store';
 import { showPage } from '../../store/ui/useLayoutStore';
 import { Package } from '@cluaiz/ui/icon';
-import { PageSkeleton } from '@cluaiz/ui/feedback';
 
-const WidgetSidebarNav = lazy(() => import('../../features/website-widget/WidgetSidebarNav').then(m => ({ default: m.WidgetSidebarNav })));
-
-/** The sidebar of the Store and of an open app: the Website Widget's menu while it is open, else the installed apps. */
-export function AppsSidebarBody(props: { activeView: MainViewId; activeExtensionId?: string; onNavigate: () => void }) {
-    if (props.activeView === 'extensions' && props.activeExtensionId === 'cluaiz.website-widget') {
-        return <Suspense fallback={<PageSkeleton variant="list" label="Loading widget navigation" />}>
-            <WidgetSidebarNav onNavigate={props.onNavigate} />
-        </Suspense>;
-    }
-    return <AppsDirectory {...props} />;
-}
-
+/** The sidebar of the Store and of an open app: the installed apps */
 export function AppsDirectory({ activeExtensionId, onNavigate }: {
     activeView: MainViewId;
     activeExtensionId?: string;

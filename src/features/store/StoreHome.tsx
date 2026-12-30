@@ -56,9 +56,12 @@ function Featured() {
         const pictures = item.kind === 'app' ? appPictures(item.id) : [];
         return pictures.length ? pictures.map(({ src, text }, at) => ({ key: `${item.key}-${at}`, name: text || item.name, content: picture(at && text ? { ...pick, line: text } : pick, card, src) })) : [{ ...one, content: picture(pick, card, card.art) }];
     };
+    // The one button that stops all stands on the first card that moves
+    const slides = FEATURED.map((card, at) => picks[at].flatMap(pick => slidesOf(pick, card))), first = slides.findIndex(row => row.length > 1);
+    if (!FEATURED.some((card, at) => slides[at].length || shelf.loading.has(card.source))) return null;
     return <section className="store-featured" aria-label="Recommended for you">
-        {FEATURED.map((card, at) => !picks[at].length ? shelf.loading.has(card.source) && <div key={card.kind} className="store-slides" data-look={card.look} aria-hidden="true" /> : <StoreSlides key={card.kind} label={card.label} look={card.look} tone={picks[at][0].item.icon.tone} turn={at} stopped={stopped} slides={picks[at].flatMap(pick => slidesOf(pick, card))}>
-            {!at && <IconButton size="sm" aria-label={stopped ? 'Play all' : 'Pause all'} title={stopped ? 'Move on by itself' : 'Stop all cards'} onClick={() => setStopped(!stopped)}>{stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</IconButton>}
+        {FEATURED.map((card, at) => !picks[at].length ? shelf.loading.has(card.source) && <div key={card.kind} className="store-slides" data-look={card.look} aria-hidden="true" /> : <StoreSlides key={card.kind} label={card.label} look={card.look} tone={picks[at][0].item.icon.tone} turn={at} stopped={stopped} slides={slides[at]}>
+            {at === first && <IconButton size="sm" aria-label={stopped ? 'Play all' : 'Pause all'} title={stopped ? 'Move on by itself' : 'Stop all cards'} onClick={() => setStopped(!stopped)}>{stopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</IconButton>}
         </StoreSlides>)}
     </section>;
 }

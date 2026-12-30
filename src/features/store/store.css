@@ -70,6 +70,8 @@
 /* A card whose kind has nothing to show leaves no hole: its neighbour takes the row */
 .store-featured:not(:has(> [data-look="side"])) > [data-look="large"] { grid-column: 1 / -1; }
 .store-slides[data-look="small"]:not([data-look="small"] ~ [data-look="small"], :has(~ [data-look="small"])) { grid-column: 1 / -1; }
+/* Without a large card the models and the two small ones share one row */
+.store-featured:not(:has(> [data-look="large"])):has(> [data-look="side"]):has(> [data-look="small"] ~ [data-look="small"]) > .store-slides { grid-column: span 2; }
 .store-slides:hover { border-color: color-mix(in srgb, var(--tone, var(--accent-color)) 45%, var(--border-color)); }
 .store-slides-row { display: flex; flex: 1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .store-slides-row::-webkit-scrollbar { display: none; }
@@ -166,7 +168,7 @@
     .store-slides[data-look="large"], .store-slides[data-look="side"] { grid-column: 1 / -1; }
 }
 @container (width < 48rem) {
-    .store-slides { grid-column: 1 / -1; }
+    .store-slides, .store-featured > .store-slides[data-look] { grid-column: 1 / -1; }
     .store-band { grid-template-columns: minmax(0, 1fr); padding: var(--space-lg); }
     .store-band-text { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
     .store-band-text > div { flex: 1; min-width: 0; }

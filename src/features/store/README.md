@@ -52,7 +52,7 @@ Code opens the Store only with `openStore({ … })`.
   get small cards and a filter panel at the side. Below 32rem of page width both are a sheet. A filter with one value is not shown.
 - **The main button is on the card** and calls the same functions as the item's page. No download, install or size choice is
   written again here. A family's button downloads its best fitting model that can chat, and the card names it.
-- **The front page starts with a grid of four cards** (`FEATURED`): apps, models, skills, connectors. Each card slides through up to four items of
+- **The front page starts with a grid of cards** (`FEATURED`): models, skills, connectors, side by side in one row. An entry with the look `large`, for an app with pictures, takes most of the first row. Each card slides through up to four items of
   its kind (`picksOf`). An app shows each of its pictures. One wide slider in place of the grid, and one sliding card among still ones, were
   built and taken away: less was seen at a time.
 - **What a card shows is recommended to this person.** A model by its `hardwareRecommendation` score (it fits, can chat, is not installed); a tool by
@@ -96,9 +96,9 @@ python test/store_preview_browser.py <folder for pictures>
 
 The first (19, 9 and 2 tests) bundle the real modules: the Store as a development build and as a release, and the page with its download and install
 hooks against a made-up Engine that refuses, fails or answers late. The second opens the running dev App
-(`PAGE`, default port 1420) with made-up models and a made-up Engine: 16 groups of checks, about three minutes on a laptop. It starts no
-Engine and downloads nothing. Last run on 2026-12-27: all passed. The third checks previews with pictures it draws and a made-up YouTube: the row, the
-large view by keyboard and finger, the video, dead and refused addresses, offline, phone, the front page, less motion. Last run on 2026-12-28: all
+(`PAGE`, default port 1420) with made-up models and a made-up Engine: 17 groups of checks, about three minutes on a laptop. It starts no
+Engine and downloads nothing. Last run on 2026-12-30: all passed. The third checks previews with pictures it draws and a made-up YouTube: the row, the
+large view by keyboard and finger, the video, dead and refused addresses, offline, phone, the front page, less motion. Last run on 2026-12-30: all
 passed. What `readPreview` accepts is in `test/tool_packages.test.cjs`.
 
 ## When something fails

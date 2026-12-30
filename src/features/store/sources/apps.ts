@@ -1,4 +1,4 @@
-import { Blocks, MessageSquare, type IconComponent } from '@cluaiz/ui/icon';
+import { Blocks, type IconComponent } from '@cluaiz/ui/icon';
 import { workspaceExtensions } from '../../../extensions/bundled';
 import type { ExtensionManifest } from '../../../extensions/manifest';
 import { openExtensionWorkspace, openInstalledExtensionWorkspace } from '../../../extensions/navigation';
@@ -11,13 +11,7 @@ import type { StoreData } from '../useStoreData';
 
 /** What the Store says about the apps that ship with Cluaiz; an app without an entry still shows its name */
 interface AppText { name?: string; summary: string; about: string[]; tags: string[]; glyph: IconComponent; tone: NonNullable<StoreItem['icon']['tone']> }
-export const APP_TEXT: Record<string, AppText> = {
-    'cluaiz.website-widget': {
-        summary: 'A chat for your website that answers visitors with your own knowledge.', tags: ['Website', 'Web', 'Chat', 'Support'], glyph: MessageSquare, tone: 'violet',
-        about: ['Design the launcher and the chat window and see each change at once.', 'Give the AI the knowledge it answers from and set how it behaves.',
-            'Read conversations in the inbox and keep the leads they bring.', 'Copy the code for HTML, React, Next.js, Vue, Angular or WordPress.'],
-    },
-};
+export const APP_TEXT: Record<string, AppText> = {};
 const text = (id: string): AppText | undefined => Object.prototype.hasOwnProperty.call(APP_TEXT, id) ? APP_TEXT[id] : undefined;
 
 export function openApp(id: string, viewId: string) { openExtensionWorkspace({ extensionId: id, viewId }); showPage(); }

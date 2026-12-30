@@ -20,7 +20,8 @@ globalThis.fetch = (async (_url: string, init?: { body?: string }) => {
 }) as typeof fetch;
 
 const { chatTabs, filterAndSortSidebarChats, mapSessionsToSidebarChats, originTab } = await import('../src/components/layout/sidebarChatGrouping');
-const { originOf } = await import('../src/features/chat/origins/chatOrigins');
+const { originOf, ownOrigins } = await import('../src/features/chat/origins/chatOrigins');
+const { workspaceExtensions } = await import('../src/extensions/bundled');
 const { openChat, sendToItsPlace } = await import('../src/features/chat/origins/openChat');
 const { leaveEditor, useAgentsSide } = await import('../src/features/automation/chat/agentsChats');
 const { useChatStore } = await import('../src/store/chat/useChatStore');
@@ -34,6 +35,21 @@ const chats = [chat('plain'), chat('Automation report'), chat('byStep', { automa
     chat('goneProject', { section: 'agents', engineProjectId: 'p9' }), chat('widget', { widget: 'w1' }), chat('removed', { extensionId: 'acme.removed' }), chat('notes', { extensionId: 'acme.notes' }), chat('strange', { section: 'nowhere' })];
 const sessions = Object.fromEntries(chats.map(one => [one.id, one]));
 const installed = [{ id: 'acme.notes', name: 'Notes' }], nameOf = (id: string) => originOf(sessions[id], installed)?.name;
+
+test('without the website widget its chats are chats like any other', async () => {
+    assert.deepEqual(ownOrigins.map(({ name }) => name), ['Automation']);
+    assert.equal(nameOf('widget'), undefined);
+    useChatStore.setState({ sessions, isHydrated: true } as any);
+    at.url = 'http://app.test/';
+    await openChat('widget').catch(() => undefined);
+    assert.equal(at.url, 'http://app.test/?c=widget');
+    // From here on it is there: the tests below check an app of the App itself that keeps chats
+    workspaceExtensions.registerBundled({
+        manifest: { hub_type: 'extension', id: 'cluaiz.website-widget', name: 'Website Widget', version: '0.1.0', host_api: 1, capabilities: [], contributes: { views: [{ id: 'main', title: 'Website Widget', slot: 'workspace' }] } },
+        grants: [], load: async () => ({ views: {} }),
+        chats: { owns: chat => Boolean(chat.widget), open: async (one, replace) => (await import('../src/features/website-widget/widgetChats')).openWidgetChat(one.id, replace) },
+    });
+});
 
 test('a chat belongs where its record says; a title, an unknown mark or a removed app gives no place', () => {
     assert.deepEqual(chats.map(one => nameOf(one.id)), [undefined, undefined, 'Automation', 'Automation', 'Automation', 'Automation', 'Website Widget', undefined, 'Notes', undefined]);

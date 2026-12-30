@@ -59,7 +59,7 @@ each one.
 | Plugins | Small programs a model can call |
 | Skills | Ways of working from [Cluaiz Tools](https://github.com/cluaiz/cluaiz-tools) |
 | Connectors | MCP servers and bridges |
-| Apps | Workspaces made with the Cluaiz SDK, such as the website widget |
+| Apps | Workspaces made with the Cluaiz SDK |
 | Installed | Everything you have, in one place |
 
 ### Settings

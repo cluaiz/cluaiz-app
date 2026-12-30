@@ -37,7 +37,6 @@ import { useEngineStore } from './store/engine/useEngineStore';
 import { useSystemEventsStore } from './store/engine/useSystemEventsStore';
 import { watchEngine } from './store/engine/engineWatch';
 import { startApprovalExpiry } from './features/chat/approvals';
-import { startWidgetAlerts } from './features/website-widget/alerts/startWidgetAlerts';
 import { startTaskAlerts } from './features/tasks/taskAlerts';
 import { startSavingAnswers } from './features/chat/utils/saveAnswer';
 import { ToastContainer, toast } from '@cluaiz/ui/feedback';
@@ -162,7 +161,6 @@ function MainAppContent() {
     useEffect(() => loadBuiltInPagesWhenIdle(), []);
     useEffect(() => startApprovalExpiry(), []);
     useEffect(() => startSavingAnswers(), []);
-    useEffect(() => startWidgetAlerts(), []);
     useEffect(() => startTaskAlerts(), []);
 
     // The App starts at the address of a chat that belongs to a section or an app

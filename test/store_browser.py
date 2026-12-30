@@ -123,8 +123,11 @@ OWN_MODEL = {"id": "my-own-7b", "name": "My Own 7B", "huggingface_repo": "somebo
 
 
 HALF_INSTALLED = "plugin 'math' is installed, but these tools it needs could not be installed: number-reader (404 Not Found)"
+SKILLS = ("notes", "plans", "letters")
 REGISTRY = {
-    "registry.json": {"routing": {"plugins": "plugins/registry.json"}},
+    "registry.json": {"routing": {"plugins": "plugins/registry.json", "skills": "skills/registry.json"}},
+    "skills/registry.json": {"category": "skills", "items": {name: f"{name}/package.json" for name in SKILLS}},
+    **{f"skills/{name}/package.json": {"id": name, "hub_type": "skill", "name": name, "description": f"How to write {name}.", "latest_version": "1.0.0", "author": "Cluaiz"} for name in SKILLS},
     "plugins/registry.json": {"category": "plugins", "items": {"math": "math/package.json"}},
     "plugins/math/package.json": {"id": "math", "hub_type": "plugin", "name": "math", "description": "Exact sums.", "latest_version": "1.0.0", "author": "Cluaiz"},
 }
@@ -226,29 +229,9 @@ def run():
             expect(page.get_by_role("button", name=gone, exact=True)).to_have_count(0)
         heights = [page.get_by_role("button", name=name, exact=True).first.bounding_box()["y"] for name in ("Cluaiz Store", "Developer", "Settings")]
         assert heights == sorted(heights), heights
-        featured = store.get_by_role("region", name="Recommended for you")
-        expect(featured.get_by_role("article", name="Website Widget").first).to_be_visible()
-        expect(featured.get_by_role("article", name="Website Widget").first.get_by_role("button", name="Open Website Widget")).to_have_text("Open")
-        for name in ("Project", "Library"):
+        for name in ("Project", "Library", "Website Widget"):
             expect(card(name)).to_have_count(0)
         shot("discover-1440-dark")
-        # Each card of the grid slides by itself, waits under the pointer, and a dot leads to its slide; Pause stops all of them
-        apps = featured.get_by_role("region", name="Apps")
-        shown = lambda: apps.locator(".store-slide-dot[aria-current]").get_attribute("aria-label")
-        first = shown()
-        page.wait_for_function("name => document.querySelector('.store-slides[data-look=large] .store-slide-dot[aria-current]').getAttribute('aria-label') !== name", arg=first, timeout=14000)
-        page.wait_for_timeout(700)
-        shot("slides-second-1440-dark")
-        apps.hover()
-        held = shown()
-        page.wait_for_timeout(9000)
-        assert shown() == held, (held, shown())
-        apps.get_by_role("button", name=first).click()
-        page.wait_for_timeout(900)
-        assert shown() == first
-        apps.get_by_role("button", name="Pause all").click()
-        expect(apps.get_by_role("button", name="Play all")).to_be_visible()
-        page.mouse.move(5, 5)
         passed("rail and front page")
 
         # 2. Light theme and a font of 17
@@ -260,16 +243,16 @@ def run():
         # 3. A panel 400 wide: no card runs out of its box, light and dark
         store.evaluate("el => el.style.width = '400px'")
         page.wait_for_timeout(200)
-        fits(".store-card, .store-feature")
+        fits(".store-card")
         apply_theme("dark", 14)
         page.wait_for_timeout(200)
-        fits(".store-card, .store-feature")
+        fits(".store-card")
         store.evaluate("el => el.style.removeProperty('width')")
         passed("light, large font and 400 px")
 
         # 4. Search over everything, and nothing found
         search = store.get_by_role("searchbox", name="Search store")
-        search.fill(" WIDget ")
+        search.fill(" beta VISion 3B ")
         expect(store.get_by_role("article")).to_have_count(1)
         search.fill("no-such-app-889")
         expect(store.get_by_role("article")).to_have_count(0)
@@ -332,7 +315,7 @@ def run():
         if not store.is_visible():
             rail.click()
         tab("Discover").click()
-        expect(featured).to_be_visible()
+        expect(store.get_by_role("heading", name="What do you want to do?")).to_be_visible()
         assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         shot("discover-phone")
         page.set_viewport_size({"width": 1440, "height": 940})
@@ -450,6 +433,35 @@ def run():
         assert store.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         shot("failed-phone")
         passed("what failed is said, once")
+
+        # 17. The cards of the front page share one row. Each slides by itself, waits under the pointer, and a dot leads to its slide; Pause stops all of them
+        page.set_viewport_size({"width": 1440, "height": 940})
+        open_store([])
+        featured = store.get_by_role("region", name="Recommended for you")
+        skills = featured.get_by_role("region", name="Skills")
+        expect(skills.locator(".store-slide-dot")).to_have_count(3)
+        tops = featured.locator("> .store-slides").evaluate_all("nodes => nodes.map(el => Math.round(el.getBoundingClientRect().top))")
+        assert len(set(tops)) == 1, tops
+        shown = lambda: skills.locator(".store-slide-dot[aria-current]").get_attribute("aria-label")
+        first = shown()
+        page.wait_for_function("name => document.querySelector('.store-slides[aria-label=Skills] .store-slide-dot[aria-current]').getAttribute('aria-label') !== name", arg=first, timeout=20000)
+        page.wait_for_timeout(700)
+        shot("slides-second-1440-dark")
+        skills.hover()
+        held = shown()
+        page.wait_for_timeout(9000)
+        assert shown() == held, (held, shown())
+        skills.get_by_role("button", name=first).click()
+        page.wait_for_timeout(900)
+        assert shown() == first
+        featured.get_by_role("button", name="Pause all").click()
+        expect(featured.get_by_role("button", name="Play all")).to_be_visible()
+        store.evaluate("el => el.style.width = '400px'")
+        page.wait_for_timeout(300)
+        fits(".store-card, .store-feature")
+        shot("slides-400-dark")
+        store.evaluate("el => el.style.removeProperty('width')")
+        passed("the cards of the front page")
 
         assert not page_errors, page_errors
         print("BLOCKED:", sorted({re.sub(r"^(https?://[^/]+).*", r"\1", url) for url in outside}))
