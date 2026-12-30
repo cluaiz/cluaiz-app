@@ -39,7 +39,7 @@ test('an approval says only what really runs', () => {
 
 test('the card shows what its sentence leaves out', () => {
     const whole = text('move_file', { source: 'a.zip', destination: 'b/a.zip' }), part = text('move_file', { source: 'a.zip', destination: 'b/a.zip', overwrite: true });
-    assert.match(whole, /^File keeper wants to move a\.zip to b\/a\.zip Reason Details Reject Allow in this chat Approve$/);
+    assert.match(whole, /^File keeper wants to move a\.zip to b\/a\.zip Reason Details Reject Approve$/);
     assert.match(part, /Details and 1 more setting Reject/);
     assert.match(text('move_file', { source: 'a.zip', destination: 'b/a.zip', overwrite: true, dry_run: false }), /and 2 more settings/);
     // No sentence: the tool's own name and its arguments

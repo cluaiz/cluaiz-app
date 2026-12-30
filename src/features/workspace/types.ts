@@ -4,6 +4,9 @@ export interface ProjectFile {
     content: string;
     language: string;
     isModified?: boolean;
+    diskLoaded?: boolean;
+    reviewBase?: string;
+    rejectedVersion?: string;
     isTemporary?: boolean;
 }
 

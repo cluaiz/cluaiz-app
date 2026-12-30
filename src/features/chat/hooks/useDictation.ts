@@ -6,9 +6,9 @@ import { useDictation as useChatDictation, type MicMode, type DictationCallbacks
 export type { MicMode, DictationCallbacks } from '@cluaiz/ui/chat';
 
 export function useDictation(mode: MicMode, callbacks: DictationCallbacks) {
-    return useChatDictation(mode, callbacks, async file => {
+    return useChatDictation(mode, callbacks, async (file, signal) => {
         const languages = getSpeakerLanguages();
-        const response = await audioApi.transcriptions({ file, stream: false, ...(languages.length ? { languages } : {}) });
+        const response = await audioApi.transcriptions({ file, stream: false, ...(languages.length === 1 ? { language: languages[0] } : languages.length ? { languages } : {}) }, signal);
         return response?.text || '';
     });
 }

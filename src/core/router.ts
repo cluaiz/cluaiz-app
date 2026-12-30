@@ -46,7 +46,7 @@ import { releaseFeatures } from './releaseFeatures';
 import { keepDeveloperPlace, SDK_PARAMS } from '../features/developer/developerPlace';
 import { isOldStorePath, STORE_PARAMS, STORE_URL_EVENT, storeUrl, storeUrlFromOld } from '../features/store/storePlace';
 
-export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio';
+export type MainViewId = 'chat' | 'code' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio';
 
 export const WORK_PATH = '/work';
 
@@ -150,11 +150,13 @@ export function parseCurrentRoute(): RouteState {
         view = 'app-studio';
     } else if (isOldStorePath(pathname)) {
         view = searchParams.get('section') === 'components' ? 'app-studio' : 'app-store';
+    } else if (pathname === '/code') {
+        view = 'code';
     } else if (pathname.includes('/library') || hash.includes('/library')) {
         view = 'library';
     }
 
-    const activeChatId = view === 'notebook' ? null : searchParams.get('c') || null;
+    const activeChatId = view === 'code' || view === 'notebook' ? null : searchParams.get('c') || null;
 
     return {
         view,
@@ -271,6 +273,10 @@ export function pushViewRoute(view: MainViewId, replace: boolean = false): void 
         }
         // Agents and an app name the chat that is open in their sidebar
         const sideChat = (view === 'automation' || view === 'extensions') && url.pathname === targetPath;
+        if (view !== 'code') {
+            url.searchParams.delete('codeProject');
+            url.searchParams.delete('codeChat');
+        }
         url.pathname = targetPath;
         const [hashPath, hashQuery] = url.hash.slice(1).split('?');
         if (isWorkPath(hashPath)) {

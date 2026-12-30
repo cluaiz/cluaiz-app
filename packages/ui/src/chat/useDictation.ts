@@ -61,13 +61,26 @@ const pickMimeType = () =>
         (t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)
     ) || 'audio/webm';
 
-export type TranscribePhrase = (audioDataUri: string) => Promise<string>;
+export type TranscribePhrase = (audioDataUri: string, signal?: AbortSignal) => Promise<string>;
 
 export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recognize: TranscribePhrase) {
+    const controller = useRef<AbortController | null>(null);
+    const draining = useRef(false);
+    const [processing, setProcessing] = useState(false);
+    const [finished, setFinished] = useState(false);
+    // Let the composer render the final text with the original draft before closing the pill.
+    useEffect(() => {
+        if (!finished) return;
+        draining.current = false;
+        setProcessing(false);
+        setFinished(false);
+        setActive(false);
+    }, [finished]);
     const lastTranscribeMs = useRef(0);
     const service = useRef(recognize);
     service.current = recognize;
     const transcribe = async (blob: Blob): Promise<string> => {
+        const signal = controller.current?.signal;
         const started = performance.now();
         const dataUri = await new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
@@ -75,7 +88,8 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
             reader.onerror = reject;
             reader.readAsDataURL(blob);
         });
-        const text = await service.current(dataUri);
+        signal?.throwIfAborted();
+        const text = await service.current(dataUri, signal);
         lastTranscribeMs.current = performance.now() - started;
         return text.trim();
     };
@@ -96,6 +110,7 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
     const orderRef = useRef<Promise<void>>(Promise.resolve());
     const mimeRef = useRef('audio/webm');
     const committedRef = useRef('');
+    const interimId = useRef(0);
     const interimRef = useRef('');
     const interimBusyRef = useRef(false);
     const listeningRef = useRef(true);
@@ -133,35 +148,30 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
             split: false,
         };
         recorder.ondataavailable = (e) => e.data.size > 0 && phrase.chunks.push(e.data);
-        recorder.onstop = () => {
-            if (session !== sessionRef.current) return;
-            if (phrase.discard || phrase.speechMs < MIN_SPEECH_MS || phrase.chunks.length === 0) {
-                if (!phrase.discard) {
-                    interimRef.current = '';
-                    emit();
+        // Reserve the phrase's place before stop(): dataavailable and stop are asynchronous.
+        const audio = new Promise<Blob | null>(resolve => {
+            recorder.onstop = () => resolve(!phrase.discard && session === sessionRef.current &&
+                phrase.speechMs >= MIN_SPEECH_MS && phrase.chunks.length
+                ? new Blob(phrase.chunks, { type: recorder.mimeType || mimeRef.current }) : null);
+        });
+        orderRef.current = orderRef.current.then(async () => {
+            const blob = await audio;
+            if (!blob || session !== sessionRef.current) return;
+            try {
+                const text = await transcribe(blob);
+                if (phrase.discard || session !== sessionRef.current) return;
+                if (meaningful(text)) committedRef.current = join(committedRef.current, text);
+                if (interimId.current === phrase.id) interimRef.current = '';
+                emit();
+                if (modeRef.current === 'voice' && committedRef.current && !phrase.split) {
+                    const turn = committedRef.current;
+                    committedRef.current = '';
+                    cb.current.onTurnEnd(turn);
                 }
-                return;
+            } catch (err) {
+                if (session === sessionRef.current) fail(err);
             }
-            const reading = transcribe(new Blob(phrase.chunks, { type: mimeRef.current }));
-            reading.catch(() => {}); // handled in order below
-            // Phrases are kept in the order they were spoken, whichever reading finishes first
-            orderRef.current = orderRef.current.then(async () => {
-                try {
-                    const text = await reading;
-                    if (phrase.discard || session !== sessionRef.current) return;
-                    if (meaningful(text)) committedRef.current = join(committedRef.current, text);
-                    interimRef.current = '';
-                    emit();
-                    if (modeRef.current === 'voice' && committedRef.current && !phrase.split) {
-                        const turn = committedRef.current;
-                        committedRef.current = '';
-                        cb.current.onTurnEnd(turn);
-                    }
-                } catch (err) {
-                    if (session === sessionRef.current) fail(err);
-                }
-            });
-        };
+        });
         recorder.start(250);
         phraseRef.current = phrase;
         speakingRef.current = false;
@@ -195,11 +205,13 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
         void ctxRef.current?.close().catch(() => {});
         ctxRef.current = null;
         cb.current.onLevel(0);
-        setActive(false);
+        if (!draining.current) setActive(false);
     };
 
     const start = useCallback(async (requestedMode: MicMode) => {
-        if (startingRef.current || streamRef.current) return;
+        if (startingRef.current || streamRef.current || draining.current) return;
+        controller.current = new AbortController();
+        interimBusyRef.current = false;
         const session = ++sessionRef.current;
         startingRef.current = true;
         try {
@@ -287,11 +299,12 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
                 transcribe(new Blob(phrase.chunks, { type: mimeRef.current }))
                     .then((text) => {
                         if (phraseRef.current?.id === phrase.id && meaningful(text)) {
+                            interimId.current = phrase.id;
                             interimRef.current = text;
                             emit();
                         }
                     })
-                    .catch((err) => session === sessionRef.current && fail(err))
+                    .catch((err) => session === sessionRef.current && phraseRef.current === phrase && fail(err))
                     .finally(() => {
                         interimBusyRef.current = false;
                     });
@@ -312,15 +325,30 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
 
     /** Stops the microphone. Record mode keeps the last phrase; voice mode drops an unsent one. */
     const stop = useCallback(async () => {
+        if (draining.current) return;
         if (!streamRef.current) {
             sessionRef.current++;
             startingRef.current = false;
             return;
         }
         startingRef.current = false;
-        if (modeRef.current === 'voice') dropPhrase();
-        else endPhrase(false);
+        if (modeRef.current === 'voice') {
+            sessionRef.current++;
+            controller.current?.abort();
+            dropPhrase();
+            teardown();
+            return;
+        }
+        const session = sessionRef.current;
+        draining.current = true;
+        setProcessing(true);
+        endPhrase(false);
         teardown();
+        await orderRef.current;
+        if (session === sessionRef.current) {
+            controller.current?.abort();
+            setFinished(true);
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -328,6 +356,11 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
      * readings still on their way, so nothing overwrites what the user wrote. */
     const cancel = useCallback(() => {
         sessionRef.current += 1;
+        controller.current?.abort();
+        draining.current = false;
+        setProcessing(false);
+        setFinished(false);
+        setActive(false);
         startingRef.current = false;
         dropPhrase();
         if (streamRef.current) teardown();
@@ -354,11 +387,12 @@ export function useDictation(mode: MicMode, callbacks: DictationCallbacks, recog
     // Leaving the chat input releases the microphone
     useEffect(() => () => {
         sessionRef.current++;
+        controller.current?.abort();
         startingRef.current = false;
         dropPhrase();
         teardown();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    return { active, start, stop, cancel, pauseListening, resumeListening };
+    return { active, processing, start, stop, cancel, pauseListening, resumeListening };
 }

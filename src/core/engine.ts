@@ -361,12 +361,20 @@ ${first.content}` }, ...rest]
                         const resultStr = toolResult.result
                             || (typeof toolResult.output_result === 'object' ? JSON.stringify(toolResult.output_result, null, 2) : toolResult.output_result)
                             || '';
+                        let failed = toolResult.status === 'denied' || toolResult.status === 'failed';
+                        if ((toolResult.name === 'code-interpreter' || toolResult.name === 'project-code') && !failed) {
+                            // The transport can complete even when the program failed.
+                            try {
+                                const run = typeof resultStr === 'string' ? JSON.parse(resultStr) : resultStr;
+                                failed = run?.cancelled === true || (typeof run?.exit_code === 'number' && run.exit_code !== 0);
+                            } catch { /* Older tools can return plain text. */ }
+                        }
                         emitChunk({
                             toolResult: {
                                 id: toolResult.id,
                                 name: toolResult.name,
                                 category: toolResult.category,
-                                status: toolResult.status === 'denied' || toolResult.status === 'failed' ? 'failed' : 'completed',
+                                status: failed ? 'failed' : 'completed',
                                 latency_ms: toolResult.latency_ms,
                                 result: resultStr,
                                 logs: toolResult.logs,

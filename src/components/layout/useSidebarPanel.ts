@@ -3,11 +3,11 @@ import { navigateTo } from '../../core/router';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 
 /** The Store and the Library are the page beside the icon rail and nothing else. The saved choice for the other pages stays as it is. */
-export const hasNoPanel = (activeView: string) => activeView === 'app-store' || activeView === 'library';
+export const hasNoPanel = (activeView: string) => activeView === 'code' || activeView === 'app-store' || activeView === 'library';
 
 /** Phone: from the page to the list. The Library has no list, so its Back leads to the chats. */
 export function backToList(): void {
-    if (useLayoutStore.getState().activeView === 'library') navigateTo({ view: 'chat' });
+    if (['code', 'library'].includes(useLayoutStore.getState().activeView)) navigateTo({ view: 'chat' });
     useLayoutStore.getState().setMobilePane('list');
 }
 

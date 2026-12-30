@@ -1,3 +1,4 @@
+import { listTools } from '../../../api/engine/tools/catalog';
 import { useState } from 'react';
 import { toast } from '@cluaiz/ui/feedback';
 import type { Dispatch, SetStateAction } from 'react';
@@ -7,7 +8,7 @@ import type { ChatMessage } from '../../../store/chat/useChatStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { errorMessage } from '../../../api/client/errors';
 import { chatStorageManager } from '../../../services/storage/ChatStorageManager';
-import { buildChatHistory, chatHistoryOptions, finalizeChatModelLoad, hasNonTextPayload, processingLabel, reduceChatModelLoading, selectChatContext, type PrivateChatMode } from '../utils/chatRequest';
+import { buildChatHistory, chatControlOptions, chatHistoryOptions, finalizeChatModelLoad, hasNonTextPayload, processingLabel, reduceChatModelLoading, selectChatContext, type PrivateChatMode } from '../utils/chatRequest';
 import type { useChatTelemetry } from './useChatTelemetry';
 import { soundManager } from '../../../services/sound/soundManager';
 import { expireApproval, messageApprovals, receiveChatApproval, withdrawApproval } from '../approvals';
@@ -21,6 +22,11 @@ import { endedTools } from '../utils/endedTools';
 import { answerEnded, openWhileAsking } from '../../../store/chat/answerEnd';
 import { notifyWorkToolFinished } from '../../../core/workFileChanges';
 import { keepBeforeChat } from '../../../store/chat/typedMessages';
+import { useProjectStore, waitForWorkspaceWrites } from '../../../store/workspace/useProjectStore';
+import { waitForProject } from '../utils/codeWait';
+import { projectsApi } from '../../../api/engine/projects/projects.api';
+import { activeChatControls } from '../../../store/chat/activeChatControls';
+import { codeRequest, codeTool, type CodeTool } from '../utils/codeRequest';
 import { withSubject, type ChatSubject } from '../utils/chatSubject';
 
 type Reply = { text: string; messageIndex: number; type?: 'message' } | null;
@@ -34,6 +40,7 @@ interface SendState {
     messages: ChatMessage[];
     telemetry: ReturnType<typeof useChatTelemetry>;
     subject?: ChatSubject;
+    codeRoot?: string;
 }
 
 let creatingChat = false;
@@ -44,10 +51,49 @@ const DRAW_MS = 80;
 const SAVE_MS = 2000;
 
 /** Owns one chat request's progress, error recovery and conversation updates. */
-export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, privateMode = 'personalized', messages, telemetry, subject }: SendState) {
+export function useChatSend({ inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito, privateMode = 'personalized', messages, telemetry, subject, codeRoot }: SendState) {
     const { startStreaming, endStreaming, recordToken, recordToolExecution, setBreakdown, syncSessionTokens } = telemetry;
     const [processing, setProcessing] = useState<{ sessionId: string; label: string; loadingModel?: string } | null>(null);
-    const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void) => {
+    // Check before a retry/edit can remove messages, and before opening a new chat.
+    const canSendCode = () => {
+        if (codeRoot === undefined) return true;
+        const editor = useProjectStore.getState();
+        const { activeSessionId, sessions, draftProjectId, draftOrgId } = useChatStore.getState();
+        const session = activeSessionId ? sessions[activeSessionId] : undefined;
+        const id = activeSessionId ? session?.engineProjectId : draftProjectId;
+        if (codeRoot && id && !isIncognito && !session?.isIncognito && !session?.archived &&
+            (activeSessionId || !draftOrgId) && editor.activeProjectId === id && editor.getActiveProject()?.rootPath === codeRoot) return true;
+        toast.error('The Code project changed. Reopen the project chat and try again.');
+        return false;
+    };
+    const checkCodeHistory = async (sessionId: string, rows: ChatMessage[]) => {
+        const session = useChatStore.getState().sessions[sessionId];
+        if (!codeRoot || !session?.engineProjectId || session.messages !== rows) return false;
+        try {
+            await waitForWorkspaceWrites(codeRoot);
+            const record = await projectsApi.get(session.engineProjectId);
+            if (record.id === session.engineProjectId && record.work_dir === codeRoot) return true;
+            toast.error('The Code project changed. Reopen the project chat and try again.');
+        } catch (error) {
+            toast.error(errorMessage(error));
+        }
+        return false;
+    };
+    // Two checks may finish together. Re-read the rows synchronously before changing them.
+    const historyStillCurrent = (sessionId: string, rows: ChatMessage[]) => {
+        const latest = useChatStore.getState();
+        const live = latest.sessions[sessionId];
+        return latest.activeSessionId === sessionId && !latest.streamingSessionId && !creatingChat &&
+            live?.messages === rows && !isProfileViewer(useProfileAccess.getState().identity, live.orgId) && canSendCode();
+    };
+    const handleSendMessage = async (customText?: string, options?: import('../../../core/engine').SendChatOptions, onAccepted?: () => void, edit?: { rows: ChatMessage[]; apply: () => void }) => {
+        if (!canSendCode()) return;
+        // Snapshot the open file before any async chat creation or model boot.
+        const workspace = codeRoot ? useProjectStore.getState() : undefined;
+        const project = workspace?.getActiveProject();
+        const profile = codeRoot ? useProfileAccess.getState() : undefined;
+        const code = project && project.rootPath === codeRoot && workspace?.activeProjectId
+            ? { id: workspace.activeProjectId, file: project.activeFilePath || null } : null;
         const textToSend = typeof customText === 'string' ? customText : inputValue;
         const hasAttachments = Boolean((options?.attachments && options.attachments.length > 0) || (options?.parts && options.parts.length > 0));
         if (creatingChat || (!textToSend.trim() && !replyingTo && !hasAttachments)) return;
@@ -66,6 +112,11 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const title = store.sessions[busy]?.title || 'another chat';
             toast.info(`"${title}" is still answering. Wait for it to finish, or open it and stop it.`);
             return;
+        }
+
+        if (edit) {
+            if (!sessionId || !await checkCodeHistory(sessionId, edit.rows) || !historyStillCurrent(sessionId, edit.rows)) return;
+            edit.apply();
         }
 
         if (!sessionId) {
@@ -88,6 +139,11 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             inBox?.();
         } else if (isIncognito) {
             store.updateSession(sessionId, s => ({ ...s, isIncognito: true, privateMode }));
+        }
+
+        if (codeRoot && (!code || isIncognito || useChatStore.getState().sessions[sessionId]?.engineProjectId !== code.id)) {
+            toast.error('The Code project changed. Reopen the project chat and try again.');
+            return;
         }
 
         const replyContext = replyingTo ? {
@@ -227,6 +283,8 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             })
             : undefined;
         globalThis.window?.addEventListener?.('pagehide', saveLeaving);
+        let waiting: ReturnType<typeof setInterval> | undefined;
+        let lastActivity = Date.now();
         let engine: typeof import('../../../core/engine').cluaizEngine | undefined, request: { signal: AbortSignal; end: () => void } | undefined;
         try {
             const { cluaizEngine } = await import('../../../core/engine');
@@ -256,9 +314,45 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const isPrivateSession = Boolean(currentSession?.isIncognito);
             const effectivePrivateMode: PrivateChatMode = currentSession?.privateMode ?? privateMode;
             const unpersonalized = isPrivateSession && effectivePrivateMode === 'unpersonalized';
+            const requestOptions = withSubject(options, subject);
+            let projectTools: CodeTool | undefined;
+            if (code) {
+                // A removed project can fall back to the open workspace in older Engines.
+                // Retry a read only. A failed send may already have run tools.
+                const checkScope = () => {
+                    const now = useProfileAccess.getState();
+                    if (now.identityPending || now.credentialEpoch !== profile?.credentialEpoch ||
+                        now.identity?.user?.id !== profile?.identity?.user?.id ||
+                        now.identity?.working_org !== profile?.identity?.working_org ||
+                        useChatStore.getState().activeSessionId !== sessionId ||
+                        useProjectStore.getState().activeProjectId !== code.id) {
+                        throw new Error('The Code session changed. Reopen the project chat and try again.');
+                    }
+                };
+                const record = await Promise.race([waitForProject(code.id, signal, label => {
+                    showProcessing({ sessionId, label });
+                }, checkScope), stopped]);
+                if (record === 'stopped' || signal.aborted) return;
+                checkScope();
+                const catalog = await Promise.race([listTools('skill', signal).catch(() => null), stopped]);
+                if (signal.aborted || catalog === 'stopped') return;
+                checkScope();
+                projectTools = catalog ? codeTool(catalog) : undefined;
+                // The project lookup may have taken several retries. Include edits made while waiting.
+                await Promise.race([waitForWorkspaceWrites(codeRoot!), stopped]);
+                if (signal.aborted) return;
+                checkScope();
+                const live = useChatStore.getState().sessions[sessionId];
+                const active = useProjectStore.getState();
+                if (isPrivateSession || isProfileViewer(useProfileAccess.getState().identity, live?.orgId) || live?.archived || live?.isIncognito || live?.engineProjectId !== code.id ||
+                    currentSession?.engineProjectId !== code.id || active.activeProjectId !== code.id ||
+                    active.getActiveProject()?.rootPath !== codeRoot || record.id !== code.id || record.work_dir !== codeRoot) {
+                    throw new Error('The Code project changed. Reopen the project chat and try again.');
+                }
+            }
             const chatOptions = {
-                // Also for a second try, which comes without the options of the first
-                ...withSubject(options, subject),
+                ...requestOptions,
+                ...(code ? codeRequest(code.file, requestOptions, projectTools) : {}),
                 ...(unpersonalized ? { system_prompt: undefined } : {}),
                 model: currentModelName,
                 session_id: isPrivateSession ? undefined : sessionId,
@@ -273,7 +367,21 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             if (!answerNow() || signal.aborted) return;
             // The Engine writes the request into its own log too; the first save of the chat leaves the copies out. Instructions of the user go first and move each message by one
             if (!isPrivateSession) chatStorageManager.asks(sessionId, sessionMessages, conversationMessages.length - (chatOptions.system_prompt && conversationMessages[0]?.role !== 'system' ? 0 : 1), conversationMessages[conversationMessages.length - 1]?.content);
+            if (code) {
+                lastActivity = Date.now();
+                showProcessing({ sessionId, label: 'Waiting for engine', loadingModel });
+                waiting = setInterval(() => {
+                    const seconds = Math.floor((Date.now() - lastActivity) / 1000);
+                    if (!terminalSeen && !signal.aborted && seconds >= 10) {
+                        showProcessing({ sessionId, label: 'Waiting for response · ' + seconds + 's' });
+                    }
+                }, 1000);
+            }
             await cluaizEngine.send(promptToSend, chatOptions, (chunk) => {
+                if (code && Date.now() - lastActivity >= 10000) {
+                    showProcessing(previous => previous?.label?.startsWith('Waiting for response · ') ? null : previous);
+                }
+                lastActivity = Date.now();
                 // Everything but more text comes after the text before it
                 if (chunk === '[DONE]' || (typeof chunk === 'object' && !chunk.reasoning && !chunk.content)) draw();
                 const liveStore = useChatStore.getState();
@@ -423,6 +531,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             failRequest(errorMessage(error));
         } finally {
             request?.end();
+            clearInterval(waiting);
             unsubscribeLoad?.();
             draw();
             stopSaves();
@@ -445,6 +554,20 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
             const currentStore = useChatStore.getState();
             if (finalStats && finalStats.tokens > 0) {
                 currentStore.setAnswerTelemetry(sessionId, assistantId, finalStats);
+            }
+            // A length stop can contain only reasoning. Keep the turn visible without
+            // replaying tool calls or treating a partial answer as a completed edit.
+            if (code && !request?.signal.aborted && answerNow()?.finishReason === 'length') {
+                updateAssistant(m => ({
+                    ...m,
+                    text: [m.text, 'Response limit reached. Check the project files before continuing.']
+                        .filter(Boolean).join('\n\n'),
+                }));
+            }
+            const stopped = answerNow();
+            if (code && !request?.signal.aborted && stopped?.finishReason === 'stop' &&
+                !stopped.text?.trim() && stopped.toolCalls?.length) {
+                updateAssistant(m => ({ ...m, text: 'The model stopped after a tool call without a final answer. Check the output before continuing.' }));
             }
             const answer = answerNow();
             if (answer && !answer.text && !answer.thinking && !answer.toolCalls?.length) {
@@ -476,9 +599,12 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
         if (isProfileViewer(useProfileAccess.getState().identity, session.orgId)) return;
 
         const targetAssistantMsg = session.messages[assistantMsgIndex];
-        if (!targetAssistantMsg) return;
+        if (!targetAssistantMsg || !canSendCode()) return;
         // Before the failed turn is removed: the send below would be refused
         if (creatingChat || store.streamingSessionId) { toast.info('An answer is still being written. Wait for it to finish, then try again.'); return; }
+
+        if (codeRoot && (!await checkCodeHistory(sessionId, session.messages) || !historyStillCurrent(sessionId, session.messages))) return;
+        const retryControls = codeRoot ? chatControlOptions(activeChatControls()) : undefined;
 
         // Find the preceding user message
         let userPrompt = '';
@@ -514,7 +640,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
             // 2. Prompt model to continue from the exact cutoff point
             const continuationPrompt = `Please continue your response directly from where you stopped. Do not repeat previous text. Last sentence was: "${partialText.slice(-100)}"`;
-            await handleSendMessage(continuationPrompt);
+            await handleSendMessage(continuationPrompt, retryControls);
         } else {
             // CLEAN RETRY FLOW:
             // 1. Remove the failed assistant message row and its user message turn
@@ -527,7 +653,7 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
 
             // 2. Re-send original user prompt cleanly
             if (userPrompt || userAttachments || userParts) {
-                await handleSendMessage(userPrompt, { attachments: userAttachments, parts: userParts });
+                await handleSendMessage(userPrompt, { ...retryControls, attachments: userAttachments, parts: userParts });
             }
         }
     };

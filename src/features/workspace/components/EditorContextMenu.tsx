@@ -1,4 +1,11 @@
 import React, { useEffect, useRef } from 'react';
+import type { useEditorView } from './useEditorView';
+import { ZoomIn, ZoomOut, Map, Binary } from '@cluaiz/ui/icon/lucide';
+import { RotateCcw, List } from '@cluaiz/ui/icon';
+import { toCssPx } from '@cluaiz/ui/utils';
+import { EditorGroups } from './EditorGroups';
+import { Settings2 } from '@cluaiz/ui/icon/lucide';
+import { useEditorSettingsStore } from '../../../store/workspace/useEditorSettingsStore';
 import ReactDOM from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Command, Search, AlignLeft, WrapText, FolderMinus, FolderPlus, Scissors, Copy, Clipboard, CheckSquare, X, Sparkles } from '@cluaiz/ui/icon';
@@ -10,6 +17,8 @@ interface EditorContextMenuProps {
     isOpen: boolean;
     onClose: () => void;
     editor: any;
+    settings?: () => void;
+    view?: ReturnType<typeof useEditorView>;
 }
 
 export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
@@ -17,8 +26,10 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
     y,
     isOpen,
     onClose,
+    settings, view,
     editor
 }) => {
+    const prefs = useEditorSettingsStore();
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -54,6 +65,14 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
         editor.focus();
 
         switch (actionId) {
+            case 'zoom_in': view?.zoom(1); break;
+            case 'zoom_out': view?.zoom(-1); break;
+            case 'zoom_reset': view?.zoom(0); break;
+            case 'settings': settings?.(); break;
+            case 'sticky': prefs.update('stickyScroll', !prefs.stickyScroll); break;
+            case 'map': view?.toggleMap(); break;
+            case 'numbers': view?.toggleLines(); break;
+            case 'line': editor.getAction('editor.action.gotoLine')?.run(); break;
             case 'ask_ai': {
                 const sel = editor.getSelection();
                 const model = editor.getModel();
@@ -85,7 +104,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                 editor.getAction('actions.find')?.run();
                 break;
             case 'toggle_wrap':
-                editor.getAction('editor.action.toggleWordWrap')?.run();
+                if (view) prefs.update('wordWrap', prefs.wordWrap === 'off' ? 'on' : 'off');
+                else editor.getAction('editor.action.toggleWordWrap')?.run();
                 break;
             case 'fold_all':
                 editor.getAction('editor.foldAll')?.run();
@@ -140,6 +160,17 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
     const menuItems = [
         { id: 'ask_ai', label: 'Ask AI with Selection', icon: Sparkles, shortcut: 'Ctrl+Shift+A' },
         { id: 'divider-0', isDivider: true },
+        ...(view ? [
+            { id: 'settings', label: 'Editor Settings', icon: Settings2 },
+            { id: 'sticky', label: prefs.stickyScroll ? 'Hide Sticky Scroll' : 'Show Sticky Scroll', icon: List },
+            { id: 'zoom_in', label: 'Zoom In', icon: ZoomIn },
+            { id: 'zoom_out', label: 'Zoom Out', icon: ZoomOut },
+            { id: 'zoom_reset', label: 'Reset Zoom', icon: RotateCcw, shortcut: view.size + ' px' },
+            { id: 'map', label: view.minimap ? 'Hide Minimap' : 'Show Minimap', icon: Map },
+            { id: 'numbers', label: view.lineNumbers === 'off' ? 'Show Line Numbers' : 'Hide Line Numbers', icon: Binary },
+            { id: 'line', label: 'Go to Line', icon: List, shortcut: 'Ctrl+G' },
+            { id: 'divider-view', isDivider: true },
+        ] : []),
         { id: 'command_palette', label: 'Command Palette', icon: Command, shortcut: 'F1' },
         { id: 'format', label: 'Format Document', icon: AlignLeft, shortcut: 'Shift+Alt+F' },
         { id: 'find', label: 'Find & Replace', icon: Search, shortcut: 'Ctrl+F' },
@@ -153,13 +184,17 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
         { id: 'select_all', label: 'Select All', icon: CheckSquare, shortcut: 'Ctrl+A' },
     ];
 
-    const menuWidth = 240;
-    const menuHeight = 360;
-    const adjustedX = typeof window !== 'undefined' ? Math.max(10, Math.min(x, window.innerWidth - menuWidth - 12)) : x;
-    const adjustedY = typeof window !== 'undefined' ? Math.max(10, Math.min(y, window.innerHeight - menuHeight - 12)) : y;
+    const menuWidth = view ? 308 : 240;
+    const menuHeight = view ? Math.min(620, toCssPx(window.innerHeight) - 24) : 360;
+    const adjustedX = typeof window !== 'undefined' ? Math.max(10, Math.min(toCssPx(x), toCssPx(window.innerWidth) - menuWidth - 12)) : x;
+    const adjustedY = typeof window !== 'undefined' ? Math.max(10, Math.min(toCssPx(y), toCssPx(window.innerHeight) - menuHeight - 12)) : y;
 
     if (typeof document === 'undefined') return null;
 
+    if (view) return ReactDOM.createPortal(
+        <div ref={menuRef} onContextMenu={e => e.preventDefault()} onClick={e => e.stopPropagation()}>
+            <EditorGroups x={toCssPx(x)} y={toCssPx(y)} items={menuItems} run={handleAction} />
+        </div>, document.body);
     return ReactDOM.createPortal(
         <AnimatePresence>
             <motion.div
@@ -171,6 +206,9 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                 style={{
                     position: 'fixed',
                     top: adjustedY,
+                    width: menuWidth,
+                    maxHeight: toCssPx(window.innerHeight) - adjustedY - 10,
+                    maxWidth: toCssPx(window.innerWidth) - 20,
                     left: adjustedX,
                     zIndex: 99999
                 }}
@@ -193,7 +231,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({
                 </div>
 
                 {/* Items */}
-                <div className="space-y-0.5 px-xs">
+                <div className="space-y-0.5 px-xs overflow-y-auto custom-scrollbar">
                     {menuItems.map((item) => {
                         if (item.isDivider) {
                             return <div key={item.id} className="h-px bg-white/5 my-xs mx-sm" />;

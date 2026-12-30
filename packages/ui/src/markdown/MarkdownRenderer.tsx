@@ -1,3 +1,5 @@
+import { BlockZoom, downloadBlock } from './BlockZoom';
+import { VisualBlock } from './VisualBlock';
 import React, { createContext, useContext, useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -87,7 +89,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     const [copied, setCopied] = useState(false);
     const tableContainerRef = useRef<HTMLDivElement | null>(null);
 
-    const handleCopyTable = () => {
+    const handleCopyTable = (save = false) => {
         if (!tableContainerRef.current) return;
         const rows = Array.from(tableContainerRef.current.querySelectorAll('tr'));
         if (!rows.length) return;
@@ -95,6 +97,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             const cells = Array.from(row.querySelectorAll('th, td'));
             return cells.map(c => c.textContent?.trim().replace(/\s+/g, ' ') || '').join('\t');
         }).join('\n');
+        if (save) return downloadBlock(new Blob([text], { type: 'text/tab-separated-values' }), 'table.tsv');
         navigator.clipboard.writeText(text);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -110,7 +113,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 headerExtra={<div className="flex items-center gap-[var(--space-xs)]">
                         <IconButton
                             size="sm"
-                            onClick={handleCopyTable}
+                            onClick={() => handleCopyTable()}
                             aria-label={copied ? "Copied table data!" : "Copy Table Data"}
                             title={copied ? "Copied table data!" : "Copy Table Data"}
                             className={copied ? "text-[var(--status-success)] hover:text-[var(--status-success)]" : undefined}
@@ -119,11 +122,13 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                         </IconButton>
                     </div>}
                 scrollBody={false} bodyClassName="flex min-h-0 flex-1 flex-col p-0">
+                    <BlockZoom download={() => handleCopyTable(true)}>
                     <div className="flex-1 overflow-auto custom-scrollbar p-lg bg-[var(--bg-primary)]">
                         <table className="min-w-full text-left border-collapse border border-[var(--border-color)] rounded-[var(--radius-lg)]">
                             {children}
                         </table>
                     </div>
+                    </BlockZoom>
             </Dialog>
 
             <div className="my-xl w-full max-w-full border border-[var(--border-color)] bg-[var(--bg-primary)] rounded-[var(--radius-lg)] overflow-hidden group">
@@ -135,7 +140,7 @@ const MarkdownTable: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     <div className="flex items-center gap-[var(--space-1)]">
                         <IconButton
                             size="xs"
-                            onClick={handleCopyTable}
+                            onClick={() => handleCopyTable()}
                             aria-label={copied ? "Copied table data!" : "Copy Table Data"}
                             title={copied ? "Copied table data!" : "Copy Table Data"}
                             className={cn(
@@ -559,7 +564,7 @@ const MarkdownRendererBase: React.FC<MarkdownRendererProps> = ({
             if (renderImage) return <>{renderImage({ src, alt })}</>;
             return (
                 <figure className="my-2xl">
-                    <img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" />
+                    <VisualBlock name="image"><img src={src} alt={alt ?? ""} className="w-full border border-[var(--border-color)] rounded-[var(--radius-lg)]" /></VisualBlock>
                     {alt && (
                         <figcaption className="mt-sm text-center text-2xs font-mono uppercase tracking-widest text-[var(--text-muted)]">
                             {alt}

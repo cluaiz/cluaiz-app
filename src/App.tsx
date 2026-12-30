@@ -1,7 +1,9 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { ThemeProvider } from './core/ThemeProvider';
 import { AppShell } from './components/layout/AppShell';
+import { CODE_WORKSPACE_ENABLED } from './store/workspace/useProjectStore';
+const CodePage = lazy(() => import('./features/workspace/components/CodePage'));
 import { ChatWorkspace } from './features/chat/components/ChatWorkspace';
 import { SidebarContent } from './components/layout/SidebarContent';
 import { BubbleLauncher } from './components/layout/BubbleLauncher';
@@ -327,6 +329,8 @@ function MainAppContent() {
                         <ApiWorkspace />
                     ) : activeView === 'automation' ? (
                         <AutomationWorkspace sidebar={automationSidebar} flyout={automationFlyout} />
+                    ) : activeView === 'code' && CODE_WORKSPACE_ENABLED ? (
+                        <Suspense fallback={<div role="status">Opening Code…</div>}><CodePage /></Suspense>
                     ) : activeView === 'library' ? (
                         <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.library} opening={<LibraryOpening />} />
                     ) : activeView === 'extensions' ? (

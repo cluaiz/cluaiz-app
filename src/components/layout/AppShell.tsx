@@ -39,7 +39,7 @@ export function AppShell({ sidebarContent, mainContent, rightPanelContent, onSta
     const viewport = useViewport();
     const mobilePane = useLayoutStore(state => state.mobilePane);
     const drawerOpen = useLayoutStore(state => state.drawerOpen);
-    const inLibrary = useLayoutStore(state => state.activeView === 'library'), noPanel = useLayoutStore(state => hasNoPanel(state.activeView));
+    const inLibrary = useLayoutStore(state => state.activeView === 'library' || state.activeView === 'code'), noPanel = useLayoutStore(state => hasNoPanel(state.activeView));
     const phoneList = viewport === 'phone' && !!sidebarContent && mobilePane === 'list' && !inLibrary;
     // The Agents page draws its own menu in the list, so it stays there, unseen, while the list is open
     const pageBehindList = useLayoutStore(state => state.activeView === 'automation') && phoneList;

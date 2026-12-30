@@ -1,16 +1,23 @@
-import { RecentWorkspaces } from './RecentWorkspaces';
+import { FileReview, ReopenReview } from './FileReview';
+import { FileLabel } from '@cluaiz/ui/display';
+import { useViewport } from '../../../core/viewport';
+import { CodeLanding } from './CodeLanding';
+import { openCode } from '../../notebook/openProjectIde';
+import { projectsApi } from '../../../api/engine/projects/projects.api';
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Maximize2, Minimize2, X, FolderGit2, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight, Lucide } from '@cluaiz/ui/icon';
-import { useProjectStore, pickFolderFromOS, syncFileToDisk } from '../../../store/workspace/useProjectStore';
+import { Maximize2, Minimize2, X, ChevronDown, FileCode, FilePlus, FolderPlus, FileUp, FolderUp, Terminal, LogOut, LayoutGrid, Pin, Loader2, ArrowLeftRight, Lucide } from '@cluaiz/ui/icon';
+import { onWorkToolFinished } from '../../../core/workFileChanges';
+import { useProjectStore, pickFolderFromOS, refreshCodeFiles } from '../../../store/workspace/useProjectStore';
 import { InbuiltBrowserSurface, useBrowserStore } from '../../browser';
 import { WorkspaceFileTree, getFileExtension } from './WorkspaceFileTree';
 import { WorkspaceTerminal } from './WorkspaceTerminal';
+import { useEditorView } from './useEditorView';
 import { EditorContextMenu } from './EditorContextMenu';
 import { EditorTabContextMenu } from './EditorTabContextMenu';
 import { EditorSettingsTab } from './EditorSettingsTab';
 import { useEditorSettingsStore, buildMonacoOptions } from '../../../store/workspace/useEditorSettingsStore';
 import { Settings2 } from '@cluaiz/ui/icon/lucide';
-import { CodeEditor } from '@cluaiz/ui/code';
+import { CodeBreadcrumbs, CodeEditor } from '@cluaiz/ui/code';
 import { ResizableDivider } from '@cluaiz/ui/layout';
 import { useLayoutStore } from '../../../store/ui/useLayoutStore';
 import { Tooltip } from '@cluaiz/ui/feedback';
@@ -19,10 +26,10 @@ import { FileIcon } from 'react-material-icon-theme';
 import { FilePreviewDispatcher, isPreviewableFile } from '../../../components/preview/FilePreviewDispatcher';
 import { EditorLoadingSkeleton } from '../../../components/preview/EditorLoadingSkeleton';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
-import { CluaizLogo } from '../../../components/ui/CluaizLogo';
+import { toast } from '@cluaiz/ui/feedback';
 import { SidebarToggleIcon } from '../../../components/layout/SidebarToggleIcon';
 
-export const WorkspaceEditorPane: React.FC = () => {
+export const WorkspaceEditorPane: React.FC<{ code?: boolean }> = ({ code }) => {
     const {
         projects,
         activeProjectId,
@@ -39,9 +46,6 @@ export const WorkspaceEditorPane: React.FC = () => {
         getActiveFile,
         syncFromDisk,
         openFolder,
-        recentWorkspaces,
-        loadRecentWorkspaces,
-        openEngineProject,
         isSyncing,
         isLoadingFile,
         setActiveProject,
@@ -51,8 +55,11 @@ export const WorkspaceEditorPane: React.FC = () => {
 
     const { splitPaneWidth, setSplitPaneWidth, splitReversed, toggleSplitReversed, workspaceSidebarOpen, setWorkspaceSidebarOpen, workspaceMaximized, setWorkspaceMaximized } = useLayoutStore();
     const isMaximized = workspaceMaximized;
-    const isSidebarOpen = workspaceSidebarOpen;
+    const phone = useViewport() === 'phone' && code;
+    const [phoneExplorer, setPhoneExplorer] = useState(false);
+    const isSidebarOpen = phone ? phoneExplorer : workspaceSidebarOpen;
     const setIsSidebarOpen = (valOrFn: boolean | ((prev: boolean) => boolean)) => {
+        if (phone) return setPhoneExplorer(valOrFn);
         if (typeof valOrFn === 'function') {
             setWorkspaceSidebarOpen(valOrFn(workspaceSidebarOpen));
         } else {
@@ -61,12 +68,12 @@ export const WorkspaceEditorPane: React.FC = () => {
     };
     const [sidebarWidth, setSidebarWidth] = useState(230);
     const [isOpeningFolder, setIsOpeningFolder] = useState(false);
-    const [openingWorkspacePath, setOpeningWorkspacePath] = useState<string | null>(null);
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number; editor: any } | null>(null);
     const [fileMenuOpen, setFileMenuOpen] = useState(false);
     const [settingsTabOpen, setSettingsTabOpen] = useState(false);
     const [settingsTabActive, setSettingsTabActive] = useState(false);
     const editorSettings = useEditorSettingsStore();
+    const editorView = useEditorView();
     const [isTerminalOpen, setIsTerminalOpen] = useState(false);
     const [terminalTarget, setTerminalTarget] = useState<{ path: string; type: 'folder' | 'file' | 'root'; token: number }>({
         path: '',
@@ -90,14 +97,31 @@ export const WorkspaceEditorPane: React.FC = () => {
     const activeFile = getActiveFile();
     const { tabs: browserTabs, activeTabId: activeBrowserTabId, setActiveTab: setActiveBrowserTab, closeTab: closeBrowserTab } = useBrowserStore();
     const activeBrowserTab = browserTabs.find((t) => t.id === activeBrowserTabId) ?? null;
+    const expandedPaths = useRef<string[]>([]);
     useEffect(() => {
-        if (!activeProject) void loadRecentWorkspaces().catch((error) => console.warn('Could not load recent projects:', error));
-    }, [activeProject, loadRecentWorkspaces]);
-
-    const cleanRecentWorkspaces = (recentWorkspaces || [])
-        .filter(rw => !rw.path.startsWith('#<') && !rw.name.includes('CLIXML') && !rw.path.includes('CLIXML'))
-        .slice(0, 5);
-
+        const root = activeProject?.rootPath;
+        if (!code || !activeProjectId || !root) return;
+        let disposed = false, busy = false, pending = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const refresh = async () => {
+            if (disposed || busy) return;
+            busy = true;
+            try {
+                while (pending && !disposed) {
+                    pending = false;
+                    await refreshCodeFiles(activeProjectId, root, expandedPaths.current);
+                }
+            } catch (error) {
+                console.warn('Code file refresh failed', error);
+            } finally { busy = false; }
+        };
+        const unsubscribe = onWorkToolFinished(activeProjectId, () => {
+            pending = true;
+            clearTimeout(timer);
+            timer = setTimeout(refresh, 150);
+        });
+        return () => { disposed = true; clearTimeout(timer); unsubscribe(); };
+    }, [code, activeProjectId, activeProject?.rootPath]);
     // Auto-sync files from physical disk on mount / active project change / window focus
     React.useEffect(() => {
         if (activeProjectId) {
@@ -139,7 +163,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                 e.preventDefault();
                 e.stopPropagation();
                 if (activeFile && activeProject.rootPath) {
-                    syncFileToDisk(activeProject.rootPath, activeFile.path, activeFile.content);
+                    updateFileContent(activeFile.path, activeFile.content);
                 }
                 return;
             }
@@ -242,13 +266,14 @@ export const WorkspaceEditorPane: React.FC = () => {
     const toggleMaximize = () => {
         if (isMaximized) {
             setWorkspaceMaximized(false);
-            if (splitPaneWidth <= 0) setSplitPaneWidth(50);
+            if (!code && splitPaneWidth <= 0) setSplitPaneWidth(50);
         } else {
             setWorkspaceMaximized(true);
         }
     };
 
     const handleClose = () => {
+        if (code) return openCode();
         closeWorkspace();
         setWorkspaceMaximized(false);
         setSplitPaneWidth(100);
@@ -261,18 +286,18 @@ export const WorkspaceEditorPane: React.FC = () => {
             <Tooltip title={isMaximized ? "Restore split" : "Maximize editor"}>
                 <button
                     type="button"
-                    onClick={toggleMaximize}
+                    hidden={phone} onClick={toggleMaximize}
                     aria-label={isMaximized ? "Restore split" : "Maximize editor"}
                     className="ui-icon-btn"
                 >
                     {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
                 </button>
             </Tooltip>
-            <Tooltip title="Close workspace">
+            <Tooltip title={code ? 'Close Project' : 'Close workspace'}>
                 <button
                     type="button"
                     onClick={handleClose}
-                    aria-label="Close workspace"
+                    aria-label={code ? 'Close Project' : 'Close workspace'}
                     className="ui-icon-btn hover:text-[var(--status-error)]"
                 >
                     <X className="w-3.5 h-3.5" />
@@ -294,31 +319,26 @@ export const WorkspaceEditorPane: React.FC = () => {
     };
 
     const handleOpenFolder = async () => {
-        if (isOpeningFolder || openingWorkspacePath) return;
+        const previous = location.href;
+        if (isOpeningFolder) return;
         setIsOpeningFolder(true);
         try {
             const path = await pickFolderFromOS();
             if (path && path.trim() && !path.startsWith('#<') && !path.includes('CLIXML')) {
-                await openFolder(path.trim());
+                if (code) {
+                    if (location.href !== previous) return;
+                    const { project } = await projectsApi.link(path.trim());
+                    if (location.href === previous) openCode(project.id);
+                } else await openFolder(path.trim());
             }
         } catch (err) {
-            console.error('Failed to open folder:', err);
+            toast.error(err instanceof Error ? err.message : 'Could not open folder');
         } finally {
             setIsOpeningFolder(false);
         }
     };
 
-    const handleOpenRecentWorkspace = async (id: string, path: string) => {
-        if (openingWorkspacePath || isOpeningFolder) return;
-        setOpeningWorkspacePath(path);
-        try {
-            await openEngineProject(id);
-        } catch (err) {
-            console.error('Failed to open recent workspace:', err);
-        } finally {
-            setOpeningWorkspacePath(null);
-        }
-    };
+
 
 
 
@@ -401,89 +421,7 @@ export const WorkspaceEditorPane: React.FC = () => {
         setIsTerminalOpen(true);
     };
 
-    if (!activeProject) {
-        return (
-            <div className="h-full w-full flex flex-col bg-[var(--bg-primary)] overflow-hidden font-mono select-none relative">
-                {/* Hidden Native File Pickers */}
-                <input
-                    type="file"
-                    ref={fileInputRef}
-                    className="hidden"
-                    onChange={handleOpenFile}
-                />
-
-                {/* Top Workspace Header Bar (Theme Matched) */}
-                <div className="h-10 border-b border-[var(--border-color)]/70 bg-[var(--bg-secondary)] flex items-center justify-between px-md flex-shrink-0">
-                    <div className="flex items-center gap-sm">
-                        <CluaizLogo size={16} alt="Workspace Logo" />
-                        <span className="text-sm font-semibold text-[var(--text-primary)]">Workspace</span>
-                    </div>
-                    {renderHeaderActions()}
-                </div>
-
-                {/* Empty Workspace Hero Area */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col p-xl text-[var(--text-secondary)] font-sans">
-                    <div className="max-w-sm w-full mx-auto my-auto flex flex-col items-center text-center py-xl">
-                        {/* Centered Cluaiz Logo */}
-                        <CluaizLogo
-                            size={56}
-                            glow
-                            interactive
-                            className="mb-md"
-                            alt="Cluaiz Logo"
-                        />
-                        <h2 className="text-lg font-semibold text-[var(--text-primary)] tracking-wide mb-xl">
-                            Cluaiz
-                        </h2>
-
-                        <button 
-                            type="button" 
-                            disabled={isOpeningFolder || !!openingWorkspacePath}
-                            onClick={handleOpenFolder} 
-                            className="w-full py-2.5 px-lg rounded-[var(--radius-md)] ui-btn-primary font-medium text-sm flex items-center justify-center gap-sm shadow-[var(--shadow-md)] cursor-pointer disabled:opacity-disabled"
-                        >
-                            {isOpeningFolder ? (
-                                <>
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Opening Folder...</span>
-                                </>
-                            ) : (
-                                <>
-                                    <FolderUp className="w-4 h-4" />
-                                    <span>Open Folder</span>
-                                </>
-                            )}
-                        </button>
-                        <button 
-                            type="button" 
-                            onClick={() => setIsTerminalOpen(true)} 
-                            className="w-full mt-2.5 py-2.5 px-lg rounded-[var(--radius-md)] ui-btn-secondary font-medium text-sm flex items-center justify-center gap-sm cursor-pointer"
-                        >
-                            <Terminal className="w-4 h-4 text-[var(--accent-color)]" />
-                            <span>Open Terminal</span>
-                        </button>
-
-                        <RecentWorkspaces
-                            workspaces={cleanRecentWorkspaces}
-                            openingPath={openingWorkspacePath}
-                            onOpen={handleOpenRecentWorkspace}
-                        />
-                    </div>
-                </div>
-
-                {/* Bottom Integrated Terminal (Usable even without active project) */}
-                <WorkspaceTerminal
-                    isOpen={isTerminalOpen}
-                    onClose={() => setIsTerminalOpen(false)}
-                    terminalTarget={terminalTarget}
-                    files={{}}
-                    projectName="terminal"
-                    rootPath=""
-                    onOpenFile={(path) => handleSelectFile(path)}
-                />
-            </div>
-        );
-    }
+    if (!activeProject) return <CodeLanding embedded onClose={handleClose} />;
 
     return (
         <div className="h-full w-full flex flex-col bg-[var(--bg-primary)] overflow-hidden font-mono select-none">
@@ -528,15 +466,15 @@ export const WorkspaceEditorPane: React.FC = () => {
                                         <Terminal className="w-3.5 h-3.5 text-cyan-400" /><span>Open Terminal</span>
                                     </button>
                                     <div className="my-xs border-t border-[var(--border-color)]/60" />
-                                    <button type="button" onClick={() => { setFileMenuOpen(false); setActiveProject(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                                        <LayoutGrid className="w-3.5 h-3.5 text-indigo-400" /><span>Open Workspace</span>
+                                    <button type="button" onClick={() => { setFileMenuOpen(false); if (code) openCode(); else setActiveProject(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                                        <LayoutGrid className="w-3.5 h-3.5 text-indigo-400" /><span> {code ? 'Recent Projects' : 'Open Workspace'}</span>
                                     </button>
                                     <button type="button" onClick={() => { setFileMenuOpen(false); setSettingsTabOpen(true); setSettingsTabActive(true); setActiveBrowserTab(null); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-black/5 dark:hover:bg-white/10 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
                                         <Settings2 className="w-3.5 h-3.5 text-[var(--text-muted)]" /><span>Settings</span>
                                     </button>
                                     <div className="my-xs border-t border-[var(--border-color)]/60" />
                                     <button type="button" onClick={() => { setFileMenuOpen(false); handleClose(); }} className="w-full flex items-center gap-sm px-2.5 py-1.5 rounded-sm hover:bg-[var(--status-error)]/20 text-left text-[var(--status-error)] hover:brightness-125 transition-colors">
-                                        <LogOut className="w-3.5 h-3.5" /><span>Close Workspace</span>
+                                        <LogOut className="w-3.5 h-3.5" /><span>{code ? 'Close Project' : 'Close Workspace'}</span>
                                     </button>
                                 </div>
                             </>
@@ -590,7 +528,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                                 icon: <FileIcon fileName={file.name} fileExtension={getFileExtension(file.name)} languageId={getFileExtension(file.name)} size={13} />,
                                 label: (
                                     <span className="flex items-center gap-1.5 font-mono">
-                                        <span className="truncate max-w-[130px]">{file.name}</span>
+                                        <span className="max-w-[130px]"><FileLabel name={file.name} /></span>
                                         {isPinned && <Pin className="w-2.5 h-2.5 text-[var(--status-warning)] -rotate-45 shrink-0" />}
                                         {file.isModified && <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-color)]" />}
                                     </span>
@@ -649,6 +587,7 @@ export const WorkspaceEditorPane: React.FC = () => {
                             className="h-full border-r border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/60 flex-shrink-0 overflow-hidden"
                         >
                             <WorkspaceFileTree
+                                expandedPaths={expandedPaths}
                                 files={treeFiles}
                                 folders={activeProject.folders || []}
                                 activeFilePath={activeProject.activeFilePath}
@@ -661,7 +600,13 @@ export const WorkspaceEditorPane: React.FC = () => {
                                 onRenameFile={(oldP, newP) => renameFile(oldP, newP)}
                                 onCopyFile={(srcP, destP) => copyFile(srcP, destP)}
                                 onOpenTerminal={handleOpenTerminal}
-                                onRefresh={() => syncFromDisk()}
+                                onRefresh={async () => {
+                                    if (activeProjectId && activeProject.rootPath) {
+                                        await refreshCodeFiles(activeProjectId, activeProject.rootPath, expandedPaths.current);
+                                    } else {
+                                        await syncFromDisk();
+                                    }
+                                }}
                                 isSyncing={isSyncing}
                             />
                         </div>
@@ -684,32 +629,20 @@ export const WorkspaceEditorPane: React.FC = () => {
                         <InbuiltBrowserSurface tab={activeBrowserTab} />
                     ) : activeFile ? (
                         <>
-                            {/* VS Code Style Breadcrumbs Bar */}
-                            <div className="h-6 border-b border-[var(--border-color)]/60 bg-[var(--bg-secondary)]/40 flex items-center px-md text-xs font-mono text-[var(--text-muted)] gap-1.5 flex-shrink-0 select-none overflow-x-auto custom-scrollbar">
-                                <span className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-xs">
-                                    <FolderGit2 className="w-3 h-3 text-[var(--accent-color)]" />
-                                    {activeProject.name || 'Workspace'}
-                                </span>
-                                {activeFile.path.split('/').map((seg, idx, arr) => {
-                                    const isLast = idx === arr.length - 1;
-                                    return (
-                                        <React.Fragment key={idx}>
-                                            <span className="text-[var(--text-muted)]/50">/</span>
-                                            <span className={isLast ? 'text-[var(--text-primary)] font-medium flex items-center gap-xs' : 'text-[var(--text-muted)]'}>
-                                                {isLast && <FileIcon fileName={seg} fileExtension={getFileExtension(seg)} languageId={getFileExtension(seg)} size={12} />}
-                                                {seg}
-                                            </span>
-                                        </React.Fragment>
-                                    );
-                                })}
-                            </div>
+                            {(!code || !/\.pdf$/i.test(activeFile.name)) && (
+                                <CodeBreadcrumbs projectName={activeProject.name || 'Workspace'} path={activeFile.path} />
+                            )}
 
+                            {code && activeFile.reviewBase === undefined && activeFile.rejectedVersion !== undefined && <ReopenReview file={activeFile} />}
                             {/* Monaco Editor or Rich Preview / Loading Skeleton */}
                             <div className="flex-1 overflow-hidden relative">
                                 {(() => {
                                     const fullFilePath = resolveDiskPath(activeProject?.rootPath || '', activeFile.path) || activeFile.path;
                                     if (isLoadingFile) {
                                         return <EditorLoadingSkeleton fileName={activeFile.name} />;
+                                    }
+                                    if (code && activeProjectId && activeProject.rootPath && activeFile.reviewBase !== undefined) {
+                                        return <FileReview key={activeFile.path} file={activeFile} projectId={activeProjectId} root={activeProject.rootPath} />;
                                     }
                                     if (isPreviewableFile(activeFile.name)) {
                                         return (
@@ -736,9 +669,10 @@ export const WorkspaceEditorPane: React.FC = () => {
                                             showMinimap={editorSettings.minimap}
                                             showStatusBar={editorSettings.showStatusBar}
                                             theme={editorSettings.editorTheme === 'auto' ? undefined : editorSettings.editorTheme}
-                                            editorOptions={buildMonacoOptions(editorSettings)}
+                                            editorOptions={buildMonacoOptions({ ...editorSettings, fontSize: editorView.size, mouseWheelZoom: false })}
                                             onMount={(editor) => {
                                                 editorInstanceRef.current = editor;
+                                                editorView.attach(editor);
                                                 if (pendingNavRef.current && activeFile && (
                                                     activeFile.path === pendingNavRef.current.path || 
                                                     pendingNavRef.current.path.endsWith(activeFile.path) ||
@@ -765,6 +699,7 @@ export const WorkspaceEditorPane: React.FC = () => {
 
                     {/* Bottom Integrated Terminal Panel */}
                     <WorkspaceTerminal
+                        onRestore={() => setIsTerminalOpen(true)}
                         isOpen={isTerminalOpen}
                         onClose={() => setIsTerminalOpen(false)}
                         terminalTarget={terminalTarget}
@@ -779,6 +714,8 @@ export const WorkspaceEditorPane: React.FC = () => {
             {/* Custom Dark Rounded Context Menu */}
             {contextMenu && (
                 <EditorContextMenu
+                    view={editorView}
+                    settings={() => { setSettingsTabOpen(true); setSettingsTabActive(true); setActiveBrowserTab(null); }}
                     x={contextMenu.x}
                     y={contextMenu.y}
                     isOpen={!!contextMenu}

@@ -11,8 +11,8 @@ export function RecentWorkspaces({ workspaces, openingPath, onOpen }: RecentWork
     return (
         <div className="w-full mt-2xl text-left">
             <div className="flex items-center justify-between mb-sm">
-                <h4 className="text-sm font-semibold text-[var(--text-muted)]">Workspaces</h4>
-                <span className="text-2xs text-[var(--text-muted)] font-mono">Recent</span>
+                <h4 className="text-sm font-semibold text-[var(--text-muted)]">Recent Projects</h4>
+
             </div>
 
             {workspaces.length > 0 ? (
@@ -21,7 +21,9 @@ export function RecentWorkspaces({ workspaces, openingPath, onOpen }: RecentWork
                         const isThisOpening = openingPath === rw.path;
                         return (
                             <div
-                                key={rw.path}
+                                key={rw.id}
+                                role="button" tabIndex={0}
+                                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(rw.id, rw.path); } }}
                                 onClick={() => onOpen(rw.id, rw.path)}
                                 className={`group p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] border border-[var(--border-color)]/60 hover:border-[var(--border-color)] cursor-pointer transition-all flex items-center justify-between ${
                                     isThisOpening ? 'opacity-80 border-[var(--accent-color)]/60 bg-[var(--accent-color)]/5' : ''
@@ -52,7 +54,7 @@ export function RecentWorkspaces({ workspaces, openingPath, onOpen }: RecentWork
                 </div>
             ) : (
                 <div className="p-3.5 rounded-[var(--radius-lg)] border border-dashed border-[var(--border-color)]/60 text-[var(--text-muted)] text-xs text-center font-mono">
-                    No recent workspaces. Click Open Folder to start.
+                    No recent projects. Click Open Folder to start.
                 </div>
             )}
         </div>

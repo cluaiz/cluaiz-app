@@ -16,7 +16,6 @@ const fields: ControlField[] = [
     { name: 'readOnly', kind: 'boolean', default: false },
     { name: 'showLineNumbers', kind: 'boolean', default: true },
     { name: 'height', kind: 'range', min: 160, max: 480, step: 20, unit: 'px', default: 280 },
-    { name: 'showToolbar', kind: 'boolean', default: true },
     { name: 'showStatusBar', kind: 'boolean', default: true },
 ];
 
@@ -26,11 +25,11 @@ function Demo({ values = {}, initial = SAMPLE }: { values?: ControlValues; initi
     return h('div', { className: 'w-full' },
         h(Suspense, { fallback: h(Spinner, null) },
             // key: line numbers and the diff mode are read when the editor mounts
-            h(CodeEditor, { key: `${props.showLineNumbers}-${props.diff}`, value, onChange: setValue, original: ORIGINAL, minHeight: 160, ...props })));
+            h(CodeEditor, { key: `${props.showLineNumbers}-${props.diff}`, value, onChange: setValue, original: ORIGINAL, fileName: 'config.json', minHeight: 160, ...props })));
 }
 
 const USAGE = (attrs: string) => `const [value, setValue] = useState('{ "model": "qwen3-8b" }');
-<CodeEditor value={value} onChange={setValue}${attrs} />`;
+<CodeEditor fileName="config.json" value={value} onChange={setValue}${attrs} />`;
 
 const doc: ComponentDoc = {
     id: 'code-editor',
@@ -51,7 +50,7 @@ const doc: ComponentDoc = {
         { name: 'initialRenderSideBySide', type: 'boolean', default: 'true', description: 'Diff mode: side by side at start; false starts inline.' },
         { name: 'height', type: 'string | number', default: "'100%'", description: 'Editor height.' },
         { name: 'minHeight', type: 'string | number', default: '240', description: 'Smallest height outside full screen.' },
-        { name: 'showToolbar', type: 'boolean', default: 'true', description: 'The toolbar above the editor.' },
+        { name: 'showToolbar', type: 'boolean', description: 'By default fileName shows the Cluaiz breadcrumb. False hides the header. True enables the optional tools.' },
         { name: 'showStatusBar', type: 'boolean', default: 'true', description: 'The line, column and settings strip under it.' },
         { name: 'showLineNumbers', type: 'boolean', default: 'true', description: 'Start value of the line-number toggle.' },
         { name: 'showMinimap', type: 'boolean', default: 'false', description: 'Start value of the minimap toggle.' },

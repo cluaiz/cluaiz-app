@@ -94,12 +94,13 @@ export const readFileFromDisk = async (rootPath: string | undefined, filePath: s
 export const listFilesFromDisk = async (
     targetDir: string | undefined,
     rootPath?: string,
-    recursive: boolean = false
+    recursive: boolean = false,
+    onPartial?: () => void
 ): Promise<DiskItem[]> => {
     if (!targetDir) return [];
     try {
         const root = rootPath || targetDir;
-        const items = await listDiskDirFast(targetDir, root, recursive);
+        const items = await listDiskDirFast(targetDir, root, recursive, onPartial);
         if (items && items.length > 0) {
             return items.map(item => ({
                 path: item.path,

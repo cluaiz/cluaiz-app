@@ -61,7 +61,7 @@ export async function writeDiskFileFast(path: string, content: string): Promise<
  * Native Directory Lister
  * Delegates to fsApi.listDir (handles FFI or HTTP dynamically).
  */
-export async function listDiskDirFast(dirPath: string, rootPath?: string, recursive: boolean = false): Promise<DiskItemNative[]> {
+export async function listDiskDirFast(dirPath: string, rootPath?: string, recursive: boolean = false, onPartial?: () => void): Promise<DiskItemNative[]> {
     if (!dirPath) return [];
     try {
         const res = await fsApi.listDir({
@@ -69,6 +69,7 @@ export async function listDiskDirFast(dirPath: string, rootPath?: string, recurs
             root_path: rootPath || dirPath,
             recursive,
         });
+        if (res.truncated || res.skipped) onPartial?.();
         return res?.items || [];
     } catch (err: any) {
         console.error('[engineBridge] listDiskDirFast error:', err);

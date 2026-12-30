@@ -1,3 +1,4 @@
+import { VisualBlock } from './VisualBlock';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CodeBlock } from './CodeBlock';
 import { diagramText } from '../chat/visual/diagram';
@@ -89,7 +90,7 @@ export function MermaidDiagram({ content, themeKey, fallback }: MermaidDiagramPr
     }, [content, id, themeKey]);
     if (result.failed) return <>{fallback ?? <CodeBlock language="mermaid" value={content} />}</>;
     return <figure className="my-lg max-w-full overflow-auto" data-mermaid-diagram>
-        {result.svg ? <div role="img" aria-label="Mermaid diagram" dangerouslySetInnerHTML={{ __html: result.svg }} />
+        {result.svg ? <VisualBlock name="diagram"><div className="[&_svg]:mx-auto" role="img" aria-label="Mermaid diagram" dangerouslySetInnerHTML={{ __html: result.svg }} /></VisualBlock>
             : <div role="status" aria-label="Drawing the diagram" className="h-16 animate-pulse rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] motion-reduce:animate-none" />}
     </figure>;
 }

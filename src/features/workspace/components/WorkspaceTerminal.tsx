@@ -5,13 +5,17 @@ import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { ProjectFile } from '../types';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
+import { terminalInput } from '../hooks/terminalInput';
 import { useTerminalHost } from '../hooks/useTerminalHost';
+import { taskKey, savedTabs, ticket } from '../hooks/terminalTasks';
+import { useBrowserStore } from '../../browser/useBrowserStore';
+import { useProfileAccess } from '../../profile/ProfileAccessState';
 import { useTerminalExecution } from '../hooks/useTerminalExecution';
 import { terminalPath, changeTerminalDirectory, completeTerminalPath, terminalCommand } from '../hooks/terminalPaths';
 import { Button } from '@cluaiz/ui/button';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
 import { themeKey, useThemeStore } from '../../../store/ui/useThemeStore';
-import { useProjectStore } from '../../../store/workspace/useProjectStore';
+import { useProjectStore, waitForWorkspaceWrites } from '../../../store/workspace/useProjectStore';
 
 export interface TerminalTarget {
     path: string;
@@ -33,6 +37,7 @@ export interface TerminalSession {
 interface WorkspaceTerminalProps {
     isOpen: boolean;
     onClose: () => void;
+    onRestore?: () => void;
     cwd?: string;
     terminalTarget?: TerminalTarget;
     files: Record<string, ProjectFile>;
@@ -43,7 +48,7 @@ interface WorkspaceTerminalProps {
 
 export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
     isOpen,
-    onClose,
+    onClose, onRestore,
     cwd: initialCwd,
     terminalTarget,
     projectName = 'workspace',
@@ -63,7 +68,9 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
     const [isExecuting, setIsExecuting] = useState(false);
     const isExecutingRef = useRef(isExecuting);
     isExecutingRef.current = isExecuting;
-    const origin = JSON.stringify([connection, host.workspace]);
+    const user = useProfileAccess(s => s.identity?.user.id);
+    const org = useProfileAccess(s => s.identity?.working_org);
+    const origin = JSON.stringify([connection, host.workspace, user, org]);
 
     // Multi-session state
     const [sessions, setSessions] = useState<TerminalSession[]>([
@@ -79,16 +86,35 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
         }
     ]);
     const [activeSessionId, setActiveSessionId] = useState<string>('sess-1');
-    const execution = useTerminalExecution(JSON.stringify([isOpen, connection, activeSessionId, host.ready, host.workspace]));
+    const restored = useRef('');
+    useEffect(() => {
+        if (!rootPath || !onRestore) return;
+        const scope = JSON.stringify([connection, rootPath, user, org]);
+        if (restored.current === scope) return;
+        restored.current = scope;
+        if (savedTabs(scope).some(tab => ticket(taskKey(scope, tab)))) onRestore();
+    }, [rootPath, user, org, connection, onRestore]);
+    const key = taskKey(origin, activeSessionId);
+    const execution = useTerminalExecution(JSON.stringify([isOpen, host.ready, key]), key);
+    const [elapsed, setElapsed] = useState(0);
+    useEffect(() => {
+        if (!isExecuting) return;
+        const start = ticket(key)?.start ?? Date.now();
+        const tick = () => setElapsed(Math.floor((Date.now() - start) / 1000));
+        tick();
+        const timer = setInterval(tick, 1000);
+        return () => clearInterval(timer);
+    }, [isExecuting, key]);
     useEffect(() => { isExecutingRef.current = false; setIsExecuting(false); }, [isOpen, connection, activeSessionId, host.ready, host.workspace]);
     useEffect(() => {
         if (!host.ready) return;
-        setSessions([{ id: 'sess-1', origin, displayName: projectName || 'terminal', targetType: 'root',
-            shellType: defaultShell, cwd: host.workspace, commandHistory: [], historyIndex: null }]);
-        setActiveSessionId('sess-1');
-    }, [connection, host.ready]);
+        setSessions(savedTabs(origin).map(id => ({ id, origin, displayName: projectName || 'terminal', targetType: 'root',
+            shellType: defaultShell, cwd: host.workspace, commandHistory: [], historyIndex: null })));
+        setActiveSessionId(savedTabs(origin).find(tab => ticket(taskKey(origin, tab))) ?? 'sess-1');
+    }, [origin, host.ready]);
 
     const terminalContainerRef = useRef<HTMLDivElement>(null);
+    const pasteRef = useRef<(() => void) | null>(null);
     const xtermRef = useRef<XTerm | null>(null);
     const fitAddonRef = useRef<FitAddon | null>(null);
     const isResizingRef = useRef(false);
@@ -235,7 +261,9 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
             }
 
             // Engine chooses cmd/sh and enforces shell policy before any process starts.
-            const data = await execution.execute(terminalCommand(effectiveCwd, trimmed, isWindows));
+            await waitForWorkspaceWrites(host.workspace);
+            if (xtermRef.current !== term) return;
+            const data = await execution.execute(terminalCommand(effectiveCwd, trimmed, isWindows), chunk => term.write(chunk));
             if (xtermRef.current !== term) return;
             if (data.output) term.writeln(data.output.replace(/\r?\n/g, '\r\n'));
             if (data.status === 'error') term.writeln(`[Process exited: ${data.exit_code ?? 'no exit code'}]`);
@@ -350,6 +378,18 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
         });
 
         const fitAddon = new FitAddon();
+        term.registerLinkProvider({
+            provideLinks(row, done) {
+                const line = term.buffer.active.getLine(row - 1)?.translateToString(true) ?? '';
+                const urls = line.matchAll(/\b(?:https?:\/\/)?(?:localhost|127\.0\.0\.1|\[::1\]):\d{1,5}\b(?:\/[^\s<>"']*)?/gi);
+                done(Array.from(urls, match => {
+                    const x = (match.index ?? 0) + 1;
+                    const text = match[0];
+                    return { text, range: { start: { x, y: row }, end: { x: x + text.length - 1, y: row } },
+                        activate: () => useBrowserStore.getState().openUrl(text) };
+                }));
+            },
+        });
         term.loadAddon(fitAddon);
         term.open(terminalContainerRef.current);
         fitAddon.fit();
@@ -364,6 +404,33 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
             resizeObserver.observe(terminalContainerRef.current);
         }
 
+        let inputVersion = 0;
+        const insertPaste = (text: string) => {
+            if (xtermRef.current !== term) return;
+            const clean = terminalInput(text);
+            if (!clean) return;
+            inputVersion++;
+            if (isExecutingRef.current) { execution.keyboard()?.(clean); return; }
+            currentLineRef.current += clean;
+            term.write(clean);
+        };
+        pasteRef.current = () => {
+            const keyboard = execution.keyboard();
+            if (isExecutingRef.current && !keyboard) return;
+            const line = currentLineRef.current;
+            const version = ++inputVersion;
+            navigator.clipboard.readText().then(text => {
+                if (version === inputVersion && keyboard === execution.keyboard() && line === currentLineRef.current) insertPaste(text);
+            }).catch(() => {});
+        };
+        // Intercept native paste before xterm can turn a pasted newline into Enter.
+        const container = terminalContainerRef.current;
+        const paste = (event: ClipboardEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+            insertPaste(event.clipboardData?.getData('text/plain') ?? '');
+        };
+        container.addEventListener('paste', paste, true);
         // Attach native clipboard copy & paste
         term.attachCustomKeyEventHandler((event: KeyboardEvent) => {
             // Handle Ctrl+C (Copy if text is selected, else let xterm emit ^C)
@@ -377,15 +444,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
 
             // Handle Ctrl+V (Paste directly into command buffer and screen)
             if (event.ctrlKey && (event.key === 'v' || event.key === 'V')) {
-                if (event.type === 'keydown') {
-                    navigator.clipboard.readText().then((text) => {
-                        if (text) {
-                            const clean = text.replace(/[\r\n]+/g, ' ');
-                            currentLineRef.current += clean;
-                            term.write(clean);
-                        }
-                    }).catch(() => {});
-                }
+                if (event.type === 'keydown' && !event.repeat) pasteRef.current?.();
                 return false;
             }
 
@@ -400,18 +459,40 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
 
         // Prompt uses the selected Engine workspace, not a browser-cached home directory.
         curSession.cwd = curSession.origin === origin ? curSession.cwd || host.workspace : host.workspace;
-        printPrompt(curSession.cwd, defaultShell, term, false);
+        if (ticket(key)) {
+            isExecutingRef.current = true;
+            setIsExecuting(true);
+            term.writeln('[Reconnecting to command]');
+            void execution.execute(null, chunk => term.write(chunk)).then(result => {
+                if (xtermRef.current === term) {
+                    term.writeln(result.output || '[Process exited: ' + (result.exit_code ?? 'no exit code') + ']');
+                    void useProjectStore.getState().syncFromDisk();
+                }
+            }).catch(err => {
+                if (xtermRef.current === term) term.writeln(String(err));
+            }).finally(() => {
+                if (xtermRef.current !== term) return;
+                isExecutingRef.current = false;
+                setIsExecuting(false);
+                printPrompt(curSession.cwd, defaultShell, term, false);
+            });
+        } else printPrompt(curSession.cwd, defaultShell, term, false);
 
         // Native Keystroke Handler
         const disposable = term.onData((data) => {
-            if (isExecutingRef.current) return;
+            inputVersion++;
+            if (isExecutingRef.current) {
+                if (data === '\x03') void execution.stop();
+                else execution.keyboard()?.(data);
+                return;
+            }
             const activeSess = getActiveSession();
 
             if (data === '\r') { executeOnSystemRef.current(currentLineRef.current); return; }
             if (data === '\t') { handleTabCompletionRef.current(); return; }
             if (data === '\u007F' || data === '\b') {
                 if (currentLineRef.current.length > 0) {
-                    currentLineRef.current = currentLineRef.current.slice(0, -1);
+                    currentLineRef.current = Array.from(currentLineRef.current).slice(0, -1).join('');
                     term.write('\b \b');
                 }
                 return;
@@ -446,9 +527,10 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
             }
 
             // Standard character input
-            if (data.length === 1 && data >= ' ') {
-                currentLineRef.current += data;
-                term.write(data);
+            const input = terminalInput(data);
+            if (input) {
+                currentLineRef.current += input;
+                term.write(input);
             }
         });
 
@@ -458,13 +540,15 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
         window.addEventListener('resize', handleResize);
 
         return () => {
+            container.removeEventListener('paste', paste, true);
+            pasteRef.current = null;
             disposable.dispose();
             resizeObserver.disconnect();
             window.removeEventListener('resize', handleResize);
             term.dispose();
             xtermRef.current = null;
         };
-    }, [isOpen, activeSessionId, host.ready, host.workspace, connection]);
+    }, [isOpen, activeSessionId, host.ready, host.workspace, connection, key]);
 
     // Handle Height Resizing
     const handleMouseDownResize = (e: React.MouseEvent) => {
@@ -599,7 +683,8 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                     {isExecuting && (
                         <span className="flex items-center gap-1.5 text-xs text-[var(--accent-color)] font-mono animate-pulse mr-xs">
                             <Loader2 className="w-3 h-3 animate-spin" />
-                            {execution.approval ? 'Awaiting approval...' : 'Waiting for result...'}
+                            {execution.approval ? 'Awaiting approval' : 'Running'} {elapsed}s
+                            {ticket(key) && <button type="button" onClick={() => void execution.stop()} title="Stop command (Ctrl+C)">Stop</button>}
                         </span>
                     )}
 
@@ -634,6 +719,10 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                 <Button size="sm" disabled={execution.deciding} onClick={() => void execution.decide(false)}>Reject</Button>
                 <Button size="sm" disabled={execution.deciding} onClick={() => void execution.decide(true)}>Approve</Button>
             </div>}
+            {execution.shellOff && <div role="status" className="flex items-center gap-sm p-sm text-sm border-b border-[var(--border-color)] text-[var(--text-primary)]">
+                <span className="min-w-0 flex-1">Command lines are switched off in the Engine. Once allowed, what is typed here can run on the computer of the Engine. Then enter the command again.</span>
+                <Button size="sm" disabled={execution.deciding} onClick={() => void execution.allow()}>Allow command lines</Button>
+            </div>}
             {execution.error && <p role="alert" className="p-sm text-sm text-[var(--text-danger)]">{execution.error}</p>}
             {/* Full-width xterm canvas; clipboard behavior stays in the existing view. */}
             <div 
@@ -644,13 +733,7 @@ export const WorkspaceTerminal: React.FC<WorkspaceTerminalProps> = ({
                     if (xtermRef.current?.hasSelection()) {
                         navigator.clipboard.writeText(xtermRef.current.getSelection());
                     } else {
-                        navigator.clipboard.readText().then((text) => {
-                            if (text && xtermRef.current) {
-                                const clean = text.replace(/[\r\n]+/g, ' ');
-                                currentLineRef.current += clean;
-                                xtermRef.current.write(clean);
-                            }
-                        }).catch(() => {});
+                        pasteRef.current?.();
                     }
                 }}
             />

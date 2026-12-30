@@ -14,6 +14,9 @@ export interface InbuiltBrowserTab {
 function normalizeWebUrl(raw: string): string | null {
     const trimmed = raw.trim();
     if (!trimmed) return null;
+    if (/^(localhost|127\.0\.0\.1|\[::1\]):\d{1,5}(?:[/?#]|$)/i.test(trimmed)) {
+        try { return new URL('http://' + trimmed).href; } catch { return null; }
+    }
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
     if (/^[a-z0-9.-]+\.[a-z]{2,}(?:\/.*)?$/i.test(trimmed)) return `https://${trimmed}`;
     return null;
@@ -22,7 +25,7 @@ function normalizeWebUrl(raw: string): string | null {
 function deriveTabTitle(url: string): string {
     try {
         const parsed = new URL(url);
-        return parsed.hostname.replace(/^www\./i, '') || url;
+        return parsed.host.replace(/^www\./i, '') || url;
     } catch {
         return url;
     }
@@ -83,7 +86,7 @@ export const useBrowserStore = create<BrowserStoreState>((set, get) => ({
         }
 
         // The pane stands beside the main chat. On any other page, and under Settings, the link would open out of sight.
-        if (layout.activeView !== 'chat') layout.setActiveView('chat');
+        if (layout.activeView !== 'chat' && !(linkedIde && layout.activeView === 'code')) layout.setActiveView('chat');
         if (layout.settingsOpen) document.dispatchEvent(new CustomEvent('close-settings'));
 
         if (!linkedIde) {

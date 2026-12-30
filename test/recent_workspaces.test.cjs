@@ -44,6 +44,24 @@ test('an empty recent list shows the folder prompt and no row actions', () => {
     const nodes = flatten(exportsObject.RecentWorkspaces({
         workspaces: [], openingPath: null, onOpen: () => assert.fail('Unexpected open'),
     }));
-    assert.ok(nodes.includes('No recent workspaces. Click Open Folder to start.'));
+    assert.ok(nodes.includes('Recent Projects'));
+    assert.ok(nodes.includes('No recent projects. Click Open Folder to start.'));
     assert.ok(!nodes.some(node => node?.props?.onClick));
+});
+
+test('keyboard opens the exact project when two folders share a name', () => {
+    const opened = [];
+    const nodes = flatten(exportsObject.RecentWorkspaces({
+        workspaces: [{ id: 'a', path: '/a/pdf', name: 'pdf' }, { id: 'b', path: '/b/pdf', name: 'pdf' }],
+        openingPath: null, onOpen: (...args) => opened.push(args),
+    }));
+    const rows = nodes.filter(node => node?.props?.role === 'button');
+    assert.equal(rows.length, 2);
+    let prevented = 0;
+    for (const [row, key] of [[1, 'Enter'], [0, ' '], [1, 'Tab']]) {
+        assert.equal(rows[row].props.tabIndex, 0);
+        rows[row].props.onKeyDown({ key, preventDefault() { prevented++; } });
+    }
+    assert.equal(prevented, 2);
+    assert.deepEqual(opened, [['b', '/b/pdf'], ['a', '/a/pdf']]);
 });

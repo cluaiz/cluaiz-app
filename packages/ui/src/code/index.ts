@@ -1,3 +1,4 @@
+export { CodeBreadcrumbs } from './CodeBreadcrumbs';
 export { CodeEditor } from './CodeEditor';
 export { useEditorTheme, LIGHT_THEME_KEYS } from './useEditorTheme';
 export type { EditorTheme } from './useEditorTheme';

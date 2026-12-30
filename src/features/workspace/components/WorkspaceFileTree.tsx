@@ -1,82 +1,19 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { ChevronDown, ChevronRight, FilePlus, FolderPlus, Search, ChevronsDownUp, CaseSensitive, RefreshCw, Loader2 } from '@cluaiz/ui/icon';
 import { FileIcon, FolderIcon } from 'react-material-icon-theme';
-import { FileTreeNode, ProjectFile } from '../types';
+import { FileTreeNode } from '../types';
 import { FileTreeContextMenu, FileTreeContextTarget } from './FileTreeContextMenu';
 import { resolveDiskPath } from '../../../utils/mediaResolver';
 import { useProjectStore } from '../../../store/workspace/useProjectStore';
 import { Input } from '@cluaiz/ui/input';
 import { flattenVisibleTree, visibleWindow, TREE_ROW_HEIGHT, type VisibleTreeRow } from './virtualTree';
 
-interface WorkspaceFileTreeProps {
-    files: Record<string, ProjectFile>;
-    folders?: string[];
-    activeFilePath: string;
-    workspaceName?: string;
-    rootPath?: string;
-    onSelectFile: (path: string, lineNumber?: number) => void;
-    onCreateFile?: (path: string) => void;
-    onCreateFolder?: (folderPath: string) => void;
-    onDeleteFile?: (path: string) => void;
-    onRenameFile?: (oldPath: string, newPath: string) => void;
-    onCopyFile?: (srcPath: string, destPath: string) => void;
-    onDownloadFile?: (path: string) => void;
-    onOpenTerminal?: (path: string, type: 'folder' | 'file' | 'root') => void;
-    onRefresh?: () => void;
-    isSyncing?: boolean;
-}
-
-export const getFileExtension = (name?: string): string | undefined => {
-    if (!name || !name.includes('.')) return undefined;
-    return name.split('.').pop()?.toLowerCase();
-};
-
-function buildFileTree(files: Record<string, ProjectFile>, folders: string[] = []): FileTreeNode[] {
-    const rootNodes: FileTreeNode[] = [];
-    const folderMap = new Map<string, FileTreeNode>();
-
-    const ensureFolder = (folderPath: string): FileTreeNode => {
-        const norm = folderPath.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
-        if (folderMap.has(norm)) return folderMap.get(norm)!;
-        const parts = norm.split('/').filter(Boolean);
-        let curr = '', parentNode: FileTreeNode | null = null;
-        for (let i = 0; i < parts.length; i++) {
-            const part = parts[i], prev = curr;
-            curr = curr ? `${curr}/${part}` : part;
-            if (!folderMap.has(curr)) {
-                const node: FileTreeNode = { id: curr, name: part, path: curr, isFolder: true, children: [] };
-                folderMap.set(curr, node);
-                if (prev && folderMap.has(prev)) folderMap.get(prev)!.children!.push(node);
-                else if (!prev) rootNodes.push(node);
-            }
-            parentNode = folderMap.get(curr)!;
-        }
-        return parentNode!;
-    };
-
-    for (const f of folders) { if (f) ensureFolder(f); }
-
-    for (const rawFilePath of Object.keys(files).sort()) {
-        const filePath = rawFilePath.replace(/\\/g, '/');
-        const parts = filePath.split('/').filter(Boolean);
-        if (!parts.length) continue;
-        const fileName = parts[parts.length - 1];
-        const dirPath = parts.slice(0, -1).join('/');
-        const fileNode: FileTreeNode = { id: filePath, name: fileName, path: filePath, isFolder: false, extension: fileName.split('.').pop()?.toLowerCase() };
-        if (dirPath) ensureFolder(dirPath).children!.push(fileNode);
-        else rootNodes.push(fileNode);
-    }
-
-    const sortNodes = (nodes: FileTreeNode[]) => {
-        nodes.sort((a, b) => a.isFolder === b.isFolder ? a.name.localeCompare(b.name) : a.isFolder ? -1 : 1);
-        for (const n of nodes) { if (n.children?.length) sortNodes(n.children); }
-    };
-    sortNodes(rootNodes);
-    return rootNodes;
-}
+import { buildFileTree, getFileExtension, type WorkspaceFileTreeProps } from './workspaceTreeModel';
+export { getFileExtension } from './workspaceTreeModel';
 
 export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
     files,
+    expandedPaths,
     folders = [],
     activeFilePath,
     workspaceName,
@@ -99,6 +36,11 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
         name: string;
     } | null>(null);
     const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+    useEffect(() => {
+        if (!expandedPaths) return;
+        expandedPaths.current = Object.keys(expandedFolders).filter(folder => expandedFolders[folder]);
+        return () => { expandedPaths.current = []; };
+    }, [expandedFolders, expandedPaths]);
     const [loadingFolders, setLoadingFolders] = useState<Record<string, boolean>>({});
     const [isCreating, setIsCreating] = useState<'file' | 'folder' | null>(null);
     const [creationParentFolder, setCreationParentFolder] = useState<string>('');
@@ -337,7 +279,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
         const isExpanded = !!expandedFolders[node.path];
         const isLoading = !!loadingFolders[node.path];
         const isActive = node.path === activeFilePath;
-        const isFolderSelected = selectedFolderPath === node.path;
+
         const isCut = clipboard?.action === 'cut' && (clipboard.targetPath === node.path || node.path.startsWith(`${clipboard.targetPath}/`));
         const isCopied = clipboard?.action === 'copy' && (clipboard.targetPath === node.path || node.path.startsWith(`${clipboard.targetPath}/`));
 
@@ -369,9 +311,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                                 name: node.name
                             }));
                         }}
-                        className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono group select-none ${
-                            isFolderSelected ? 'ui-tree-item-active' : 'ui-tree-item-inactive'
-                        } ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
+                        className={`flex items-center gap-1.5 py-xs px-sm rounded-[var(--radius-md)] cursor-pointer transition-colors text-sm font-mono group select-none ui-tree-item-inactive ${isCut ? 'opacity-40 transition-opacity' : ''} ${isCopied && clipboard.targetPath === node.path ? 'ring-1 ring-cyan-500/50 bg-cyan-500/10' : ''}`}
                         style={{ height: TREE_ROW_HEIGHT, paddingLeft: `${depth * 12 + 8}px` }}
                     >
                         <span className="text-zinc-500 group-hover:text-zinc-300 transition-colors flex items-center justify-center w-3.5 h-3.5">
@@ -671,11 +611,7 @@ export const WorkspaceFileTree: React.FC<WorkspaceFileTreeProps> = ({
                         type="button"
                         onClick={async (e) => {
                             e.stopPropagation();
-                            onRefresh?.();
-                            const openDirs = Object.keys(expandedFolders).filter(f => expandedFolders[f]);
-                            if (openDirs.length > 0) {
-                                await Promise.all(openDirs.map(dir => useProjectStore.getState().loadFolderChildren(dir)));
-                            }
+                            await onRefresh?.();
                         }}
                         title="Sync & Refresh files from Disk"
                         className={`ui-icon-btn ${isSyncing ? 'text-[var(--accent-color)]' : ''}`}

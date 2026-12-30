@@ -56,7 +56,7 @@ interface ProjectStoreState {
     createOrUpdateProject: (id: string, name: string, files: Record<string, string>, description?: string, rootPath?: string) => Promise<void>;
     openFolder: (folderPath: string) => Promise<void>;
     loadRecentWorkspaces: () => Promise<void>;
-    openEngineProject: (id: string) => Promise<void>;
+    openEngineProject: (id: string, current?: () => boolean) => Promise<void>;
     setProjectRootPath: (rootPath: string) => void;
     setActiveProject: (id: string | null) => void;
     setActiveFile: (path: string) => void;
@@ -69,7 +69,7 @@ interface ProjectStoreState {
     renameFile: (oldPath: string, newPath: string) => Promise<void>;
     copyFile: (srcPath: string, destPath: string) => Promise<void>;
     loadFolderChildren: (folderPath: string) => Promise<void>;
-    syncFromDisk: (projectId?: string) => Promise<void>;
+    syncFromDisk: (projectId?: string, refreshOpen?: boolean) => Promise<void>;
     loadFileContentFromDisk: (path: string) => Promise<string>;
     openWorkspace: (projectId?: string) => void;
     closeWorkspace: () => void;
@@ -79,6 +79,59 @@ interface ProjectStoreState {
 
 let unlistenWatcher: (() => void) | null = null;
 let currentWatchedRoot: string | null = null;
+
+// Serialize writes for each file. Pending edits coalesce to the newest text.
+const pendingWrites = new Map<string, { root: string; done: Promise<void> }>();
+export async function waitForWorkspaceWrites(root: string) {
+    for (;;) {
+        const writes = Array.from(pendingWrites.values()).filter(item => item.root === root);
+        if (!writes.length) break;
+        await Promise.all(writes.map(item => item.done));
+    }
+    const project = useProjectStore.getState().getActiveProject();
+    if (project?.rootPath === root && Object.values(project.files).some(file => file.isModified)) {
+        throw Error('A file could not be saved. Check the folder and retry the edit before running a command.');
+    }
+}
+
+// The first disk read establishes the baseline, including for empty files.
+function diskRevision(file: ProjectFile, content: string): ProjectFile {
+    if (file.diskLoaded && file.content === content) return file;
+    const base = file.rejectedVersion !== undefined ? file.content : file.reviewBase ?? file.content;
+    return { ...file, content, diskLoaded: true, isModified: false,
+        reviewBase: file.diskLoaded && base !== content ? base : undefined,
+        rejectedVersion: content === file.content ? file.rejectedVersion : undefined };
+}
+
+/** A tool may have written through a remote Engine with no local file watcher. */
+export async function refreshCodeFiles(id: string, root: string, expanded: string[]) {
+    const current = () => {
+        const state = useProjectStore.getState();
+        return state.activeProjectId === id && state.projects[id]?.rootPath === root ? state : undefined;
+    };
+    if (!current()) return;
+    await current()?.syncFromDisk(id, true);
+    for (const folder of expanded) {
+        const state = current();
+        if (!state) return;
+        if (!state.projects[id].folders?.includes(folder)) continue;
+        try {
+            await state.loadFolderChildren(folder);
+        } catch (error) {
+            if (!current()) return;
+            toast.error('Could not refresh ' + folder + (error instanceof Error ? ': ' + error.message : ''));
+        }
+    }
+    const opened = current()?.projects[id].openFilePaths ?? [];
+    for (const path of opened) {
+        const state = current();
+        if (!state) return;
+        const project = state.projects[id];
+        const file = project.files[path];
+        if (!file || file.isModified || !project.openFilePaths.includes(path) || isMediaFileExt(path)) continue;
+        await state.loadFileContentFromDisk(path);
+    }
+}
 
 async function initWorkspaceWatcher(rootPath: string) {
     if (!isTauri() || !rootPath) return;
@@ -96,7 +149,7 @@ async function initWorkspaceWatcher(rootPath: string) {
         const activeId = store.activeProjectId;
         if (!activeId) return;
         const curProj = store.projects[activeId];
-        if (!curProj) return;
+        if (!curProj || curProj.rootPath !== rootPath || curProj.files[event.path]?.isModified) return;
 
         const path = event.path;
         if (event.kind === 'remove') {
@@ -152,16 +205,16 @@ async function initWorkspaceWatcher(rootPath: string) {
             if (!event.isFolder && curProj.activeFilePath === path) {
                 const freshContent = await readFileFromDisk(curProj.rootPath, path);
                 const currentContent = curProj.files[path]?.content;
-                if (freshContent !== currentContent && typeof freshContent === 'string' && freshContent.length > 0) {
+                if (freshContent !== currentContent && typeof freshContent === 'string' && curProj.files[path] && !isMediaFileExt(path)) {
                     useProjectStore.setState((state) => {
                         const p = state.projects[activeId];
-                        if (!p || !p.files[path]) return state;
+                        if (!p || p.files[path] !== curProj.files[path] || p.files[path]?.isModified) return state;
                         return {
                             projects: {
                                 ...state.projects,
                                 [activeId]: {
                                     ...p,
-                                    files: { ...p.files, [path]: { ...p.files[path], content: freshContent, isModified: false } }
+                                    files: { ...p.files, [path]: diskRevision(p.files[path], freshContent) }
                                 }
                             }
                         };
@@ -222,8 +275,10 @@ export const useProjectStore = create<ProjectStoreState>()(
                 await get().openEngineProject(project.id);
             },
 
-            openEngineProject: async (id) => {
+            openEngineProject: async (id, current) => {
                 const record = await projectsApi.open(id);
+                if (current && !current()) return;
+                if (record.id !== id || !record.work_dir) throw new Error('Project is unavailable.');
                 rememberWorkProject(record);
                 const previous = get().projects[id];
                 const project: Project = {
@@ -296,13 +351,32 @@ export const useProjectStore = create<ProjectStoreState>()(
             updateFileContent: (path, content) => {
                 const activeId = get().activeProjectId;
                 if (!activeId) return;
-                const proj = get().projects[activeId];
-                if (proj?.rootPath) syncFileToDisk(proj.rootPath, path, content);
-                set((state) => {
+                const project = get().projects[activeId];
+                const file = project?.files[path];
+                if (!file) return;
+                const root = project.rootPath;
+                const edited = { ...file, content, reviewBase: undefined, rejectedVersion: undefined, isModified: Boolean(root) };
+                const replace = (next: ProjectFile) => set(state => {
                     const p = state.projects[activeId];
-                    if (!p?.files[path]) return state;
-                    return { projects: { ...state.projects, [activeId]: { ...p, files: { ...p.files, [path]: { ...p.files[path], content, isModified: false } }, updatedAt: Date.now() } } };
+                    if (p?.rootPath !== root || !p?.files[path]) return state;
+                    return { projects: { ...state.projects, [activeId]: { ...p,
+                        files: { ...p.files, [path]: next }, updatedAt: Date.now() } } };
                 });
+                replace(edited);
+                if (!root) return;
+                const key = JSON.stringify([root, path]);
+                const previous = pendingWrites.get(key)?.done ?? Promise.resolve();
+                const current = () => get().projects[activeId]?.files[path] === edited;
+                const done = previous.then(async () => {
+                    if (!current()) return;
+                    const saved = await syncFileToDisk(root, path, content).catch(() => false);
+                    if (!current()) return;
+                    if (saved) replace({ ...edited, diskLoaded: true, isModified: false });
+                    else toast.error('Could not save ' + path);
+                }).finally(() => {
+                    if (pendingWrites.get(key)?.done === done) pendingWrites.delete(key);
+                });
+                pendingWrites.set(key, { root, done });
             },
 
             createFile: async (path, content = '') => {
@@ -326,7 +400,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                     return { isLoadingFile: false, projects: { ...state.projects, [activeId]: { ...curProj, files: { ...curProj.files, [cleanPath]: newFile }, folders: Array.from(existingFolders), openFilePaths: openFiles, activeFilePath: cleanPath, updatedAt: Date.now() } } };
                 });
                 const proj = get().projects[activeId];
-                if (proj?.rootPath) syncFileToDisk(proj.rootPath, cleanPath, content).catch(() => {});
+                if (proj?.rootPath) get().updateFileContent(cleanPath, content);
             },
 
             createFolder: async (folderPath) => {
@@ -485,15 +559,34 @@ export const useProjectStore = create<ProjectStoreState>()(
                 const cleanFolder = isWin ? normFolder.replace(/\//g, '\\') : normFolder;
                 const fullDir = `${normRoot}${sep}${cleanFolder}`;
 
-                const items = await listFilesFromDisk(fullDir, proj.rootPath, false);
-                if (!items || items.length === 0) return;
+                let complete = true;
+                const items = await listFilesFromDisk(fullDir, proj.rootPath, false, () => { complete = false; });
+                if (!items) return;
 
                 set((state) => {
                     const curProj = state.projects[activeId];
                     if (!curProj) return state;
 
+                    if (curProj.rootPath !== proj.rootPath || state.activeProjectId !== activeId) return state;
                     const newFiles = { ...curProj.files };
                     const newFolders = new Set(curProj.folders || []);
+                    if (complete) {
+                        const prefix = normFolder + '/';
+                        const folders = new Set(items.filter(item => item.isFolder).map(item => item.name));
+                        const files = new Set(items.filter(item => !item.isFolder).map(item => item.name));
+                        const listed = (path: string, dir: boolean) => {
+                            const [child, nested] = path.slice(prefix.length).split('/');
+                            return dir || nested ? folders.has(child) : files.has(child);
+                        };
+                        for (const path of Object.keys(newFiles)) {
+                            if (path.startsWith(prefix) && !listed(path, false) && !newFiles[path].isModified && !curProj.openFilePaths.includes(path)
+                                && proj.files[path] === newFiles[path]) delete newFiles[path];
+                        }
+                        for (const name of newFolders) {
+                            if (name.startsWith(prefix) && !listed(name, true) && proj.folders?.includes(name) &&
+                                !Object.keys(newFiles).some(path => path.startsWith(name + '/'))) newFolders.delete(name);
+                        }
+                    }
 
                     for (const item of items) {
                         const itemNormPath = (item.path || '').replace(/\\/g, '/').replace(/^\/+/, '');
@@ -530,7 +623,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                 });
             },
 
-            syncFromDisk: async (projectId) => {
+            syncFromDisk: async (projectId, refreshOpen) => {
                 const targetId = projectId || get().activeProjectId;
                 if (!targetId) return;
                 const proj = get().projects[targetId];
@@ -542,7 +635,9 @@ export const useProjectStore = create<ProjectStoreState>()(
                     const currentFiles = proj.files || {};
 
                     // Shallow root scan (<1ms)
-                    const diskItems = await listFilesFromDisk(rootPath, rootPath, false);
+                    let complete = true;
+                    const diskItems = await listFilesFromDisk(rootPath, rootPath, false, () => { complete = false; });
+                    if (get().activeProjectId !== targetId || get().projects[targetId]?.rootPath !== rootPath) return;
                     const diskFiles: Record<string, ProjectFile> = {};
                     const diskFolders: string[] = [];
 
@@ -551,31 +646,36 @@ export const useProjectStore = create<ProjectStoreState>()(
                             diskFolders.push(item.path);
                         } else {
                             const existing = currentFiles[item.path];
-                            diskFiles[item.path] = {
+                            diskFiles[item.path] = existing ?? {
                                 path: item.path,
                                 name: item.name,
-                                content: existing?.content ?? '',
+                                content: '',
                                 language: detectLanguageFromPath(item.path),
                                 isModified: false
                             };
                         }
                     }
 
-                    // Preserve already loaded files inside subfolders so open child directories never get wiped!
+                    // Only a complete listing can prove that an old subtree disappeared.
+                    const roots = new Set(diskFolders);
+                    const keep = (path: string) => !complete || roots.has(path.split('/')[0]);
                     Object.keys(currentFiles).forEach(p => {
-                        if (p.includes('/') && !diskFiles[p]) {
+                        if ((!complete || p.includes('/') && keep(p)) && !diskFiles[p]) {
                             diskFiles[p] = currentFiles[p];
                         }
                     });
 
                     // Preserve all known subfolders
-                    const preservedSubfolders = (proj.folders || []).filter(f => f.includes('/'));
+                    const preservedSubfolders = (proj.folders || []).filter(f => !complete || f.includes('/') && keep(f));
                     const mergedFolders = Array.from(new Set([...diskFolders, ...preservedSubfolders]));
 
                     set((state) => {
                         const p = state.projects[targetId];
                         if (!p) return { isSyncing: false };
 
+                        for (const [name, file] of Object.entries(p.files)) {
+                            if (file.isModified || file !== currentFiles[name] || (!diskFiles[name] && p.openFilePaths.includes(name))) diskFiles[name] = file;
+                        }
                         const updatedActive = diskFiles[p.activeFilePath]
                             ? p.activeFilePath
                             : (Object.keys(diskFiles)[0] || '');
@@ -597,7 +697,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                     });
 
                     const curActive = get().projects[targetId]?.activeFilePath;
-                    if (curActive && !isMediaFileExt(curActive) && (!diskFiles[curActive]?.content || diskFiles[curActive]?.content === '')) {
+                    if (!refreshOpen && curActive && !isMediaFileExt(curActive) && (!diskFiles[curActive]?.content || diskFiles[curActive]?.content === '')) {
                         get().loadFileContentFromDisk(curActive);
                     }
                     initWorkspaceWatcher(rootPath);
@@ -628,7 +728,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                     const content = await readFileFromDisk(proj.rootPath, path);
                     set((state) => {
                         const curProj = state.projects[activeId];
-                        if (!curProj || !curProj.files[path]) return { isLoadingFile: false };
+                        if (state.activeProjectId !== activeId || curProj?.rootPath !== proj.rootPath || !curProj?.files[path] || curProj.files[path].isModified || curProj.files[path] !== proj.files[path]) return { isLoadingFile: false };
 
                         return {
                             isLoadingFile: false,
@@ -638,11 +738,7 @@ export const useProjectStore = create<ProjectStoreState>()(
                                     ...curProj,
                                     files: {
                                         ...curProj.files,
-                                        [path]: {
-                                            ...curProj.files[path],
-                                            content,
-                                            isModified: false
-                                        }
+                                        [path]: diskRevision(curProj.files[path], content)
                                     }
                                 }
                             }

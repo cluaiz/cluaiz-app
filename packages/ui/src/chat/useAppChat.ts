@@ -15,7 +15,7 @@ export interface ChatConnection {
             } }, listener: (event: { type: 'text' | 'reasoning'; text: string }) => void
         ): { result: Promise<void>; cancel(): void };
     };
-    audio?: { transcribe(request: { file: string }): { result: Promise<{ text: string }> } };
+    audio?: { transcribe(request: { file: string }): { result: Promise<{ text: string }>; cancel?(): void } };
     grantedCapabilities?: readonly string[];
 }
 
@@ -87,9 +87,13 @@ export function useAppChat(connection: ChatConnection, model: string) {
     const mic = useDictation('record', {
         onText: text => composerRef.current?.setText([prefix.current, text].filter(Boolean).join(' ')),
         onLevel, onError: report, onTurnEnd: text => composerRef.current?.send(text), onInterrupt: () => session.props.onStop?.(),
-    }, async file => {
+    }, async (file, signal) => {
         if (!connection.audio || !allowed('audio.transcribe')) throw Error('Microphone transcription permission required.');
-        return (await connection.audio.transcribe({ file: file.replace(/;codecs=[^;]+;base64,/, ';base64,') }).result).text;
+        const job = connection.audio.transcribe({ file: file.replace(/;codecs=[^;]+;base64,/, ';base64,') });
+        const cancel = () => job.cancel?.();
+        signal?.addEventListener('abort', cancel, { once: true });
+        try { return (await job.result).text; }
+        finally { signal?.removeEventListener('abort', cancel); }
     });
     const reset = () => { mic.cancel(); session.reset(); composerRef.current?.clear(); report(''); };
     const props: ChatWindowProps = {
@@ -98,7 +102,7 @@ export function useAppChat(connection: ChatConnection, model: string) {
         onPrivateChange: value => { reset(); setPrivate(value); }, onDeleteChat: reset,
         accept: 'text/*,.md,.json,.ts,.tsx,.js,.py,image/png,image/jpeg,image/webp,image/gif',
         onFilesRejected: (_, reason) => report('File refused: ' + reason),
-        voiceActive: mic.active, voiceLevel: level, onVoiceCancel: mic.cancel,
+        voiceActive: mic.active, voiceProcessing: mic.processing, voiceLevel: level, onVoiceCancel: mic.cancel,
         onVoiceStart: connection.audio && allowed('audio.transcribe') ? () => {
             report(''); prefix.current = composerRef.current?.getText() ?? ''; void mic.start('record');
         } : undefined,

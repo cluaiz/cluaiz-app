@@ -1,4 +1,5 @@
 import React from 'react';
+import { Loader2, Square } from '../icon/lucide';
 import { ChatApprovalPicker, type ChatApprovalMode } from './ChatApprovalPicker';
 import { ChatApprovalCards, type ChatApprovalDecision, type ChatPendingApproval } from './ChatApprovalCards';
 import { ChatAttachMenu, type ChatToolItem } from './ChatAttachMenu';
@@ -176,6 +177,7 @@ export interface ChatWindowComposerProps {
     voice?: React.ReactNode;
     /** Recording: the pill opens with the waveform and the time, and the composer border glows. */
     voiceActive?: boolean;
+    voiceProcessing?: boolean;
     /** Live voice level 0..1 for the waveform. */
     voiceLevel?: number;
     /** What has been heard since the microphone started: the field shows its text from before plus this. */
@@ -243,7 +245,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', placeholderOnFoc
     onOpenSettings, settingsOpen, onSettingsOpenChange, chatSettings, onChatSettingsChange, onResetChatSettings, chatSettingsForThisChat, budgetMessage, onBudgetMessageChange,
     attachments, onRemoveAttachment, onExpandPastedText, onUpdateAttachmentContent, onPreviewAttachment, modelSelector,
     showApproval, approval, onApprovalChange, showEffort, effort, onEffortChange,
-    showVoice, voice, voiceActive = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call, jobs, onOpenJob, onStopJob, loadJobSteps, context,
+    showVoice, voice, voiceActive = false, voiceProcessing = false, voiceLevel = 0, voiceText, onVoiceStart, onVoiceStop, onVoiceCancel, showSend, call, jobs, onOpenJob, onStopJob, loadJobSteps, context,
     approvals, pendingApprovals, onDecideApproval, allowApprovalInChat, approvalFrom, editing = null, onCancelEdit, replyingTo = null, onCancelReply, onJumpToReplyTarget,
     queueWhileStreaming = true, queue, onEnqueue, onSteer, onEditQueued, onRemoveQueued, onDropFiles, offline }: ChatWindowComposerProps) {
     const input = React.useRef<InlinePromptInputHandle>(null);
@@ -375,7 +377,7 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', placeholderOnFoc
         else settle(result);
     };
     const send = (override?: string) => {
-        if (disabled || isOffline || !onSend) return;
+        if (voiceProcessing || disabled || isOffline || !onSend) return;
         const content = input.current?.getSerializedContent() ?? { text: override ?? text, files: [], skills };
         const value = content.text.trim();
         const extra: ChatSendExtra = { attachments: files.staged, skills: content.skills, files: content.files, ...(content.quotes?.length ? { quotes: content.quotes } : {}) };
@@ -499,13 +501,13 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', placeholderOnFoc
     const queueShown = queue ?? ownQueue;
     const canSend = Boolean(text.trim()) || files.staged.length > 0;
     const panel = useCallPanel(call, !!floating), calling = isCallLive(call?.phase), asks = jobs?.find(job => job.status === 'waiting');
-    const sendDisabled = disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)));
+    const sendDisabled = voiceProcessing || disabled || isOffline || !onSend || (streaming && (!queueWhileStreaming || Boolean(queue && !onEnqueue)));
     // An agent's question stands in the agent's own tile
     const asked = pendingApprovals?.filter(approval => !jobs?.some(job => job.approval?.id === approval.id));
     const approvalCards = approvals ?? (asked?.length && onDecideApproval
         ? <ChatApprovalCards approvals={asked} onDecide={onDecideApproval} allowInChat={allowApprovalInChat} who={approvalFrom} /> : null);
 
-    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive} voiceFrequency={voiceLevel} voiceLight={panel.light} voiceHalo={calling} draggingOver={dragging} {...(drop || {})}
+    return <ChatComposer isPrivate={isPrivate} floating={floating} voiceActive={voiceActive && !voiceProcessing} voiceFrequency={voiceLevel} voiceLight={panel.light} voiceHalo={calling} draggingOver={dragging} {...(drop || {})}
         tabs={<><div className={calling ? '[&>*]:rounded-b-[var(--radius-lg)]' : undefined}>{jobs && <ChatJobCards jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} />}</div>
             <div className={asks?.approval && onDecideApproval ? '[&>div>*]:rounded-t-none' : undefined}><ChatComposerTabs approvals={approvalCards} editing={editing} replyingTo={replyingTo} pendingQueue={queueShown}
             onCancelEdit={() => { onCancelEdit?.(); setText(''); }} onCancelReply={() => onCancelReply?.()} onJumpToReplyTarget={(i, t) => (onJumpToReplyTarget ?? jumpToChatMessage)(i, t)}
@@ -554,7 +556,14 @@ export function ChatWindowComposer({ placeholder = 'Ask AI...', placeholderOnFoc
                 onChooseEffort={chooseEffort} onOpenSettings={settingsOn ? openSettings : undefined} />}
             agents={jobs && jobs.length > 0 && <ChatAgentsMenu jobs={jobs} onOpen={onOpenJob} onStop={onStopJob} onDecideApproval={onDecideApproval} allowInChat={allowApprovalInChat} loadSteps={loadJobSteps} />}
             context={context && <ChatContextRing {...context} />}
-            voice={calling ? <ChatCallButtons call={call!} canSend={canSend} sendDisabled={sendDisabled} onSend={() => send()} /> : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
+            voice={calling ? <ChatCallButtons call={call!} canSend={canSend} sendDisabled={sendDisabled} onSend={() => send()} /> : voiceProcessing ? (
+                <button type="button" onClick={onVoiceCancel} aria-label="Stop transcription" title="Stop transcription"
+                    className="group/transcribe flex items-center gap-xs h-8 px-sm rounded-full bg-[var(--bg-tertiary)] text-[var(--text-primary)]">
+                    <span role="status" className="sr-only">Transcribing audio</span>
+                    <Loader2 className="size-4 animate-spin group-hover/transcribe:hidden group-focus-visible/transcribe:hidden" />
+                    <Square className="size-3 fill-current hidden group-hover/transcribe:block group-focus-visible/transcribe:block pointer-coarse:block" />
+                </button>
+            ) : chatPart(showVoice, voice ?? onVoiceStart) && (voice ?? <ChatVoiceButton active={voiceActive} audioLevel={voiceLevel} disabled={disabled || isOffline}
                 onStart={onVoiceStart} onStop={onVoiceStop} />)}
             showSend={showSend !== false && !calling}
             streaming={streaming}

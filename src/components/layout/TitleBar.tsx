@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { TitleBar as SdkTitleBar } from '@cluaiz/ui/layout';
 import { MoreVertical } from '@cluaiz/ui/icon';
 import { isTauri, minimizeWindow, toggleMaximizeWindow, closeWindow } from '../../core/tauri-api';
+import { useProjectStore } from '../../store/workspace/useProjectStore';
 import { useLayoutStore } from '../../store/ui/useLayoutStore';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { CluaizLogo } from '../ui/CluaizLogo';
@@ -15,6 +16,8 @@ import { SidebarToggleIcon } from './SidebarToggleIcon';
  * buttons shown while the sidebar is closed. Browsers and phones get no title bar.
  */
 export function TitleBar() {
+    const inCode = useLayoutStore(s => s.activeView === 'code');
+    const project = useProjectStore(s => inCode ? s.getActiveProject() : null);
     const [inTauri, setInTauri] = useState(false);
     const [isMaximized, setIsMaximized] = useState(false);
     const { sidebarOpen, sidebarPosition, setSidebarCollapsed } = useLayoutStore();
@@ -69,6 +72,7 @@ export function TitleBar() {
         <SdkTitleBar
             icon={<CluaizLogo size={16} alt="Cluaiz Logo" />}
             title="Cluaiz"
+            center={inCode ? <span data-tauri-drag-region className="block truncate max-w-[45vw] text-xs" title={project?.rootPath}>{project?.name || 'Code'}</span> : undefined}
             left={sidebarButtons || undefined}
             controlsSide={isMac ? 'left' : 'right'}
             bordered={!floating}

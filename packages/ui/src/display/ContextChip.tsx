@@ -1,3 +1,4 @@
+import { FileLabel } from './FileLabel';
 import React from 'react';
 import { getFileIcon, getFolderIcon, getIconSvg } from 'react-material-icon-theme';
 import { Icons as AnimatedIcons } from '../icon/animated';
@@ -146,7 +147,7 @@ export const ContextChip: React.FC<ContextChipProps> = ({
         >
             {renderIcon()}
             <span className="truncate max-w-[130px] sm:max-w-[180px]" title={tooltipTitle}>
-                {displayName}
+                {type === 'file' ? <FileLabel name={displayName} /> : displayName}
             </span>
 
             {lineRange && (

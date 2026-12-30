@@ -1,3 +1,4 @@
+import { CodeBreadcrumbs } from './CodeBreadcrumbs';
 import React, { useRef, useState, useEffect, useCallback, useMemo } from 'react';
 import Editor, { OnMount, BeforeMount, DiffEditor as MonacoDiffEditorReact, DiffOnMount, DiffBeforeMount } from '@monaco-editor/react';
 import { CodeEditorProps, CodeEditorLanguage, DiffEditorProps, DiffStats } from './types';
@@ -26,7 +27,7 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
     className = '',
     showLineNumbers = true,
     showMinimap = false,
-    showToolbar = true,
+    showToolbar,
     showStatusBar = true,
     allowLanguageChange = true,
     onLanguageChange,
@@ -326,7 +327,7 @@ const SingleEditor: React.FC<CodeEditorProps> = ({
             }
             style={isFullscreen ? undefined : { minHeight }}
         >
-            {/* Top Toolbar */}
+            {showToolbar === undefined && fileName && <CodeBreadcrumbs path={fileName} />}
             {showToolbar && (
                 <div className="flex items-center justify-between px-md py-1.5 bg-[var(--bg-secondary)] border-b border-[var(--border-color)] select-none text-sm flex-wrap gap-sm">
                     {/* Left: Language Selector & Diagnostics Badge */}

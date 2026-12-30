@@ -71,7 +71,10 @@ const WORKSPACE_MIN_PX = 320;
 const SPLIT_DIVIDER_PX = 8;
 const EMPTY_MESSAGES: ChatMessage[] = [];
 
-export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFiles, projectRoot, slashItems, onSlashPick, subject, startCall, onCallStart, onCalling }: {
+const codeDrafts = new Map<string, string>();
+
+export function ChatWorkspace({ codeDraft, workspace, chatBinding, projectChat, projectFiles, projectRoot, slashItems, onSlashPick, subject, startCall, onCallStart, onCalling }: {
+    codeDraft?: string;
     workspace?: React.ReactNode;
     chatBinding?: ExtensionChatBinding | null;
     projectChat?: boolean;
@@ -174,7 +177,11 @@ export function ChatWorkspace({ workspace, chatBinding, projectChat, projectFile
     const setSplit = ownsSplit ? setOwnSplit : setSplitPaneWidth;
     const isSidePaneMaximized = workspaceMaximized && !ownsSplit && !projectChat && visibleSplitPaneWidth < 100;
 
-    const [inputValue, setInputValue] = useState('');
+    const [inputValue, setInputValue] = useState(() => (codeDraft ? codeDrafts.get(codeDraft) ?? '' : ''));
+    useEffect(() => {
+        if (!codeDraft) return;
+        codeDrafts.set(codeDraft, inputValue);
+    }, [codeDraft, inputValue]);
     const permissions = useEngineStore((state) => state.permissions);
     // The model the chat really runs on: a chosen provider (cloud) model, else the Engine's chat model. Before,
     // the Engine's local model was asked for even when a cloud model answered, so a Gemini chat showed the local
@@ -396,7 +403,8 @@ main().catch(console.error);`);
     // A long reply can exceed the viewport; reveal on any overlap, without animating live text.
 
     const { handleSendMessage: sendMainMessage, handleRetryMessage, processing } = useChatSend({
-        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, privateMode: privateModeNow, messages, telemetry, subject
+        inputValue, setInputValue, replyingTo, setReplyingTo, isIncognito: privateNow, privateMode: privateModeNow, messages, telemetry, subject,
+        codeRoot: codeDraft ? projectRoot ?? '' : undefined,
     });
     const activeProcessingLabel = useSystemEventsStore(state => processing?.sessionId === activeSessionId && processing
         ? chatLoadLabel(processing.label, processing.loadingModel, state.activeLoad)
@@ -408,8 +416,12 @@ main().catch(console.error);`);
         const from = editing && !queued ? editedIndex(editing, chatId, now) : -1;
         // While a chat is answering the message is not taken, so nothing may be deleted for it
         if (chatId && from >= 0 && !answering) {
-            deleteMessages(chatId, now.slice(from).map((_, offset) => from + offset));
-            setEditing(null);
+            const apply = () => {
+                deleteMessages(chatId, now.slice(from).map((_, offset) => from + offset));
+                setEditing(null);
+            };
+            if (codeDraft) return sendMainMessage(text, options, onAccepted, { rows: now, apply });
+            apply();
         }
         return sendMainMessage(text, options, onAccepted);
     };

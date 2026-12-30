@@ -1,5 +1,7 @@
 # App layout
 
+The Code button opens the editor. Workspace opens the project list and its sidebar. Agents uses the network icon. The routes and store names remain unchanged.
+
 `AppShell.tsx` owns the sidebar, main panel, and global keyboard shortcuts.
 It reads the current bindings from `useShortcutStore` during capture.
 Modified shortcuts can run while an editor has focus. Escape and keys with

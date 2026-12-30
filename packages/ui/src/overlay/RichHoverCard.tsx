@@ -1,3 +1,4 @@
+import { FileLabel } from '../display/FileLabel';
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -135,7 +136,8 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
         if (usePortal && triggerRef.current) {
             // The portaled card is fixed to the trigger's side; above or below, its centre stays 148px from the window edges
             const rect = triggerRef.current.getBoundingClientRect();
-            const centre = Math.max(148, Math.min(window.innerWidth - 148, rect.left + rect.width / 2));
+            const inset = Math.min(148, window.innerWidth / 2);
+            const centre = Math.max(inset, Math.min(window.innerWidth - inset, rect.left + rect.width / 2));
             setCoords(position === 'top' ? { top: rect.top - 8, left: centre }
                 : position === 'bottom' ? { top: rect.bottom + 8, left: centre }
                 : position === 'left' ? { top: rect.top + rect.height / 2, left: rect.left - 12 }
@@ -184,7 +186,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                     animate={{ opacity: 1, scale: 1, x: usePortal ? shift.x : 0, y: usePortal ? shift.y : 0 }}
                     exit={{ opacity: 0, scale: 0.95, x: usePortal && position !== 'right' ? shift.x : position === 'right' ? -4 : 0, y: usePortal ? shift.y : 0 }}
                     transition={{ duration: motionDuration.normal, ease: motionEase.standard }}
-                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] p-md rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
+                    className={`z-[99999] pointer-events-auto w-[260px] sm:w-[280px] max-w-[calc(100vw-16px)] p-md rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-color)] shadow-[0_12px_36px_rgba(0,0,0,0.25)] backdrop-blur-2xl text-left select-none ${usePortal ? 'fixed' : `absolute ${getPositionClasses()}`}`}
                     style={usePortal && coords ? {
                         top: coords.top,
                         left: coords.left,
@@ -253,7 +255,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                             <FileText size={13} className="text-[var(--text-secondary)] shrink-0" />
                                         )}
                                         <span className="text-px-11.5 font-mono font-bold text-[var(--text-primary)] truncate">
-                                            {displayName}
+                                            {filePath ? <FileLabel name={displayName} /> : displayName}
                                         </span>
                                         {lineRange && (
                                             <span className="text-px-9 font-mono text-[var(--accent-color)] bg-[var(--accent-color)]/10 px-xs py-0.2 rounded-sm font-semibold shrink-0">
@@ -296,7 +298,7 @@ export const RichHoverCard: React.FC<RichHoverCardProps> = ({
                                         {content}
                                     </div>
                                 ) : (
-                                    <div className="text-xs text-[var(--text-secondary)] italic font-mono">
+                                    <div className="text-xs text-[var(--text-secondary)] italic font-mono whitespace-normal [overflow-wrap:anywhere] select-text max-h-[30vh] overflow-y-auto">
                                         {filePath || 'No preview available'}
                                     </div>
                                 )}

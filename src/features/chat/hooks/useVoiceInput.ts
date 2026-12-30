@@ -126,7 +126,7 @@ export function useVoiceInput({ isAnswering, shortcut, onlyText, refusal, onTurn
 
     // The dictation shortcut starts or stops the microphone
     const live = useRef({ active: dictation.active, start, stop });
-    live.current = { active: dictation.active, start, stop };
+    live.current = { active: dictation.active, start, stop: dictation.processing ? cancel : stop };
     useEffect(() => {
         if (!shortcut) return;
         const toggle = (event: Event) => {
@@ -141,6 +141,7 @@ export function useVoiceInput({ isAnswering, shortcut, onlyText, refusal, onTurn
 
     return {
         voiceActive: dictation.active || starting,
+        voiceProcessing: dictation.processing,
         voiceLevel: level,
         voiceText: heard,
         onVoiceStart: start,

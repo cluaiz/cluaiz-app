@@ -1,3 +1,4 @@
+import { VisualBlock } from '../../markdown/VisualBlock';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsType } from 'echarts/core';
 import { Activity, Check, Copy, Table } from '../../icon/lucide';
@@ -138,7 +139,7 @@ export const ChatChart: React.FC<ChatChartProps> = ({ data, themeKey, frame = tr
                     </IconButton>
                 </span>
             </figcaption>
-            {asTable ? <DataTable data={data} /> : <Plot data={data} themeKey={themeKey} />}
+            {asTable ? <DataTable data={data} /> : <VisualBlock name="chart"><Plot data={data} themeKey={themeKey} /></VisualBlock>}
         </figure>
     );
 };

@@ -1,3 +1,4 @@
+import { BlockZoom, downloadBlock } from './BlockZoom';
 import React, { useState } from 'react';
 import { Check, Copy, ArrowUpRight, Loader2, Maximize2, Minimize2, Workflow, X } from '../icon/lucide';
 import { FileIcon } from 'react-material-icon-theme';
@@ -114,6 +115,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                                 <X aria-hidden="true" />
                             </IconButton>
                         </div>} />
+                    <BlockZoom download={() => downloadBlock(new Blob([value], { type: 'text/plain' }), 'code.' + ext)}>
                     <div className="flex-1 overflow-auto custom-scrollbar flex items-stretch text-sm leading-relaxed bg-[var(--code-bg,var(--bg-primary))]">
                         <div className="flex flex-col text-right px-md py-md select-none border-r border-[var(--code-fg,var(--text-muted))]/15 text-[var(--code-fg,var(--text-muted))]/45 font-mono text-xs leading-5 shrink-0">
                             {lines.map((_, i) => (
@@ -124,6 +126,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({ language, value, onOpenInW
                             <code dangerouslySetInnerHTML={{ __html: highlightedCode }} className="hljs !bg-transparent !p-0 font-mono" />
                         </pre>
                     </div>
+                    </BlockZoom>
             </Dialog>
 
             <div className="relative my-5 w-full min-w-0 rounded-[var(--radius-lg)] border border-[var(--border-color)] bg-[var(--bg-primary)] overflow-hidden font-mono">

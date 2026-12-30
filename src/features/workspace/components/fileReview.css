@@ -1,0 +1,53 @@
+.review-head, .review-head > span, .review-actions, .review-actions button {
+    display: flex;
+    align-items: center;
+}
+.review-head {
+    gap: 8px;
+    padding: 8px 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+}
+.review-head > span {
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.review-head > span svg { color: var(--text-secondary); }
+.review-actions { gap: 8px; }
+.review-actions button {
+    --tone: #ef4444;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--tone) 74%, var(--text-primary));
+    background: color-mix(in srgb, var(--tone) 12%, var(--bg-primary));
+    border: 1px solid color-mix(in srgb, var(--tone) 29%, transparent);
+}
+.review-actions button:last-child { --tone: #22c55e; }
+.review-actions button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--tone) 24%, var(--bg-primary));
+    border-color: var(--tone);
+}
+.review-actions button:disabled { opacity: .55; }
+.review-actions svg { flex: none; }
+.review-pop {
+    position: absolute;
+    z-index: 12;
+    left: 3px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--bg-primary);
+    box-shadow: 0 1px 4px #0003;
+}
+.review-pop .review-actions { gap: 4px; }
+.review-pop button { width: 28px; height: 28px; justify-content: center; padding: 0; }
+.review-pop button svg { width: 17px; height: 17px; }

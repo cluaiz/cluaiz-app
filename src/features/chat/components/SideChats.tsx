@@ -77,7 +77,7 @@ export function SideChats({ projectId, belongs, own, ownLabel, allLabel, empty, 
         taken.current = asked;
         if (asked.id !== (open === null ? active : open)) setOpen(asked.id);
     }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
-    const shownId = open ?? active;
+    const shownId = open ?? (projectId && active && sessions[active]?.engineProjectId !== projectId ? null : active);
     // A new chat has its id with the first message; coming back opens it again
     useEffect(() => { if (open === null) onOpen?.(active); }, [open, active]); // eslint-disable-line react-hooks/exhaustive-deps
 

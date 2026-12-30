@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useLayoutStore, showPage } from '../../store/ui/useLayoutStore';
-import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
+import { openCode } from '../../features/notebook/openProjectIde';
+import { CODE_WORKSPACE_ENABLED } from '../../store/workspace/useProjectStore';
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
+import { Code2, Folder, Terminal, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { LIBRARY_SEARCH } from '../../features/library/searchEvent';
@@ -93,13 +94,12 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                     {CODE_WORKSPACE_ENABLED && (<>
                         <div className="w-6 h-[1px] bg-[var(--border-color)] my-0.5 opacity-60" />
                         <DockIconButton
-                            tooltip="Open Workspace"
-                            icon={FolderGit2}
+                            tooltip="Code"
+                            isActive={!settingsOpen && activeView === 'code'}
+                            icon={Terminal}
                             onClick={() => {
                                 useBrowserStore.getState().dismissStandalone();
-                                useLayoutStore.getState().setActiveView('chat');
-                                useProjectStore.getState().openWorkspace();
-                                useLayoutStore.getState().setSplitPaneWidth(50);
+                                openCode();
                                 setIsFlyoutOpen(false);
                                 showPage();
                             }}
