@@ -73,13 +73,14 @@ export function useChatHeaderProps() {
     useEffect(() => { void useProvidersStore.getState().refresh(); }, [connectionKey]);
     const localId = permissions?.chat_models?.text || '';
     const localOptions = chatModels.models.map(entry => ({ id: entry.id, label: formatModelName(entry.id).fullName, entry }));
-    const local = localOptions.find(m => m.id === localId);
+    const loadedModel = useLoadedModel();
+    // With none chosen the Engine takes an installed one: once it is loaded, it is the one that answers
+    const local = localOptions.find(m => m.id === (localId || loadedModel.loaded));
     const currentModel = activeCloud
         ? { id: activeCloud.model, fullName: activeCloud.model, shortName: activeCloud.metadata?.name || activeCloud.id, isCloud: true }
         : local ? { id: local.id, fullName: local.label, shortName: local.label, isCloud: false }
             : { id: '', fullName: chatModels.error || 'Select a chat model', isCloud: false,
                 shortName: chatModels.loading ? 'Loading models…' : chatModels.error ? 'Models unavailable' : 'Select model' };
-    const loadedModel = useLoadedModel();
 
     const models: ChatWindowModels = {
         currentModel,
