@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { modelsApi } from '../../../api/engine/models/models.api';
 import type { ModelRegistryEntry } from '../../../api/engine/models/models.types';
 import { errorMessage } from '../../../api/client/errors';
+import { isForChat } from '../../api/utils/modelFilter';
 import { useConnectionStore } from '../../../store/engine/useConnectionStore';
 import { useEngineStore } from '../../../store/engine/useEngineStore';
 import { useModelDownloadStore } from '../../extensions/modelDownloadStore';
@@ -31,7 +32,7 @@ export function useChatModels() {
         setSelecting(false);
         modelsApi.getInstalled(controller.signal).then(result => {
             if (!controller.signal.aborted && generation.current === version) {
-                setModels(result.installed.filter(model => !model.category || model.category === 'chat'));
+                setModels(result.installed.filter(isForChat));
             }
         }).catch(failure => {
             if (!controller.signal.aborted && generation.current === version) setError(errorMessage(failure));
@@ -49,7 +50,7 @@ export function useChatModels() {
         const version = generation.current;
         modelsApi.getInstalled(controller.signal).then(result => {
             if (!controller.signal.aborted && generation.current === version) {
-                setModels(result.installed.filter(model => !model.category || model.category === 'chat'));
+                setModels(result.installed.filter(isForChat));
                 setError(null);
             }
         }).catch(() => { /* the list on screen stays; the first read already reports errors */ });

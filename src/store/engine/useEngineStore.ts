@@ -4,6 +4,7 @@ import { UnlistenFn } from '@tauri-apps/api/event';
 import { useConnectionStore, saveFallbackConnection, effectiveEngineHost } from './useConnectionStore';
 import { http, systemApi, optimizationApi, modelsApi, nativeApi, type PermissionSchema, type OptimizationControl, client, usePermissionStore } from '../../api';
 import { toast } from '@cluaiz/ui/feedback';
+import { isForChat, isTtsModel } from '../../features/api/utils/modelFilter';
 export type { PermissionSchema, OptimizationControl } from '../../api';
 export type BoosterControl = OptimizationControl;
 
@@ -21,6 +22,9 @@ export interface InstalledModelFile {
 }
 
 export interface InstalledModelMetadata {
+    /** Set for a speech model */
+    tts_family?: string;
+    stt_family?: string;
     architecture?: string;
     parameters?: string;
     context_window?: string;
@@ -207,7 +211,7 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 // Categorize models directly from registry map (Developer Hub Parity)
                 const regChatModels = Object.keys(installedModelsMap).filter(id => {
                     const m = installedModelsMap[id];
-                    return m.category === 'chat' || (!m.category && !id.includes('embed') && !id.includes('whisper') && !id.includes('tts') && !id.includes('ocr'));
+                    return m.category === 'chat' ? isForChat(m) : (!m.category && !id.includes('embed') && !id.includes('whisper') && !id.includes('tts') && !id.includes('ocr'));
                 });
                 const regVectorModels = Object.keys(installedModelsMap).filter(id => {
                     const m = installedModelsMap[id];
@@ -219,7 +223,7 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                 });
                 const regTtsModels = Object.keys(installedModelsMap).filter(id => {
                     const m = installedModelsMap[id];
-                    return m.category === 'tts' || id.includes('kokoro') || id.includes('piper') || id.includes('melotts') || id.includes('tts');
+                    return isTtsModel(m) || id.includes('kokoro') || id.includes('piper') || id.includes('melotts') || id.includes('tts');
                 });
                 const regSttModels = Object.keys(installedModelsMap).filter(id => {
                     const m = installedModelsMap[id];
@@ -282,7 +286,7 @@ export const useEngineStore = create<EngineState>()((set, get) => ({
                     stt_models: { audio: rawPerm.active_slots?.stt_slot?.model_id || rawPerm.active_slots?.audio_slot?.model_id || rawPerm.stt_models?.audio || rawPerm.vector_models?.audio || null },
                     active_slots: rawPerm.active_slots || {},
                     available_models: rawPerm.available_models || Object.keys(installedModelsMap),
-                    available_chat_models: Array.from(new Set([...(rawPerm.available_chat_models || []), ...regChatModels])),
+                    available_chat_models: Array.from(new Set([...(rawPerm.available_chat_models || []).filter((id: string) => !installedModelsMap[id] || isForChat(installedModelsMap[id])), ...regChatModels])),
                     available_vector_models: Array.from(new Set([...(rawPerm.available_vector_models || []), ...regVectorModels])),
                     available_vision_ingest_models: Array.from(new Set([...(rawPerm.available_vision_ingest_models || []), ...regIngestModels])),
                     available_tts_models: Array.from(new Set([...(rawPerm.available_tts_models || []), ...regTtsModels])),

@@ -4,6 +4,7 @@ import {
     isTtsModel,
     isSttModel,
     isChatModel,
+    isForChat,
     getFilteredModelsForEndpoint
 } from '../src/features/api/utils/modelFilter';
 import { InstalledModel } from '../src/features/api/types';
@@ -105,4 +106,13 @@ test('getFilteredModelsForEndpoint partitions models correctly', () => {
             'gemma-4-e4b-it-gguf-Q4_K_M'
         ]
     );
+});
+
+test('a voice that the Engine keeps under chat is not offered to talk with', () => {
+    const voice: InstalledModel = { id: 'speaker', category: 'chat', supported_tasks: ['text-generation', 'chat-completion', 'text-to-speech'] };
+    assert.equal(isForChat(voice), false);
+    assert.equal(isTtsModel(voice), true);
+    assert.equal(isForChat({ id: 'a', category: 'chat', supported_tasks: ['text-generation'] }), true);
+    assert.equal(isForChat({ id: 'b' }), true);
+    assert.equal(isForChat({ id: 'c', category: 'embedding' }), false);
 });

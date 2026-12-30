@@ -23,6 +23,9 @@ export const isTtsModel = (m: InstalledModel): boolean =>
     m.category?.toLowerCase() === 'tts' || !!m.metadata?.tts_family
     || hasTask(m, ['text_to_speech', 'voice_synthesis', 'tts']);
 
+/** A model to talk with: installed as one, and not a voice. The Engine keeps a voice with its own language model under `chat` too. */
+export const isForChat = (m: InstalledModel): boolean => (!m.category || m.category === 'chat') && !isTtsModel(m);
+
 export const isSttModel = (m: InstalledModel): boolean =>
     m.category?.toLowerCase() === 'stt' || !!m.metadata?.stt_family
     || hasTask(m, ['speech_to_text', 'automatic_speech_recognition', 'stt']);
