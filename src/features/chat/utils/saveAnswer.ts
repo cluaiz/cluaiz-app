@@ -48,7 +48,7 @@ export async function saveAnswer(chatId: string, messageId: string, asked?: Open
     }
     const same = found.filter(({ kind }) => kind === asked?.artifact.kind), next = same.find(({ title }) => title === asked?.artifact.title) ?? same[0];
     // One after the other: two with one title are versions in the order of the answer
-    for (const block of found) await saveBlock(chatId, messageId, block.line, block, block === next && from && !from.deleted ? from.id : undefined);
+    for (const block of found) await saveBlock(chatId, messageId, block.line, block, block === next ? from?.id : undefined);
 }
 
 /** From now on every answer that ends is saved. */

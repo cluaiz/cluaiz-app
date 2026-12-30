@@ -9,7 +9,7 @@ export const BIN = navigator.userAgent.includes('Windows') ? 'Recycle Bin' : 'Tr
 export interface Deleting { name: string; size?: string; forGood?: boolean; noBin?: boolean; run: (mode?: DeleteMode) => Promise<DeleteMode | undefined> }
 
 /** Asked before every delete. Title, text, colour, icon and button all say which of the two it is, so a changed setting is seen. */
-export function DeleteDialog({ thing, mode, onRun, onClose }: { thing: Deleting; mode: DeleteMode; onRun: () => void; onClose: () => void }) {
+export function DeleteDialog({ thing, mode, onRun, onClose }: { thing: Omit<Deleting, 'run'>; mode: DeleteMode; onRun: () => void; onClose: () => void }) {
     const bin = mode === 'bin', size = thing.size ? `It takes ${thing.size}. ` : '';
     return <Dialog
         open

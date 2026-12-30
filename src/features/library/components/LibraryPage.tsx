@@ -36,7 +36,6 @@ const FILTERS: { id: LibraryFilter; label: string; icon: React.ComponentType<any
     { id: 'made', label: 'Made by AI', icon: Icons.Lucide.Sparkles },
     { id: 'sent', label: 'Sent by you', icon: Icons.Lucide.Send },
     { id: 'starred', label: 'Starred', icon: Icons.Lucide.Star },
-    { id: 'trash', label: 'Trash', icon: Icons.Lucide.Trash2 },
 ];
 /** Drawn at first, and added each time the end of the list comes near */
 const STEP = 60;
@@ -77,7 +76,7 @@ function LibraryList({ onOpen, hidden }: { onOpen: (id: string) => void; hidden:
     }, [items, sent.files, chats, projects]);
     const picked = useMemo(() => filtered(everything, filter), [everything, filter]);
     const counts = useMemo(() => countGroups(picked), [picked]);
-    const total = useMemo(() => filtered(everything, 'all').length, [everything]);
+    const total = everything.length;
     const shown = useMemo(() => filterLibraryAssets(tab === 'all' ? picked : picked.filter(({ group }) => group === tab), 'all', query, sort), [picked, tab, query, sort]);
 
     const [drawn, setDrawn] = useState(STEP), end = useRef<HTMLDivElement>(null);
@@ -131,7 +130,6 @@ function LibraryList({ onOpen, hidden }: { onOpen: (id: string) => void; hidden:
         toast.success(`"${asset.name}" is removed`);
     };
 
-    const inTrash = filter === 'trash';
     const startChat = () => {
         useLayoutStore.getState().setActiveView('chat');
         pushViewRoute('chat');
@@ -139,15 +137,13 @@ function LibraryList({ onOpen, hidden }: { onOpen: (id: string) => void; hidden:
     // A tab with nothing in it is not offered
     const tabs = TABS.filter(({ id }) => id === 'all' || id === tab || counts[id] > 0);
     const empty = query ? { title: 'Nothing matches', description: `Nothing here has "${query}" in its name, project or chat.` }
-        : inTrash ? { title: 'Trash is empty', description: 'What you move to Trash waits here until you restore it or delete it forever.' }
-            : filter === 'starred' ? { title: 'Nothing is starred', description: 'Star an item in its menu to find it here.' }
+        : filter === 'starred' ? { title: 'Nothing is starred', description: 'Star an item in its menu to find it here.' }
                 : tab !== 'all' && picked.length ? { title: `No ${TABS.find(({ id }) => id === tab)!.label.toLowerCase()} here`, description: 'The other tabs have items.' }
                     : filter === 'sent' ? { title: 'No files from you yet', description: 'Every file and picture you send in a chat is listed here by itself.' }
                         : { title: 'Nothing here yet', start: true, description: 'Ask in a chat for a website, a document or a drawing. It is saved here by itself, and so is every file you send.' };
 
     const loading = status === 'idle' || status === 'loading' || sent.loading;
     const problem = status === 'failed' ? error : sent.error;
-    const size = inTrash ? shown.reduce((sum, asset) => sum + asset.size, 0) : 0;
     const now = FILTERS.find(({ id }) => id === filter)!, FilterIcon = now.icon;
     const chatCount = removing ? new Set(removing.usages.map(usage => usage.sessionId)).size : 0;
     return <div className="flex min-w-0 flex-1" inert={hidden || undefined}>
@@ -155,7 +151,7 @@ function LibraryList({ onOpen, hidden }: { onOpen: (id: string) => void; hidden:
             placeholder="Search the Library"
             searchQuery={query} setSearchQuery={setQuery} viewMode={view} setViewMode={setView} sortOption={sort} setSortOption={setSort}
             tabs={loading && !everything.length ? <TabsPlaceholder /> : tabs.length > 1 && <GroupTabs items={tabs} counts={counts} value={tab} onChange={setTab} />}
-            status={<span role="status">{inTrash ? `${shown.length} in Trash · ${formatBytes(size)}` : shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building && !inTrash ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
+            status={<span role="status">{shown.length === total ? '' : `Showing ${shown.length} of ${total}`}{sent.building ? `${shown.length === total ? '' : ' · '}Reading older chats` : ''}</span>}
             controls={<Dropdown align="end" panelClassName="w-44" value={filter} onChange={next => setFilter(next as LibraryFilter)}
                 options={FILTERS.map(({ id, label, icon }) => ({ value: id, label, icon }))}
                 trigger={<Button variant="bare" type="button" title={`Show: ${now.label}`}

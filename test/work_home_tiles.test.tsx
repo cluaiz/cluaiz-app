@@ -7,7 +7,6 @@ import { inAgentsFolder, routeIn } from '../src/features/notebook/agentsFolder';
 import { addSourceMenu } from '../src/features/sources/addSourceMenu';
 import { readWorkRoute } from '../src/features/notebook/workNavigation';
 import { homeTiles } from '../src/features/notebook/homeTiles';
-import { artifactsLook } from '../src/features/library/homeArtifacts';
 import { countInside, countSources, removeSource, writeSource } from '../src/features/sources/disk';
 import { sourcesTile } from '../src/features/sources/look';
 import { FORMAT, type Source } from '../src/features/sources/record';
@@ -34,17 +33,18 @@ test('the .agents page of a project and of Personal never lists sources; the top
     }
 });
 
-test('artifacts stands first, only with an Engine that keeps them, and is the folder the Engine writes', async () => {
+test('artifacts stands first, only with an Engine that keeps them, and is no folder of the home', async () => {
     const kept = new FakeArtifacts(), listed: any[] = [];
-    kept.items = [['a', 'shop'], ['b', 'shop'], ['c', 'other'], ['d', null], ['e', 'shop', 'gone']].map(([id, project_id, deleted = null]) =>
-        ({ id, title: id, named: false, type: 'page', project_id, starred: false, pinned: false, deleted, created: '', versions: [{ number: 1, created: '', size: 1, extension: 'html', session_id: 'c', message_id: null, key: id }] })) as any;
+    kept.items = [['a', 'shop'], ['b', 'shop'], ['c', 'other'], ['d', null]].map(([id, project_id]) =>
+        ({ id, title: id, named: false, type: 'page', project_id, starred: false, pinned: false, created: '', versions: [{ number: 1, created: '', size: 1, extension: 'html', session_id: 'c', message_id: null, key: id }] })) as any;
     engine.on('artifacts.list', params => { listed.push(params); return kept.reply('artifacts.list', params); });
     for (const [name, base, projectId] of homes) {
         const route = { viewId: 'all', projectId, trail: [] };
         for (const offered of [null, false]) assert.deepEqual(homeTiles(base, name, route, undefined, offered).map(tile => tile.name), ['.agents', 'sources']);
         const tiles = homeTiles(base, name, route, undefined, true);
         assert.deepEqual(tiles.map(tile => tile.name), ['artifacts', '.agents', 'sources']);
-        assert.equal(tiles[0].path, `${base}/artifacts`);
+        assert.equal(tiles[0].path, `${base}/.artifact`);
+        assert.equal(hintOf(tiles[0], { name: 'artifacts', path: tiles[0].path!, isFolder: true, length: 0, modified: '' }, [{ name: 'artifacts', path: `${base}/artifacts`, isFolder: true, length: 0, modified: '' }]), 'Made by AI');
         assert.deepEqual(await tiles[0].inside!(), [projectId ? '2 items' : '1 item']);
     }
     assert.deepEqual(listed, [{ limit: 1, project_id: 'shop' }, { limit: 1, personal: true }]);
@@ -123,15 +123,4 @@ test('our sources tile says what it is only when the project has a folder of tha
     assert.equal(hintOf(sources, ours, [ours, docs]), undefined);
     assert.equal(hintOf(undefined, theirs, [ours, theirs]), undefined);
     assert.equal(hintOf(agents, entry('.agents', '/a'), [ours, theirs]), undefined);
-});
-
-test('beside a chat only the folder the Engine writes looks as artifacts, and it is not renamed or deleted there', () => {
-    let opened = 0;
-    const look = artifactsLook(BASE, 'shop', () => { opened++; }), folder = (path: string, isFolder = true) => ({ path, name: 'artifacts', isFolder }) as any;
-    assert.equal(look(folder(`${BASE}/notes/artifacts`)), undefined);
-    assert.equal(look(folder(`${BASE}/artifacts`, false)), undefined);
-    const own = look(folder(`${BASE.replaceAll('/', '\\')}\\artifacts`))!;
-    assert.deepEqual(own.menu!.map((entry: any) => entry.label), ['Open Artifacts']);
-    (own.menu![0] as any).onSelect();
-    assert.equal(opened, 1);
 });

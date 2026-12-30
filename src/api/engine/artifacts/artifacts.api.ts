@@ -1,4 +1,5 @@
 import { callCep } from '../../client/cep';
+import type { DeleteMode } from '../storage/storageUsage.api';
 
 export type ArtifactType = 'page' | 'drawing' | 'document' | 'picture' | 'table' | 'slides' | 'file';
 
@@ -19,8 +20,6 @@ export interface ArtifactItem {
     updated: string;
     starred: boolean;
     pinned: boolean;
-    /** When it was put in Trash */
-    deleted?: string | null;
 }
 
 export interface ArtifactVersion {
@@ -59,16 +58,16 @@ export const artifactsApi = {
         .then(found => Boolean(found?.methods?.some(method => method?.name === 'artifacts.list'))),
     save: (save: ArtifactSave) => callCep<{ artifact: ArtifactItem; saved: 'new' | 'version' | 'same' }>('artifacts.save', save, { timeoutMs: 30_000 }),
     /** `project_id`: only of that project; `personal`: only those with no project */
-    list: (params: { limit?: number; after?: string; trash?: boolean; project_id?: string; personal?: boolean }) =>
+    list: (params: { limit?: number; after?: string; project_id?: string; personal?: boolean }) =>
         callCep<{ artifacts: ArtifactItem[]; total: number; next?: string | null }>('artifacts.list', params, { timeoutMs: 30_000 }),
     get: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version }, { timeoutMs: 30_000 }),
     /** The item and its versions without the content */
     describe: (id: string, version?: number) => callCep<ArtifactContent>('artifacts.get', { id, version, content: false }),
     update: (id: string, change: { title?: string; starred?: boolean; pinned?: boolean }) => callCep<ArtifactItem>('artifacts.update', { id, ...change }),
-    /** To Trash; `forever` removes one that is in Trash */
-    remove: (id: string, forever = false) => callCep<{ id: string; deleted: string | null }>('artifacts.delete', { id, forever }),
-    /** Out of Trash; with `version` that content becomes the newest version */
-    restore: (id: string, version?: number) => callCep<ArtifactItem>('artifacts.restore', { id, version }),
+    /** With all its versions. `went` says what happened to it; error `no_bin`: nothing was deleted, because no bin takes it */
+    remove: (id: string, mode: DeleteMode) => callCep<{ id: string; went: DeleteMode }>('artifacts.delete', { id, mode }),
+    /** The content of an old version becomes the newest version */
+    restore: (id: string, version: number) => callCep<ArtifactItem>('artifacts.restore', { id, version }),
     /** One version becomes an item of its own */
     separate: (id: string, version: number) => callCep<{ artifact: ArtifactItem; from: ArtifactItem }>('artifacts.separate', { id, version }),
 };

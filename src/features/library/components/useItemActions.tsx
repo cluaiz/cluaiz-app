@@ -9,7 +9,9 @@ import { DropdownItem } from '@cluaiz/ui/select';
 import { toast } from '@cluaiz/ui/feedback';
 import { artifactsApi, type ArtifactContent, type ArtifactItem } from '../../../api/engine/artifacts/artifacts.api';
 import { errorMessage } from '../../../api/client/errors';
-import { changeArtifact, lookAt, removeArtifact, restoreArtifact, separateArtifact, trashArtifact, useArtifactItems } from '../../../store/library/useArtifactItems';
+import { isNoBin, storageUsageApi, type DeleteMode } from '../../../api/engine/storage/storageUsage.api';
+import { BIN, DeleteDialog } from '../../settings/DeleteThing';
+import { changeArtifact, lookAt, removeArtifact, restoreArtifact, separateArtifact, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { openChatAt } from '../../chat/utils/openChatAt';
 import { base64ToBlob } from '../../../utils/mimeSniffer';
@@ -42,32 +44,34 @@ export async function fileOf(item: ArtifactItem, version?: number): Promise<void
     if (isTauri()) toast.info('The Engine runs on another computer, so a copy was downloaded.');
 }
 
-type Asked = { what: 'rename' | 'versions' | 'remove'; id: string };
+type Asked = { what: 'rename' | 'versions'; id: string } | { what: 'remove'; id: string; mode: DeleteMode; noBin?: boolean };
 
 /**
  * What can be done with something the AI made: the rows of its "..." menu, and the dialogs they open.
- * `open` shows an item, with a version that one; `gone` is told when an item went to Trash or was removed.
+ * `open` shows an item, with a version that one; `gone` is told when an item was deleted.
  */
 export function useItemActions({ open, gone }: { open: (id: string, version?: number) => void; gone?: (id: string) => void }) {
     const [asked, setAsked] = useState<Asked | null>(null);
     const close = () => setAsked(null);
     const item = useArtifactItems(state => asked ? state.items[asked.id] : undefined);
 
-    const trash = async ({ id, title }: ArtifactItem) => {
-        if (!await tried(trashArtifact(id))) return;
-        gone?.(id);
-        toast.success(`"${title}" is in Trash`, { action: { label: 'Undo', variant: 'secondary', onClick: () => void tried(restoreArtifact(id)) } });
+    /** Asks first, and says which of the two ways it is. Who may not read the setting deletes permanently. */
+    const askRemove = async (id: string) => setAsked({ what: 'remove', id, mode: await storageUsageApi.deleteMode().catch(() => null) ?? 'permanent' });
+    const remove = async ({ id, title }: ArtifactItem, mode: DeleteMode) => {
+        close();
+        try {
+            const went = await removeArtifact(id, mode);
+            gone?.(id);
+            toast.success(went === 'bin' ? `"${title}" was moved to the ${BIN}.` : `"${title}" was deleted permanently.`);
+        } catch (error) {
+            if (isNoBin(error)) setAsked({ what: 'remove', id, mode: 'permanent', noBin: true });
+            else toast.error(errorMessage(error));
+        }
     };
 
     /** `opened`: the item is on the screen already */
     const menu = (item: ArtifactItem, opened = false): React.ReactNode => {
-        const { id, title, starred, pinned, session_id, message_id } = item;
-        if (item.deleted) return <>
-            {!opened && <DropdownItem icon={<Lucide.Eye className={icon} />} onClick={() => open(id)}>Open</DropdownItem>}
-            <DropdownItem icon={<Lucide.RotateCcw className={icon} />} onClick={() => void tried(restoreArtifact(id)).then(done => { if (done) toast.success(`"${title}" is restored`); })}>Restore</DropdownItem>
-            <div role="separator" className="ui-dd-separator" />
-            <DropdownItem danger icon={<Lucide.Trash2 className={icon} />} onClick={() => setAsked({ what: 'remove', id })}>Delete forever</DropdownItem>
-        </>;
+        const { id, starred, pinned, session_id, message_id } = item;
         const chat = session_id && useChatStore.getState().sessions[session_id];
         return <>
             {!opened && <DropdownItem icon={<Lucide.Eye className={icon} />} onClick={() => open(id)}>Open</DropdownItem>}
@@ -78,20 +82,15 @@ export function useItemActions({ open, gone }: { open: (id: string, version?: nu
             {!opened && <DropdownItem icon={<FILE_ACTION.icon className={icon} />} onClick={() => void tried(fileOf(item))}>{FILE_ACTION.label}</DropdownItem>}
             <DropdownItem icon={<Lucide.History className={icon} />} onClick={() => setAsked({ what: 'versions', id })}>Versions</DropdownItem>
             <div role="separator" className="ui-dd-separator" />
-            <DropdownItem danger icon={<Lucide.Trash2 className={icon} />} onClick={() => void trash(item)}>Move to Trash</DropdownItem>
+            <DropdownItem danger icon={<Lucide.Trash2 className={icon} />} onClick={() => void askRemove(id)}>Delete</DropdownItem>
         </>;
     };
 
     const dialogs = <>
         <RenameDialog key={asked?.what === 'rename' ? asked.id : 'closed'} item={asked?.what === 'rename' ? item : undefined} onClose={close} />
         <VersionsDialog item={asked?.what === 'versions' ? item : undefined} onClose={close} open={open} />
-        <Dialog open={asked?.what === 'remove' && Boolean(item)} size="sm" tone="danger" title="Delete forever"
-            description={`"${item?.title}" and all its versions will be removed. This cannot be undone.`} onClose={close}
-            actions={[{ label: 'Cancel', onClick: close }, { label: 'Delete forever', danger: true, onClick: () => {
-                const id = asked!.id;
-                close();
-                void tried(removeArtifact(id)).then(done => { if (done) gone?.(id); });
-            } }]} />
+        {asked?.what === 'remove' && item && <DeleteDialog thing={{ name: `"${item.title}"`, size: formatBytes(item.size), noBin: asked.noBin }} mode={asked.mode}
+            onRun={() => void remove(item, asked.mode)} onClose={close} />}
     </>;
     return { menu, dialogs, showVersions: (id: string) => setAsked({ what: 'versions', id }) };
 }
@@ -128,9 +127,9 @@ function VersionsDialog({ item, onClose, open }: { item?: ArtifactItem; onClose:
                         <span className="block text-xs tabular-nums text-[var(--text-muted)]">{formatDate(Date.parse(created))} · {formatBytes(size)}</span>
                     </span>
                     <Button type="button" size="sm" variant="ghost" onClick={() => { onClose(); open(item.id, newest ? undefined : number); }}>Open</Button>
-                    {!item.deleted && !newest && <Button type="button" size="sm" variant="ghost" disabled={busy}
+                    {!newest && <Button type="button" size="sm" variant="ghost" disabled={busy}
                         onClick={() => void run(restoreArtifact(item.id, number))}>Restore</Button>}
-                    {!item.deleted && (versions?.length ?? 0) > 1 && <Button type="button" size="sm" variant="ghost" disabled={busy}
+                    {(versions?.length ?? 0) > 1 && <Button type="button" size="sm" variant="ghost" disabled={busy}
                         onClick={() => void run(separateArtifact(item.id, number).then(made => toast.success(`"${made.title}" is an item of its own now`)))}>Make separate</Button>}
                 </li>;
             })}

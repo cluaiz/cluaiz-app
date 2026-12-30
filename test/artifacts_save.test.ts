@@ -13,7 +13,9 @@ import { useProfileAccess } from '../src/features/profile/ProfileAccessState';
 import { useEngineStore } from '../src/store/engine/useEngineStore';
 import { chatStorageManager } from '../src/services/storage/ChatStorageManager';
 import { chatRecordsApi } from '../src/api/engine/chat/chatHistory.api';
-import { artifactsOffered, findChatArtifacts, loadArtifacts, refreshArtifacts, restoreArtifact, separateArtifact, trashArtifact, useArtifactItems } from '../src/store/library/useArtifactItems';
+import { artifactsOffered, findChatArtifacts, loadArtifacts, refreshArtifacts, removeArtifact, restoreArtifact, saveArtifact, separateArtifact, useArtifactItems } from '../src/store/library/useArtifactItems';
+import { isNoBin } from '../src/api/engine/storage/storageUsage.api';
+import type { ArtifactSave } from '../src/api/engine/artifacts/artifacts.api';
 import { itemOf, startSavingAnswers } from '../src/features/chat/utils/saveAnswer';
 import { answerArtifacts, readArtifact, type ChatArtifact } from '../packages/ui/src/chat/visual';
 import { codeBlocks } from '../packages/ui/src/markdown/codeBlocks';
@@ -155,23 +157,45 @@ test('asked from an open page, the next page is a version of it, also with anoth
     assert.equal(itemOf(useArtifactItems.getState(), first, block('html', saves()[0].text))?.id, engine.items[0].id);
 });
 
-test('an open item that is in Trash gets no new version', async t => {
+test('an open item that was deleted gets no new version', async t => {
     const { send, engine, saves } = setup(t);
     await send(fence('html', page('Plan')));
+    const { id } = engine.items[0];
     useArtifactStore.setState({ open: { id: saves()[0].key, chatId: 'c', artifact: block('html', saves()[0].text), writing: false } });
-    await trashArtifact(engine.items[0].id);
+    assert.equal(await removeArtifact(id, 'bin'), 'bin');
     await send(fence('html', page('Other', 'more')));
     assert.equal(saves()[1].id, undefined);
+    assert.deepEqual(engine.items.map(({ title }) => title), ['Other']);
 });
 
-test('an item that is in Trash is shown so, and restored it is saved again', async t => {
+test('a deleted item is gone from the list, and a late save of it is neither kept nor said', async t => {
     const { send, engine, saves } = setup(t);
     await send(fence('html', page('Plan')));
     const id = chat()[1].id, now = () => itemOf(useArtifactItems.getState(), id, block('html', saves()[0].text));
-    await trashArtifact(engine.items[0].id);
-    assert.ok(now()?.deleted);
-    await restoreArtifact(engine.items[0].id);
-    assert.equal(now()?.deleted, null);
+    assert.ok(now());
+    await removeArtifact(engine.items[0].id, 'permanent');
+    assert.equal(now(), undefined);
+    await saveArtifact('late', saves()[0] as ArtifactSave);
+    assert.deepEqual([engine.items, useArtifactItems.getState().unsaved], [[], {}]);
+});
+
+test('where no bin takes an item nothing is deleted', async t => {
+    const { send, engine } = setup(t);
+    await send(fence('html', page('Plan')));
+    engine.bin = false;
+    await assert.rejects(removeArtifact(engine.items[0].id, 'bin'), isNoBin);
+    assert.deepEqual([engine.items.length, items().length], [1, 1]);
+    assert.equal(await removeArtifact(engine.items[0].id, 'permanent'), 'permanent');
+});
+
+test('an old version becomes the newest, and the versions between stay', async t => {
+    const { send, engine } = setup(t);
+    await send(fence('html', page('Plan')));
+    await send(fence('html', page('Plan', 'more')));
+    const { id } = engine.items[0];
+    await restoreArtifact(id, 1);
+    const { items: known, versions } = useArtifactItems.getState();
+    assert.deepEqual([known[id].version, versions[id].map(({ number }) => number)], [3, [1, 2, 3]]);
 });
 
 test('a version made separate is an item of its own, and both have the right versions', async t => {

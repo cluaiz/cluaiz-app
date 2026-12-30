@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, IconButton } from '@cluaiz/ui/button';
+import { Button } from '@cluaiz/ui/button';
 import { EmptyState } from '@cluaiz/ui/feedback';
-import { Lucide } from '@cluaiz/ui/icon';
 import { loadArtifacts, refreshArtifacts, useArtifactItems } from '../../../store/library/useArtifactItems';
 import { useListedChats } from '../../../store/chat/listedChats';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
@@ -12,12 +11,12 @@ import { openWorkRoute, PERSONAL_VIEW } from '../../notebook/workNavigation';
 import { artifactParts, firstOf, type ArtifactGroup } from '../artifactList';
 import { withPreview } from '../cardPreview';
 import { belongsTo, type ArtifactHome } from '../homeArtifacts';
-import { filtered, madeAsset } from '../libraryList';
+import { madeAsset } from '../libraryList';
 import type { LibraryAsset } from '../types';
 import { AppCard, FileRow } from './ArtifactCards';
 import { APP_GRID, ArtifactsFrame, ArtifactsPlaceholder } from './ArtifactsFrame';
 import { ItemView } from './ItemView';
-import { filterLibraryAssets, formatBytes } from './LibraryAssetParts';
+import { filterLibraryAssets } from './LibraryAssetParts';
 import { useItemActions } from './useItemActions';
 
 /** Drawn at first. More apps come with a button, since the files stand under them; more files when the end comes near */
@@ -45,7 +44,7 @@ function ArtifactList({ home, onBack, onOpen }: Omit<ArtifactsViewProps, 'openId
     const items = useArtifactItems(state => state.items), status = useArtifactItems(state => state.status), error = useArtifactItems(state => state.error), epoch = useArtifactItems(state => state.epoch);
     // Not drawn again for each word of an answer that is written meanwhile
     const chats = useListedChats(), projects = useNotebookStore(state => state.notebooks);
-    const [query, setQuery] = useState(''), [inTrash, setInTrash] = useState(false);
+    const [query, setQuery] = useState('');
     const { menu, dialogs } = useItemActions({ open: onOpen });
     useEffect(() => { void refreshArtifacts(); }, [epoch]);
     // Only for the names of the projects; without them the items still stand
@@ -56,11 +55,11 @@ function ArtifactList({ home, onBack, onOpen }: Omit<ArtifactsViewProps, 'openId
         const names = { chat: (chat: string) => chats[chat]?.title, project: (project: string) => projects[project]?.title };
         return Object.values(items).filter(item => !inHome || belongsTo({ projectId: homeId, name: '' }, item)).map(item => withPreview(madeAsset(item, names)));
     }, [items, chats, projects, inHome, homeId]);
-    const shown = useMemo(() => filterLibraryAssets(filtered(everything, inTrash ? 'trash' : 'all'), 'all', query, 'newest'), [everything, inTrash, query]);
-    const { apps, groups } = useMemo(() => inTrash ? { apps: [], groups: [{ projectId: null, latest: 0, assets: shown }] } : artifactParts(shown), [shown, inTrash]);
+    const shown = useMemo(() => filterLibraryAssets(everything, 'all', query, 'newest'), [everything, query]);
+    const { apps, groups } = useMemo(() => artifactParts(shown), [shown]);
 
     const [mostApps, setMostApps] = useState(APPS), [mostFiles, setMostFiles] = useState(FILES), end = useRef<HTMLDivElement>(null);
-    useEffect(() => { setMostApps(APPS); setMostFiles(FILES); }, [query, inTrash]);
+    useEffect(() => { setMostApps(APPS); setMostFiles(FILES); }, [query]);
     const rest = groups.reduce((sum, { assets }) => sum + assets.length, 0) > mostFiles;
     useEffect(() => {
         if (!rest || !end.current) return;
@@ -77,22 +76,19 @@ function ArtifactList({ home, onBack, onOpen }: Omit<ArtifactsViewProps, 'openId
     const props = (asset: LibraryAsset) => ({ asset, onOpen: () => onOpen(asset.id), menu: menu(asset.item!) });
     const headOf = ({ projectId }: ArtifactGroup) => {
         const name = projectId ? projects[projectId]?.title : 'Personal';
-        if (inTrash || inHome || !name) return inTrash ? null : inHome ? 'Files' : 'Another project';
+        if (inHome || !name) return inHome ? 'Files' : 'Another project';
         return <Button variant="bare" type="button" className="cursor-pointer hover:text-[var(--accent-color)] hover:underline" title={`Open ${name}`}
             onClick={() => openWorkRoute(projectId ? { viewId: 'all', projectId } : { viewId: PERSONAL_VIEW })}>{name}</Button>;
     };
     const loading = status === 'idle' || status === 'loading';
     const empty = query ? { title: 'Nothing matches', description: `Nothing here has "${query}" in its name, project or chat.`, action: <Button type="button" size="sm" variant="secondary" onClick={() => setQuery('')}>Clear search</Button> }
-        : inTrash ? { title: 'Trash is empty' }
-            : { title: 'No artifacts yet', description: `Ask in ${homeId ? `a chat of ${home!.name}` : 'a chat'} for a website, an app or a document. It is saved here by itself.`, action: <Button type="button" onClick={startChat}>Start a chat</Button> };
-    return <ArtifactsFrame title={inTrash ? 'Trash' : undefined} place={home?.name} query={query} onQuery={setQuery}
-        onBack={inTrash ? () => setInTrash(false) : onBack} backLabel={inTrash ? 'Back to Artifacts' : undefined}
-        actions={!inTrash && <IconButton size="sm" aria-label="Trash" title="Trash" onClick={() => setInTrash(true)}><Lucide.Trash2 aria-hidden="true" /></IconButton>}>
+        : { title: 'No artifacts yet', description: `Ask in ${homeId ? `a chat of ${home!.name}` : 'a chat'} for a website, an app or a document. It is saved here by itself.`, action: <Button type="button" onClick={startChat}>Start a chat</Button> };
+    return <ArtifactsFrame place={home?.name} query={query} onQuery={setQuery}
+        onBack={onBack}>
         {status === 'failed' && <div role="alert" className="flex items-center gap-sm rounded-[var(--radius-md)] border border-[var(--border-color)] px-md py-sm text-sm text-[var(--text-secondary)]">
             <span className="min-w-0 flex-1">The list could not be read: {error}</span><Button type="button" size="sm" variant="secondary" onClick={() => void loadArtifacts()}>Try again</Button>
         </div>}
         {!shown.length ? loading ? <ArtifactsPlaceholder /> : status !== 'failed' && <EmptyState className="min-h-[60vh]" {...empty} /> : <>
-            {inTrash && <p role="status" className="text-sm text-[var(--text-muted)]">{shown.length} in Trash · {formatBytes(shown.reduce((sum, { size }) => sum + size, 0))}</p>}
             {apps.length > 0 && <section aria-label="Websites and apps">
                 <Heading>Websites and apps</Heading>
                 <div className={APP_GRID}>{apps.slice(0, mostApps).map(asset => <AppCard key={asset.id} {...props(asset)} withProject={!inHome} />)}</div>
@@ -102,7 +98,7 @@ function ArtifactList({ home, onBack, onOpen }: Omit<ArtifactsViewProps, 'openId
                 const head = headOf(group);
                 return <section key={group.projectId ?? ''} data-artifact-group={group.projectId ?? 'personal'}>
                     {head && <Heading>{head}</Heading>}
-                    <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">{group.assets.map(asset => <FileRow key={asset.id} {...props(asset)} withProject={inTrash && !inHome} />)}</ul>
+                    <ul className="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">{group.assets.map(asset => <FileRow key={asset.id} {...props(asset)} />)}</ul>
                 </section>;
             })}
             {rest && <div ref={end} aria-hidden="true" className="h-px" />}

@@ -63,7 +63,7 @@ export function Artifact({ place, language, value, fallback }: { place?: string;
         const artifact = messageId && state.offered ? readArtifact(language, value) : null;
         if (!artifact || artifact === 'unknown') return undefined;
         const item = itemOf(state, messageId, artifact, chatId);
-        return item ? item.deleted ? 'In Trash' : 'Saved' : place && state.unsaved[place] ? 'Not saved' : undefined;
+        return item ? 'Saved' : place && state.unsaved[place] ? 'Not saved' : undefined;
     });
     return <>
         <ChatArtifactCard language={language} value={value} fallback={fallback} open={open} note={note}

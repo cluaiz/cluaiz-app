@@ -3,7 +3,7 @@ import type { SentFile } from '../../api/engine/chat/chatHistory.api';
 import { ago } from '../automation/home/homeText';
 import type { LibraryAsset, LibraryGroup } from './types';
 
-export type LibraryFilter = 'all' | 'made' | 'sent' | 'starred' | 'trash';
+export type LibraryFilter = 'all' | 'made' | 'sent' | 'starred';
 
 const GROUPS: Record<ArtifactType, LibraryGroup> = {
     page: 'pages', document: 'documents', slides: 'documents', picture: 'pictures', drawing: 'pictures', table: 'data', file: 'other',
@@ -65,13 +65,9 @@ export function sentAssets(files: readonly SentFile[], names: Names, thumb: (fil
     return [...found.values()];
 }
 
-/** The entries of one filter. Trash holds only what is in Trash, and nothing else shows it. */
+/** The entries of one filter. */
 export function filtered(assets: LibraryAsset[], filter: LibraryFilter): LibraryAsset[] {
-    return assets.filter(({ item, starred }) => {
-        if (filter === 'trash') return Boolean(item?.deleted);
-        if (item?.deleted) return false;
-        return filter === 'all' || (filter === 'made' ? Boolean(item) : filter === 'sent' ? !item : Boolean(starred));
-    });
+    return assets.filter(({ item, starred }) => filter === 'all' || (filter === 'made' ? Boolean(item) : filter === 'sent' ? !item : Boolean(starred)));
 }
 
 export function countGroups(assets: LibraryAsset[]): Record<'all' | LibraryGroup, number> {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { artifactsApi, type ArtifactItem, type ArtifactSave, type ArtifactVersion } from '../../api/engine/artifacts/artifacts.api';
+import type { DeleteMode } from '../../api/engine/storage/storageUsage.api';
 import { CepError } from '../../api/client/cep';
 import { ApiError, errorMessage } from '../../api/client/errors';
 import { useProfileAccess } from '../../features/profile/ProfileAccessState';
@@ -14,7 +15,7 @@ const AGAIN_MS = [2000, 10_000, 30_000];
 interface ArtifactItems {
     /** Whether the Engine keeps artifacts; null: not known yet */
     offered: boolean | null;
-    /** Every item, also those in Trash */
+    /** Every item */
     items: Readonly<Record<string, ArtifactItem>>;
     /** The versions of the items that were looked at */
     versions: Readonly<Record<string, ArtifactVersion[]>>;
@@ -124,17 +125,15 @@ async function read(behind = false): Promise<void> {
     changed = new Set();
     if (!behind) set({ status: 'loading', error: undefined });
     try {
-        for (const trash of [false, true]) {
-            let after: string | undefined;
-            do {
-                const page = await artifactsApi.list({ limit: PAGE, trash, after });
-                if (epoch !== get().epoch) return;
-                const fresh = page.artifacts.filter(item => !changed.has(item.id) && JSON.stringify(item) !== JSON.stringify(get().items[item.id]));
-                for (const item of page.artifacts) seen.add(item.id);
-                if (fresh.length) set(state => ({ items: { ...state.items, ...Object.fromEntries(fresh.map(item => [item.id, item])) } }));
-                after = page.next && page.next !== after ? page.next : undefined;
-            } while (after);
-        }
+        let after: string | undefined;
+        do {
+            const page = await artifactsApi.list({ limit: PAGE, after });
+            if (epoch !== get().epoch) return;
+            const fresh = page.artifacts.filter(item => !changed.has(item.id) && JSON.stringify(item) !== JSON.stringify(get().items[item.id]));
+            for (const item of page.artifacts) seen.add(item.id);
+            if (fresh.length) set(state => ({ items: { ...state.items, ...Object.fromEntries(fresh.map(item => [item.id, item])) } }));
+            after = page.next && page.next !== after ? page.next : undefined;
+        } while (after);
         const gone = Object.keys(get().items).some(id => !seen.has(id) && !changed.has(id));
         set(state => ({ status: 'ready', ...(gone ? { items: Object.fromEntries(Object.entries(state.items).filter(([id]) => seen.has(id) || changed.has(id))) } : {}) }));
     } catch (error) {
@@ -164,7 +163,7 @@ export function savedArtifact({ items, versions, same }: Pick<ArtifactItems, 'it
     return chatId ? items[same[sameKey(chatId, messageId, extension, size)]] : undefined;
 }
 
-/** Saves one block of an answer. `place` names the block for its card. A chat the Engine does not keep saves nothing and says nothing. */
+/** Saves one block of an answer. `place` names the block for its card. A chat the Engine does not keep, or a block whose item was deleted, saves nothing and says nothing. */
 export async function saveArtifact(place: string, save: ArtifactSave): Promise<void> {
     const from = owner;
     set(({ unsaved: { [place]: _, ...unsaved } }) => ({ unsaved }));
@@ -180,7 +179,7 @@ export async function saveArtifact(place: string, save: ArtifactSave): Promise<v
             }
             return await lookAt(artifact.id);
         } catch (error) {
-            if (from !== owner || typeOf(error) === 'session_not_found') return;
+            if (from !== owner || ['session_not_found', 'artifact_deleted'].includes(typeOf(error) ?? '')) return;
             if (!isAway(error) || tries === AGAIN_MS.length) return set(state => ({ unsaved: { ...state.unsaved, [place]: errorMessage(error) } }));
             await new Promise(done => setTimeout(done, AGAIN_MS[tries]));
             // Another Engine, or another user, must not get it
@@ -190,14 +189,15 @@ export async function saveArtifact(place: string, save: ArtifactSave): Promise<v
 }
 
 export const changeArtifact = async (id: string, change: { title?: string; starred?: boolean; pinned?: boolean }): Promise<void> => put(await artifactsApi.update(id, change));
-export async function trashArtifact(id: string): Promise<void> {
-    const { deleted } = await artifactsApi.remove(id), item = get().items[id];
-    if (item) put({ ...item, deleted });
+/** Gives back where it went. */
+export async function removeArtifact(id: string, mode: DeleteMode): Promise<DeleteMode> {
+    const { went } = await artifactsApi.remove(id, mode);
+    drop(id);
+    return went;
 }
-export async function removeArtifact(id: string): Promise<void> { await artifactsApi.remove(id, true); drop(id); }
-export async function restoreArtifact(id: string, version?: number): Promise<void> {
+export async function restoreArtifact(id: string, version: number): Promise<void> {
     put(await artifactsApi.restore(id, version));
-    if (version) await lookAt(id);
+    await lookAt(id);
 }
 /** Gives back the new item. */
 export async function separateArtifact(id: string, version: number): Promise<ArtifactItem> {

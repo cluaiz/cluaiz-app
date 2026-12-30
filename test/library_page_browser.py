@@ -52,7 +52,7 @@ KINDS = [("Rose bakery", "page", "html", SITE), ("Office move", "document", "md"
 def item(at, title, kind, extension, content, project):
     size = len(content if isinstance(content, bytes) else content.encode())
     return {"id": f"a_{at}", "title": title, "type": kind, "extension": extension, "size": size, "version": 1, "project_id": project, "session_id": "s1", "message_id": "m1",
-            "created": stamp(at * 7), "updated": stamp(at * 7), "starred": at == 1, "pinned": False, "deleted": None}
+            "created": stamp(at * 7), "updated": stamp(at * 7), "starred": at == 1, "pinned": False}
 
 
 class Engine:
@@ -77,7 +77,7 @@ class Engine:
         return {"base64": base64.b64encode(data).decode(), "size": len(data)}
 
     def listed(self, params):
-        all = [one for one in self.items if bool(one["deleted"]) == bool(params.get("trash")) and (not params.get("project_id") or one["project_id"] == params["project_id"]) and (not params.get("personal") or not one["project_id"])]
+        all = [one for one in self.items if (not params.get("project_id") or one["project_id"] == params["project_id"]) and (not params.get("personal") or not one["project_id"])]
         return {"artifacts": all[:params.get("limit", 50)], "total": len(all), "next": None}
 
     def content_of(self, params):
@@ -149,10 +149,11 @@ def run():
         visit("/work?workProject=shop", tiles.first)
         expect(tiles).to_have_count(3)
         names = lambda: [name.split(",")[0] for name in page.locator("[data-work-item]").evaluate_all("all => all.map(one => one.getAttribute('aria-label'))")]
-        assert names()[:3] == ["artifacts", ".agents", "sources"] and names().count("artifacts") == 1 and "notes" in names(), names()
+        assert names()[:3] == ["artifacts", ".agents", "sources"] and names().count("artifacts") == 2 and "notes" in names(), names()  # a folder of the user with the same name stays an entry of its own
         tiles.first.hover()
         mine = len([one for one in engine.items if one["project_id"] == "shop"])
         expect(tiles.first).to_contain_text(f"{mine} items")
+        expect(tiles.first).to_contain_text("Made by AI")
         shot("project-tile")
         tiles.first.click()
         expect(page.get_by_role("heading", name="Artifacts")).to_be_visible()
@@ -236,16 +237,16 @@ def run():
         page.get_by_role("button", name="Start a chat").click()
         page.wait_for_url(re.compile("workArea=chats"))
         expect(page.get_by_text("Project files")).to_be_visible()
-        # Beside the chat the folder looks as on the project page, opens there, and its menu has no Rename or Delete
+        # Beside the chat a folder of the user with the name `artifacts` is a plain folder, with Rename and Delete
         folder = page.locator("[data-work-item][aria-label=artifacts]")
-        expect(folder).to_have_attribute("title", re.compile("the AI made"))
+        expect(folder).to_be_visible()
+        assert folder.get_attribute("title") is None
         shot("project-files")
         folder.click(button="right")
-        expect(page.get_by_text("Open Artifacts")).to_be_visible()
-        assert page.get_by_text("Rename", exact=True).count() == 0
+        expect(page.get_by_text("Rename", exact=True)).to_be_visible()
+        assert page.get_by_text("Open Artifacts").count() == 0
         shot("project-files-menu")
-        page.get_by_text("Open Artifacts").click()
-        page.wait_for_url(re.compile("workArea=artifacts"))
+        page.keyboard.press("Escape")
         passed("only tabs with something in them are there, and an empty page says how something gets there and starts a chat in the project")
 
         # 4. Many items, every width, dark and light

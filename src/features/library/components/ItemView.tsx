@@ -64,11 +64,10 @@ export function ItemView({ id, onBack }: { id: string; onBack: () => void }) {
     const content = read?.of === of ? read.content : undefined, viewed = isKind(item.type) && !fileKind(item.extension) ? item.type : undefined;
     const KindIcon = viewed && read?.of !== of ? KIND_ICON[viewed] : undefined;
     return <div className="flex h-full min-h-0 w-full flex-1 flex-col bg-[var(--bg-primary)]" data-artifact-item={id}>
-        {(item.deleted || (version && version !== item.version)) && <div role="note" className="flex shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md py-xs text-xs text-[var(--text-secondary)]">
-            <span className="min-w-0 flex-1">{item.deleted ? 'This item is in Trash.' : `This is version ${version}. The newest is version ${item.version}.`}</span>
-            {!item.deleted && <Button type="button" variant="secondary" size="sm" onClick={() => setVersion(undefined)}>Show newest</Button>}
-            <Button type="button" variant="secondary" size="sm" onClick={() => void tried(restoreArtifact(id, item.deleted ? undefined : version)).then(done => { if (done) setVersion(undefined); })}>
-                {item.deleted ? 'Restore' : 'Restore this version'}</Button>
+        {version && version !== item.version && <div role="note" className="flex shrink-0 items-center gap-sm border-b border-[var(--border-color)] px-md py-xs text-xs text-[var(--text-secondary)]">
+            <span className="min-w-0 flex-1">This is version {version}. The newest is version {item.version}.</span>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setVersion(undefined)}>Show newest</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => void tried(restoreArtifact(id, version)).then(done => { if (done) setVersion(undefined); })}>Restore this version</Button>
         </div>}
         <div className="flex min-h-0 flex-1 flex-col">
             {content?.text !== undefined && viewed

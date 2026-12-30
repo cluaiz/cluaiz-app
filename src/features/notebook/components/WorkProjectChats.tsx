@@ -1,19 +1,15 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { PageSkeleton } from '@cluaiz/ui/feedback';
 import { useChatStore } from '../../../store/chat/useChatStore';
 import { ChatWorkspace } from '../../chat/components/ChatWorkspace';
-import { useArtifactsOffered } from '../../../store/library/useArtifactItems';
-import { artifactsLook } from '../../library/homeArtifacts';
-import { openWorkRoute, type WorkRoute } from '../workNavigation';
+import type { WorkRoute } from '../workNavigation';
 import { DiskFolder } from '../disk/DiskFolder';
 import type { DiskEntry } from '../disk/diskApi';
 
-export function WorkProjectChatContent({ projectId, chatId, root, base, projectName, route }: {
+export function WorkProjectChatContent({ projectId, chatId, root, projectName, route }: {
     projectId: string;
     chatId: string | null;
     root?: string;
-    /** The project's own folder in the workspace, where the Engine keeps its artifacts */
-    base?: string;
     projectName: string;
     route: WorkRoute;
 }) {
@@ -22,8 +18,6 @@ export function WorkProjectChatContent({ projectId, chatId, root, base, projectN
         const chat = chatId ? state.sessions[chatId] : undefined;
         return chatId === null || (chat?.engineProjectId === projectId && !chat.isIncognito);
     });
-    const artifacts = useArtifactsOffered(), { viewId } = route;
-    const look = useMemo(() => artifacts && base ? artifactsLook(base, projectId, () => openWorkRoute({ viewId, projectId, area: 'artifacts' })) : undefined, [artifacts, base, projectId, viewId]);
     useEffect(() => {
         if (!isHydrated || historyError || !belongs) return;
         const state = useChatStore.getState();
@@ -45,6 +39,6 @@ export function WorkProjectChatContent({ projectId, chatId, root, base, projectN
         document.dispatchEvent(new CustomEvent('insert-chat-context', { detail: entry }));
     };
     return <ChatWorkspace projectChat projectRoot={root} projectFiles={
-        root ? <DiskFolder root={root} rootName={projectName} route={route} look={look} onAddToChat={addToChat} /> : undefined
+        root ? <DiskFolder root={root} rootName={projectName} route={route} onAddToChat={addToChat} /> : undefined
     } />;
 }

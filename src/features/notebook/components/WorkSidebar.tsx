@@ -41,7 +41,7 @@ export function WorkSidebar() {
     // Only an Engine that keeps what the AI makes has an Artifacts page
     const { offered, items, epoch } = useArtifactItems();
     useEffect(() => { void artifactsOffered().then((found) => found ? loadArtifacts() : undefined); }, [epoch]);
-    const kept = useMemo(() => Object.values(items).filter((item) => !item.deleted), [items]);
+    const kept = useMemo(() => Object.values(items), [items]);
     const pinned = useMemo(() => kept.filter((item) => item.pinned).sort((a, b) => a.title.localeCompare(b.title)), [kept]);
     const openItem = artifactOfView(activeId), onTasks = viewOfTasks(activeId) !== undefined, needsYou = useTaskCount();
 

@@ -35,10 +35,10 @@ test('the same file sent twice is one entry with both places; another file of th
     assert.equal(list[2].thumb, undefined, 'without a ref there is no picture to read');
 });
 
-test('filters: Trash stands alone, and the counts follow the filter', () => {
-    const all = [madeAsset(item({}), names), madeAsset(item({ id: 'b', type: 'document', starred: true, session_id: 'gone' }), names), madeAsset(item({ id: 'x', type: 'table', starred: true, deleted: '2026-12-25T10:00:00Z' }), names), ...sent([file({})])];
+test('filters, and the counts follow the filter', () => {
+    const all = [madeAsset(item({}), names), madeAsset(item({ id: 'b', type: 'document', starred: true, session_id: 'gone' }), names), ...sent([file({})])];
     const ids = (filter: Parameters<typeof filtered>[1]) => filtered(all, filter).map(({ id }) => id);
-    assert.deepEqual([ids('all').length, ids('made'), ids('sent').length, ids('starred'), ids('trash')], [3, ['a', 'b'], 1, ['b'], ['x']]);
+    assert.deepEqual([ids('all').length, ids('made'), ids('sent').length, ids('starred')], [3, ['a', 'b'], 1, ['b']]);
     assert.deepEqual(countGroups(filtered(all, 'all')), { all: 3, documents: 2, pictures: 0, pages: 1, data: 0, other: 0 });
     assert.deepEqual(all[1].usages, [], 'a chat that is gone is not offered');
 });
@@ -127,7 +127,7 @@ test('leaving the page ends the reading', async t => {
     assert.equal(engine.asked.length, length);
 });
 
-test('more items than one page are all read, those in Trash too', async t => {
+test('more items than one page are all read, without the deleted ones', async t => {
     const engine = new FakeArtifacts();
     engine.chats.add('c');
     for (let at = 0; at < 1203; at++) engine.reply('artifacts.save', { session_id: 'c', key: `k${at}`, title: `T${at}`, type: 'page', extension: 'html', text: 'x' });
@@ -136,7 +136,7 @@ test('more items than one page are all read, those in Trash too', async t => {
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 9900 });
     await loadArtifacts();
     const { items, status } = useArtifactItems.getState();
-    assert.deepEqual([status, Object.keys(items).length, Object.values(items).filter(({ deleted }) => deleted).length], ['ready', 1203, 3]);
+    assert.deepEqual([status, Object.keys(items).length], ['ready', 1200]);
 });
 
 test('a sent file is taken out of its message only', async t => {

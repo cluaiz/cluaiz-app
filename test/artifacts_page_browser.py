@@ -22,6 +22,7 @@ class Made(Engine):
     away = False
     # A list: the contents that are asked for wait in it until `release`, so the page can be looked at meanwhile
     held = None
+    mode = "bin"
 
     def fill(self, count, sent=True):
         super().fill(count, sent)
@@ -42,10 +43,13 @@ class Made(Engine):
             return found if self.away else {**found, "path": self.path(found["artifact"])}
         if method == "sessions.header" and params["session_id"] == "auto":
             return {"id": "auto", "title": "Weekly prices", "kind": "automation", "last_seq": 1}
-        if method in ("artifacts.delete", "artifacts.restore"):
-            one = next(one for one in self.items if one["id"] == params["id"])
-            one["deleted"] = stamp(0) if method.endswith("delete") else None
-            return {"id": one["id"], "deleted": one["deleted"]} if one["deleted"] else one
+        if method == "config.get" and params.get("section") == "delete":
+            return {"delete": {"mode": self.mode}}
+        if method == "artifacts.list":
+            assert "trash" not in params, "the Engine refuses a parameter it does not know"
+        if method == "artifacts.delete":
+            self.items = [one for one in self.items if one["id"] != params["id"]]
+            return {"id": params["id"], "went": params["mode"]}
         return super().reply(method, params)
 
     def answer(self, route):
@@ -144,20 +148,28 @@ def run():
             expect(apps).to_have_count(4)
             passed("websites and apps first and large, the files under them by project, no tabs, nothing the user sent, and the search")
             menu_of("Snake game")
-            expect(page.get_by_text("Move to Trash")).to_be_visible()
             shot("menu")
-            page.get_by_text("Move to Trash").click()
-            expect(apps).to_have_count(3)
-            page.get_by_role("button", name="Trash", exact=True).click()
-            expect(page.get_by_role("heading", name="Trash")).to_be_visible()
-            expect(named("Snake game")).to_be_visible()
-            shot("trash")
-            menu_of("Snake game")
-            page.get_by_text("Restore", exact=True).click()
-            expect(page.get_by_text("Trash is empty")).to_be_visible()
-            page.get_by_role("button", name="Back to Artifacts").click()
-            expect(apps).to_have_count(4)
-            passed("Trash is a click away and gives an item back")
+            assert page.get_by_role("button", name="Trash", exact=True).count() == 0, "there is no Trash of our own"
+            before, window = list(engine.items), page.locator("[role=dialog], [role=alertdialog]")
+            for mode, words, button in (("bin", re.compile(r'Move "Snake game" to the (Recycle Bin|Trash)\?'), re.compile("^Move to ")), ("permanent", 'Delete "Snake game" permanently?', "Delete permanently")):
+                engine.mode = mode
+                page.get_by_text("Delete", exact=True).click()
+                expect(window.get_by_text(words)).to_be_visible()
+                shot(f"delete-{mode}")
+                window.get_by_role("button", name="Cancel").click()
+                expect(apps).to_have_count(4)
+                assert engine.items == before, "Cancel deletes nothing"
+                menu_of("Snake game")
+                page.get_by_text("Delete", exact=True).click()
+                window.get_by_role("button", name=button).click()
+                expect(apps).to_have_count(3)
+                assert [params["mode"] for method, params in engine.asked if method == "artifacts.delete"][-1] == mode
+                engine.items = list(before)
+                visit(ALL, named("Snake game"))
+                expect(apps).to_have_count(4)
+                menu_of("Snake game")
+            page.keyboard.press("Escape")
+            passed("every delete asks first, says bin or permanently, and one put back is there again")
 
         if "origin" in parts:
             visit(ALL, named("Rose bakery"))
