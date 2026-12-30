@@ -389,11 +389,12 @@ export class CallClient {
         for (const chunk of page.audio) this.play(page.generation, chunk);
     }
 
-    /** The model may need long: then the call says that it waits for it. */
-    private waitLong(): void {
-        const since = this.waits;
-        if (since === null) return;
-        setTimeout(() => { if (this.waits === since && !this.closed && !this.lost && !this.recording && !this.wrote) this.tellWait(); }, Math.max(0, since + GOES_ON_MS - performance.now()));
+    /** The model may need long: then the call says that it waits for it. A timer drops parts of a millisecond and can end too early, so the time is read again. */
+    private waitLong(since = this.waits): void {
+        if (since === null || this.waits !== since || this.closed) return;
+        const left = since + GOES_ON_MS - performance.now();
+        if (left > 0) setTimeout(() => this.waitLong(since), Math.ceil(left));
+        else if (!this.lost && !this.recording && !this.wrote) this.tellWait();
     }
 
     /** What the strip says after a turn. Nothing after a noise or an echo: nobody asked anything. */
