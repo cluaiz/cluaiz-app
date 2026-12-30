@@ -102,8 +102,8 @@ export function WorkSidebar() {
     </nav>;
 }
 
-/** The number of workspaces, small at the bottom right of the sidebar's "Work" title */
-export function WorkspaceCount() {
-    const count = useWorkspaceStore((s) => s.workspaces.length);
+/** The number of projects, small at the bottom right of the sidebar's "Projects" title */
+export function ProjectCount() {
+    const count = useNotebookStore((s) => Object.values(s.notebooks).filter((n) => n.parentId === null).length);
     return <span className="pb-0.5 text-2xs font-medium tabular-nums tracking-normal text-[var(--text-muted)]">{count}</span>;
 }

@@ -20,7 +20,7 @@ import { MessageCircleWarning, Pin as PinIcon, Plus as LucidePlus, Search as Sea
 import { Input } from '@cluaiz/ui/input';
 import { pushViewRoute } from '../../core/router';
 import { isProfileViewer, useProfileAccess } from '../../features/profile/ProfileAccessState';
-import { WorkspaceCount } from '../../features/notebook/components/WorkSidebar';
+import { ProjectCount } from '../../features/notebook/components/WorkSidebar';
 import { StudioPaneTabs, useStudioPane } from '../../features/automation/studio/studioPane';
 import { Tabs } from '@cluaiz/ui/navigation';
 import { ChatRibbon } from '@cluaiz/ui/display';
@@ -671,7 +671,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                         {studioTabs ? <StudioPaneTabs /> : (
                             <h2 className="flex items-end gap-xs text-2xl font-extrabold tracking-wide text-[var(--text-primary)]">
                                 {sidebarTitle}
-                                {activeView === 'notebook' && !projectChatsId && <WorkspaceCount />}
+                                {activeView === 'notebook' && !projectChatsId && <ProjectCount />}
                             </h2>
                         )}
                         <div className="flex items-center gap-xs">
