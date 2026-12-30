@@ -71,7 +71,9 @@
 .store-featured:not(:has(> [data-look="side"])) > [data-look="large"] { grid-column: 1 / -1; }
 .store-slides[data-look="small"]:not([data-look="small"] ~ [data-look="small"], :has(~ [data-look="small"])) { grid-column: 1 / -1; }
 /* Without a large card the models and the two small ones share one row */
-.store-featured:not(:has(> [data-look="large"])):has(> [data-look="side"]):has(> [data-look="small"] ~ [data-look="small"]) > .store-slides { grid-column: span 2; }
+@container (width >= 64rem) {
+    .store-featured:not(:has(> [data-look="large"])):has(> [data-look="side"]):has(> [data-look="small"] ~ [data-look="small"]) > .store-slides { grid-column: span 2; }
+}
 .store-slides:hover { border-color: color-mix(in srgb, var(--tone, var(--accent-color)) 45%, var(--border-color)); }
 .store-slides-row { display: flex; flex: 1; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .store-slides-row::-webkit-scrollbar { display: none; }

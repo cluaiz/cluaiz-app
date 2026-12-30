@@ -459,6 +459,9 @@ def run():
         store.evaluate("el => el.style.width = '400px'")
         page.wait_for_timeout(300)
         fits(".store-card, .store-feature")
+        # A narrow page has one card in a row, each as wide as the page
+        tops = featured.locator("> .store-slides").evaluate_all("nodes => nodes.map(el => Math.round(el.getBoundingClientRect().top))")
+        assert len(set(tops)) == len(tops), tops
         shot("slides-400-dark")
         store.evaluate("el => el.style.removeProperty('width')")
         passed("the cards of the front page")
