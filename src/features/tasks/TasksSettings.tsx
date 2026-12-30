@@ -19,12 +19,12 @@ const NONE = 'none', SNOOZES = [5, 10, 15, 30, 60, 120], MOST = 40_320;
 const FIRST_DAYS: Record<FirstDay, string> = { system: 'As the system', monday: 'Monday', sunday: 'Sunday', saturday: 'Saturday' };
 const choices = (numbers: number[], words: (minutes: number) => string) => [...new Set(numbers)].sort((a, b) => a - b).map(minutes => ({ value: String(minutes), label: words(minutes) }));
 
-/** When reminders come is kept by the Engine, which sends them */
+/** When reminders come is kept by the Engine, which sends them. `absent`: this Engine has no tasks of a person, so no reminders */
 function useKept() {
-    const [kept, setKept] = useState<Kept | null>(null), [problem, setProblem] = useState('');
-    const read = (work: Promise<Kept>) => work.then(found => { setKept(found); setProblem(''); }, error => setProblem(error instanceof CepError && error.code === -32602 ? 'This Engine has no reminders yet. Update it to choose when they come.' : errorMessage(error)));
+    const [kept, setKept] = useState<Kept | null>(null), [problem, setProblem] = useState(''), [absent, setAbsent] = useState(false);
+    const read = (work: Promise<Kept>) => work.then(found => { setKept(found); setProblem(''); }, error => { if (error instanceof CepError && error.code === -32602) setAbsent(true); else setProblem(errorMessage(error)); });
     useEffect(() => { void read(getConfig('todos')); }, []);
-    return { kept, problem, save: (patch: Partial<Kept>) => void read(setConfig('todos', patch)) };
+    return { kept, problem, absent, save: (patch: Partial<Kept>) => void read(setConfig('todos', patch)) };
 }
 
 function Remind({ kept, save }: { kept: Kept; save: (patch: Partial<Kept>) => void }) {
@@ -39,12 +39,12 @@ function Remind({ kept, save }: { kept: Kept; save: (patch: Partial<Kept>) => vo
 
 /** Settings > Tasks: when to be reminded, how it sounds, and how the calendar looks */
 export function TasksSettings() {
-    const { kept, problem, save } = useKept(), settings = useTaskSettings(), { set } = settings;
+    const { kept, problem, absent, save } = useKept(), settings = useTaskSettings(), { set } = settings;
     const [dayTime, setDayTime] = useState<string | null>(null);
     const toggle = (key: 'sound' | 'quiet' | 'tellFailed' | 'tellWaiting' | 'tellFinished', label: string) => ({ onClick: () => set({ [key]: !settings[key] }), control: <Switch checked={settings[key]} onChange={next => set({ [key]: next })} label={label} /> });
     const time = (label: string, value: string, onChange: (next: string) => void, onBlur?: () => void) => <TimeField label={label} value={value} onChange={next => { if (next) onChange(next); }} onBlur={onBlur} />;
     return <div className="space-y-2xl select-none">
-        <SettingSection title="Reminders">
+        {!absent && <SettingSection title="Reminders">
             <ThemeRows>
                 <ThemeRow icon={Bell} title="Remind me" description={problem || 'For every task that has no reminder of its own. Several are possible.'} control={kept && <Remind kept={kept} save={save} />} />
                 {kept && <ThemeRow icon={Clock} title="Tasks without a time" description="They remind at this time of their day."
@@ -52,7 +52,7 @@ export function TasksSettings() {
                 <ThemeRow icon={RotateCw} title="Later" description="How long the button on a reminder puts it off."
                     control={<Dropdown size="sm" align="end" aria-label="Put a reminder off for" value={String(settings.snooze)} onChange={next => { const minutes = Number(next); if (Number.isInteger(minutes) && minutes > 0 && minutes <= 1440) set({ snooze: minutes }); }} allowCustomInput customInputPlaceholder="Minutes" options={choices([...SNOOZES, settings.snooze], spanWords)} />} />
             </ThemeRows>
-        </SettingSection>
+        </SettingSection>}
         <SettingSection title="Sound and quiet hours">
             <ThemeRows>
                 <ThemeRow icon={settings.sound ? Volume2 : VolumeX} title="Sound" description="Plays with a reminder. Volume and all sounds of the App are in Notifications." {...toggle('sound', 'Sound of reminders')}

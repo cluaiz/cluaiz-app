@@ -553,7 +553,9 @@ def settings(c):
 
 def old_settings(c):
     c.page.goto(f"{PAGE}/settings?tab=tasks", wait_until="commit")
-    expect(c.page.get_by_text("This Engine has no reminders yet.")).to_be_visible(timeout=60000)
+    expect(c.page.get_by_role("switch", name="Quiet hours")).to_be_visible(timeout=60000)
+    # An Engine that keeps no tasks of a person sends no reminders: there is nothing to choose
+    expect(c.page.get_by_text("Remind me", exact=True)).to_have_count(0)
 
 
 def in_chat(*done, gone=()):

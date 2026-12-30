@@ -26,8 +26,8 @@ Vector Generation.
 
 ## Security
 
-`SecuritySettings.tsx` has the login switch, then `ProfileKeys` (the key manager, from `src/features/profile/`; the
-Profile page only links here) and `ApiSecuritySettings.tsx`, the owner's rules for all keys, with `SecurityAccessLog.tsx`
+`SecuritySettings.tsx` has the login switch, then `ProfileKeys` (the key manager, from `src/features/profile/`)
+and `ApiSecuritySettings.tsx`, the owner's rules for all keys, with `SecurityAccessLog.tsx`
 for request filters and client address summaries. Each rule has one line that says what it does. Saving a rule
 reads the key list again, so a new limit shows at once. Changing plain storage to hash needs a confirmation;
 the Engine's note shows the path of its backup. How keys and the login work is in

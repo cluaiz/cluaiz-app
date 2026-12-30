@@ -44,7 +44,7 @@ export const workApi = {
         .then(found => Boolean(found?.methods?.some(method => method?.name === 'work.list'))),
     /** Newest first. */
     list: (chat: WorkChat, signal?: AbortSignal) => callCep<{ jobs?: WorkJob[] }>('work.list', chat, { signal }).then(jobsOf),
-    /** The work of every chat of this user. An older Engine gives one chat only and refuses this (-32602). */
+    /** The work of every chat of this user. An Engine that gives one chat only refuses this (-32602); the Tasks page then asks for each chat of the last day. */
     all: (signal?: AbortSignal) => callCep<{ jobs?: WorkJob[] }>('work.list', {}, { signal }).then(jobsOf),
     start: (start: WorkStart) => callCep<{ task_id: string }>('work.start', start, { timeoutMs: 30_000 }),
     cancel: (chat: WorkChat, task_id: string) => callCep<unknown>('work.cancel', { ...chat, task_id }),
