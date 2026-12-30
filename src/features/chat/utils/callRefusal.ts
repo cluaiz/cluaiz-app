@@ -18,8 +18,8 @@ export interface CallChecks {
     openMicrophone(): Promise<void>;
 }
 
-/** The speech model of a call: the one chosen in Settings, else an installed one, as dictation does. */
-export const speechModel = (chosen?: string | null, installed?: string[]) => chosen || installed?.[0];
+/** A model of a call: the one chosen in Settings, else an installed one, as the Engine does for a message and for dictation. */
+export const callModel = (chosen?: string | null, installed?: string[]) => chosen || installed?.[0];
 
 /** Why a call cannot start. `retry`: trying again can help; `models`: the models screen helps. */
 export type CallRefusal = Omit<ChatCallNote, 'action'> & { retry?: boolean; models?: boolean };
