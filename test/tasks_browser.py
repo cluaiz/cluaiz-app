@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -32,7 +33,7 @@ class Engine:
         self.todos, self.days, self.trash = {}, {}, {}
         self.flows, self.runs, self.asks, self.jobs, self.gone, self.missed = list(flows), list(runs), list(asks), list(jobs), gone, list(missed)
         self.sent, self.events, self.waiting, self.settings = [], [], [], {"remind": [0], "day_time": "09:00", "trash_days": 30}
-        self.context = None
+        self.context, self.held_since = None, {}  # When each waiting question came
         for one in todos:
             self.add(one)
 
@@ -183,6 +184,7 @@ class Engine:
         if body["method"] == "system.events":
             if p.get("wait_ms") and not self.page_of(p)["events"]:
                 self.waiting.append((route, body, headers))  # Answered when something happens
+                self.held_since[id(route)] = time.monotonic()
                 return None
             return route.fulfill(json={"jsonrpc": "2.0", "id": body["id"], "result": self.page_of(p)}, headers=headers)
         return route.fulfill(json={"jsonrpc": "2.0", "id": body["id"], **self.call(body["method"], p)}, headers=headers)
@@ -538,6 +540,7 @@ def away(c):
 def settings(c):
     c.page.goto(f"{PAGE}/settings?tab=tasks", wait_until="commit")
     expect(c.page.get_by_text("Tasks without a time")).to_be_visible(timeout=60000)
+    expect(c.page.get_by_role("status", name="Cluaiz is starting")).to_have_count(0, timeout=60000)
     c.shot("settings")
     c.page.get_by_role("button", name=re.compile("^Remind:")).click()
     c.page.get_by_text("5 minutes before", exact=True).click()
@@ -813,9 +816,7 @@ def flow_dedup(c):
 
 def wait_calm(c, ms):
     """Waits `ms`, answering any `system.events` long-poll after 15 s just as the real Engine does when wait_ms expires"""
-    import time
     end = time.monotonic() + ms / 1000.0
-    held_since = {}
     while True:
         left = end - time.monotonic()
         if left <= 0:
@@ -824,9 +825,7 @@ def wait_calm(c, ms):
         still = []
         for entry in c.engine.waiting:
             route, body, headers = entry
-            started = held_since.setdefault(id(route), now)
-            if now - started >= 14.5:
-                held_since.pop(id(route), None)
+            if now - c.engine.held_since[id(route)] >= 14.5:
                 try:
                     route.fulfill(json={"jsonrpc": "2.0", "id": body["id"], "result": c.engine.page_of(body["params"])}, headers=headers)
                 except Exception:

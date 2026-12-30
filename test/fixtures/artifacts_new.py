@@ -74,6 +74,8 @@ check("the Artifacts page has only what was made", grid("door.png").count() == 0
 shot("artifacts-light")
 menu_of("Office plan").focus()
 page.keyboard.press("Enter")
+# The focus moves into the menu when it is drawn: an arrow key before that is not for the menu
+page.locator("[data-dd-panel] [data-dd-item]:focus").wait_for()
 page.keyboard.press("ArrowDown")
 page.keyboard.press("ArrowUp")
 page.keyboard.press("Enter")
