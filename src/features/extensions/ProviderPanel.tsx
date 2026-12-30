@@ -87,6 +87,16 @@ export function ProviderPanel({ name, preset, engine, onSaved, onChanged }: {
     const [editing, setEditing] = useState(false);
     const [removing, setRemoving] = useState(false);
     useEffect(() => setEditing(false), [name]);
+    // The Engine keeps any key; only the provider can say whether it is accepted
+    const [problem, setProblem] = useState('');
+    const [connected, address, key] = [engine?.name, engine?.base_url, engine?.key];
+    useEffect(() => {
+        setProblem('');
+        if (!connected) return;
+        const ask = new AbortController();
+        providersApi.available(connected, ask.signal).catch(reason => { if (!ask.signal.aborted) setProblem(errorMessage(reason)); });
+        return () => ask.abort();
+    }, [connected, address, key]);
     const saved = (next: ModelProvider) => { setEditing(false); onSaved(next); };
     const remove = async () => {
         if (!engine) return;
@@ -102,7 +112,7 @@ export function ProviderPanel({ name, preset, engine, onSaved, onChanged }: {
     const models = preset?.models ?? [];
     return <div className="space-y-xl">
         <CatalogueHero title={preset?.name ?? engine!.name} by={providerHost(engine?.base_url ?? preset!.api)} count={preset ? models.length : engine!.models.length}
-            description={engine ? `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
+            description={engine ? problem ? `Key: ${engine.key} · ${problem}` : `Connected · key: ${engine.key}` : 'Add your API key to use these models.'}
             tags={[...(preset?.tested ? ['Chat format tested'] : []), ...providerCapabilities(models)]} logo={logo}>
             {preset && docsHost(preset.doc) && <Button size="sm" variant="secondary" onClick={() => window.open(preset.doc, '_blank', 'noopener,noreferrer')}>
                 Docs <ArrowUpRight size={13} />
