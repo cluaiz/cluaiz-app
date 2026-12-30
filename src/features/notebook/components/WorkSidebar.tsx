@@ -4,6 +4,7 @@ import * as NotebookIcons from '../icons';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { MAX_WORKSPACES, useWorkspaceStore } from '../../../store/notebook/useWorkspaceStore';
 import { useNotebookStore } from '../../../store/notebook/useNotebookStore';
+import { loadWorkProjects, workProjectsKnown } from '../../../store/notebook/workProjects';
 import { showPage } from '../../../store/ui/useLayoutStore';
 import { WorkspaceRow, useWorkspaceUi } from './WorkspaceParts';
 import { artifactOfView, artifactView, ARTIFACTS_VIEW, openWorkRoute, PERSONAL_VIEW, TASKS_VIEW, useWorkRoute, viewOfTasks } from '../workNavigation';
@@ -37,6 +38,11 @@ export function WorkSidebar() {
     const { setCurrentFolderId, setActivePageId } = useNotebookStore();
     const roots = useMemo(() => Object.values(notebooks).filter((n) => n.parentId === null), [notebooks]);
     const ordered = useMemo(() => [...workspaces].sort((a, b) => b.usedAt - a.usedAt), [workspaces]);
+
+    // On a phone this panel opens without the page, which reads the projects otherwise
+    useEffect(() => {
+        if (!workProjectsKnown()) void Promise.all([loadWorkProjects(), useWorkspaceStore.getState().loadWorkspaces()]).catch(() => undefined);
+    }, []);
 
     // Only an Engine that keeps what the AI makes has an Artifacts page
     const { offered, items, epoch } = useArtifactItems();

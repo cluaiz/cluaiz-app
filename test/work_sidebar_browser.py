@@ -116,7 +116,8 @@ def check(browser, shots, width, theme, part):
         visit("/work", page.locator("nav[aria-label=Projects], h3").first)
         back_to_side()
         if phone:
-            # The page is what loads the projects: until it was opened once, the list of a phone counts none
+            # A phone shows this list without the page, and it counts the projects all the same
+            expect(line("All projects")).to_contain_text(str(len(names)))
             line("All projects").click()
             cards(*names)
             back_to_side()
