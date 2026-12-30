@@ -94,7 +94,7 @@ Or choose an installer from [App Releases](https://github.com/cluaiz/cluaiz-app/
 | Windows | Run the `.exe` or `.msi` installer. Setup adds the command to PATH by default. When the Engine is not installed yet, the `.exe` setup asks whether to install the latest Engine release for this computer; answering No is fine, the App asks again on start. Open **Cluaiz App** from Start or open a new terminal and run `cluaiz-app`. For managed MSI installs, set `CLUAIZADDTOPATH=0` to skip the machine PATH entry. |
 | Linux | Install the `.deb` with `sudo apt install ./<file>.deb` or the `.rpm` with `sudo dnf install ./<file>.rpm`. Open the desktop entry or run `cluaiz-app`. |
 | Linux AppImage | Make the download executable with `chmod +x ./<file>.AppImage`, then run it by path. Pass the same launcher flags after the filename. |
-| macOS | Open the `.dmg`, drag the App into Applications and open it from there. To use flags, run the executable inside the App bundle at `/Applications/cluaiz App.app/Contents/MacOS/cluaiz-app` with the path quoted. The v0.1.0 DMG is unsigned and has not been notarized. |
+| macOS | Open the `.dmg`, drag the App into Applications and open it from there. To use flags, run the executable inside the App bundle at `/Applications/cluaiz App.app/Contents/MacOS/cluaiz-app` with the path quoted. The DMG is unsigned and has not been notarized. |
 
 ## Open a window or use a browser
 

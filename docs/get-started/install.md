@@ -38,7 +38,7 @@ What you get:
 | System | The App |
 | --- | --- |
 | Windows | Installed with its setup program. Open **Cluaiz App** from the Start menu, or run `cluaiz-app` in a new terminal. |
-| macOS | The DMG is copied into Applications. The v0.1.0 DMG is not signed, so macOS may warn you the first time. |
+| macOS | The DMG is copied into Applications. The DMG is not signed, so macOS may warn you the first time. |
 | Linux x64 | An AppImage saved as `~/.cluaiz/bin/cluaiz-app`. Run `cluaiz-app`. |
 | Linux ARM64 | No App build yet. Use the Engine from the terminal. |
 
