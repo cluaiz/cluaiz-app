@@ -22,7 +22,8 @@ export const syncIndexToStorage = (sessions: Record<string, ChatSession>, active
             const lastMsg = s.messages && s.messages.length > 0 ? s.messages[s.messages.length - 1] : undefined;
             let preview = s.lastMessagePreview || '';
             if (lastMsg) {
-                preview = lastMsg.text ? lastMsg.text.slice(0, 60) : (lastMsg.thinking ? lastMsg.thinking.slice(0, 40) : '');
+                // An answer without words yet shows the question, as the list does while the chat is open
+                preview = (lastMsg.text || [...s.messages].reverse().find(message => message.sender === 'user')?.text || '').slice(0, 60);
             }
             return {
                 id: s.id,

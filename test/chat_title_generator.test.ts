@@ -33,6 +33,28 @@ test('the title request has only values that the Engine takes', async t => {
     assert.equal(useChatStore.getState().sessions[chat.id].title, 'Garden Watering Plan');
 });
 
+test('a chat whose first answer was stopped is named after its question, and again after the next answer', async t => {
+    for (const name of ['saveSessionsIndex', 'saveSessionMetadata'] as const) t.mock.method(chatStorageManager, name, async () => {});
+    t.mock.method(chatRecordsApi, 'saveHeader', async (id: string, title?: string) => ({ id, title, last_seq: 0 }));
+    const fetched = t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ message: { content: 'Garden Watering Plan' } }] }));
+    useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
+    const question = { id: 'u', sender: 'user', text: 'When do I water tomatoes?', time: '', date: 1 };
+    const titleOf = () => useChatStore.getState().sessions['s-title-4'].title;
+    const show = (messages: unknown[], title = '') => useChatStore.setState({ activeSessionId: 's-title-4', sessions: { 's-title-4': { id: 's-title-4', title, createdAt: 1, updatedAt: 2, messages } } } as any);
+    for (const rest of [[], [{ id: 'a', sender: 'assistant', text: '', thinking: 'The user asks', time: '', date: 2 }], [{ id: 'a', sender: 'assistant', text: 'No model', finishReason: 'error', time: '', date: 2 }]]) {
+        show([question, ...rest]);
+        await maybeGenerateChatTitle({ sessionId: 's-title-4', model: 'test-model' });
+        assert.match(titleOf(), /tomatoes/i);
+    }
+    assert.equal(fetched.mock.callCount(), 0, 'no model is asked for a name without an answer');
+    useChatStore.setState(state => ({ sessions: { ...state.sessions, 's-title-4': { ...state.sessions['s-title-4'], messages: [question, { id: 'b', sender: 'assistant', text: 'In the morning.', time: '', date: 3 }] } } }) as any);
+    await maybeGenerateChatTitle({ sessionId: 's-title-4', model: 'test-model' });
+    assert.equal(titleOf(), 'Garden Watering Plan');
+    show([question], 'My own name');
+    await maybeGenerateChatTitle({ sessionId: 's-title-4', model: 'test-model' });
+    assert.equal(titleOf(), 'My own name');
+});
+
 test('maybeGenerateChatTitle uses active AI model, refines greeting turn, and respects manual rename', async (t) => {
     for (const name of ['saveSessionsIndex', 'saveSessionMetadata', 'appendMessage', 'saveAllMessages'] as const) {
         t.mock.method(chatStorageManager, name, async () => {});

@@ -462,10 +462,8 @@ export function useChatSend({ inputValue, setInputValue, replyingTo, setReplying
                 }));
                 currentStore.finalizeAssistantMessage(sessionId, assistantId);
                 answerEnded(sessionId, assistantId, askedFrom);
-                if (answer.finishReason !== 'error' && answer.text?.trim()) {
-                    void maybeGenerateChatTitle({ sessionId, model: currentModelName });
-                }
             }
+            void maybeGenerateChatTitle({ sessionId, model: currentModelName });
         }
     };
 

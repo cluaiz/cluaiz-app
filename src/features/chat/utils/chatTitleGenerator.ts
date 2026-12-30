@@ -128,12 +128,16 @@ export async function maybeGenerateChatTitle(params: {
     const msgs = session.messages || [];
     const lastUser = [...msgs].reverse().find((m) => m.sender === 'user');
     const lastAssistant = [...msgs].reverse().find((m) => m.sender === 'assistant');
-    if (!lastUser || !lastAssistant) return;
-    if (lastAssistant.finishReason === 'error' || !lastAssistant.text?.trim()) return;
+    if (!lastUser) return;
 
     const userText = lastUser.text || '';
     const attachmentNames = (lastUser.attachments || []).map((a) => a.name).filter(Boolean);
     const greetingTurn = isTrivialGreeting(userText) && attachmentNames.length === 0;
+    // Stopped or failed before the first words: named after the question, and again after the next answer
+    if (!lastAssistant?.text?.trim() || lastAssistant.finishReason === 'error') {
+        if (!currentTitle) applySessionTitle(sessionId, buildFallbackTitle('', userText, '', attachmentNames, greetingTurn), true);
+        return;
+    }
     const seedPrompt = [userText.trim(), ...attachmentNames].filter(Boolean).join(' ');
     const heuristic = inferChatTopicAndEmoji(seedPrompt, lastAssistant.text);
     const fallbackTitle = buildFallbackTitle(heuristic.title, userText, lastAssistant.text, attachmentNames, greetingTurn);
