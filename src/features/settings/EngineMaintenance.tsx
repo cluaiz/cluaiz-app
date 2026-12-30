@@ -64,15 +64,17 @@ export function TasksSection() {
             </div>
             {error && <p role="alert" className="text-sm text-[var(--status-error)]">{error}</p>}
             {tasks?.length === 0 && <p className={muted}>No tasks.</p>}
-            {tasks?.map(task => <div key={task.task_id} className="flex flex-wrap items-center gap-sm text-sm">
-                <Badge tone={task.status === 'failed' ? 'danger' : 'neutral'} variant={task.status === 'failed' || open(task) ? 'soft' : 'outline'}>{task.status}</Badge>
-                <span className="font-mono text-[var(--text-primary)]">{task.method}</span>
-                {task.progress && <span className="text-[var(--text-muted)]">{task.progress.done}{task.progress.total ? ` / ${task.progress.total}` : ''} {task.progress.unit ?? ''}</span>}
-                {(typeof task.latestEvent?.message === 'string' && task.latestEvent.message) ? <span className="text-[var(--text-secondary)]">{task.latestEvent.message}</span>
-                    : task.status_message && <span className="text-[var(--text-muted)]">{task.status_message}</span>}
-                {open(task) && <Button size="sm" variant="ghost" className="ml-auto" disabled={cancelling === task.task_id}
-                    onClick={() => void cancel(task)}>Cancel</Button>}
-            </div>)}
+            {tasks && tasks.length > 0 && <div className="max-h-72 overflow-y-auto custom-scrollbar space-y-sm">
+                {[...tasks].sort((one, other) => Number(open(other)) - Number(open(one))).map(task => <div key={task.task_id} className="flex flex-wrap items-center gap-sm text-sm">
+                    <Badge tone={task.status === 'failed' ? 'danger' : 'neutral'} variant={task.status === 'failed' || open(task) ? 'soft' : 'outline'}>{task.status}</Badge>
+                    <span className="font-mono text-[var(--text-primary)]">{task.method}</span>
+                    {task.progress && <span className="text-[var(--text-muted)]">{task.progress.done}{task.progress.total ? ` / ${task.progress.total}` : ''} {task.progress.unit ?? ''}</span>}
+                    {(typeof task.latestEvent?.message === 'string' && task.latestEvent.message) ? <span className="text-[var(--text-secondary)]">{task.latestEvent.message}</span>
+                        : task.status_message && <span className="text-[var(--text-muted)]">{task.status_message}</span>}
+                    {open(task) && <Button size="sm" variant="ghost" className="ml-auto" disabled={cancelling === task.task_id}
+                        onClick={() => void cancel(task)}>Cancel</Button>}
+                </div>)}
+            </div>}
         </div>
     </SettingSection>;
 }
