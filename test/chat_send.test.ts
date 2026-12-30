@@ -51,7 +51,7 @@ test('real chat hook shows SSE failure and the same chat recovers on the next hi
     useConnectionStore.setState({ protocol: 'http', host: '127.0.0.1', port: 8011 });
     useChatStore.setState({ sessions: {}, activeSessionId: null });
     useEngineStore.setState({ permissions: null });
-    const payloads: any[] = [];
+    const payloads: any[] = [], others: string[] = [];
     let sessionCount = 0;
     t.mock.method(chatRecordsApi, 'create', async (_projectId?: string, title?: string) => ({
         id: `engine-session-${++sessionCount}`, title, last_seq: 0,
@@ -59,7 +59,10 @@ test('real chat hook shows SSE failure and the same chat recovers on the next hi
     let otherSession = '';
     t.mock.method(globalThis, 'fetch', async (url, options) => {
         assert.equal(new URL(String(url)).origin, 'http://127.0.0.1:8011');
-        payloads.push(JSON.parse(String(options?.body)));
+        const sent = JSON.parse(String(options?.body));
+        // After a failed first answer the chat gets a name, which is saved in a request of its own
+        if (sent.jsonrpc || sent.stream === false) { others.push(sent.method ?? 'title from the model'); return new Response(JSON.stringify({ jsonrpc: '2.0', id: sent.id, result: {} })); }
+        payloads.push(sent);
         if (payloads.length === 1) otherSession = await useChatStore.getState().createNewSession('Other chat');
         const body = payloads.length === 1
             ? 'data: {"processing":{"stage":"decoding","state":"running","elapsed_ms":1}}\n\n' +
@@ -102,6 +105,7 @@ test('real chat hook shows SSE failure and the same chat recovers on the next hi
     assert.equal(messages[messages.length - 1].toolCalls?.[0]?.status, 'failed');
     assert.deepEqual(toolStatuses, ['failed']);
     assert.equal(tokenCount, 1);
+    assert.ok(others.length > 0 && others.every(method => method === 'sessions.set_header'), others.join());
 });
 
 test('plain-text prompt survives 413 provider failure across model switch for continue and clean retry', async t => {

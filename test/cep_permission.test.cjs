@@ -79,6 +79,7 @@ test('legacy authentication toggle never creates keys and preserves the existing
     const connection = { protocol: 'http', host: '127.0.0.1', port: 8011 };
     let auth = { required: false, tokens: [] };
     const { useEngineStore: store } = load('src/store/engine/useEngineStore.ts', {
+        '../../features/api/utils/modelFilter': load('src/features/api/utils/modelFilter.ts', { './requestPayload': {} }),
         zustand: require('zustand'), '../../core/tauri-api': { isTauri: () => false }, '@tauri-apps/api/event': {},
         './useConnectionStore': { useConnectionStore: { getState: () => connection } },
         '../../api': {

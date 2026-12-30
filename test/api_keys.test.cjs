@@ -179,7 +179,7 @@ test('checking a pasted key uses only that key, and every refusal says what to d
 
 function switchOf(auth, save) {
     const connection = { protocol: 'http', host: '127.0.0.1', port: 8011 }, sent = [], said = [];
-    const { useEngineStore: store } = load('src/store/engine/useEngineStore.ts', { zustand: require('zustand'), '../../core/tauri-api': { isTauri: () => false }, '@tauri-apps/api/event': {},
+    const { useEngineStore: store } = load('src/store/engine/useEngineStore.ts', { '../../features/api/utils/modelFilter': load('src/features/api/utils/modelFilter.ts', { './requestPayload': {} }), zustand: require('zustand'), '../../core/tauri-api': { isTauri: () => false }, '@tauri-apps/api/event': {},
         './useConnectionStore': { useConnectionStore: { getState: () => connection } },
         '../../api': { systemApi: { getPermission: async () => ({ permission: { api_auth: auth } }), updatePermission: async patch => { sent.push(plain(patch)); return { permission: { api_auth: save(patch.api_auth, connection) } }; } } },
         '@cluaiz/ui/feedback': { toast: { promise: async (run, words) => { try { return await run(); } catch (error) { said.push(words.error(error)); throw error; } } } } });
