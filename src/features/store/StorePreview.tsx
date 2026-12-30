@@ -54,11 +54,13 @@ function Viewer({ name, images, video, first, online, onFail, onClose }: { name:
         element?.scrollTo({ left: target * element.clientWidth, behavior: lessMotion() || Math.abs(target - aim.current) > 1 ? 'auto' : 'smooth' });
         aim.current = target;
     }, [count]);
-    // It opens at what was pressed, and another width of the window keeps what is shown
+    // It opens at what was pressed, and another width of the window keeps what is shown. Another height is no reason to move: a text of
+    // another length under the picture changes it in the middle of a swipe, and the picture jumped back
     useLayoutEffect(() => {
         const element = row.current;
         if (!element) return;
-        const place = () => { element.scrollLeft = aim.current * element.clientWidth; }, watch = new ResizeObserver(place);
+        let width = 0;
+        const place = () => { if (element.clientWidth === width) return; width = element.clientWidth; element.scrollLeft = aim.current * width; }, watch = new ResizeObserver(place);
         place();
         watch.observe(element);
         return () => { watch.disconnect(); clearTimeout(settled.current); };
