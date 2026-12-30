@@ -243,7 +243,7 @@ export function SettingsOverlay({ isOpen, initialTab = 'general', onClose, onTab
                 tabIndex={-1}
                 role="dialog"
                 aria-label="Settings"
-                className={`fixed inset-0 z-dropdown flex items-center justify-center overflow-hidden font-[family-name:var(--font-family)] ${phone ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : inTauri ? 'pt-2xl' : ''} `}
+                className={`fixed inset-0 z-dropdown flex items-center justify-center overflow-hidden outline-none font-[family-name:var(--font-family)] ${phone ? 'pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]' : inTauri ? 'pt-2xl' : ''} `}
                 style={{ ...(sidebarPosition === 'right' ? { right: overlayInset } : { left: overlayInset }), ...frameStyle }}
             >
                 {/* Backdrop Blur overlay with Framer Motion */}

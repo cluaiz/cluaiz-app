@@ -114,9 +114,9 @@ export function ModelInfoCard({ model, onInspect, canLoad = false }: ModelInfoCa
                                 e.stopPropagation();
                                 void handleLoadModel();
                             }}
-                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--status-success)]/10 hover:bg-[var(--status-success)]/20 border border-[var(--status-success)]/30 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--status-success)] transition-all cursor-pointer shadow-[var(--shadow-sm)] disabled:opacity-disabled disabled:cursor-not-allowed"
+                            className="flex items-center gap-1.5 px-md py-xs bg-[var(--status-success)]/10 hover:bg-[var(--status-success)]/20 border border-[var(--status-success)]/30 rounded-[var(--radius-md)] text-sm font-semibold text-[var(--text-primary)] transition-all cursor-pointer shadow-[var(--shadow-sm)] disabled:opacity-disabled disabled:cursor-not-allowed"
                         >
-                            {loadingModel ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />}
+                            {loadingModel ? <Loader2 size={12} className="animate-spin text-[var(--status-success)]" /> : <Play size={12} className="text-[var(--status-success)]" />}
                             <span>{loadingModel ? (loadPercent !== undefined ? `Loading ${loadPercent}%` : 'Loading…') : 'Load Model'}</span>
                         </Button>
                     )}
