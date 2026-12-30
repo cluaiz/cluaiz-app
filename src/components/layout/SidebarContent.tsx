@@ -73,7 +73,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
     // An open automation puts its Nodes | Chat tabs in the title's row
     const studioTabs = useStudioPane(state => state.open) && activeView === 'automation';
     const sidebarTitle = projectChatsId ? 'Chats' : developer ? 'Developer' : activeView === 'extensions' ? extensionName ?? 'App' : activeView === 'app-store' ? 'Cluaiz Store' : activeView === 'automation' ? 'Agents' : activeView === 'notebook' ? 'Projects'
-        : activeView === 'profile' ? 'Profile' : 'Chats';
+        : 'Chats';
     const { theme } = useThemeStore();
     const [inTauri, setInTauri] = useState(false);
     const [isLogoHovered, setIsLogoHovered] = useState(false);
@@ -675,7 +675,7 @@ export function SidebarContent({ onOpenLauncher, automationSidebarRef, automatio
                             </h2>
                         )}
                         <div className="flex items-center gap-xs">
-                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         ref={plusBtnRef}

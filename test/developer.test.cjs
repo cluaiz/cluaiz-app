@@ -72,8 +72,8 @@ test('the rail: Developer stands above Settings, nothing is called Apps or APIs,
     return nodes(SidebarIconRail({})).filter(item => item.type === 'DockIconButton').map(item => item.props);
   };
   const buttons = rail('chat').map(button => button.tooltip);
-  assert.deepEqual(buttons.slice(-4), ['Cluaiz Store', 'Developer', 'Settings', 'Profile']);
-  assert.ok(!buttons.includes('Apps') && !buttons.includes('APIs'));
+  assert.deepEqual(buttons.slice(-3), ['Cluaiz Store', 'Developer', 'Settings']);
+  assert.ok(!buttons.includes('Apps') && !buttons.includes('APIs') && !buttons.includes('Profile'));
   const lit = view => rail(view).filter(button => button.isActive).map(button => button.tooltip);
   assert.deepEqual([lit('apis'), lit('app-studio'), lit('extensions'), lit('app-store')], [['Developer'], ['Developer'], [], ['Cluaiz Store']]);
 });

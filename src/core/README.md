@@ -29,7 +29,7 @@ flowchart TD
 
 | Module | Responsibility |
 | --- | --- |
-| router.ts | Top-level route mapping and view-specific URL cleanup, including Work deep links and the Profile page |
+| router.ts | Top-level route mapping and view-specific URL cleanup, including Work deep links |
 | ThemeProvider.tsx | Existing App variables/theme owner; not duplicated by tray |
 | engine.ts, tauri-api.ts | Existing connection/window helpers; engine.ts holds each running chat request with the id of its answer, so one or all can be stopped; `stop` resolves when their turns are over too (1 s at most), so a chat can be deleted right after it; `skipThinking` takes the id of one answer, or skips in the newest; title-bar close reaches native CloseRequested |
 | desktopLifecycle.ts | Four native operation adapters, observable effective state, existing preference synchronization, native acknowledgement and persistence rollback |

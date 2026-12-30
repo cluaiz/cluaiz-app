@@ -1,7 +1,6 @@
 import React from 'react';
 import { DeveloperSidebar } from '../../features/developer/DeveloperSidebar';
 import { developerSideOf } from '../../features/developer/developerPlace';
-import { ProfileNavigation } from '../../features/profile/ProfileNavigation';
 import { WorkSidebar } from '../../features/notebook/components/WorkSidebar';
 
 interface SidebarBodySwitchProps {
@@ -35,9 +34,6 @@ export const SidebarBodySwitch: React.FC<SidebarBodySwitchProps> = ({
     }
     if (activeView === 'automation') {
         return <div ref={automationRef} className="flex min-h-0 flex-1 flex-col overflow-hidden" />;
-    }
-    if (activeView === 'profile') {
-        return <ProfileNavigation sidebar onNavigate={onCloseFlyout} />;
     }
     return <>{storeView ? renderStoreDirectory() : renderChatDirectory(inFlyout)}</>;
 };

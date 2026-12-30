@@ -26,7 +26,6 @@ import { ProjectsOpening } from './features/notebook/ProjectsOpening';
 import { StorePage } from './features/store/StorePage';
 import { openDeveloper } from './features/developer/openDeveloper';
 import { AppStudio } from './features/extensions/AppStudio';
-import { ProfilePage } from './features/profile/ProfilePage';
 import { isEngineOwner, profileApi } from './api/engine/profile/profile.api';
 import { isProfileViewer, useProfileAccess } from './features/profile/ProfileAccessState';
 import { ElasticSlider } from '@cluaiz/ui/choice';
@@ -186,7 +185,7 @@ function MainAppContent() {
             prev.isSettingsOpen === settingsState.isOpen
         )) {
             const currentRoute = parseCurrentRoute();
-            if (!currentRoute.isSettingsOpen && (currentRoute.view === 'app-store' || currentRoute.view === 'app-studio' || currentRoute.view === 'profile')) showPage();
+            if (!currentRoute.isSettingsOpen && (currentRoute.view === 'app-store' || currentRoute.view === 'app-studio')) showPage();
             if (!currentRoute.isSettingsOpen && currentRoute.view === 'extensions') {
                 useLayoutStore.getState().setActiveExtension(currentRoute.extension || null);
             }
@@ -324,8 +323,6 @@ function MainAppContent() {
                         <StorePage />
                     ) : activeView === 'app-studio' ? (
                         <AppStudio />
-                    ) : activeView === 'profile' ? (
-                        <ProfilePage />
                     ) : activeView === 'notebook' ? (
                         <ExtensionWorkspaceHost {...bundledWorkspaceRoutes.notebook} opening={<ProjectsOpening />} />
                     ) : activeView === 'apis' ? (

@@ -46,7 +46,7 @@ import { releaseFeatures } from './releaseFeatures';
 import { keepDeveloperPlace, SDK_PARAMS } from '../features/developer/developerPlace';
 import { isOldStorePath, STORE_PARAMS, STORE_URL_EVENT, storeUrl, storeUrlFromOld } from '../features/store/storePlace';
 
-export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio' | 'profile';
+export type MainViewId = 'chat' | 'notebook' | 'settings' | 'automation' | 'apis' | 'library' | 'extensions' | 'app-store' | 'app-studio';
 
 export const WORK_PATH = '/work';
 
@@ -136,9 +136,7 @@ export function parseCurrentRoute(): RouteState {
 
     // Determine base active view
     let view: MainViewId = 'chat';
-    if (pathname === '/profile' || pathname === '/profile/') {
-        view = 'profile';
-    } else if (pathname === '/extensions' || pathname.startsWith('/extensions/')) {
+    if (pathname === '/extensions' || pathname.startsWith('/extensions/')) {
         view = 'extensions';
     } else if (isWorkPath(pathname) || isWorkPath(hash.replace(/^#/, '').split('?')[0])) {
         view = 'notebook';

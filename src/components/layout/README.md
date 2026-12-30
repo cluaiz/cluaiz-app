@@ -55,11 +55,7 @@ widget fixture as described in the widget folder README.
 The Apps button, popup tiles, and sidebar rows animate their icons once when
 the pointer enters the control. They follow the App's Reduce motion setting.
 
-The Profile button sits below Settings and opens `/profile`. Its sidebar and
-compact page tabs show the same sections. Team and Activity appear when the
-active non-Personal organization has another member. The chat list hides edit
-actions for chats where the signed-in user is a Viewer.
-See [Profile](../../features/profile/README.md).
+The chat list hides edit actions for chats where the signed-in user is a Viewer.
 
 ## Read-only chat cards
 

@@ -12,7 +12,6 @@ const VIEW_TITLES: Record<string, string> = {
     automation: 'Agents',
     notebook: 'Projects',
     extensions: 'Extension',
-    profile: 'Profile',
 };
 
 /**

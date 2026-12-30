@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 from library_page_browser import Engine
 from store_browser import PAGE, setup_routes
 
-FROM = ("New Chat", "Open Workspace", "Projects", "Agents", "Cluaiz Store", "Profile", "Settings")
+FROM = ("New Chat", "Open Workspace", "Projects", "Agents", "Cluaiz Store", "Settings")
 # Every drawn frame: what the page is called, what says it is loading, the code workspace, and how many cards or projects there are
 RECORD = """name => { const seen = window.seen = []; const button = document.querySelector(`button[aria-label='${name}']`); const start = performance.now(); button.click();
     const look = () => { const at = performance.now() - start, shown = one => one.getClientRects().length > 0, all = query => [...document.querySelectorAll(query)].filter(shown);

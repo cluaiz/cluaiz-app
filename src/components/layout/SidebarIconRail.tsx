@@ -4,7 +4,7 @@ import { useProjectStore, CODE_WORKSPACE_ENABLED } from '../../store/workspace/u
 import { useBrowserStore } from '../../features/browser';
 import { navigateTo, pushViewRoute } from '../../core/router';
 import { releaseFeatures } from '../../core/releaseFeatures';
-import { CircleUserRound, Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
+import { Code2, Folder, FolderGit2, Image, Plus, Search as SearchIcon, Settings as SettingsIcon, Store, Workflow } from '@cluaiz/ui/icon';
 import { Tooltip } from '@cluaiz/ui/feedback';
 import { CluaizLogo } from '../ui/CluaizLogo';
 import { LIBRARY_SEARCH } from '../../features/library/searchEvent';
@@ -180,16 +180,6 @@ export const SidebarIconRail: React.FC<SidebarIconRailProps> = ({
                             }}
                         />
                     </div>
-                    <DockIconButton
-                        tooltip="Profile"
-                        icon={CircleUserRound}
-                        isActive={!settingsOpen && activeView === 'profile'}
-                        onClick={() => {
-                            navigateTo({ view: 'profile' });
-                            setIsFlyoutOpen(false);
-                            showPage();
-                        }}
-                    />
                 </div>
             </div>
         </div>

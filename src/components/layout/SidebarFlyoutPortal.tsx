@@ -123,14 +123,14 @@ export const SidebarFlyoutPortal: React.FC<SidebarFlyoutPortalProps> = (props) =
                                     {sidebarTitle}
                                 </h3>
                             )}
-                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && (
                                 <span className="text-2xs px-sm py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-muted)] border border-[var(--border-color)]">
                                     {filteredChatsCount}
                                 </span>
                             )}
                         </div>
                         <div className="flex items-center gap-xs">
-                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && activeView !== 'profile' && (
+                            {!storeView && !developer && activeView !== 'automation' && activeView !== 'notebook' && (
                                 <Tooltip title="New Chat" position="bottom">
                                     <button
                                         onClick={startSidebarChat}

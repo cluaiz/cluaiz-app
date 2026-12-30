@@ -255,7 +255,7 @@ def run():
         engine.old, engine.required = False, False
         print("PASS an older Engine keeps its keys")
 
-        # Hashed keys, and the way there from the Profile page
+        # Hashed keys, also after the page was opened again
         security()
         page.get_by_label("Key storage").click()
         page.get_by_text("Shown once, then only a hash").last.click()
@@ -264,13 +264,11 @@ def run():
         expect(row("first").get_by_text("Kept as a hash")).to_be_visible()
         expect(row("first").get_by_role("button", name="Show key")).to_have_count(0)
         shot("7-hashed")
-        page.goto(f"{PAGE}/profile", wait_until="commit")
-        page.get_by_role("tab", name="Apps", exact=True).click(timeout=60000)
-        page.get_by_role("button", name=re.compile("^(Manage keys|Create a key)$")).click()
+        security()
         expect(page.get_by_role("listitem").filter(has_text="second").get_by_text("cannot be shown again")).to_be_visible()
         expect(button("Copy key second")).to_have_count(0)
-        shot("8-profile")
-        print("PASS hashed keys, and Profile > Apps opens the list in Settings")
+        shot("8-hashed-again")
+        print("PASS hashed keys are never shown again")
 
         for width, theme in [(390, "dark"), (1024, "light")]:
             page.set_viewport_size({"width": width, "height": 844})
