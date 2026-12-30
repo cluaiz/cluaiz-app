@@ -136,7 +136,7 @@ const PACKAGES: PackageEntry[] = [
     {
         name: '@cluaiz/cep',
         label: 'Engine CEP Client',
-        summary: 'Zero-dependency typed client for Engine v0.3.0 methods, including existing automations.',
+        summary: 'Zero-dependency typed client for Engine v0.4.0 methods, including existing automations.',
         install: 'npm i @cluaiz/cep',
         icon: Cpu,
         action: p => (p.onOpenPanel ? p.onOpenPanel('cep') : p.onOpenComponent('foundations-colors')),

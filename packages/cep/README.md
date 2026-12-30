@@ -1,6 +1,6 @@
 # `@cluaiz/cep`
 
-Zero-dependency typed JavaScript/TypeScript client for all 177 Cluaiz Engine CEP JSON-RPC methods.
+Zero-dependency typed JavaScript/TypeScript client for all 205 Cluaiz Engine CEP JSON-RPC methods.
 
 **Live SDK docs:** https://cluaiz.com/docs/cluaiz-app/sdk
 
@@ -26,7 +26,7 @@ createCepClient(...)
 
 | Can do | Cannot do |
 | --- | --- |
-| Call all 177 typed CEP methods with IntelliSense and error codes (`CepRpcError`) | Bypass Engine permissions or owner-only checks |
+| Call all 205 typed CEP methods with IntelliSense and error codes (`CepRpcError`) | Bypass Engine permissions or owner-only checks |
 | Check whether a method is allowed for extensions via `isExtensionAllowed(method)` | Expose private Engine tokens safely inside public browser scripts (use a backend gateway for anonymous websites) |
 
 ## Install

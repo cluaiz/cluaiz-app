@@ -1,8 +1,8 @@
-// AUTO-GENERATED from Cluaiz Engine openrpc.json (0.3.0, 177 methods).
+// AUTO-GENERATED from Cluaiz Engine openrpc.json (0.4.0, 205 methods).
 // Do not edit by hand — run: node scripts/generate-cep-client.mjs
 
-export const CEP_CONTRACT_VERSION = "0.3.0" as const;
-export const CEP_METHOD_COUNT = 177 as const;
+export const CEP_CONTRACT_VERSION = "0.4.0" as const;
+export const CEP_METHOD_COUNT = 205 as const;
 
 export interface CepMethodMeta {
     readonly group: string;
@@ -25,24 +25,31 @@ export interface CepParamsMap {
     "approvals.approve": { approval_id: string; feedback?: string | null; minutes?: number | null; remember?: string | null };
     "approvals.list": Record<string, never>;
     "approvals.reject": { approval_id: string; feedback?: string | null };
+    "artifacts.delete": { id: string; mode?: unknown | null };
+    "artifacts.get": { content?: boolean | null; id: string; version?: number | null };
+    "artifacts.list": { after?: string | null; limit?: number | null; personal?: boolean; pinned?: boolean | null; project_id?: string | null; query?: string | null; starred?: boolean | null; type?: string | null };
+    "artifacts.restore": { id: string; version: number };
+    "artifacts.save": { data_base64?: string | null; extension: string; id?: string | null; key: string; message_id?: string | null; session_id: string; text?: string | null; title: string; type: string };
+    "artifacts.separate": { id: string; version: number };
+    "artifacts.update": { id: string; pinned?: boolean | null; starred?: boolean | null; title?: string | null };
     "audio.languages": { model?: string | null };
     "audio.run": { input_source: unknown; instruction?: string | null; keep_alive?: number | null; model?: string | null; parameters?: unknown | null; task?: string | null };
     "audio.voices": { model?: string | null };
-    "automations.delete": { cancel_runs?: boolean | null; keep_runs?: boolean | null; name: string; project?: string | null };
+    "automations.delete": { cancel_runs?: boolean | null; keep_runs?: boolean | null; mode?: unknown | null; name: string; project?: string | null };
     "automations.disable": { cancel_running?: boolean | null; name: string; project?: string | null; triggers?: string[] | null };
     "automations.draft": { automation?: unknown; format?: unknown | null; language?: string | null; model?: string | null; project?: string | null; request: string; rounds?: number | null; sample?: unknown; test?: boolean | null; tools?: string[] | null };
-    "automations.enable": { name: string; permissions_confirmed?: boolean | null; project?: string | null; triggers?: string[] | null };
+    "automations.enable": { folders_lead_to?: Record<string, unknown> | null; name: string; permissions_confirmed?: boolean | null; project?: string | null; triggers?: string[] | null };
     "automations.explain": { automation?: unknown; format?: unknown | null; language?: string | null; mode?: unknown | null; model?: string | null; name?: string | null; project?: string | null; text?: string | null };
     "automations.fix": { automation?: unknown; model?: string | null; note?: string | null; run_id?: string | null };
     "automations.get": { as?: unknown | null; name: string; project?: string | null };
     "automations.list": { enabled?: boolean | null; project?: string | null; query?: string | null; tag?: string | null };
-    "automations.nodes": { catalog?: boolean | null; kind?: unknown | null; query?: string | null; schemas?: boolean | null };
+    "automations.nodes": { catalog?: boolean | null; guide?: boolean | null; kind?: unknown | null; query?: string | null; schemas?: boolean | null };
     "automations.rerun_from": { automation_version?: unknown | null; from: string; inputs?: unknown; run_id: string };
-    "automations.run": { automation?: unknown; concurrency?: unknown | null; dry_run?: boolean | null; inputs?: unknown; mocks?: Record<string, unknown> | null; name?: string | null; permissions_confirmed?: boolean | null; project?: string | null; stream?: boolean | null; trigger?: unknown };
+    "automations.run": { automation?: unknown; concurrency?: unknown | null; dry_run?: boolean | null; folders_lead_to?: Record<string, unknown> | null; inputs?: unknown; mocks?: Record<string, unknown> | null; name?: string | null; permissions_confirmed?: boolean | null; project?: string | null; stream?: boolean | null; trigger?: unknown };
     "automations.run_get": { after?: string | null; io?: boolean | null; limit?: number | null; run_id: string; step?: string | null; steps?: boolean | null };
-    "automations.runs": { after?: string | null; limit?: number | null; name?: string | null; project?: string | null; since?: string | null; status?: string[] | null };
-    "automations.save": { automation?: unknown; enable?: boolean | null; format?: unknown | null; overwrite?: boolean | null; permissions_confirmed?: boolean | null; project?: string | null; text?: string | null };
-    "automations.schema": { version?: string | null };
+    "automations.runs": { after?: string | null; limit?: number | null; name?: string | null; personal?: boolean | null; project?: string | null; since?: string | null; status?: string[] | null };
+    "automations.save": { automation?: unknown; enable?: boolean | null; folders_lead_to?: Record<string, unknown> | null; format?: unknown | null; overwrite?: boolean | null; permissions_confirmed?: boolean | null; project?: string | null; text?: string | null };
+    "automations.schema": { short?: boolean | null; version?: string | null };
     "automations.validate": { automation?: unknown; format?: unknown | null; name?: string | null; project?: string | null; text?: string | null };
     "chat.cancel": { reason?: string | null; stream_id: string };
     "chat.set_tools": { chat_id: string; detach?: string[]; tools?: unknown[] };
@@ -63,7 +70,7 @@ export interface CepParamsMap {
     "embeddings.status": { session_id?: string | null };
     "fs.choose_folder": Record<string, never>;
     "fs.copy": { from: string; to: string };
-    "fs.delete": { path: string };
+    "fs.delete": { mode?: unknown | null; path: string };
     "fs.list": { path?: string | null; recursive?: boolean; root?: string | null };
     "fs.mkdir": { path: string };
     "fs.pick_folder": Record<string, never>;
@@ -73,7 +80,7 @@ export interface CepParamsMap {
     "kv.clear": Record<string, never>;
     "kv.delete": { session_id: string };
     "kv.status": Record<string, never>;
-    "models.delete": { model: string };
+    "models.delete": { mode?: unknown | null; model: string };
     "models.discard": { model: string };
     "models.download": { model: string };
     "models.embedding_room": { candidates?: unknown[] | null; chat_model?: string | null };
@@ -120,9 +127,10 @@ export interface CepParamsMap {
     "security.alerts_read": { ids?: number[] };
     "security.summary": Record<string, never>;
     "sessions.create": { kind?: string | null; org_id?: string | null; project_id?: string | null; share?: string | null; title?: string | null };
-    "sessions.delete": { session_id: string };
+    "sessions.delete": { mode?: unknown | null; session_id: string };
     "sessions.events": { from_seq?: number | null; limit?: number | null; session_id: string };
     "sessions.export": { session_id: string };
+    "sessions.files": { after?: string | null; limit?: number | null; project_id?: string | null; query?: string | null; type?: string | null };
     "sessions.get_blob": { ref: string; session_id: string };
     "sessions.grants": { session_id: string };
     "sessions.header": { session_id: string };
@@ -148,6 +156,7 @@ export interface CepParamsMap {
     "storage.sync_status": Record<string, never>;
     "storage.test_store": { name: string };
     "storage.unset_store": { name: string };
+    "storage.usage": { kind?: unknown | null };
     "system.audit": { limit?: number | null };
     "system.backup": { with_kv?: boolean };
     "system.events": { after?: number | null; limit?: number | null; wait_ms?: number | null };
@@ -161,7 +170,7 @@ export interface CepParamsMap {
     "tasks.get": { after?: number | null; task_id: string };
     "tasks.list": Record<string, never>;
     "tasks.result": { task_id: string; wait_ms?: number | null };
-    "tokens.create": { expires_at?: string | null; expires_in_days?: number | null; groups?: string[] | null; name?: string | null; rate_limits?: unknown[] | null; scopes?: string[] | null; sources?: string | null };
+    "tokens.create": { expires_at?: string | null; expires_in_days?: number | null; groups?: string[] | null; name?: string | null; rate_limits?: unknown[] | null; scopes?: string[] | null; sources?: string | null; user?: string | null };
     "tokens.list": Record<string, never>;
     "tokens.revoke": { index?: number | null; token?: string | null };
     "tokens.rotate": { expires_at?: string | null; expires_in_days?: number | null; index?: number | null; token?: string | null };
@@ -177,12 +186,31 @@ export interface CepParamsMap {
     "tools.open_file": { kind: unknown; name: string; path?: string | null };
     "tools.read_file": { kind: unknown; name: string; path: string };
     "tools.set_settings": { kind: unknown; name: string; patch: unknown };
-    "tools.uninstall": { kind: unknown; name: string };
+    "tools.uninstall": { kind: unknown; mode?: unknown | null; name: string };
     "tools.write_file": { kind: unknown; name: string; text: string };
     "usage.get": { format?: string | null; from: string; org_id?: string | null; to: string; user?: string | null };
     "users.list": Record<string, never>;
     "users.me": Record<string, never>;
     "users.switch": { org_id?: string | null };
+    "voice.change": { call_id: string; lease_id: string; speed?: number | null; update_after_ms?: number | null };
+    "voice.end": { call_id: string; cmd?: number | null; lease_id: string; request_id?: string | null };
+    "voice.events": { after?: number | null; after_chunk?: number | null; call_id: string; generation?: number | null; lease_id: string; limit?: number | null; wait_ms?: number | null };
+    "voice.input": { call_id: string; epoch: number; final: boolean; heard?: string[]; lease_id: string; pcm_b64: string; seq: number };
+    "voice.interrupt": { call_id: string; cmd: number; generation: number; lease_id: string; reason: unknown; request_id: string; turn: number };
+    "voice.pause": { call_id: string; cmd: number; lease_id: string; reason: unknown; request_id: string };
+    "voice.played": { call_id: string; chunk: number; complete: boolean; generation: number; lease_id: string; samples: number };
+    "voice.resume": { call_id: string; cmd: number; lease_id: string; request_id: string };
+    "voice.start": { project_id?: string | null; request_id: string; session_id: string; settings: unknown; take_over?: boolean; version: number };
+    "web.connect": { kind: string; methods: string[]; name: string; origin: string; parameter?: string | null; path?: string | null; secret: string };
+    "web.connections": { path?: string | null };
+    "web.crawl": { allowed_origins?: string[] | null; continuation?: unknown; depth?: number | null; exclude_paths?: string[] | null; include_paths?: string[] | null; max_chars?: number | null; max_pages?: number | null; path?: string | null; sitemap_url?: string | null; url: string };
+    "web.disconnect": { name: string; path?: string | null };
+    "web.read": { format?: string | null; max_chars?: number | null; path?: string | null; refresh?: unknown; url: string };
+    "web.request": { connection?: string | null; form?: string[][] | null; headers?: Record<string, unknown> | null; json?: unknown; max_bytes?: number | null; method?: string | null; pagination?: unknown; path?: string | null; query?: string[][] | null; text?: string | null; timeout_ms?: number | null; url: string };
+    "work.cancel": { project_id?: string | null; session_id: string; task_id: string };
+    "work.list": { project_id?: string | null; session_id: string };
+    "work.start": { agent?: string | null; agent_name?: string | null; approval_mode?: string | null; message: string; model?: string | null; project_id?: string | null; request_id: string; session_id: string; title?: string | null };
+    "work.status": { project_id?: string | null; session_id: string; task_id: string };
     "workspace.forget": { name: string; path?: string | null };
     "workspace.get": Record<string, never>;
     "workspace.index": { path?: string | null };
@@ -207,6 +235,13 @@ export const CEP_METHODS: Readonly<Record<CepMethodName, CepMethodMeta>> = Objec
     "approvals.approve": { group: "approvals", scope: "admin", ownerOnly: true, execution: "sync", hasRequiredParams: true },
     "approvals.list": { group: "approvals", scope: "admin", ownerOnly: true, execution: "sync", hasRequiredParams: false },
     "approvals.reject": { group: "approvals", scope: "admin", ownerOnly: true, execution: "sync", hasRequiredParams: true },
+    "artifacts.delete": { group: "artifacts", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "artifacts.get": { group: "artifacts", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "artifacts.list": { group: "artifacts", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
+    "artifacts.restore": { group: "artifacts", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "artifacts.save": { group: "artifacts", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "artifacts.separate": { group: "artifacts", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "artifacts.update": { group: "artifacts", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "audio.languages": { group: "audio", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "audio.run": { group: "audio", scope: "read", ownerOnly: false, execution: "task", hasRequiredParams: true },
     "audio.voices": { group: "audio", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
@@ -305,6 +340,7 @@ export const CEP_METHODS: Readonly<Record<CepMethodName, CepMethodMeta>> = Objec
     "sessions.delete": { group: "sessions", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "sessions.events": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "sessions.export": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "sessions.files": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "sessions.get_blob": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "sessions.grants": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "sessions.header": { group: "sessions", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
@@ -330,6 +366,7 @@ export const CEP_METHODS: Readonly<Record<CepMethodName, CepMethodMeta>> = Objec
     "storage.sync_status": { group: "storage", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "storage.test_store": { group: "storage", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "storage.unset_store": { group: "storage", scope: "write", ownerOnly: true, execution: "sync", hasRequiredParams: true },
+    "storage.usage": { group: "storage", scope: "read", ownerOnly: true, execution: "sync", hasRequiredParams: false },
     "system.audit": { group: "system", scope: "admin", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "system.backup": { group: "system", scope: "admin", ownerOnly: true, execution: "sync", hasRequiredParams: false },
     "system.events": { group: "system", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
@@ -360,11 +397,30 @@ export const CEP_METHODS: Readonly<Record<CepMethodName, CepMethodMeta>> = Objec
     "tools.read_file": { group: "tools", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "tools.set_settings": { group: "tools", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "tools.uninstall": { group: "tools", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
-    "tools.write_file": { group: "tools", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "tools.write_file": { group: "tools", scope: "write", ownerOnly: true, execution: "sync", hasRequiredParams: true },
     "usage.get": { group: "usage", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "users.list": { group: "users", scope: "admin", ownerOnly: true, execution: "sync", hasRequiredParams: false },
     "users.me": { group: "users", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "users.switch": { group: "users", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: false },
+    "voice.change": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.end": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.events": { group: "voice", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.input": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.interrupt": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.pause": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.played": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.resume": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "voice.start": { group: "voice", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "web.connect": { group: "web", scope: "write", ownerOnly: true, execution: "sync", hasRequiredParams: true },
+    "web.connections": { group: "web", scope: "read", ownerOnly: true, execution: "sync", hasRequiredParams: false },
+    "web.crawl": { group: "web", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "web.disconnect": { group: "web", scope: "write", ownerOnly: true, execution: "sync", hasRequiredParams: true },
+    "web.read": { group: "web", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "web.request": { group: "web", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "work.cancel": { group: "work", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "work.list": { group: "work", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "work.start": { group: "work", scope: "exec", ownerOnly: false, execution: "sync", hasRequiredParams: true },
+    "work.status": { group: "work", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "workspace.forget": { group: "workspace", scope: "write", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "workspace.get": { group: "workspace", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "workspace.index": { group: "workspace", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
@@ -409,6 +465,22 @@ export interface CepGroupsClient {
         list<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** Refuses the waiting call */
         reject<T = unknown>(params: CepParamsMap["approvals.reject"]): Promise<T>;
+    };
+    artifacts: {
+        /** Deletes an item with all its versions */
+        delete<T = unknown>(params: CepParamsMap["artifacts.delete"]): Promise<T>;
+        /** One item with its versions and its content; the owner on this machine also gets the path of the file */
+        get<T = unknown>(params: CepParamsMap["artifacts.get"]): Promise<T>;
+        /** The items the caller may see, newest content first, in pages */
+        list<T = unknown>(params?: CepParamsMap["artifacts.list"]): Promise<T>;
+        /** Makes the content of an old version the newest version; the versions in between stay */
+        restore<T = unknown>(params: CepParamsMap["artifacts.restore"]): Promise<T>;
+        /** Saves something a chat made as an item of the caller: once per key and content, else as a new version or a new item */
+        save<T = unknown>(params: CepParamsMap["artifacts.save"]): Promise<T>;
+        /** Makes one version of an item an item of its own; the other versions stay */
+        separate<T = unknown>(params: CepParamsMap["artifacts.separate"]): Promise<T>;
+        /** Renames an item, or sets the caller's own star or pin on it */
+        update<T = unknown>(params: CepParamsMap["artifacts.update"]): Promise<T>;
     };
     audio: {
         /** Languages declared by the selected transcription model */
@@ -519,7 +591,7 @@ export interface CepGroupsClient {
         clear<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** Forgets one session's saved KV */
         delete<T = unknown>(params: CepParamsMap["kv.delete"]): Promise<T>;
-        /** Where saved KV caches are kept, the disk they use, and the sessions that have one (most recently used first) */
+        /** Where saved KV caches are kept, the disk they use, and the caller's sessions that have one (most recently used first) */
         status<T = unknown>(params?: Record<string, never>): Promise<T>;
     };
     models: {
@@ -549,7 +621,7 @@ export interface CepGroupsClient {
         create<T = unknown>(params: CepParamsMap["notes.create"]): Promise<T>;
         /** Forgets a note: it leaves the notes (kept out of sight for `notes_history_days`, when set). A proposal is turned down */
         invalidate<T = unknown>(params: CepParamsMap["notes.invalidate"]): Promise<T>;
-        /** Notes, newest last */
+        /** The caller's notes and those of chats it may open, newest last */
         list<T = unknown>(params?: CepParamsMap["notes.list"]): Promise<T>;
         /** A confirmed workspace note, saved before notes of a project became its `.agents/memory/` facts, becomes one now */
         move<T = unknown>(params: CepParamsMap["notes.move"]): Promise<T>;
@@ -577,15 +649,15 @@ export interface CepGroupsClient {
         create<T = unknown>(params: CepParamsMap["projects.create"]): Promise<T>;
         /** One project by id */
         get<T = unknown>(params: CepParamsMap["projects.get"]): Promise<T>;
-        /** The Work page's groups */
+        /** The caller's groups of the Work page */
         groups<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** A folder as a project: the project that already has it, else a new linked project */
         link<T = unknown>(params: CepParamsMap["projects.link"]): Promise<T>;
-        /** Projects of the workspace, newest change first */
+        /** The caller's projects and those of its organisations, newest change first */
         list<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** Records that a project was opened (the IDE's recent folders) and returns it */
         open<T = unknown>(params: CepParamsMap["projects.open"]): Promise<T>;
-        /** Saves the Work page's groups (the whole list) */
+        /** Saves the caller's groups of the Work page (the whole list) */
         set_groups<T = unknown>(params: CepParamsMap["projects.set_groups"]): Promise<T>;
         /** Takes a project out of the list; no file is deleted (its project.json is renamed) */
         unlink<T = unknown>(params: CepParamsMap["projects.unlink"]): Promise<T>;
@@ -639,13 +711,15 @@ export interface CepGroupsClient {
         events<T = unknown>(params: CepParamsMap["sessions.events"]): Promise<T>;
         /** A session's events and cards, for an app's own store */
         export<T = unknown>(params: CepParamsMap["sessions.export"]): Promise<T>;
+        /** The files the user sent in the chats the caller may open, newest first, in pages: names and places, not their content */
+        files<T = unknown>(params?: CepParamsMap["sessions.files"]): Promise<T>;
         /** Bytes stored for a session, by reference */
         get_blob<T = unknown>(params: CepParamsMap["sessions.get_blob"]): Promise<T>;
         /** Tools the user allowed for this session, with minutes left */
         grants<T = unknown>(params: CepParamsMap["sessions.grants"]): Promise<T>;
         /** A session's header: title, project, times, last seq and the app's own fields */
         header<T = unknown>(params: CepParamsMap["sessions.header"]): Promise<T>;
-        /** Gives back a session an app keeps itself (storage external), held in RAM only */
+        /** Gives back a session an app keeps itself (storage external), held in RAM only; allowed tools are not taken over */
         import<T = unknown>(params: CepParamsMap["sessions.import"]): Promise<T>;
         /** A session's cards (one per visible message, no text), episodes, tasks and graph */
         index<T = unknown>(params: CepParamsMap["sessions.index"]): Promise<T>;
@@ -691,6 +765,8 @@ export interface CepGroupsClient {
         test_store<T = unknown>(params: CepParamsMap["storage.test_store"]): Promise<T>;
         /** Removes a named session store from the settings (its data stays where it is) */
         unset_store<T = unknown>(params: CepParamsMap["storage.unset_store"]): Promise<T>;
+        /** Disk space and Engine storage use by kind; counts in the background and never waits */
+        usage<T = unknown>(params?: CepParamsMap["storage.usage"]): Promise<T>;
     };
     system: {
         /** The newest lines of the CEP audit log, newest first */
@@ -701,7 +777,7 @@ export interface CepGroupsClient {
         events<T = unknown>(params?: CepParamsMap["system.events"]): Promise<T>;
         /** Runs a program on the host and returns its output; the owner approves each call */
         exec<T = unknown>(params?: CepParamsMap["system.exec"]): Promise<T>;
-        /** Engine name and version, CEP version, hardware, and the LAN address */
+        /** Engine name and version, CEP version, hardware, the LAN address, and for the machine's own user the saved records that could not be read since the start */
         info<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** Current process, memory, CPU and GPU telemetry */
         live<T = unknown>(params?: Record<string, never>): Promise<T>;
@@ -725,7 +801,7 @@ export interface CepGroupsClient {
     tokens: {
         /** Makes a new named API key (at most `auth.max_api_keys`, default 5) with an optional expiry, sources, scopes, groups and limits; the key is in this reply */
         create<T = unknown>(params?: CepParamsMap["tokens.create"]): Promise<T>;
-        /** The API keys (name, hint, created, expiry, last use, sources, scopes, groups, limits with remaining requests and reset time); never a key itself */
+        /** The API keys (name, user, hint, created, expiry, last use, sources, scopes, groups, limits with remaining requests and reset time); never a key itself */
         list<T = unknown>(params?: Record<string, never>): Promise<T>;
         /** Removes an API key (by position, name, key or hint) without changing whether authentication is required */
         revoke<T = unknown>(params?: CepParamsMap["tokens.revoke"]): Promise<T>;
@@ -759,7 +835,7 @@ export interface CepGroupsClient {
         set_settings<T = unknown>(params: CepParamsMap["tools.set_settings"]): Promise<T>;
         /** Remove an installed tool and update its registry */
         uninstall<T = unknown>(params: CepParamsMap["tools.uninstall"]): Promise<T>;
-        /** Write SKILL.md or package.json in an installed tool package */
+        /** Write SKILL.md or package.json in an installed tool package (owner only) */
         write_file<T = unknown>(params: CepParamsMap["tools.write_file"]): Promise<T>;
     };
     usage: {
@@ -774,14 +850,58 @@ export interface CepGroupsClient {
         /** Switches the organisation the caller works in (profile switch); new sessions go there */
         switch<T = unknown>(params?: CepParamsMap["users.switch"]): Promise<T>;
     };
+    voice: {
+        /** Change how the open call talks */
+        change<T = unknown>(params: CepParamsMap["voice.change"]): Promise<T>;
+        /** End the call */
+        end<T = unknown>(params: CepParamsMap["voice.end"]): Promise<T>;
+        /** Wait for what happens in the call: text, state and speech to play */
+        events<T = unknown>(params: CepParamsMap["voice.events"]): Promise<T>;
+        /** Send the next packet of microphone audio */
+        input<T = unknown>(params: CepParamsMap["voice.input"]): Promise<T>;
+        /** Stop the current turn and listen again */
+        interrupt<T = unknown>(params: CepParamsMap["voice.interrupt"]): Promise<T>;
+        /** Stop the microphone and the current turn */
+        pause<T = unknown>(params: CepParamsMap["voice.pause"]): Promise<T>;
+        /** Report how much of a chunk was heard */
+        played<T = unknown>(params: CepParamsMap["voice.played"]): Promise<T>;
+        /** Listen again after a pause */
+        resume<T = unknown>(params: CepParamsMap["voice.resume"]): Promise<T>;
+        /** Start a push-to-talk call on a chat, with installed speech models */
+        start<T = unknown>(params: CepParamsMap["voice.start"]): Promise<T>;
+    };
+    web: {
+        /** Save an API key for a project; the Engine sends it only to its origin, with its methods, after an approval */
+        connect<T = unknown>(params: CepParamsMap["web.connect"]): Promise<T>;
+        /** The names of a project's saved API keys, never the keys */
+        connections<T = unknown>(params?: CepParamsMap["web.connections"]): Promise<T>;
+        /** Find the pages of a website, a bounded number per call, with title, text and signals; no plugin is needed */
+        crawl<T = unknown>(params: CepParamsMap["web.crawl"]): Promise<T>;
+        /** Remove a project's saved API key */
+        disconnect<T = unknown>(params: CepParamsMap["web.disconnect"]): Promise<T>;
+        /** Read one web page as Markdown or text to keep a copy, or learn that it did not change; no plugin is needed */
+        read<T = unknown>(params: CepParamsMap["web.read"]): Promise<T>;
+        /** Call an external API; a write, and any call with a saved key, asks the user first. No plugin is needed */
+        request<T = unknown>(params: CepParamsMap["web.request"]): Promise<T>;
+    };
+    work: {
+        /** Stop a background job; `stop_confirmed` tells when its model has stopped */
+        cancel<T = unknown>(params: CepParamsMap["work.cancel"]): Promise<T>;
+        /** The background jobs of a chat, newest first: running ones with their step, ended ones with their result */
+        list<T = unknown>(params: CepParamsMap["work.list"]): Promise<T>;
+        /** Give work to an agent of the chat, which does it in the background with the tools of the chat */
+        start<T = unknown>(params: CepParamsMap["work.start"]): Promise<T>;
+        /** Read a background job: its status, its answer, or the reason it failed */
+        status<T = unknown>(params: CepParamsMap["work.status"]): Promise<T>;
+    };
     workspace: {
         /** Deletes a fact of the project's memory (`.agents/memory/<name>.md`) the user wants gone */
         forget<T = unknown>(params: CepParamsMap["workspace.forget"]): Promise<T>;
         /** Returns the current workspace directory; for a caller whose roots hold them, also the Cluaiz home (its CLUAIZ.md is read in every chat) and the default workspace (the agent files used with no project, in its `.agents/`) */
         get<T = unknown>(params?: Record<string, never>): Promise<T>;
-        /** A project's agent files: AGENTS.md instructions, rules with their trigger, skills and memory facts, with name and description */
+        /** A project's agent files: AGENTS.md instructions, rules with their trigger, skills and memory facts, with name and description, and its sources (saved websites and external APIs) */
         index<T = unknown>(params?: CepParamsMap["workspace.index"]): Promise<T>;
-        /** The text of one rule, skill, memory fact or instruction file of a project, without its front matter */
+        /** The text of one rule, skill, memory fact, instruction file, saved web page or external API of a project, without its front matter */
         item<T = unknown>(params: CepParamsMap["workspace.item"]): Promise<T>;
         /** A project's memory facts (`.agents/memory/`), live and replaced, with their text */
         memory<T = unknown>(params?: CepParamsMap["workspace.memory"]): Promise<T>;
@@ -811,6 +931,15 @@ export function bindCepGroups(call: CepCaller): CepGroupsClient {
             approve: <T = unknown>(params?: unknown) => call<T>("approvals.approve", (params ?? {}) as never),
             list: <T = unknown>(params?: unknown) => call<T>("approvals.list", (params ?? {}) as never),
             reject: <T = unknown>(params?: unknown) => call<T>("approvals.reject", (params ?? {}) as never),
+        },
+        artifacts: {
+            delete: <T = unknown>(params?: unknown) => call<T>("artifacts.delete", (params ?? {}) as never),
+            get: <T = unknown>(params?: unknown) => call<T>("artifacts.get", (params ?? {}) as never),
+            list: <T = unknown>(params?: unknown) => call<T>("artifacts.list", (params ?? {}) as never),
+            restore: <T = unknown>(params?: unknown) => call<T>("artifacts.restore", (params ?? {}) as never),
+            save: <T = unknown>(params?: unknown) => call<T>("artifacts.save", (params ?? {}) as never),
+            separate: <T = unknown>(params?: unknown) => call<T>("artifacts.separate", (params ?? {}) as never),
+            update: <T = unknown>(params?: unknown) => call<T>("artifacts.update", (params ?? {}) as never),
         },
         audio: {
             languages: <T = unknown>(params?: unknown) => call<T>("audio.languages", (params ?? {}) as never),
@@ -943,6 +1072,7 @@ export function bindCepGroups(call: CepCaller): CepGroupsClient {
             delete: <T = unknown>(params?: unknown) => call<T>("sessions.delete", (params ?? {}) as never),
             events: <T = unknown>(params?: unknown) => call<T>("sessions.events", (params ?? {}) as never),
             export: <T = unknown>(params?: unknown) => call<T>("sessions.export", (params ?? {}) as never),
+            files: <T = unknown>(params?: unknown) => call<T>("sessions.files", (params ?? {}) as never),
             get_blob: <T = unknown>(params?: unknown) => call<T>("sessions.get_blob", (params ?? {}) as never),
             grants: <T = unknown>(params?: unknown) => call<T>("sessions.grants", (params ?? {}) as never),
             header: <T = unknown>(params?: unknown) => call<T>("sessions.header", (params ?? {}) as never),
@@ -970,6 +1100,7 @@ export function bindCepGroups(call: CepCaller): CepGroupsClient {
             sync_status: <T = unknown>(params?: unknown) => call<T>("storage.sync_status", (params ?? {}) as never),
             test_store: <T = unknown>(params?: unknown) => call<T>("storage.test_store", (params ?? {}) as never),
             unset_store: <T = unknown>(params?: unknown) => call<T>("storage.unset_store", (params ?? {}) as never),
+            usage: <T = unknown>(params?: unknown) => call<T>("storage.usage", (params ?? {}) as never),
         },
         system: {
             audit: <T = unknown>(params?: unknown) => call<T>("system.audit", (params ?? {}) as never),
@@ -1017,6 +1148,31 @@ export function bindCepGroups(call: CepCaller): CepGroupsClient {
             list: <T = unknown>(params?: unknown) => call<T>("users.list", (params ?? {}) as never),
             me: <T = unknown>(params?: unknown) => call<T>("users.me", (params ?? {}) as never),
             switch: <T = unknown>(params?: unknown) => call<T>("users.switch", (params ?? {}) as never),
+        },
+        voice: {
+            change: <T = unknown>(params?: unknown) => call<T>("voice.change", (params ?? {}) as never),
+            end: <T = unknown>(params?: unknown) => call<T>("voice.end", (params ?? {}) as never),
+            events: <T = unknown>(params?: unknown) => call<T>("voice.events", (params ?? {}) as never),
+            input: <T = unknown>(params?: unknown) => call<T>("voice.input", (params ?? {}) as never),
+            interrupt: <T = unknown>(params?: unknown) => call<T>("voice.interrupt", (params ?? {}) as never),
+            pause: <T = unknown>(params?: unknown) => call<T>("voice.pause", (params ?? {}) as never),
+            played: <T = unknown>(params?: unknown) => call<T>("voice.played", (params ?? {}) as never),
+            resume: <T = unknown>(params?: unknown) => call<T>("voice.resume", (params ?? {}) as never),
+            start: <T = unknown>(params?: unknown) => call<T>("voice.start", (params ?? {}) as never),
+        },
+        web: {
+            connect: <T = unknown>(params?: unknown) => call<T>("web.connect", (params ?? {}) as never),
+            connections: <T = unknown>(params?: unknown) => call<T>("web.connections", (params ?? {}) as never),
+            crawl: <T = unknown>(params?: unknown) => call<T>("web.crawl", (params ?? {}) as never),
+            disconnect: <T = unknown>(params?: unknown) => call<T>("web.disconnect", (params ?? {}) as never),
+            read: <T = unknown>(params?: unknown) => call<T>("web.read", (params ?? {}) as never),
+            request: <T = unknown>(params?: unknown) => call<T>("web.request", (params ?? {}) as never),
+        },
+        work: {
+            cancel: <T = unknown>(params?: unknown) => call<T>("work.cancel", (params ?? {}) as never),
+            list: <T = unknown>(params?: unknown) => call<T>("work.list", (params ?? {}) as never),
+            start: <T = unknown>(params?: unknown) => call<T>("work.start", (params ?? {}) as never),
+            status: <T = unknown>(params?: unknown) => call<T>("work.status", (params ?? {}) as never),
         },
         workspace: {
             forget: <T = unknown>(params?: unknown) => call<T>("workspace.forget", (params ?? {}) as never),

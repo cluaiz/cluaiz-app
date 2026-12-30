@@ -12,7 +12,7 @@ Install all 11 Cluaiz UI, preview, editor, chat, connect, and Engine CEP package
 
 - **One install, one version:** run `npm i @cluaiz/sdk@alpha` instead of tracking 11 separate package versions.
 - **Same UI as the Cluaiz App:** extensions automatically follow the user's dark/light theme, accent color, font, spacing, and density settings through shared CSS tokens.
-- **Typed access to Cluaiz Engine:** call all 177 Engine CEP methods with full TypeScript types via `@cluaiz/cep`.
+- **Typed access to Cluaiz Engine:** call all 205 Engine CEP methods with full TypeScript types via `@cluaiz/cep`.
 - **Safe by default:** extensions talk to the host App through `@cluaiz/connect` and never see raw Engine owner tokens.
 
 ## How it works
@@ -21,7 +21,7 @@ Install all 11 Cluaiz UI, preview, editor, chat, connect, and Engine CEP package
 Your App or Extension
   |-- @cluaiz/ui + split UI packages  (theme-matched components)
   |-- @cluaiz/connect                 (host bridge and live theme sync)
-  `-- @cluaiz/cep                     (177 typed Engine CEP methods)
+  `-- @cluaiz/cep                     (205 typed Engine CEP methods)
         -> Cluaiz App Host            (permission gate)
         -> Cluaiz Engine              (models, voice, vision, tools)
 ```
@@ -90,4 +90,4 @@ export function Panel() {
 | `@cluaiz/file` | [SDK Docs](https://cluaiz.com/docs/cluaiz-app/sdk) | Virtual file tree helpers |
 | `@cluaiz/chat` | [Chat Docs](https://cluaiz.com/docs/cluaiz-app/sdk/chat-window) | Chat window, messages, composer, and voice UI |
 | `@cluaiz/connect` | [SDK Docs](https://cluaiz.com/docs/cluaiz-app/sdk) | Host bridge, MessagePort transport, and live theme binding |
-| `@cluaiz/cep` | [SDK Docs](https://cluaiz.com/docs/cluaiz-app/sdk) | Typed zero-dependency client for all 177 Engine CEP methods |
+| `@cluaiz/cep` | [SDK Docs](https://cluaiz.com/docs/cluaiz-app/sdk) | Typed zero-dependency client for all 205 Engine CEP methods |
