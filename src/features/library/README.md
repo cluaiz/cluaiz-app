@@ -99,7 +99,7 @@ Deleting a sent file reads only the chats it was sent in and writes only those m
   that takes a second to answer: never another page or the code workspace, and from the second opening on the last list in the first frame (measured 2026-12-28).
 - `test/library_desktop_browser.py [folder for pictures]`: the page as in the desktop window, over `engine_native_*`, with answers recorded from a real Engine
   (`test/fixtures/artifacts_engine_answers.json`: folders without `artifact.json`, so no chat and no message); refused requests, a card that cannot be read.
-- `test/artifacts_browser.py`: the real page with a real Engine, 34 checks, and 8 with an Engine that has no artifacts (2026-12-25). Its steps on the Artifacts page follow the page of 2026-12-28 and were not run with a real Engine since.
+- `test/artifacts_browser.py`: the real page with a real Engine: 33 of 33 checks with Engine 0.4.0 on Linux (2026-12-30), and 8 with an Engine that has no artifacts (2026-12-25).
 
 ## Pending
 
