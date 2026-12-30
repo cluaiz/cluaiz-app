@@ -877,7 +877,7 @@ def run():
             if ONLY not in name:
                 continue
             engine, errors = make(), []
-            context = browser.new_context(viewport={"width": width, "height": 900}, locale="en-GB")
+            context = browser.new_context(viewport={"width": width, "height": 900}, locale="en-IN")
             home = re.escape(PAGE.split("://")[1])
             context.route(re.compile(r"^https?://(?!" + home + "/)"), engine.answer)
             context.route_web_socket(re.compile(r"^wss?://(?!" + home + "/)"), lambda socket: None)
