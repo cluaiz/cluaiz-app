@@ -18,6 +18,9 @@ export interface CallChecks {
     openMicrophone(): Promise<void>;
 }
 
+/** The speech model of a call: the one chosen in Settings, else an installed one, as dictation does. */
+export const speechModel = (chosen?: string | null, installed?: string[]) => chosen || installed?.[0];
+
 /** Why a call cannot start. `retry`: trying again can help; `models`: the models screen helps. */
 export type CallRefusal = Omit<ChatCallNote, 'action'> & { retry?: boolean; models?: boolean };
 
@@ -42,7 +45,7 @@ export async function callRefusal(setup: CallSetup, checks: CallChecks): Promise
     if (!setup.chatModel) return { title: 'No chat model is chosen', hint: 'Choose the model that answers in the call.', models: true };
     const installed = (model?: string | null) => Boolean(model) && !setup.isCloud(model!);
     const missing = [!installed(setup.sttModel) && 'speech-to-text', !installed(setup.ttsModel) && 'text-to-speech'].filter(Boolean);
-    if (missing.length) return { title: 'Calls need speech models', hint: `Choose an installed ${missing.join(' and ')} model in Settings.`, models: true };
+    if (missing.length) return { title: 'Calls need speech models', hint: `A call needs an installed ${missing.join(' and ')} model.`, models: true };
     try { await checks.openMicrophone(); }
     catch (error) { return microphoneRefusal(error); }
     return null;

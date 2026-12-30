@@ -23,6 +23,7 @@ import { usePendingApprovals } from './usePendingApprovals';
 import { isRecording, serializeForModel, SOUND_NOTE } from '../capture/clipParts';
 import { clipFacts, soundForm, type ClipFacts } from '../capture/clipPlan';
 import { useCapture } from '../capture/useCapture';
+import { speechModel } from '../utils/callRefusal';
 import { chatComposerOptions } from '../utils/chatRequest';
 import { sendOnce, whileOpen } from '../utils/sendOnce';
 import { attachmentByteLimit, cloudInputs } from '../utils/cloudAttachments';
@@ -248,7 +249,8 @@ export function useChatComposerProps({ textOnly, privateChat, streaming, onStop,
     const addWords = (words: string) => { const box = composerRef.current; box?.setText([box.getText().trim(), words].filter(Boolean).join(' ')); };
     const voiceCall = useVoiceCall({ chatId, mayStart: mayCall, deaf: streaming, onJob: jobs.poke, approvalMode: subject ? SUBJECT_APPROVAL : controls.approvalMode, tell: text => toast.info(text), onUnsent: addWords, setup: {
         privateChat, chatModel: cloudModel?.model || localModel,
-        sttModel: permissions?.stt_models?.audio, ttsModel: permissions?.tts_models?.audio,
+        sttModel: speechModel(permissions?.stt_models?.audio, permissions?.available_stt_models),
+        ttsModel: speechModel(permissions?.tts_models?.audio, permissions?.available_tts_models),
         isCloud: id => isProviderModel(id, providers), instruction: subject?.spoken,
     } });
     // A typed message is answered in the chat: the Engine speaks the answers to spoken words only

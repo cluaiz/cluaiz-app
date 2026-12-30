@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { callRefusal, type CallSetup } from '../src/features/chat/utils/callRefusal';
+import { callRefusal, speechModel, type CallSetup } from '../src/features/chat/utils/callRefusal';
 import { VOICE_METHODS, voiceApi } from '../src/api/engine/voice/voice.api';
 import { client } from '../src/api/client/client';
 
@@ -25,6 +25,13 @@ test('each missing part has its own words', async () => {
     assert.match((await callRefusal({ ...good, sttModel: null }, checks()))!.hint!, /speech-to-text model/i);
     assert.match((await callRefusal({ ...good, ttsModel: 'groq/voice' }, checks()))!.hint!, /text-to-speech model/i);
     assert.match((await callRefusal({ ...good, sttModel: null, ttsModel: null }, checks()))!.hint!, /speech-to-text.*text-to-speech/i);
+});
+
+test('speech models that are installed are enough; the one chosen in Settings comes first', () => {
+    assert.equal(speechModel('kokoro', ['piper', 'kokoro']), 'kokoro');
+    assert.equal(speechModel(null, ['piper', 'kokoro']), 'piper');
+    assert.equal(speechModel('', []), undefined);
+    assert.equal(speechModel(undefined, undefined), undefined);
 });
 
 test('a failed check is an error with Try again, not "newer Engine"', async () => {
