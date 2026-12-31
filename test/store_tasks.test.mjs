@@ -13,7 +13,7 @@ const madeUp = {
 };
 const stub = { name: 'engine', setup(bundle) {
     // The pages the bundled apps open are not part of this test
-    bundle.onResolve({ filter: /features[/](notebook[/]NotebookHub|library|website-widget[/]WebsiteWidgetWorkspace)$/ }, () => ({ path: 'app-page', namespace: 'app-page' }));
+    bundle.onResolve({ filter: /features[/](notebook[/]NotebookHub|library)$/ }, () => ({ path: 'app-page', namespace: 'app-page' }));
     bundle.onLoad({ filter: /.*/, namespace: 'app-page' }, () => ({ contents: 'export default null' }));
     bundle.onLoad({ filter: /src[\\/]api[\\/](client[\\/]cep|catalogue[\\/]tools)\.ts$/ }, ({ path: file, suffix }) => suffix ? undefined
         : { contents: `export * from ${JSON.stringify(file + '?real')};\n${madeUp[path.relative(root, file).replaceAll('\\', '/')]}`, loader: 'ts', resolveDir: path.dirname(file) });

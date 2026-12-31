@@ -6,7 +6,7 @@ rail as "Agents"; the view id and the address stay `automation`.
 
 ## How it is laid out
 
-The sidebar has two tabs, Menu and Chat (`components/layout/SidebarMenuChat.tsx`, the one of the website widget). Menu (SDK `SidebarNav`)
+The sidebar has two tabs, Menu and Chat (`components/layout/SidebarMenuChat.tsx`). Menu (SDK `SidebarNav`)
 has the pages:
 
 ```text

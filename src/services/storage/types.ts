@@ -7,7 +7,7 @@ export interface SessionIndexItem {
     automation?: string;
     /** The session this chat belongs to: that of the automation whose step keeps it (read only) */
     parent?: string;
-    /** The website widget this chat was started beside */
+    /** What this chat was started beside, on a page of its own */
     widget?: string;
     /** The App section this chat was started in (`agents`) */
     section?: string;
@@ -48,7 +48,7 @@ export interface SessionMetadata {
     automation?: string;
     /** The session this chat belongs to: that of the automation whose step keeps it (read only) */
     parent?: string;
-    /** The website widget this chat was started beside */
+    /** What this chat was started beside, on a page of its own */
     widget?: string;
     /** The App section this chat was started in (`agents`) */
     section?: string;

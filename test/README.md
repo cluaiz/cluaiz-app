@@ -31,7 +31,7 @@ remote jobs passed; record each actual run before claiming platform acceptance.
 ## Toolkit / component reference
 
 Build private packages with npm run build:extensions, then run
-npm run test:component-reference. Four checks cover all 30 real source owners,
+npm run test:component-reference. Four checks cover all 29 real source owners,
 truthful availability labels/public exports, direct/hash reference routes, guide
 commands, SDK CSS and the UI graph's lack of App stores or API clients.
 
@@ -44,7 +44,7 @@ restored; no system clipboard is written. No model/Engine is launched. The runne
 closes its own servers and saves ignored evidence under component-reference/.
 
 npm run test:extension-artifact -- --component-reference uses the existing
-independent author runner to write all nine displayed SDK examples into a new
+independent author runner to write all eight displayed SDK examples into a new
 project outside the App, install actual local tarballs offline, typecheck, build
 and pack. It does not publish packages or certify a downloaded installer.
 
@@ -65,9 +65,20 @@ for c in web none failed pictures; do CASE=$c node node_modules/.cache/cluaiz-te
 while speech becomes text, another chat opened meanwhile, the note for a slow send, and a chat with sound that goes on with an
 installed model or a connection without sound, by a send and by compaction.
 
-## Hold button
+## Web links and menu rows
 
-`hold_button.test.tsx` checks that a screen reader click asks for confirmation and a click after a pointer gesture does nothing.
+`browser_open_url.test.ts` opens a web link from every page of the App, with and without a linked IDE project, and expects
+the pane beside the main chat to be in sight and an open Settings window to close. `dropdown_icon.test.tsx` renders the
+menu rows with the real React and hovers them, with an animated and with a plain icon. `hold_button.test.tsx` takes the same command:
+the click of a screen reader on a `HoldButton` asks for a second one, and the click after a mouse or a finger does nothing. The command:
+
+```bash
+node_modules/.bin/esbuild test/browser_open_url.test.ts --bundle --platform=node --format=esm --jsx=automatic --alias:@cluaiz/ui=./packages/ui/src --alias:@cluaiz/ui/code=./test/helpers/hookReact --alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact --external:yaml --loader:.css=empty --loader:.svg=text --loader:.png=empty --outfile=node_modules/.cache/cluaiz-tests/browser_open_url.test.mjs
+node node_modules/.cache/cluaiz-tests/browser_open_url.test.mjs
+node_modules/.bin/esbuild test/dropdown_icon.test.tsx --bundle --platform=node --format=esm --tsconfig-raw='{"compilerOptions":{"jsx":"react"}}' --banner:js="import{createRequire}from'node:module';const require=createRequire(import.meta.url);" --alias:@cluaiz/ui=./packages/ui/src --external:react --external:react-dom --external:react/* --external:react-dom/* --external:yaml --loader:.css=empty --loader:.svg=text --loader:.png=empty --outfile=node_modules/.cache/cluaiz-tests/dropdown_icon.test.mjs
+node node_modules/.cache/cluaiz-tests/dropdown_icon.test.mjs
+```
+
 ## Native transport checks
 
 `native_transport.test.ts` exercises the actual fetch-compatible native adapter with an injected Tauri command boundary: request encoding, real Response streams, bounded reads, abort/start/header/body races, origin refusal, status/errors and no TCP fallback. It also checks that Developer Hub native mode returns the actual response status/body and refuses the old browser simulation. Bundle with the same esbuild/Node workflow below.
@@ -538,9 +549,11 @@ node node_modules/esbuild/bin/esbuild test/call_turn.test.ts --bundle --platform
 node node_modules/.cache/cluaiz-tests/call_turn.test.mjs
 ```
 
+`call_waiting.test.ts` (same command, about 65 s) lets the user talk again while the chat model has not answered: the answer is heard, the new words are answered after it, and the call says that it waits.
+
 `call_joined.test.ts`, `chat_question.test.ts`, `call_hands_free.test.ts`, `call_echo.test.ts`, `call_says.test.ts`, `call_words.test.ts`, `call_detector.test.ts` and `speech_mark.test.ts` run with the same command: several turns that the Engine asks as one question, which of several waiting agents asks, turns without a button, the App's own sounds in the microphone, a voice that speaks first, the marked word of a call, the turn detector alone on made-up signals, and the painted marks on a page in memory (`test/helpers/fakePage.ts`). In `call_echo` and most of `call_hands_free` the microphone gets its samples faster than their own time, while the App's sound follows the clock. The "hmm" test holds the clock of `callHarness.ts` (`clock`): only the samples of the microphone move the time, for the loudspeaker too, so a busy computer changes nothing.
 
-`chat_jobs.test.ts` (agents beside a chat) and `automation_permissions.test.ts` (permission questions of automations) use the `chat_waiting_send` command below.
+`chat_jobs.test.ts` (agents beside a chat) and `automation_permissions.test.ts` (permission questions of automations) and `automation_phone_nodes.test.ts` (the real `FlowStudio` on a phone: + shows the nodes, Close brings the canvas back; the size of the areas a finger taps) use the `chat_waiting_send` command below.
 
 `speech_browser.mjs` opens `test/fixtures/speech-page.html` in a real Chromium, without Engine, models or network: Read aloud changes nothing on the page of a finished answer, and a spoken answer that grows in a chat of 200 rows stays smooth, keeps its row and is followed by the list. With a folder it also takes pictures in a dark and a light theme:
 
@@ -575,9 +588,17 @@ node node_modules/esbuild/bin/esbuild test/agent_view.test.tsx --bundle --platfo
 node node_modules/.cache/cluaiz-tests/agent_view.test.mjs
 ```
 
+`markdown_lists.test.tsx` (same command) draws numbered lists: each item has its number, also from another start and around points.
+
+`markdown_own_blocks.test.ts` (the `chat_waiting_send` command below) checks which code blocks of an answer a page may draw itself.
+
+`chat_people.test.tsx` (same command as `agent_view`) draws a chat between a visitor, the AI and a team: sides and names, ticks, not sent, private note, form, system line, typing sign, plain text of people, no change for the AI chat, and the `Avatar`.
+
 `voice_drawing.test.ts` checks the voice of a call without a graphics card: silence is flat, each state of the call has its own movement, no height leaves 0 to 1, the light follows the loudness, and a picture with an earlier time than the one before changes nothing. A quiet voice moves nearly as much as a loud one, the noise of a room goes flat, and the first sound shows within 100 ms. `voice_mascot.test.ts` checks the shape of the logo: what is inside and outside, and its heights. `listed_chats.test.ts` checks that the list of chats stays the same object while words come, and changes for a finished message, a new, a renamed and a removed chat; that the page is not drawn for words of a typed answer or its thinking; and that an update without a change makes no new state. `text_parts.test.ts` checks where a growing Markdown text is cut: the parts are the whole text, closed parts stay the same at every cut position (also when `---`, `<!DOCTYPE`, `<script`, `<!--`, a link target or a footnote comes later), a fence closes as CommonMark says, and 400 random documents drawn in parts give the same page as drawn whole. Bundle them with the same command.
 
 `chat_delete_writing.test.ts` (same command as `chat_streaming_save.test.ts` below, about 20 s) deletes a turn while its answer is written: in its words, its thinking, a running tool, a question for a yes and before the request went out. The request stops, the answer before it stays as it was, and the turn is still gone when the chat is read again. With two answers in one chat it checks that a delete stops only its own request and that Stop ends both. It also checks Stop while the Engine still starts, regenerate, an edited question, the next question, a private chat, another open chat and a spoken row behind the answer.
+
+`chat_typed_messages.test.ts` (bundled like `automation_run_pages.test.ts`) checks that sent words outlive an App that closes before they are saved: into their chat with its mark, never twice, not while their window lives, not for a deleted chat, and into the message box of the same user when there was no chat yet.
 
 `chat_two_answers.test.ts` (the `chat_waiting_send` command below) runs the real send hook with the real numbers of an answer: with two answers in one chat each keeps its own numbers, waiting label, question for a yes and read-aloud state. It also checks that Stop ends a turn whose saved chat is still being read, that a private chat can be deleted right after Stop, that reading the list of chats again loses nothing of an answer, and that no request stays open after an end, an error, a stop, a delete or a chat switch.
 
@@ -610,6 +631,8 @@ node node_modules/esbuild/bin/esbuild test/chat_waiting_send.test.ts --bundle --
 node node_modules/.cache/cluaiz-tests/chat_waiting_send.test.mjs
 ```
 
+`tasks.test.ts` takes the same command: the rows of the Tasks page (late, next, moved, missed, waiting, each once), repeats as RFC 5545, the words of reminders, the settings, the weeks of the calendar and what the card of a chat shows. `python test/tasks_browser.py <folder for pictures> [case]` opens the real App at `PAGE` with a made-up Engine that follows the contract of `todos.*`: Today, own tasks, undo, a stale change, calendar with drag and keys, no tasks, 1,000 tasks, an older Engine, a project, the card in a chat (change, delete, bring back), reminders in the App and by the system, settings, and pictures at 390, 1024 and 1440 px in dark and light. Port 8000 is blocked.
+
 `chat_first_question.test.ts` and `engine_off.test.ts` take the same command. The first runs the real send hook, store and storage against an Engine in memory that logs the question itself: a new chat has its question once when the first save is slow, fails, or meets another window or a closing page; the first typed question after a call is there once, and its request does not wait, whatever the save takes; no row of the call goes away or comes twice when the window holds no page of it or 50 of 60 rows, when the first save fails until Retry, when a second question or a delete comes before it, when the chat is read again and opened or scrolled up meanwhile, and when the page closes; the same words spoken without an answer and then typed, an empty chat after a reload, a saved chat that cannot be read, and one that needs 12 s to be read (on a clock that runs 20 times as fast) while another chat opens; a private chat is deleted without the Engine; Stop at an open approval ends the tool and withdraws the question. The second ends the Engine while the App is open: the offline line comes, nothing is started without a press, a failed start says why, an Engine at another address is never started, and Resume Generating starts it once, also in the moment before the App has seen that it ended.
 
 ### A voice call with real models
@@ -630,6 +653,18 @@ a speech-to-text and a text-to-speech model.
 
 `automation_run_pages.test.ts` runs `useFlows` and `useFlowRuns` with their effects and state on a minimal hook runtime (`test/helpers/hookReact`; bundle without `--packages=external` and with `--alias:react=./test/helpers/hookReact --alias:react-dom=./test/helpers/hookReact`, so zustand uses it too): a home or automation change while older runs load, a refresh after more than a page of new runs or during a load of older runs, a running run on an older page and removed runs, a cursor whose run was removed (also with a new run on top), an empty page with a `next` from an older Engine, one call per refresh for 200 runs, and a failed click.
 
+`automation_places.test.ts` (bundled the same way) checks where automations live: a run finds its place however its folder is written, the address keeps section, place and filters and opens older Activity links, all places are read four lists at a time with one runs call, two automations with the same name stay apart, an action goes to the item's own place and re-reads only that list, and a place that cannot be read is named while the others are shown.
+
+`automation_run_filters.test.ts` (bundled the same way) checks the Runs page: a time in the address, which filters go to the Engine and which stay in the App, that a filter over the runs read so far says so, and the Activity tab: a local day made of UTC days, a line's place through its chat, and the filters.
+
+`automation_asks.test.ts` (bundled the same way) checks Approvals and Connections: what a request says in plain words, its run and place, that an approval step is counted once, what the history reads from failed runs, and that a connection is found in a file by its whole name.
+
+`automation_overview.test.ts` (bundled the same way) checks the Overview: which automations need the person, that a count of today and the list it opens begin at the same time, the next scheduled runs, and which automations cannot start.
+
+`automation_helpers.test.ts` (bundled the same way) checks the helper agents: which chat and place each belongs to, search, the chats offered for a new one, that the list is one call with a second one only for an Engine without the `kind` filter, and the name.
+
+`automation_tool_rows.test.ts` checks which tool rows of a chat name an automation (one that ran, one that was saved, a file in `.agents/automations/`), and that other rows stay as they are.
+
 `automation_home_actions.test.ts` (same hook runtime and flags) checks that Remove, on and off, Run and Move to folder taken on home A's list reach home A after a switch to home B, where an automation has the same name.
 
 `chat_panels_whole.test.ts` (same hook runtime and bundle flags) checks that an open Context Diagnostics reads the saved chat once while an answer streams, and that after a chat switch it shows neither the earlier chat's count nor its read error.
@@ -644,8 +679,44 @@ a speech-to-text and a text-to-speech model.
 
 `work_home_tiles.test.tsx` checks the top level of a project and of Personal (`.agents` and `sources` beside it, never `sources` inside `.agents`), what the `sources` folder says it holds, and a + with one action. Bundle with the `chat_waiting_send` command above and `--external:*/MarkdownFileEditor`.
 
-`node --test test/widget_server_save.test.ts` checks how the website widget is saved on the server: versions, two windows, an older server, pictures, problems and addresses. `widget_server_config.test.tsx` checks every setting there and back; it is bundled first, see `src/features/website-widget/server/README.md`. `node --test test/widget_settings.test.ts` checks the Settings page and the alerts of the website widget: one setting at a time, conflicts, limits, time zones, finding a visitor, quiet time and what is told when.
+`artifacts_save.test.ts` runs the real send hook against `helpers/fakeArtifacts.ts` (the Engine's artifacts in memory): an answer is saved once at its end, a reopened, temporary or stopped chat, an open item, delete both ways, an Engine without artifacts, a refusal and a retry. `library_list.test.ts` checks the list of the Library and reading the sent files while the Engine still builds them. Bundle both with the `chat_waiting_send` command above.
 
-`node --test test/widget_dashboard.test.ts` checks the Overview, Reports and Analytics of the website widget: the shape of a report and its problems, days, measures, files, what is kept, the order of cards, levels.
+`artifacts_browser.py` drives the running App page with a real Engine on port 8011 (another one with `ENGINE_PORT`) and a home of its own; the answers are written in the test, so no model is needed. It never reaches port 8000 and stops the Engine it started. `old` runs the steps for an Engine without artifacts:
+
+```
+python test/artifacts_browser.py <cluaiz.exe> <folder for pictures>
+python test/artifacts_browser.py <older cluaiz.exe> <folder for pictures> old
+```
+
+`node --test test/macos_permissions.test.mjs` checks that the macOS App has a text for the microphone question, in the file that Tauri reads.
+
+`automation_slot_tap.test.ts` presses the remove button of a round card with a finger, a mouse and a key. It is bundled as `chat_waiting_send.test.ts`.
+
+`node --test test/table_file.test.ts` checks the CSV, Excel and JSON files of the SDK's table export.
+
+`node --test test/store.test.mjs` checks the Cluaiz Store without a page: old and new addresses, search, order, filters with counts, front page rows, the recommendation, the main button of each kind, workspaces that are part of Cluaiz, and that samples are in development builds only. `node --test test/store_tasks.test.mjs` checks its downloads and installs with the real hooks and page and a made-up Engine: what failed is said once on every page, a refused or early pause and cancel, Retry. `python test/store_browser.py [folder for pictures]` opens the running dev App (`PAGE`, default `http://localhost:1420`; `CHANNEL=msedge` for Edge) with made-up models and a made-up Engine: the rail, tabs, search, filters beside the list and in a sheet, 400 px, reload, Back, keyboard, an Engine that does not answer, old addresses, a running download and what failed. Every other address is blocked. `node --test test/developer.test.cjs` checks the Developer button and its APIs and SDK tabs.
+
+`data_table.test.tsx` checks the table, the board, the facts list and the time line of the SDK: row window, selection, keys, and what a screen reader gets. Bundle it with
+
+```
+node node_modules/esbuild/bin/esbuild test/data_table.test.tsx --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --jsx=automatic --outfile=node_modules/.cache/cluaiz-tests/data_table.test.mjs
+node node_modules/.cache/cluaiz-tests/data_table.test.mjs
+```
+
+`page_builder.test.tsx` checks `@cluaiz/page-builder`: the tree of blocks, the saved format of every element, template and starter page, what visitors do not get, pictures, the cover, the most pages, a viewer. Bundle it with
+
+```
+node node_modules/esbuild/bin/esbuild test/page_builder.test.tsx --bundle --platform=node --format=esm --packages=external --alias:@cluaiz/ui=./packages/ui/src --alias:@cluaiz/page-builder=./packages/page-builder/src --jsx=automatic --loader:.css=empty --loader:.svg=text --loader:.png=empty --outfile=node_modules/.cache/cluaiz-tests/page_builder.test.mjs
+node node_modules/.cache/cluaiz-tests/page_builder.test.mjs
+```
+
+`node --test test/chat_scroll.test.cjs` also checks that older messages that load above are not counted as unread. `node --test test/theme_derive.test.cjs` also checks that muted text has a contrast of 4.5 to 1 or more in every theme, that a chosen background and brand colour never move each other, and the contrast of text over 6,088 backgrounds. `python test/theme_colours_browser.py <folder for pictures>` picks both colours in the running dev App with a made-up Engine.
+
+`code_send.test.ts` (bundled like `chat_send.test.ts`) checks what the Code chat sends: only for its own open project and account, after the files are saved, and with the tool that is installed. `code_terminal_recovery.test.cjs` (`node --test`) checks the terminal: a command is started once, found again after a reload, takes keys in order, and the refusal while command lines are off.
+
+`chat_origins.test.ts` checks where a chat belongs (marks only, never its title), the tabs of the Chats list, where a click opens a chat, the question about unsaved changes, and that a chat of unknown length is not saved as empty. `rail_fit.test.ts` checks how many app icons fit in the rail. `automation_histories.test.ts` (bundled as the first) checks the rows of automations made from the Engine's sessions of kind `automation` and `run`: one row each, last run, number of runs, the chats under it. `automation_flow_groups.test.ts` checks the groups of the automation list, the projects without automations, which folders are read first, and the chat that started a run. Both are bundled as `chat_waiting_send.test.ts`, the first with `--resolve-extensions=.ts,.tsx,.mjs,.js,.json` and `--alias:@cluaiz/page-builder=./packages/page-builder/src/index.ts` too.
 
 `python test/close_stack_browser.py` opens a dialog of the SDK in the running dev App (port 1420, no other address is reached) and presses Escape with a dropdown, a submenu, a date picker, a picker and an action menu open: only that layer closes and typed text stays.
+
+`python test/storage_browser.py [folder for pictures] [part of a case name]` opens Settings > Storage in the running dev App with a made-up Engine: used space and its kinds, the low-disk warning, delete to the bin and for good, a server without a bin, an older Engine, a failed and a slow count, cloud storage, databases, and 390 px dark and 1024 px light. Run it in parts (`external`, `database`, `look`) on a busy computer.
+

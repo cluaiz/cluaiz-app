@@ -12,7 +12,7 @@ const kept = new Map();
 globalThis.localStorage = { getItem: key => kept.get(key) ?? null, setItem: (key, value) => void kept.set(key, String(value)), removeItem: key => void kept.delete(key) };
 /** The pages the bundled apps open are not part of this test */
 const withoutAppPages = { name: 'without-app-pages', setup(bundle) {
-    bundle.onResolve({ filter: /features[/](notebook[/]NotebookHub|library|website-widget[/]WebsiteWidgetWorkspace)$/ }, () => ({ path: 'app-page', namespace: 'app-page' }));
+    bundle.onResolve({ filter: /features[/](notebook[/]NotebookHub|library)$/ }, () => ({ path: 'app-page', namespace: 'app-page' }));
     bundle.onLoad({ filter: /.*/, namespace: 'app-page' }, () => ({ contents: 'export default null' }));
 } };
 async function store(dev) {
@@ -102,10 +102,10 @@ test('rows of the front page, the featured area and purposes come from the items
 
 test('the grid of the front page: what fits, what goes with the installed tools, and what a person has only when nothing is new', () => {
     const fits = (id, score, more) => item('family', id, { abilities: ['Chat'], fit: { score, label: 'Fits this computer' }, ...more });
-    const items = [item('app', 'cluaiz.website-widget', { state: 'installed' }), item('app', 'sample', { state: 'sample' }), fits('small', 5), fits('best', 9), fits('mine', 99, { entries: [{}], state: 'installed' }), fits('huge', 50, { fit: { score: 50, label: 'Larger than the memory' } }),
+    const items = [item('app', 'cluaiz.boards', { state: 'installed' }), item('app', 'sample', { state: 'sample' }), fits('small', 5), fits('best', 9), fits('mine', 99, { entries: [{}], state: 'installed' }), fits('huge', 50, { fit: { score: 50, label: 'Larger than the memory' } }),
         item('skill', 'deep-research', { tags: ['web'] }), item('skill', 'review', { tags: ['git'] }), item('plugin', 'git-log', { tags: ['git'], state: 'installed' }), item('connector', 'popular', { popularity: 900 }), item('connector', 'documents'), item('connector', 'no-page', { place: undefined })];
     const shown = kind => picksOf(items, kind).map(pick => pick.item.name);
-    assert.deepEqual([shown('app'), shown('family'), shown('skill'), shown('connector')], [['cluaiz.website-widget'], ['best', 'small'], ['review', 'deep-research'], ['documents', 'popular']]);
+    assert.deepEqual([shown('app'), shown('family'), shown('skill'), shown('connector')], [['cluaiz.boards'], ['best', 'small'], ['review', 'deep-research'], ['documents', 'popular']]);
     assert.deepEqual(picksOf(items, 'skill').map(pick => pick.because), ['git-log', undefined]);
     assert.equal(picksOf(items, 'connector')[0].line, 'Answers from PDF, Word and Excel files');
     assert.deepEqual(shown('plugin'), ['git-log'], 'nothing new of this kind');
@@ -192,7 +192,7 @@ test('the main button of each kind follows its state and uses the page\'s own wo
     const calls = [], tasks = { installed: [], inventoryReady: true, canStart: true, install: (model, variant) => calls.push([model.id, variant.id]), start: target => calls.push(['start', target]), pause: () => calls.push('pause'), cancel() {} };
     const label = (entry, more = {}) => actionOf(entry, data({ models: tasks, ...more }), place => calls.push(place))?.label;
     assert.equal(label(item('app', 'demo', { state: 'sample', launch() {} })), undefined);
-    assert.equal(label(item('app', 'widget', { state: 'installed', launch() {} })), 'Open');
+    assert.equal(label(item('app', 'boards', { state: 'installed', launch() {} })), 'Open');
     assert.deepEqual([label(item('provider', 'p')), label(item('provider', 'p', { state: 'installed' }))], ['Connect', 'Manage']);
     const catalogue = list([model('vectors', 'Mix', { tasks: ['feature-extraction'], downloads: 900 }), model('talker', 'Mix', { tasks: ['text-generation'] })]), mix = item('family', 'Mix', { abilities: ['Chat', 'Embedding'] });
     const download = actionOf(mix, data({ models: tasks, catalogue }), () => {});

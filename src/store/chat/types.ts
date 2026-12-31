@@ -110,7 +110,7 @@ export interface ChatSession {
     automation?: string;
     /** The session this chat belongs to: that of the automation whose step keeps it */
     parent?: string;
-    /** The website widget this chat was started beside; absent on other chats */
+    /** What this chat was started beside, on a page of its own; absent on other chats */
     widget?: string;
     /** The App section this chat was started in (`agents`); absent on other chats */
     section?: string;

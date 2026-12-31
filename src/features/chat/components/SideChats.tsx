@@ -16,7 +16,7 @@ type Which = 'own' | 'all';
 const hasWords = (chat: ChatSession) => chat.messageCount !== 0 || chat.messages.length > 0;
 
 /**
- * The chats beside a page (an automation, a website widget): the list first, then the App's own chat window for the open
+ * The chats beside a page (an automation): the list first, then the App's own chat window for the open
  * one. They are the App's normal chats, but only those of the section: an ordinary chat stays in Chats.
  */
 export function SideChats({ projectId, belongs, own, ownLabel, allLabel, empty, start, asked, before, onOpen, onPick, placeOf, wanted, children }: {
@@ -69,7 +69,7 @@ export function SideChats({ projectId, belongs, own, ownLabel, allLabel, empty, 
         decided.current = true;
         if (open && !sessions[open]) setOpen(undefined);
     }, [hydrated, failed]); // eslint-disable-line react-hooks/exhaustive-deps
-    // Never the chat of another automation or widget
+    // Never the chat of another automation
     useEffect(() => { if (wanted && open === undefined && decided.current) setOpen((own ? filterAndSortSidebarChats(mapSessionsToSidebarChats(Object.fromEntries(mine)), '', 'all') : chats)[0]?.id ?? null); }, [wanted, open, chats, mine]); // eslint-disable-line react-hooks/exhaustive-deps
     const taken = useRef(asked);
     useEffect(() => {

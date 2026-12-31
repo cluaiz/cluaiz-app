@@ -229,7 +229,7 @@ def run():
             expect(page.get_by_role("button", name=gone, exact=True)).to_have_count(0)
         heights = [page.get_by_role("button", name=name, exact=True).first.bounding_box()["y"] for name in ("Cluaiz Store", "Developer", "Settings")]
         assert heights == sorted(heights), heights
-        for name in ("Project", "Library", "Website Widget"):
+        for name in ("Project", "Library"):
             expect(card(name)).to_have_count(0)
         shot("discover-1440-dark")
         passed("rail and front page")

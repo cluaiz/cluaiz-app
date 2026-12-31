@@ -108,7 +108,7 @@ See ../../extensions/surfaces/README.md for exact resource and trust boundaries.
 
 ## Installed UI packages in the Store
 
-The Store lists the website widget and imported packages under Apps and Installed; an imported package's page is `InstalledExtension`.
+The Store lists imported packages under Apps and Installed; an imported package's page is `InstalledExtension`.
 Workspaces that are part of Cluaiz (`builtIn` in `../../extensions/bundled.ts`: Project, Library) are not listed.
 `ExtensionPackageImport` reads
 a local devkit `.tgz` while inert and shows explicit approval with shared

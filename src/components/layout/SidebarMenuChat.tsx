@@ -4,7 +4,7 @@ import { Tabs } from '@cluaiz/ui/navigation';
 export type SidebarSide = 'menu' | 'chat';
 
 /**
- * Menu | Chat on top of a section's sidebar (the Website Widget, Agents). `keepChat`: a chat that was opened stays drawn
+ * Menu | Chat on top of a section's sidebar (Agents). `keepChat`: a chat that was opened stays drawn
  * behind the menu, so what is typed in its box stays.
  */
 export function SidebarMenuChat({ label, side, onSide, menu, chat, keepChat = false }: {

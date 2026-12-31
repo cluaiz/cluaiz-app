@@ -23,6 +23,8 @@ const { chatTabs, filterAndSortSidebarChats, mapSessionsToSidebarChats, originTa
 const { originOf, ownOrigins } = await import('../src/features/chat/origins/chatOrigins');
 const { workspaceExtensions } = await import('../src/extensions/bundled');
 const { openChat, sendToItsPlace } = await import('../src/features/chat/origins/openChat');
+const { createSideChat, showSidebar } = await import('../src/features/chat/origins/sideChat');
+const { openExtensionWorkspace } = await import('../src/extensions/navigation');
 const { leaveEditor, useAgentsSide } = await import('../src/features/automation/chat/agentsChats');
 const { useChatStore } = await import('../src/store/chat/useChatStore');
 const { syncIndexToStorage } = await import('../src/store/chat/sessionStorageSync');
@@ -30,13 +32,16 @@ const { chatStorageManager } = await import('../src/services/storage/ChatStorage
 const { EngineChatStorageDriver } = await import('../src/services/storage/EngineChatStorageDriver');
 const { chatRecordsApi } = await import('../src/api/engine/chat/chatHistory.api');
 
+/** An app of the App itself that keeps chats beside its page */
+const boardChat = createSideChat('/extensions/cluaiz.boards', () => undefined);
+const openBoardChat = async (id: string, replace: boolean) => { openExtensionWorkspace({ extensionId: 'cluaiz.boards', viewId: 'main' }, replace); boardChat.show(id); showSidebar(); return true; };
 const chat = (id: string, more: object = {}) => ({ id, title: id, tags: [], unread: 0, messages: [], messageCount: 2, createdAt: 1, updatedAt: 1, ...more }) as any;
 const chats = [chat('plain'), chat('Automation report'), chat('byStep', { automation: 'daily', engineProjectId: 'p1' }), chat('inAgents', { section: 'agents' }), chat('goneStep', { automation: 'gone', engineProjectId: 'p1' }),
     chat('goneProject', { section: 'agents', engineProjectId: 'p9' }), chat('widget', { widget: 'w1' }), chat('removed', { extensionId: 'acme.removed' }), chat('notes', { extensionId: 'acme.notes' }), chat('strange', { section: 'nowhere' })];
 const sessions = Object.fromEntries(chats.map(one => [one.id, one]));
 const installed = [{ id: 'acme.notes', name: 'Notes' }], nameOf = (id: string) => originOf(sessions[id], installed)?.name;
 
-test('without the website widget its chats are chats like any other', async () => {
+test('without its app a chat is a chat like any other', async () => {
     assert.deepEqual(ownOrigins.map(({ name }) => name), ['Automation']);
     assert.equal(nameOf('widget'), undefined);
     useChatStore.setState({ sessions, isHydrated: true } as any);
@@ -45,28 +50,28 @@ test('without the website widget its chats are chats like any other', async () =
     assert.equal(at.url, 'http://app.test/?c=widget');
     // From here on it is there: the tests below check an app of the App itself that keeps chats
     workspaceExtensions.registerBundled({
-        manifest: { hub_type: 'extension', id: 'cluaiz.website-widget', name: 'Website Widget', version: '0.1.0', host_api: 1, capabilities: [], contributes: { views: [{ id: 'main', title: 'Website Widget', slot: 'workspace' }] } },
+        manifest: { hub_type: 'extension', id: 'cluaiz.boards', name: 'Boards', version: '0.1.0', host_api: 1, capabilities: [], contributes: { views: [{ id: 'main', title: 'Boards', slot: 'workspace' }] } },
         grants: [], load: async () => ({ views: {} }),
-        chats: { owns: chat => Boolean(chat.widget), open: async (one, replace) => (await import('../src/features/website-widget/widgetChats')).openWidgetChat(one.id, replace) },
+        chats: { owns: chat => Boolean(chat.widget), open: async (one, replace) => openBoardChat(one.id, replace) },
     });
 });
 
 test('a chat belongs where its record says; a title, an unknown mark or a removed app gives no place', () => {
-    assert.deepEqual(chats.map(one => nameOf(one.id)), [undefined, undefined, 'Automation', 'Automation', 'Automation', 'Automation', 'Website Widget', undefined, 'Notes', undefined]);
+    assert.deepEqual(chats.map(one => nameOf(one.id)), [undefined, undefined, 'Automation', 'Automation', 'Automation', 'Automation', 'Boards', undefined, 'Notes', undefined]);
 });
 
 test('tabs: Pinned only with pinned chats, then Old, Archive, Project, Automation, the apps by name, labels', () => {
     const items = mapSessionsToSidebarChats(sessions, one => originOf(one, installed));
-    const origins = new Map([['cluaiz.website-widget', 'Website Widget'], ['acme.notes', 'Notes'], ['automation', 'Automation'], ['acme.empty', 'Empty']]);
+    const origins = new Map([['cluaiz.boards', 'Boards'], ['acme.notes', 'Notes'], ['automation', 'Automation'], ['acme.empty', 'Empty']]);
     const labels = (list: typeof items, own: string[] = [], inProject = false) => chatTabs(list, origins, own, inProject).map(tab => tab.label);
-    assert.deepEqual(labels(items), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Website Widget']);
+    assert.deepEqual(labels(items), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Boards']);
     const labelled = items.map(item => item.id === 'plain' ? { ...item, pinned: true, tags: ['Automation:#f00'] } : item);
-    assert.deepEqual(labels(labelled, ['Automation:#f00', 'Unused:#0f0']), ['All', 'Pinned', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Website Widget', 'Automation']);
+    assert.deepEqual(labels(labelled, ['Automation:#f00', 'Unused:#0f0']), ['All', 'Pinned', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Boards', 'Automation']);
     assert.equal(new Set(chatTabs(labelled, origins, ['Automation:#f00']).map(tab => tab.id)).size, 9, 'a label of the same name is another tab');
     assert.deepEqual(labels(items, [], true), ['All', 'Old', 'Archive'], 'the chats of one project');
-    assert.ok(!labels(items.map(item => item.id === 'widget' ? { ...item, archived: true } : item)).includes('Website Widget'), 'a tab goes with its last chat');
-    const always = (list: typeof items, inProject = false) => chatTabs(list, origins, ['Test:#888'], inProject, ['automation', 'cluaiz.website-widget']).map(tab => tab.label);
-    assert.deepEqual(always([]), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Website Widget'], 'the places of the App itself, also without a chat; an installed app only with chats');
+    assert.ok(!labels(items.map(item => item.id === 'widget' ? { ...item, archived: true } : item)).includes('Boards'), 'a tab goes with its last chat');
+    const always = (list: typeof items, inProject = false) => chatTabs(list, origins, ['Test:#888'], inProject, ['automation', 'cluaiz.boards']).map(tab => tab.label);
+    assert.deepEqual(always([]), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Boards'], 'the places of the App itself, also without a chat; an installed app only with chats');
     assert.deepEqual(always([], true), ['All', 'Old', 'Archive']);
     const shown = (tab: string) => filterAndSortSidebarChats(items, '', tab).map(item => item.id).sort();
     assert.deepEqual(shown(originTab('automation')), ['byStep', 'goneProject', 'goneStep', 'inAgents']);
@@ -81,7 +86,7 @@ test('a chat opens where it belongs, and in the normal window when that place is
     assert.equal(useAgentsSide.getState().side, 'chat');
     assert.equal(useChatStore.getState().streamingSessionId, 'byStep', 'an answer that is written goes on');
     assert.match(await opened('inAgents'), /^\/automation\?.*c=inAgents$/);
-    assert.match(await opened('widget'), /^\/extensions\/cluaiz\.website-widget\/main\?.*c=widget$/);
+    assert.match(await opened('widget'), /^\/extensions\/cluaiz\.boards\/main\?.*c=widget$/);
     for (const id of ['plain', 'goneStep', 'goneProject', 'removed', 'strange']) assert.equal(await opened(id), `/?c=${id}`, id);
 });
 

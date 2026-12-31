@@ -233,7 +233,7 @@ export function SecuritySettings() {
             </SettingSection>
             {isEngineOnline && <>
                 {keyError && <p role="alert" className="text-base">{keyError}</p>}
-                {/* The key manager of the Profile page, and the rules for all keys */}
+                {/* The key manager, and the rules for all keys */}
                 <ProfileKeys key={policy} busy={keyBusy} run={runKeyAction} />
                 <ApiSecuritySettings onSaved={() => setPolicy((value) => value + 1)} />
             </>}

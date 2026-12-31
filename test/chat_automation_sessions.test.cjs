@@ -55,7 +55,7 @@ test('a chat kept by an automation step carries the automation from its header',
     assert.equal(sessionFromIndexItem(other).automation, undefined);
 });
 
-test('a chat begun beside a website widget keeps that widget through its header and the chat list', async () => {
+test('a chat begun beside a page of its own keeps that mark through its header and the chat list', async () => {
     const at = { created: '2026-12-26T08:00:00Z', updated: '2026-12-26T08:01:00Z', last_seq: 2 };
     const driver = driverWith(() => ({ result: { total: 2, sessions: [
         { id: 's_20261226_080000_ab12', title: 'leads today', ...at, app: { widget: 'default-widget' } },

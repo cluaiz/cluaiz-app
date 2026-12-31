@@ -28,7 +28,7 @@ a chat appears there. The tab of an installed app exists while a chat that is no
 list returns to All. Automation begins with the automations that have run (`features/automation/chat/HistoryRows.tsx`). A long row scrolls sideways and the arrow keys reach every tab. A click on a chat opens it where it belongs (`openChat`).
 A chat whose length is unknown is listed; only one that is known to be empty is not. The App used to save 0 for a chat it had never
 opened, which hid the chats that automations write, so a saved 0 beside written lines is not believed (`EngineChatStorageDriver.ts`).
-`SidebarMenuChat.tsx` is the Menu and Chat switch of a section's sidebar (Agents, Website Widget). Tests: `test/chat_origins.test.ts`.
+`SidebarMenuChat.tsx` is the Menu and Chat switch of a section's sidebar (Agents). Tests: `test/chat_origins.test.ts`.
 
 The focused shortcut recorder handles key events while assigning a binding.
 The shell dispatches each action through one handler table. The close action
@@ -50,10 +50,6 @@ changes, so install, enable, disable and uninstall update the same sidebar.
 Opening a package uses the installed workspace route, which rechecks the
 receipt and enabled state before navigation. Disabled apps stay visible but
 cannot be opened. The package name comes from its validated installed record.
-The Chrome widget acceptance check uploads a package, finds its sidebar row,
-opens it there, and confirms the workspace heading. Rerun with
-`python test/website_widget_acceptance.py` after building the App preview and
-widget fixture as described in the widget folder README.
 The Apps button, popup tiles, and sidebar rows animate their icons once when
 the pointer enters the control. They follow the App's Reduce motion setting.
 
@@ -61,7 +57,7 @@ The chat list hides edit actions for chats where the signed-in user is a Viewer.
 
 ## Read-only chat cards
 
-`SwipeableChatCard` is `ChatSwipeRow` of `@cluaiz/ui/chat` with the App's actions; the Inbox of the website widget uses the same row.
+`SwipeableChatCard` is `ChatSwipeRow` of `@cluaiz/ui/chat` with the App's actions.
 What comes on hover goes away while a row is slid. The text of a row with a ribbon stands 6px lower, so the ribbon does not cover the name.
 It accepts `readOnly` for callers that display viewer-owned chats.
 It removes pin, archive and delete controls and disables drag/context actions.
