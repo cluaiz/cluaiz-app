@@ -12,7 +12,7 @@ env:
   # The Engine whose Markdown fills the API Explorer (scripts/sync-api-docs.mjs reads docs/ and the pages it links to).
   # The Engine is not built or shipped here. Set it to the commit of the Engine release that this App release goes with;
   # it must be on main of cluaiz/cluaiz.
-  ENGINE_COMMIT: 72e7343fc90fc8a870eca4cf6334f94dede0fbee
+  ENGINE_COMMIT: f64fa30719370e03ad61009282a1338b3dca1ff1
 
 jobs:
   bundle:
