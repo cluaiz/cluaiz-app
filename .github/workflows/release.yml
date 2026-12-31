@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - 'app-v*'
+    # Builds the same files on the three systems and publishes nothing: try it before the tag.
+    branches:
+      - 'release-check/**'
 
 permissions:
   contents: write
@@ -62,7 +65,8 @@ jobs:
         with:
           projectPath: app
           args: ${{ matrix.args }}
-          tagName: ${{ github.ref_name }}
+          # Without a tag name the action only builds.
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: Cluaiz App ${{ github.ref_name }}
           prerelease: false
           releaseDraft: false
@@ -72,6 +76,7 @@ jobs:
   # so a rebuilt release with the same version is installed again. Runs once, after every system built.
   checksums:
     needs: bundle
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
