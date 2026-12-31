@@ -31,6 +31,7 @@ made, to use it: websites and apps large, the files under them by project; `arti
 | `previewCache.ts` | What was read for a card, for the next time it is drawn: at most 200 of them and 60 MB |
 | `stillPage.ts` | Turns a page into one that cannot run, load or open anything |
 | `libraryList.ts` | Items and sent files as entries, groups, filters, counts |
+| `searchEvent.ts`, `types.ts` | The event of the Search button in the icon rail; the types of the lists |
 | `hooks/useSentFiles.ts` | Reads `sessions.files` |
 | `sentFile.ts` | Content of a sent file, and taking it out of its messages |
 

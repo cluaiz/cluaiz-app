@@ -24,6 +24,7 @@ flowchart LR
 - **ComponentShowcase.tsx (parent directory):** Small public gallery entry.
 - **catalog.ts / types.ts:** Existing groups and 29 component identities, labels,
   descriptions and source owners. Search, navigation and reference use this list.
+- **`*Demos.tsx`, `sections/`, `variables/`:** The demos by group, and the pages for the theme variables.
 - **ShowcaseShell.tsx / state.tsx:** Gallery layout and original interactive state.
   Clipboard writes report success only after resolving; failure leaves copyable
   source visible and explains the manual-copy fallback. The copy timer is cleaned

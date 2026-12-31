@@ -42,5 +42,5 @@ Unit tests: `test/code_send.test.ts`, `test/code_terminal_recovery.test.cjs`, `t
 
 | Item | State |
 |---|---|
-| Terminal on Windows and macOS | Not run with this Engine yet |
+| The terminal's browser run on Windows and macOS | Run on Linux; the Engine's own command tests run on all three systems |
 | Building a whole project and repairing its errors by the AI | Not proven |

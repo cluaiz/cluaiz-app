@@ -186,7 +186,7 @@ npm run build:desktop   # an installer for this OS
 | Features | [`src/features/`](src/features/) | Chat, voice, code, projects, tasks, agents, store, API explorer, library, settings, extensions |
 | Extension SDK | [`packages/`](packages/) | `@cluaiz/extension-sdk` and `@cluaiz/extension-devkit` for local UI packages |
 
-The full guide, with the rules every change follows, is [ARCHITECTURE_GUIDE.md](ARCHITECTURE_GUIDE.md). Every file
+The full guide, with the rules every change follows, is [ARCHITECTURE_GUIDE.md](ARCHITECTURE_GUIDE.md). Every folder
 is listed in [Files.md](Files.md).
 
 ## Community

@@ -14,6 +14,7 @@ and apps. It replaced the page Models & Tools and the old App Store page. The ra
 | `storeSearch.ts` | Search, order, filters with counts, related items |
 | `storeActions.ts` | The one main button of an item and what it runs |
 | `useStoreData.ts` | Everything the page reads, once: public lists, installed models and tools, the running download and install |
+| `appPictures.ts`, `storeContext.ts` | Pictures of the bundled apps with their texts; what the pages share |
 | `StorePreview.tsx` | A package's pictures and video: the row on its page, the large view, the picture on a card |
 | `StorePage.tsx` | Header, tabs, notices, and which page is shown |
 | `StoreHome.tsx`, `StoreCategory.tsx`, `StoreInstalled.tsx`, `StoreDetail.tsx`, `StoreAppPage.tsx` | The pages |

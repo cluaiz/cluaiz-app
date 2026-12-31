@@ -18,6 +18,8 @@ is what waits for the person or is overdue. A project and Personal have the same
 | `taskRows.ts` | turns the answers into rows; Today, List and Calendar are three selections of them. Pure, no React |
 | `TasksPage.tsx`, `TasksPlace.tsx` | the page; the address (`workView=tasks:calendar`, or `workArea=tasks` inside a project) names the view |
 | `TaskLine.tsx`, `TaskForm.tsx`, `TimeField.tsx`, `TaskList.tsx`, `FinishedList.tsx`, `CalendarView.tsx` | one row, the form, a time of the day, groups, what is over, the calendar |
+| `days.ts` | days of the calendar's grid, written as the Engine writes them |
+| `taskNavigation.ts` | opens a view of the page and reads it from the address |
 | `taskActions.ts` | every change: does it, offers Undo, reads what changed |
 | `taskAlerts.ts`, `alertWords.ts` | reminders and messages, on every page of the App |
 | `TasksSettings.tsx`, `taskSettings.ts` | Settings > Tasks |
