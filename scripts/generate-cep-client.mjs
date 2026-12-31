@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const openRpcPath = path.resolve(root, '../cluaiz/docs/api/cep/openrpc.json');
+const engineRoot = process.env.CLUAIZ_ENGINE_SOURCE || path.resolve(root, '../cluaiz');
+const openRpcPath = path.join(engineRoot, 'docs/api/cep/openrpc.json');
 const outFile = path.join(root, 'packages/cep/src/generated.ts');
 
 function schemaToTs(schema) {

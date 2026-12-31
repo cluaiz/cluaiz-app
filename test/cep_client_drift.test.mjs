@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const openRpcPath = path.resolve(root, '../cluaiz/docs/api/cep/openrpc.json');
+const engineRoot = process.env.CLUAIZ_ENGINE_SOURCE || path.resolve(root, '../cluaiz');
+const openRpcPath = path.join(engineRoot, 'docs/api/cep/openrpc.json');
 const cepDistUrl = pathToFileURL(path.join(root, 'packages/cep/dist/index.js')).href;
 
 test('@cluaiz/cep generated contract matches Engine openrpc.json with zero drift', async () => {

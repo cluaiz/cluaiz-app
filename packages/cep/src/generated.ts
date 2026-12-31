@@ -1,8 +1,8 @@
-// AUTO-GENERATED from Cluaiz Engine openrpc.json (0.4.0, 205 methods).
+// AUTO-GENERATED from Cluaiz Engine openrpc.json (0.4.0, 206 methods).
 // Do not edit by hand — run: node scripts/generate-cep-client.mjs
 
 export const CEP_CONTRACT_VERSION = "0.4.0" as const;
-export const CEP_METHOD_COUNT = 205 as const;
+export const CEP_METHOD_COUNT = 206 as const;
 
 export interface CepMethodMeta {
     readonly group: string;
@@ -160,11 +160,12 @@ export interface CepParamsMap {
     "system.audit": { limit?: number | null };
     "system.backup": { with_kv?: boolean };
     "system.events": { after?: number | null; limit?: number | null; wait_ms?: number | null };
-    "system.exec": { args?: string[]; command?: string | null; program?: string | null };
+    "system.exec": { args?: string[]; background?: boolean | null; command?: string | null; interactive?: boolean | null; program?: string | null };
     "system.info": Record<string, never>;
     "system.live": Record<string, never>;
     "system.plan": { batch_tokens?: number | null; model: string; model_path?: string | null; n_ctx?: number | null; ram_buffer_gb?: number | null; vram_buffer_gb?: number | null };
     "system.ps": Record<string, never>;
+    "system.terminal_input": { data: string; task_id: string };
     "system.update_check": Record<string, never>;
     "tasks.cancel": { task_id: string };
     "tasks.get": { after?: number | null; task_id: string };
@@ -375,6 +376,7 @@ export const CEP_METHODS: Readonly<Record<CepMethodName, CepMethodMeta>> = Objec
     "system.live": { group: "system", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "system.plan": { group: "system", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "system.ps": { group: "system", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
+    "system.terminal_input": { group: "system", scope: "admin", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "system.update_check": { group: "system", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: false },
     "tasks.cancel": { group: "tasks", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
     "tasks.get": { group: "tasks", scope: "read", ownerOnly: false, execution: "sync", hasRequiredParams: true },
@@ -785,6 +787,8 @@ export interface CepGroupsClient {
         plan<T = unknown>(params: CepParamsMap["system.plan"]): Promise<T>;
         /** Loaded model execution plan and hardware snapshot */
         ps<T = unknown>(params?: Record<string, never>): Promise<T>;
+        /** Sends keys to a command the caller started with `system.exec` and `interactive` */
+        terminal_input<T = unknown>(params: CepParamsMap["system.terminal_input"]): Promise<T>;
         /** Whether a newer Cluaiz release is published: this Engine's version and the newest release on GitHub. Installs nothing (`cluaiz self update` does) */
         update_check<T = unknown>(params?: Record<string, never>): Promise<T>;
     };
@@ -1111,6 +1115,7 @@ export function bindCepGroups(call: CepCaller): CepGroupsClient {
             live: <T = unknown>(params?: unknown) => call<T>("system.live", (params ?? {}) as never),
             plan: <T = unknown>(params?: unknown) => call<T>("system.plan", (params ?? {}) as never),
             ps: <T = unknown>(params?: unknown) => call<T>("system.ps", (params ?? {}) as never),
+            terminal_input: <T = unknown>(params?: unknown) => call<T>("system.terminal_input", (params ?? {}) as never),
             update_check: <T = unknown>(params?: unknown) => call<T>("system.update_check", (params ?? {}) as never),
         },
         tasks: {
