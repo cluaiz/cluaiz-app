@@ -614,6 +614,10 @@ export function startChatHistory() {
                 }
             });
         });
+        // The first read of an Engine with login on fails until the user gives a key.
+        window.addEventListener('engine-credential-changed', () => {
+            if (useChatStore.getState().historyError) void useChatStore.getState().hydrateFromStorage();
+        });
     }
     historyStartup ??= useChatStore.getState().hydrateFromStorage()
             .then(() => import('../../services/storage/chatRetentionRunner'))
