@@ -64,9 +64,9 @@ test('tabs: Pinned only with pinned chats, then Old, Archive, Project, Automatio
     const items = mapSessionsToSidebarChats(sessions, one => originOf(one, installed));
     const origins = new Map([['cluaiz.boards', 'Boards'], ['acme.notes', 'Notes'], ['automation', 'Automation'], ['acme.empty', 'Empty']]);
     const labels = (list: typeof items, own: string[] = [], inProject = false) => chatTabs(list, origins, own, inProject).map(tab => tab.label);
-    assert.deepEqual(labels(items), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Boards']);
+    assert.deepEqual(labels(items), ['All', 'Old', 'Archive', 'Project', 'Automation', 'Boards', 'Notes']);
     const labelled = items.map(item => item.id === 'plain' ? { ...item, pinned: true, tags: ['Automation:#f00'] } : item);
-    assert.deepEqual(labels(labelled, ['Automation:#f00', 'Unused:#0f0']), ['All', 'Pinned', 'Old', 'Archive', 'Project', 'Automation', 'Notes', 'Boards', 'Automation']);
+    assert.deepEqual(labels(labelled, ['Automation:#f00', 'Unused:#0f0']), ['All', 'Pinned', 'Old', 'Archive', 'Project', 'Automation', 'Boards', 'Notes', 'Automation']);
     assert.equal(new Set(chatTabs(labelled, origins, ['Automation:#f00']).map(tab => tab.id)).size, 9, 'a label of the same name is another tab');
     assert.deepEqual(labels(items, [], true), ['All', 'Old', 'Archive'], 'the chats of one project');
     assert.ok(!labels(items.map(item => item.id === 'widget' ? { ...item, archived: true } : item)).includes('Boards'), 'a tab goes with its last chat');
