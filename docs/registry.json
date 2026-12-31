@@ -31,6 +31,31 @@
             "slug": "chat",
             "title": "Chat",
             "file_path": "docs/chat/chat.md"
+          },
+          {
+            "slug": "voice-call",
+            "title": "Voice call",
+            "file_path": "docs/chat/voice-call.md"
+          }
+        ]
+      },
+      {
+        "group": "Work",
+        "pages": [
+          {
+            "slug": "projects",
+            "title": "Projects, sources and tasks",
+            "file_path": "docs/projects/projects.md"
+          },
+          {
+            "slug": "code",
+            "title": "Code",
+            "file_path": "docs/code/code.md"
+          },
+          {
+            "slug": "agents",
+            "title": "Agents and automations",
+            "file_path": "docs/agents/agents.md"
           }
         ]
       },
@@ -92,6 +117,11 @@
             "slug": "chats-history",
             "title": "Chats and history",
             "file_path": "docs/settings/chats-history.md"
+          },
+          {
+            "slug": "storage",
+            "title": "Storage",
+            "file_path": "docs/settings/storage.md"
           },
           {
             "slug": "engine-models",

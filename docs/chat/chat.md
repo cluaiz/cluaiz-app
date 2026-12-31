@@ -24,6 +24,8 @@ On this page:
 - [Private chat](#private-chat)
 - [Unload a model](#unload-a-model)
 - [Voice input](#voice-input)
+- [Voice call](#voice-call)
+- [Charts and diagrams](#charts-and-diagrams)
 
 ## The screen at a glance
 
@@ -35,7 +37,10 @@ On the far left is a thin column of icons, the **rail**. From top to bottom:
 | --- | --- |
 | + (New Chat) | An empty chat |
 | Magnifier (Search & Chats) | The search and command launcher |
-| Picture (Library) | Files and images from your chats, see [Library](../library/library.md) |
+| Prompt sign (Code) | A project's files, an editor and a terminal, see [Code](../code/code.md) |
+| Folder (Projects) | Projects, sources and tasks, see [Projects](../projects/projects.md) |
+| Picture (Library) | What the AI made and the files you sent, see [Library](../library/library.md) |
+| Two joined shapes (Agents) | Automations, runs and approvals, see [Agents](../agents/agents.md) |
 | `< >` (Developer, above Settings) | The API explorer and the SDK, see [APIs](../apis/apis.md) |
 | Shop (Cluaiz Store) | Models, plugins, skills, connectors and apps, see [Cluaiz Store](../toolkit/toolkit.md) |
 | Gear, at the bottom (Settings) | All settings, see [Settings](../settings/overview.md) |
@@ -259,8 +264,21 @@ from memory. The next message loads it again, which takes a few seconds.
 
 The microphone button in the input writes what you say into the box. Words appear while you speak; a pause
 ends a phrase. It uses the Engine's Speech-To-Text model, so a model must be set in the Speech-To-Text slot of
-[Settings > Engine & Models](../settings/engine-models.md). Without one, nothing is written. There is no GIF for
-this part because the recording computer had no microphone input.
+[Settings > Engine & Models](../settings/engine-models.md).
+Without one, nothing is written.
+
+## Voice call
+
+The round button with the sound waves starts a call: you talk, and the model answers aloud. See
+[Voice call](voice-call.md).
+
+## Charts and diagrams
+
+![A bar chart of six months in an answer, with buttons for the table, copy, download and full size](../assets/chat/chat-chart.webp "A chart in an answer")
+
+With the skill **Visuals** from the [Cluaiz Store](../toolkit/toolkit.md), a model answers with charts, number cards and
+diagrams. Give it the numbers and say what you want to see, for example "Show these sales as a bar chart". The buttons on
+the chart show its table, copy it, download it or make it larger. Check the numbers under a chart like any other answer.
 
 ## Common problems
 

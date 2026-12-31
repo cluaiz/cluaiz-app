@@ -6,11 +6,11 @@ description: How the Library of the Cluaiz App lists what the AI made and the fi
 The **Library** (the picture icon in the rail) collects what the AI made and the files you sent in any chat, so you can find
 them again without searching through chats.
 
-![Opening the Library and switching between the Media and Files filters](../assets/library/library.gif "The Library")
+![The Library with a table, a document, a drawing and a web page made in chats](../assets/library/library.webp "The Library")
 
 - What the AI makes in a chat (web pages, drawings and documents) is saved when its answer ends. The card in the
   chat then says **Saved**, and the item is listed here beside the files you sent.
-- The tabs at the top: **All**, **Documents**, **Pictures**, **Pages** and **Data**. The menu at the right shows only
+- The tabs at the top: **All**, **Websites and apps**, **Documents**, **Pictures** and **Data**. The menu at the right shows only
   what the AI made, what you sent, what is starred, or **Trash**.
 - **Sort** changes the order, for example **Newest First**. Items are shown as a grid or as a table.
 - Click an item to open it. Its **...** menu has Open chat, Rename, Star, Pin, Show in folder, Versions and Move to Trash.

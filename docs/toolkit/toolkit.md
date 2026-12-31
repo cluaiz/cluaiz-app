@@ -28,8 +28,23 @@ registry.
   many items it leaves. Click a chosen filter again to take it away. On a narrow window the filters are behind the
   **Filters** button.
 
+![The Discover tab: an update, recommended cards and the groups by task](../assets/toolkit/store.webp "The Cluaiz Store")
+
 A card shows what the item does, an example of what you can ask, and what it reaches. Its button does the next
 step: **Install**, **Download**, **Update**, **Connect**, **Open** or **Chat**. Click the card for the full page.
+
+## Look before you install
+
+The page of a package shows what it does, which permissions it asks for, its files and its README. A package can also have
+a **preview**:
+
+- One video stands first in the row, then up to five pictures. **Play video** loads the video from YouTube. Before you
+  press it, nothing is asked from YouTube.
+- Click a picture to see it large. Go on with the arrows, the arrow keys, or a swipe. **Esc** closes it.
+- The first picture is also used on the package's recommended card under **Discover**.
+
+A package without a preview shows its text and its files. To add pictures and a video to your own package, see
+[preview in the package rules](https://github.com/cluaiz/cluaiz-tools/blob/main/docs/package-spec.md#preview-optional).
 
 ## Install a plugin
 

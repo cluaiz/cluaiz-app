@@ -52,8 +52,8 @@ spoken. You can pause, type in between, share a picture of the screen, or take t
 ### Projects and tasks
 
 A project keeps its files, its chats, its rules and its sources: websites whose pages are copied as text, and outside
-APIs. Chats of the project read them. The Tasks page puts your own tasks, automations, agents and everything that waits
-for your yes into one list and one calendar.
+APIs. Chats of the project read them. The Tasks page puts what automations and agents do, and everything that waits for
+your yes, into one list and one calendar.
 
 ### Code
 

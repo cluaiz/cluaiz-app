@@ -1,5 +1,5 @@
 <!-- name: Cluaiz App settings
-description: How to open Settings in the Cluaiz App, what each of the 12 settings tabs is for, which settings are saved in the Engine and which in the App, and what to do when Settings says the Engine is offline. -->
+description: How to open Settings in the Cluaiz App, what each of the 14 settings tabs is for, which settings are saved in the Engine and which in the App, and what to do when Settings says the Engine is offline. -->
 
 # Cluaiz App settings
 
@@ -24,6 +24,7 @@ menu.
 | --- | --- | --- |
 | General | Start with the computer, how the App reaches the Engine, temporary files | [General](general.md) |
 | Chats & History | How many chats are kept, model memory on disk, archive and automatic cleanup | [Chats and history](chats-history.md) |
+| Storage | What uses the disk, S3 storage for files, a database for chats | [Storage](storage.md) |
 | Engine & Models | Which model does which job, lazy loading, memory buffers, background tasks, updates | [Engine and models](engine-models.md) |
 | LLM Inference Configuration | GPU layers, context window, samplers, thinking default, ONNX options | [Inference](inference.md) |
 | Vector Generation | Where embedding models fit in memory | [Vector generation](vector.md) |
@@ -32,6 +33,7 @@ menu.
 | Security & Access | When tools must ask you, API keys, privacy, audit log | [Security and access](security.md) |
 | Theme | Themes, colours, text size, layout | [Change the theme](../themes/themes.md) and [Text size and layout](../themes/text-and-layout.md) |
 | Notifications | Desktop notifications and sounds | [Notifications](notifications.md) |
+| Tasks | Reminders, quiet hours and the calendar | [Tasks](../projects/projects.md#tasks) |
 | Keyboard Shortcuts | Change the App's shortcut keys | [Keyboard shortcuts](shortcuts.md) |
 | Help & Feedback | Documentation, bug reports, community | [Help and feedback](help.md) |
 

@@ -30,9 +30,9 @@ Shared code this folder changed so it could reuse it:
 
 | Decision | Why | Alternative not taken |
 |---|---|---|
-| Project rows reuse the chat row and chat context menu | Owner asked that projects behave exactly like chats; one component keeps swipe, hold-delete and menu identical | A separate project row and menu |
+| Project rows reuse the chat row and chat context menu | Projects behave exactly like chats; one component keeps swipe, hold-delete and menu identical | A separate project row and menu |
 | `pinned`, `pinnedAt`, `archived` are optional on `ChatProject` | Projects saved before this change load unchanged | A store migration |
-| Project files use the Library parts | Owner asked for the Library look; moving the parts out of `LibraryHub` lets both use one copy | A project-only files card |
+| Project files use the Library parts | Files look the same in both places; moving the parts out of `LibraryHub` lets both use one copy | A project-only files card |
 | "Change icon" from the sidebar opens the picker at the click point (`anchor`) | The row has no icon button to anchor to | Opening the project page first |
 | Filter row, search and history notice are `shrink-0`, list is `min-h-0` | Keeps the filter chips visible in the sidebar's flex column however long the list is | Leaving sizes to flex defaults |
 | Icon picker popover is portalled | `.ui-modal` hides overflow in unlayered CSS, so an in-place popover is clipped | A second modal |

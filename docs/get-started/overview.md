@@ -4,13 +4,8 @@ description: What the Cluaiz App is, how it works with the Cluaiz Engine, how to
 # Cluaiz App user guide
 
 This guide explains the Cluaiz App for everyday users: what the App is, how to install it, and every screen and
-setting, with what each one does, how to use it, the mistakes to avoid and the limits you should know. Each
-feature has a short animated picture (GIF) recorded from the real App.
-
-The GIFs were
-recorded on 29 and 30 November 2026 from the development build in a browser window, with a real Engine and small
-models on a laptop. The desktop window looks the same, plus a title bar. The theme GIFs are in colour so you can
-see each theme; the other GIFs are greyscale.
+setting, with what each one does, how to use it, the mistakes to avoid and the limits you should know. The pictures
+come from the App itself, connected to an Engine with small models. The pictures of the themes are in colour, the others in grey.
 
 ## What the App is
 
@@ -45,13 +40,17 @@ Answer **Y** (or wait 30 seconds) to the question "Also install the Cluaiz App?"
 | Page | What it covers |
 | --- | --- |
 | [Install and first start](install.md) | Install, the App question, opening the App, connecting to the Engine, first question |
-| [Chat](../chat/chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, unloading |
+| [Chat](../chat/chat.md) | Model picker (Local and Cloud), sending, the context meter, thinking, attachments, @ tools, approvals, chat settings, memory, pin, archive, delete, search, private chat, unloading, charts |
+| [Voice call](../chat/voice-call.md) | Talk with a model without typing, talk over an answer, agents during a call |
+| [Code](../code/code.md) | Files, editor and terminal of a project, and a model that changes files with your approval |
+| [Projects, sources and tasks](../projects/projects.md) | Files, chats, websites and APIs of one piece of work, and what is due |
+| [Agents and automations](../agents/agents.md) | Steps that run by themselves, schedules, approvals, runs |
 | [Models](../models/models.md) | The model catalogue, installed models, cloud providers, which model does which job |
 | [Install a model](../models/install-a-model.md) | Step by step: pick a family, a model and a package, download it, then use it in a chat |
 | [Cluaiz Store](../toolkit/toolkit.md) | Models, plugins, skills, connectors (MCP), apps, updates and what is installed |
 | [APIs explorer](../apis/apis.md) | The map of the Engine's APIs, sending a real request, documentation and code snippets |
-| [Library](../library/library.md) | Files and images from your chats |
-| [Settings](../settings/overview.md) | One page per Settings tab: General, Chats & History, Engine & Models, Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
+| [Library](../library/library.md) | What the AI made and the files you sent |
+| [Settings](../settings/overview.md) | One page per Settings tab: General, Chats & History, Storage, Engine & Models, Inference, Vector Generation, Project Files & Memory, Model Prompts, Security & Access, Notifications, Keyboard Shortcuts, Help |
 | [Change the theme](../themes/themes.md) | The 8 themes in colour, accent colours, match system theme, code colours, night light, glow |
 | [Text size and layout](../themes/text-and-layout.md) | Font, text size, panel styles, shades, density, zoom, reduce motion, borders, sidebar, tablet and phone widths |
 | [Common problems](../help/common-problems.md) | The App cannot connect, no model shows, slow answers, the theme changed and other frequent questions |
