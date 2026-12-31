@@ -12,7 +12,7 @@ programs on Cluaiz.
 
 ![The APIs screen: the grouped list of Engine APIs on the left and the map of the Engine on the right](../assets/apis/apis-map.gif "The APIs explorer")
 
-The left side lists **127** APIs in groups, for example:
+The left side lists the Engine's HTTP routes and its **206** CEP methods in groups, for example:
 
 - **AI & Inference Core** (chat, speech, embeddings, memory, notes, prompts, context, KV cache)
 - **Agents, MCP & Tools**

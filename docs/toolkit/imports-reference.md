@@ -17,7 +17,7 @@ Final focused package list: only reusable packages that extensions and apps genu
 | `@cluaiz/file` | `flattenVisibleTree`, `visibleWindow`, `TREE_ROW_HEIGHT`, `TREE_OVERSCAN` | `packages/file` (wraps `@cluaiz/ui/file`) |
 | `@cluaiz/chat` | `ChatWindow`, `ChatWindowHeader`, `ChatWindowComposer`, `ChatAudioDeck`, `useChatSession`, `useAppChat`, `useSavedChat`, `useDictation` | `packages/chat` (wraps `@cluaiz/ui/chat`) |
 | `@cluaiz/connect` | `bootstrapExtension`, `connectExtension`, `messagePortTransport`, `bindExtensionTheme`, `cluaiz`, `ExtensionError`, `ExtensionCepError`, `ExtensionBusyError` | `packages/connect` (wraps `@cluaiz/extension-sdk/guest`) |
-| `@cluaiz/cep` | `createCepClient`, `isExtensionAllowed`, `CepRpcError` (205 Engine v0.4.0 CEP methods, 32 groups, including 16 `automations.*` methods to list, inspect, and run App automations) | `packages/cep` |
+| `@cluaiz/cep` | `createCepClient`, `isExtensionAllowed`, `CepRpcError` (206 Engine v0.4.0 CEP methods, 32 groups, including 16 `automations.*` methods to list, inspect, and run App automations) | `packages/cep` |
 
 Host tooling stays in `@cluaiz/extension-sdk` and `@cluaiz/extension-devkit`.
 

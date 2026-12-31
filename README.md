@@ -3,7 +3,7 @@
 </p>
 
 <h3 align="center">
-Chat with Cluaiz, manage models and tools, and explore the API from a desktop window or a local browser.</h3>
+Chat, voice calls, projects, code, agents and automations with your own models or a cloud model, in a desktop window or a local browser.</h3>
 
 </br>
 <p align="center">
@@ -33,23 +33,50 @@ App, the terminal and your own programs at the same time.
 
 ## What you can do in it
 
-Everything below is in the code today and shown in the recording above.
-
 ### Chat
 
 Talk to any model installed in the Engine, or to a cloud model you connected. Answers stream in, and each one
 shows its speed (tokens per second), the time to the first token and the token count. Type `@` to add a skill,
-plugin or connector to the message; the list opens where you typed.
+plugin or connector to the message; the list opens where you typed. Attach files, a picture of the screen or a short
+recording. Charts, number cards and diagrams are drawn inside the answer.
 
 The context panel under the input shows what fills the model's context window (messages, system prompt, tools)
 and when the chat will be compacted. For a cloud model it uses the size saved for that model; for a local
 model it shows the size the Engine loaded.
 
-### APIs
+### Voice call
 
-A map of the Engine's 127 HTTP routes and CEP methods, grouped by what they do. Open any of them, edit the
+Talk with a model hands-free in any chat. The App hears when you begin and stop, answers aloud and marks the word being
+spoken. You can pause, type in between, share a picture of the screen, or take the call over in another window.
+
+### Projects and tasks
+
+A project keeps its files, its chats, its rules and its sources: websites whose pages are copied as text, and outside
+APIs. Chats of the project read them. The Tasks page puts your own tasks, automations, agents and everything that waits
+for your yes into one list and one calendar.
+
+### Code
+
+The files of a project, an editor, a terminal and the project's chats on one page. A command shows its output as it
+comes, takes keys, asks before it runs and is still there after a reload. With the Project Code skill the AI reads,
+writes and checks files of the open project, each step after your approval.
+
+### Agents and automations
+
+Build an automation on a canvas: a trigger (by hand, a schedule, a webhook, a changed file), then steps that ask a
+model, call a tool, or wait for your approval. Run it up to one step, look at what went in and came out, or ask the chat
+beside the canvas to build it. Runs, Approvals and Connections have their own pages.
+
+### Library
+
+What an answer makes (pages, drawings, documents, tables, slides) is kept with its versions beside the files you sent.
+CSV and Excel files open as tables, PDF files as pages.
+
+### Developer
+
+A map of the Engine's HTTP routes and its 206 CEP methods, grouped by what they do. Open any of them, edit the
 request, press Send and read the raw reply from your own Engine. Code snippets and documentation sit next to
-each one.
+each one. The SDK has a page that shows each of the App's own components, ready to use in your extension.
 
 ### Cluaiz Store
 
@@ -64,7 +91,8 @@ each one.
 
 ### Settings
 
-Engine and model slots, llama.cpp and ONNX inference options, where embedding models fit in memory, project files and memory,
+Engine and model slots, llama.cpp and ONNX inference options, where embedding models fit in memory, the storage that
+every part uses, chats in files or in your own database, project files and memory,
 the prompts the Engine sends to models, security and API tokens, notifications and shortcuts.
 
 ### Themes and layout
@@ -74,12 +102,9 @@ colours, fonts, text size, code colours and a night light. The layout works from
 get one pane at a time with a Back bar, tablets get the sidebar as a drawer, and the desktop layout stays as
 it is.
 
-Library (documents) and local UI packages are also in the code; see
-[local packages](src/extensions/packages/README.md).
-
 ## Install the App
 
-New to the App? The [user guide](docs/get-started/overview.md) shows every screen and setting, with a short GIF for each.
+New to the App? The [user guide](docs/get-started/overview.md) explains the screens and settings, with a short GIF for each.
 
 The Engine installer installs the App too. It asks once at the start; no answer in 30 seconds means yes, and
 `CLUAIZ_APP=0` installs the Engine only. It picks the App file for the system (Windows setup, macOS DMG into
@@ -158,7 +183,7 @@ npm run build:desktop   # an installer for this OS
 | API contracts | [`src/api/`](src/api/) | Typed adapters for the Engine's HTTP routes and CEP methods |
 | State | [`src/store/`](src/store/) | Zustand stores: chats, models, engine, layout |
 | UI building blocks | [`src/components/`](src/components/) | Shared components, the app shell, file previews |
-| Features | [`src/features/`](src/features/) | Chat, toolkit and catalogue, API explorer, notebook, library, settings, extensions |
+| Features | [`src/features/`](src/features/) | Chat, voice, code, projects, tasks, agents, store, API explorer, library, settings, extensions |
 | Extension SDK | [`packages/`](packages/) | `@cluaiz/extension-sdk` and `@cluaiz/extension-devkit` for local UI packages |
 
 The full guide, with the rules every change follows, is [ARCHITECTURE_GUIDE.md](ARCHITECTURE_GUIDE.md). Every file
