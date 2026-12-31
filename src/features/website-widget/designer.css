@@ -1,8 +1,0 @@
-.website-widget-designer .motion-preview-active {
-    animation: preview-motion 2s var(--ease-standard) infinite;
-}
-
-@keyframes preview-motion {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-4px) scale(1.06); }
-}
