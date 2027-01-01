@@ -19,9 +19,7 @@ Chat, voice calls, projects, code, agents and automations with your own models o
   <a href="https://discord.gg/CYU6X9f7vd"><b>Discord</b></a>
 </p>
 
-<p align="center">
-  <video src="https://github.com/user-attachments/assets/8e32aad4-82da-4ca2-8698-4188d33c0037" controls width="100%"></video>
-</p>
+https://github.com/user-attachments/assets/8e32aad4-82da-4ca2-8698-4188d33c0037
 
 <p align="center">
   <img src=".github/media/cluaiz-app-tour-v2.gif" alt="Cluaiz App tour: the launch logo and the eight built-in themes, Qwen3 4B running locally on a laptop GPU answering with a picnic checklist, Gemini 3.1 Flash Lite in the cloud reading a Wikipedia page with the browser tool, the Library with filters, the API map with a live call, and every Settings tab. Screen recordings from 30 November 2026, default theme, real models; waiting time sped up, up to 50x while the local model works." title="Cluaiz App tour" width="100%">
